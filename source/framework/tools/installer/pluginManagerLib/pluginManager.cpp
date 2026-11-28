@@ -14,6 +14,10 @@
 #include <map>
 #include <mutex>
 
+#ifndef _WIN32
+#include <sys/stat.h>
+#endif
+
 #include "juce_core/juce_core.h"
 #include "juce_events/juce_events.h"
 
@@ -105,6 +109,20 @@ namespace pluginManager
 			const juce::Time built(number(0, 4), number(5, 2) - 1, number(8, 2), number(11, 2), number(14, 2), 0, 0, true);
 
 			return _file.getLastModificationTime() < built - juce::RelativeTime::hours(4);
+		}
+
+		// When a file got where it is. A copy keeps the date it was written, and macOS moves the creation
+		// date back with it, but the time its inode last changed is the time it arrived. Windows keeps a
+		// creation date of its own for a copy.
+		juce::Time arrivalTime(const juce::File& _file)
+		{
+#ifndef _WIN32
+			struct stat info;
+
+			if (stat(_file.getFullPathName().toRawUTF8(), &info) == 0)
+				return juce::Time(static_cast<juce::int64>(info.st_ctime) * 1000);
+#endif
+			return _file.getCreationTime();
 		}
 	}
 
@@ -1340,13 +1358,18 @@ namespace pluginManager
 		// it is in (getModulePath(true) strips a bundle down to that) and, for a bundle, the folder of its
 		// binary. Beside a plugin, only what has the extension of a ROM: changelogs and other plugins lie
 		// there too. A product may take a ROM of any name, so these are the ones ROMs come with.
-		const auto romTypes = "*.bin;*.mid;*.rom;*.img;*.hex;*.syx";
+		// The plugins match the extension whatever its case, as Linux does not.
+		const juce::StringArray romTypes {"bin", "mid", "rom", "img", "hex", "syx"};
 
 		auto files = juce::File(juce::String(PlatformUtils::romFolder(_product))).findChildFiles(juce::File::findFiles, false);
 
 		for (const auto& plugin : plugins)
 		{
-			files.addArray(plugin.getParentDirectory().findChildFiles(juce::File::findFiles, false, romTypes));
+			for (const auto& file : plugin.getParentDirectory().findChildFiles(juce::File::findFiles, false))
+			{
+				if (romTypes.contains(file.getFileExtension().substring(1), true))
+					files.add(file);
+			}
 
 			if (plugin.isDirectory())
 			{
@@ -1367,7 +1390,7 @@ namespace pluginManager
 
 		for (const auto& file : files)
 		{
-			if (file.getLastModificationTime() > checked || file.getCreationTime() > checked)
+			if (file.getLastModificationTime() > checked || arrivalTime(file) > checked)
 				return RomState::Unchecked;
 		}
 
