@@ -17,11 +17,13 @@ namespace esp
 #endif
 
 #if CHIPS_JIT_ASMJIT
-	// One code allocator for every ESP; asmjit's JitAllocator is thread safe.
+	// One code allocator for every ESP; asmjit's JitAllocator is thread safe. It is never destroyed: a host that quits
+	// with an instance still loaded runs the static destructors while the emulator thread still executes kernels from
+	// it (BUG-10584). Each kernel is still released with its Dispatcher.
 	inline asmjit::JitRuntime& jitRuntime()
 	{
-		static asmjit::JitRuntime runtime;
-		return runtime;
+		static auto* runtime = new asmjit::JitRuntime();
+		return *runtime;
 	}
 #endif
 

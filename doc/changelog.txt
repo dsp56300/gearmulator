@@ -1,5 +1,12 @@
 Release Notes
 
+2.2.29:
+
+JE8086:
+
+- [Fix] BUG-10584 macOS, Linux: a host could crash when it quit with JE-8086
+        still loaded, shortly after the plugin started playing.
+
 2.2.28:
 
 Framework:
