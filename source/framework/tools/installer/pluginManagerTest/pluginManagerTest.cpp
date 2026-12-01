@@ -2591,6 +2591,25 @@ namespace
 	// copied, moved or deleted until the user has taken them out. A ROM lying where the plugin reads
 	// one is moved to the roms folder either way, but never a .mid in a folder of the user's - a
 	// Virus bank is one of those.
+	// What an earlier build left in a bundle is not taken for the user's, or a macOS update stops over it:
+	// the .dSYM an LV2 shipped, the .rsrc of an older AU. A sound set or a ROM is the user's.
+	void testBuildFilesAreNotTheUsers()
+	{
+		TEST_ASSERT(ZipExtractor::isBuildFile("libSynth-1000.so.dSYM/Contents/Resources/DWARF/libSynth-1000.so"));
+		TEST_ASSERT(ZipExtractor::isBuildFile("Contents/Resources/OsirusFX.rsrc"));
+		TEST_ASSERT(ZipExtractor::isBuildFile("Contents/Info.plist"));
+		TEST_ASSERT(ZipExtractor::isBuildFile("Contents/PkgInfo"));
+		TEST_ASSERT(ZipExtractor::isBuildFile("Contents/Resources/moduleinfo.json"));
+		TEST_ASSERT(ZipExtractor::isBuildFile("manifest.ttl"));
+		TEST_ASSERT(ZipExtractor::isBuildFile("libOsirus.so"));
+		TEST_ASSERT(ZipExtractor::isBuildFile("Contents\\Resources\\Osirus.icns"));
+
+		TEST_ASSERT(!ZipExtractor::isBuildFile("Soundsets/Bank A.mid"));
+		TEST_ASSERT(!ZipExtractor::isBuildFile("Contents/MacOS/firmware.bin"));
+		TEST_ASSERT(!ZipExtractor::isBuildFile("readme.txt"));
+		TEST_ASSERT(!ZipExtractor::isBuildFile("so"));
+	}
+
 	void testAnUpdateKeepsWhatTheUserPutInTheBundle()
 	{
 		const auto root = juce::File::getSpecialLocation(juce::File::tempDirectory)
@@ -4596,6 +4615,7 @@ int main()
 		testElevatedWorker();
 		testSeveralRemovalsAreOneRun();
 		testAProgramIsFoundWithoutKnowingItsName();
+		testBuildFilesAreNotTheUsers();
 		testAnUpdateKeepsWhatTheUserPutInTheBundle();
 		testAnOfflineFolder();
 		testRomState();

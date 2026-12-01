@@ -96,6 +96,12 @@ namespace pluginManager
 		// draining it into the roms folder is what lost them. Empty for a plugin that is a file.
 		static std::vector<juce::File> romsInside(const juce::File& _plugin);
 
+		// Whether a file in a bundle, by its path inside it ("Contents/Resources/x.rsrc"), is one an
+		// earlier build left there: debug symbols (LV2 builds shipped their .dSYM), the resource file
+		// older JUCE versions put into an AU, and what a bundle or an LV2 describes and is itself made of.
+		// Nobody keeps any of that in a plugin, so an update that leaves it out loses nothing.
+		static bool isBuildFile(const juce::String& _relativePath);
+
 	private:
 		static juce::File pluginRoot(const juce::File& _unpacked, const std::string& _pluginFileName);
 	};

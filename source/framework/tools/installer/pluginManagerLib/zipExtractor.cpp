@@ -96,7 +96,8 @@ namespace pluginManager
 			return sealed;
 		}
 
-		// What the user put inside a bundle: neither part of the new build nor sealed by the old one.
+		// What the user put inside a bundle: neither part of the new build nor sealed by the old one, nor
+		// what an earlier build left in it - an LV2 is never signed, and neither is every old AU.
 		// A ROM PluginInstaller has copied to the roms folder already does not count, even when it
 		// could not be taken out of a bundle that belongs to the system - that copy is what is used.
 		juce::StringArray userFilesIn(const juce::File& _old, const juce::File& _new, const juce::File& _roms)
@@ -114,7 +115,7 @@ namespace pluginManager
 				if (relative.contains("_CodeSignature") || file.getFileName() == ".DS_Store")
 					continue;
 
-				if (_new.getChildFile(relative).exists() || sealed.count(relative))
+				if (_new.getChildFile(relative).exists() || sealed.count(relative) || ZipExtractor::isBuildFile(relative))
 					continue;
 
 				if (std::find(roms.begin(), roms.end(), file) != roms.end() &&
@@ -651,5 +652,28 @@ namespace pluginManager
 		}
 
 		return roms;
+	}
+
+	bool ZipExtractor::isBuildFile(const juce::String& _relativePath)
+	{
+		const auto path = _relativePath.replaceCharacter('\\', '/');
+
+		if (path.contains(".dSYM/"))
+			return true;
+
+		const auto name = path.fromLastOccurrenceOf("/", false, false);
+
+		if (name == "PkgInfo" || name == "moduleinfo.json")
+			return true;
+
+		const auto extension = name.fromLastOccurrenceOf(".", false, false).toLowerCase();
+
+		for (const auto* ext : {"rsrc", "plist", "icns", "ttl", "so", "dylib"})
+		{
+			if (name.contains(".") && extension == ext)
+				return true;
+		}
+
+		return false;
 	}
 }

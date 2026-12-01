@@ -2,6 +2,13 @@ Release Notes
 
 2.2.29:
 
+Plugin Manager:
+
+- [Fix] macOS: updating an LV2 or an AU could stop with "holds files that are
+        not part of the plugin", naming the debug symbols an earlier LV2 build
+        brought or the .rsrc file of an earlier AU build. Those are no longer
+        taken for files of yours; the update replaces them.
+
 JE8086:
 
 - [Fix] BUG-10584 macOS, Linux: a host could crash when it quit with JE-8086
