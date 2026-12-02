@@ -76,6 +76,17 @@ namespace pluginManager
 	{
 		const auto folder = appFolder();
 
+		// macOS runs a downloaded app from a read-only copy of its own while it is opened where it
+		// was unpacked (App Translocation), so the folder named would be one the user never saw.
+		// Moving it with the Finder is what ends that.
+		if (folder.find("/AppTranslocation/") != std::string::npos)
+		{
+			_error = "macOS runs this copy of " + std::string(g_appName) + " from a read-only folder, because "
+				"it was opened where it was unpacked. Move it with the Finder, into Applications for example, "
+				"start it from there and update again.";
+			return false;
+		}
+
 		if (ZipExtractor::checkWriteAccess(folder, _error) == ZipExtractor::WriteAccess::Yes)
 			return true;
 

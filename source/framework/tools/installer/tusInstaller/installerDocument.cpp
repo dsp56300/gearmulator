@@ -1076,11 +1076,20 @@ namespace pluginManager
 		if (!asset)
 			return;
 
+		// Said out loud as well: in the status line a long message is cut off, and a click that only
+		// changed that line looked like one that did nothing.
+		const auto fail = [this](const std::string& _error)
+		{
+			setStatus(_error);
+			juce::NativeMessageBox::showMessageBoxAsync(juce::MessageBoxIconType::WarningIcon,
+				"Could not update the Plugin Manager", juce::String(_error));
+		};
+
 		std::string error;
 
 		if (!SelfUpdate::canUpdateInPlace(error) || !SelfUpdate::makeRoom(error))
 		{
-			setStatus(error);
+			fail(error);
 			return;
 		}
 
@@ -1090,12 +1099,12 @@ namespace pluginManager
 		// called "TUS Plugin Manager", so nothing could find it by the usual rule.
 		m_selfUpdater.installAsync(*asset, m_pluginManager->credentialsFor(*asset),
 			SelfUpdate::appFolder(), nullptr,
-			[this](const bool _success, const std::string& _message)
+			[this, fail](const bool _success, const std::string& _message)
 			{
 				if (!_success)
 				{
 					SelfUpdate::restore();
-					setStatus(_message);
+					fail(_message);
 					return;
 				}
 
@@ -1115,7 +1124,7 @@ namespace pluginManager
 
 				if (!SelfUpdate::restart(app ? app->getCommandLineParameters().toStdString() : std::string(), error))
 				{
-					setStatus(error);
+					fail(error);
 					return;
 				}
 
