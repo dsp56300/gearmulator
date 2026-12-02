@@ -27,11 +27,16 @@ namespace jucePluginEditorLib
 	}
 	void SettingsSkin::createUi(Rml::Element* _root)
 	{
-		createToggleButton(_root, "btDisableTooltips", "disableTooltips", [this](bool _disable)
+		if (m_processor.getEditorState()->getEditor()->supportsParameterTooltips())
 		{
-			if (auto* fp = m_processor.getEditorState()->getEditor()->getFocusedParameter())
-				fp->setTooltipEnabled(!_disable);
-		});
+			createToggleButton(_root, "btDisableTooltips", "disableTooltips", [this](bool _disable)
+			{
+				if (auto* fp = m_processor.getEditorState()->getEditor()->getFocusedParameter())
+					fp->setTooltipEnabled(!_disable);
+			});
+		}
+		else if (auto* toggle = juceRmlUi::helper::findChild(_root, "btDisableTooltips", false))
+			juceRmlUi::helper::setVisible(toggle, false);
 
 		createToggleButton(_root, "btReloadViaF5", "reloadSkinViaF5", [this](bool){});
 

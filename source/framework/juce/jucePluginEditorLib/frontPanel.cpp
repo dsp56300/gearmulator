@@ -117,6 +117,15 @@ namespace jucePluginEditorLib
 				m_binding.lcdBitmapSink(_width, _height, _pixels);
 		});
 
+		m_onLcdCursor.set(transport.evLcdCursor, [this](const int32_t _column, const int32_t _row, const uint8_t _flags)
+		{
+			if (m_binding.lcdCursorSink)
+			{
+				m_binding.lcdCursorSink(_column, _row, (_flags & synthLib::fp::LcdCursorDisplayOn) != 0,
+					(_flags & synthLib::fp::LcdCursorOn) != 0, (_flags & synthLib::fp::LcdCursorBlinking) != 0);
+			}
+		});
+
 		m_onLedMask.set(transport.evLedMask, [this](const std::vector<bool>& _leds)
 		{
 			for (size_t i=0; i<std::min(_leds.size(), m_leds.size()); ++i)

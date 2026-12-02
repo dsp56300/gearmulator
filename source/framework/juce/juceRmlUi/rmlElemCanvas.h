@@ -2,6 +2,8 @@
 
 #include "rmlElement.h"
 
+#include <array>
+
 #include "RmlUi/Core/CallbackTexture.h"
 #include "RmlUi/Core/Geometry.h"
 
@@ -29,6 +31,9 @@ namespace juceRmlUi
 		void setRepaintGraphicsCallback(const RepaintGraphicsCallback& _callback) { m_repaintGraphicsCallback = _callback; }
 
 		void repaint();
+		// Reuse a rasterized state when only this key changes. Ordinary repaint()
+		// invalidates the keys (e.g. LCD glyph RAM, cursor or override text changed).
+		void repaint(const std::vector<uint8_t>& _key);
 
 		void setClearEveryFrame(bool _clearEveryFrame);
 
@@ -66,6 +71,22 @@ namespace juceRmlUi
 		RepaintCallback m_repaintCallback;
 		RepaintGraphicsCallback m_repaintGraphicsCallback;
 
+		struct Phase
+		{
+			std::shared_ptr<const std::vector<uint8_t>> pixels;
+			std::vector<uint8_t> key;
+			Rml::TextureHandle handle = 0;
+			Rml::Vector2i size{};
+			Rml::CallbackTexture texture;
+		};
+		struct BlinkCache
+		{
+			std::array<Phase, 4> phases;
+			size_t current = 0;
+			std::vector<uint8_t> key;
+		};
+		std::unique_ptr<BlinkCache> m_blink;
+		bool m_cachePhases = false;
 		bool m_clearEveryFrame = false;
 	};
 }

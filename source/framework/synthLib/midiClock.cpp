@@ -18,7 +18,8 @@ namespace synthLib
 {
 	static constexpr double ClockTicksPerQuarter = 24.0;
 
-	void MidiClock::process(const float _bpm, const double _ppqPos, const bool _isPlaying, const size_t _sampleCount)
+	void MidiClock::process(const float _bpm, const double _ppqPos, const bool _isPlaying, const size_t _sampleCount,
+		const std::vector<Jump>& _jumps)
 	{
 		if(_bpm < 1.0f)
 			return;
@@ -40,8 +41,19 @@ namespace synthLib
 			stop();
 		}
 
+		auto jump = _jumps.begin();
+
 		for(uint32_t i=0; i<static_cast<uint32_t>(_sampleCount); ++i)
 		{
+			for (; jump != _jumps.end() && jump->offset <= i; ++jump)
+			{
+				if (!m_isPlaying)
+					continue;
+				LOGMC("Jump at " << i << " to ppqPos=" << jump->ppqPos);
+				stop(i);
+				start(jump->ppqPos, i);
+			}
+
 			m_clockTickPos += clocksPerSample;
 
 			if (m_clockTickPos < 0.0f)
@@ -63,10 +75,16 @@ namespace synthLib
 		stop();
 	}
 
-	void MidiClock::start(const double _ppqPos)
+	void MidiClock::start(const double _ppqPos, const uint32_t _offset)
 	{
 		const double ppqPos = _ppqPos;
-		const auto quarterPos = (ppqPos - std::floor(ppqPos + 1.0));
+
+		// The distance to the next quarter, as a non-positive offset: the first clock goes out there, and the
+		// firmware takes that one for the downbeat. On a quarter it is zero, so a start at the top of the song
+		// clocks right away. floor(ppqPos + 1) gave -1 there and put the downbeat a quarter late. A host's
+		// position a hair past the quarter, float error, is on it as well: ceil alone put the downbeat a quarter
+		// late there. Being past the quarter by that much keeps the clocks behind it on the grid
+		const auto quarterPos = ppqPos - std::ceil(ppqPos - 1e-4);
 
 		m_clockTickPos = quarterPos * (ClockTicksPerQuarter);
 
@@ -76,16 +94,17 @@ namespace synthLib
 
 		SMidiEvent evClock(MidiEventSource::Internal);
 		evClock.a = M_START;
-		evClock.offset = 0;
+		evClock.offset = _offset;
 		m_plugin.insertMidiEvent(evClock);
 	}
 
-	void MidiClock::stop()
+	void MidiClock::stop(const uint32_t _offset)
 	{
 		m_isPlaying = false;
 
 		SMidiEvent evStop(MidiEventSource::Internal);
 		evStop.a = M_STOP;
+		evStop.offset = _offset;
 		m_plugin.insertMidiEvent(evStop);
 	}
 }

@@ -27,6 +27,12 @@ namespace jucePluginEditorLib::patchManager
 {
 	class PatchManagerUi;
 
+	enum class LayoutType
+	{
+		List,
+		Grid
+	};
+
 	// The patch manager of a product. The processor owns it, so it works whether an editor was ever opened or not. An
 	// editor shows it while it exists, see attachUi().
 	class PatchManager : public pluginLib::patchManager::PatchManager
@@ -34,7 +40,7 @@ namespace jucePluginEditorLib::patchManager
 	public:
 		static constexpr std::initializer_list<GroupType> DefaultGroupTypes{GroupType::Favourites, GroupType::MidiBanks, GroupType::LocalStorage, GroupType::Factory, GroupType::DataSources};
 
-		explicit PatchManager(Processor& _processor, const std::initializer_list<GroupType>& _groupTypes = DefaultGroupTypes);
+		explicit PatchManager(Processor& _processor, const std::initializer_list<GroupType>& _groupTypes = DefaultGroupTypes, LayoutType _defaultLayout = LayoutType::List);
 		~PatchManager() override;
 
 		Processor& getProcessor() const { return m_processor; }
@@ -54,7 +60,8 @@ namespace jucePluginEditorLib::patchManager
 		void exportPresets(const juce::File& _file, const std::vector<pluginLib::patchDB::PatchPtr>& _patches, const pluginLib::FileType& _fileType) const;
 		bool exportPresets(std::vector<pluginLib::patchDB::PatchPtr>&& _patches, const pluginLib::FileType& _fileType) const;
 
-		uint32_t createSaveMenuEntries(juceRmlUi::Menu& _menu, uint32_t _part, const std::string& _name = "patch", uint64_t _userData = 0);
+		uint32_t createSaveMenuEntries(juceRmlUi::Menu& _menu, uint32_t _part, const std::string& _name = "patch", uint64_t _userData = 0,
+			const std::function<bool(const pluginLib::patchDB::Patch&)>& _canOverwrite = {});
 		uint32_t createSaveMenuEntries(juceRmlUi::Menu& _menu, const std::string& _name = "patch", uint64_t _userData = 0)
 		{
 			return createSaveMenuEntries(_menu, getCurrentPart(), _name, _userData);
@@ -65,10 +72,19 @@ namespace jucePluginEditorLib::patchManager
 		bool activatePatchFromString(const std::string& _text);
 		bool activatePatchFromClipboard();
 		std::string toString(const pluginLib::patchDB::PatchPtr& _patch, const pluginLib::FileType& _fileType, pluginLib::ExportType _exportType) const;
+		bool hasMidiOutput() const;
+		virtual bool sendPatchToMidiOutput(const pluginLib::patchDB::PatchPtr& _patch) const;
+		virtual bool sendDataSourceToMidiOutput(const pluginLib::patchDB::DataSourceNodePtr& _dataSource) const;
 
 		void setCustomSearch(pluginLib::patchDB::SearchHandle _sh) const;
 
 		void bringToFront() const;
+
+		// A plugin that lists GroupType::FactoryExpansions can route some of
+		// its ROM data sources into that group ("Expansion Cards") instead of
+		// "Factory" by returning true here (e.g. patches decoded from wave
+		// expansion boards).
+		virtual bool isExpansionDataSource(const pluginLib::patchDB::DataSource& _ds) const { return false; }
 
 		using pluginLib::patchManager::PatchManager::loadPatchesFromFiles;
 		std::vector<pluginLib::patchDB::PatchPtr> loadPatchesFromFiles(const juce::StringArray& _files);
@@ -88,8 +104,11 @@ namespace jucePluginEditorLib::patchManager
 		bool canLoadProgramChangeDirectly(uint32_t _part) const override;
 
 	private:
+		bool sendMidiMessages(const pluginLib::patchDB::DataList& _messages) const;
+
 		Processor& m_processor;
 		const std::vector<GroupType> m_groupTypes;
+		const LayoutType m_defaultLayout;
 
 		// tag groups the product wants in the tree, created whenever an editor shows the patch manager
 		std::vector<std::pair<pluginLib::patchDB::TagType, std::string>> m_tagGroups;

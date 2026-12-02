@@ -47,7 +47,11 @@ namespace synthLib
 		struct Stream
 		{
 			uint32_t lastSent = 0;
+			// what a held value is sent with besides its bytes: the rate limiter drops a host event of an earlier
+			// transport generation, so a released value without it would be lost once the transport has moved
+			uint32_t transportGeneration = 0;
 			MidiEventSource source = MidiEventSource::Unknown;
+			uint8_t port = 0;
 			uint8_t status = 0;
 			uint8_t data1 = 0;
 			uint8_t data2 = 0;

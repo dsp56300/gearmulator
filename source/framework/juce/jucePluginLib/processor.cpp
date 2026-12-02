@@ -197,7 +197,7 @@ namespace pluginLib
 	        m_controller.reset(createController());
 			
 			// Initialize MIDI Learn translator with controller
-			if (m_controller && !m_midiLearnTranslator)
+			if (m_controller && !m_midiLearnTranslator && m_features.midiLearn)
 			{
 				m_midiLearnTranslator = std::make_unique<MidiLearnTranslator>(*m_controller, m_controller->getParameterDescriptions().getControllerMap());
 				
@@ -289,6 +289,8 @@ namespace pluginLib
 		}
 
 		m_device->setDspClockPercent(m_dspClockPercent);
+		// Plugin::setDevice() carries it over to every device that replaces this one
+		m_device->setResetOnTransport(m_resetOnTransport);
 
 		m_plugin.reset(new synthLib::Plugin(m_device.get(), [this](synthLib::Device* _device)
 		{
@@ -433,6 +435,11 @@ namespace pluginLib
 		return result;
 	}
 
+	bool Processor::getStateForSaving(std::vector<uint8_t>& _state)
+	{
+		return getPlugin().getState(_state, synthLib::StateTypeGlobal);
+	}
+
 	void Processor::saveChunkData(baseLib::BinaryStream& s)
 	{
 		// before REMO: reading REMO creates the remote device, which has to get the voice expansion right away
@@ -461,7 +468,7 @@ namespace pluginLib
 
 		{
 			std::vector<uint8_t> buffer;
-			getPlugin().getState(buffer, synthLib::StateTypeGlobal);
+			getStateForSaving(buffer);
 
 			baseLib::ChunkWriter cw(s, "MIDI", 1);
 			s.write(buffer);
@@ -486,6 +493,11 @@ namespace pluginLib
 		}
 
 		{
+			baseLib::ChunkWriter cw(s, "TRST", 1);
+			s.write<uint8_t>(m_resetOnTransport ? 1 : 0);
+		}
+
+		{
 			// Always written, including Legacy. The default is Mame HQ now, so a state that omits the
 			// chunk cannot be read as "Legacy was chosen" any more - it means the state predates this
 			// and the setting falls back to the one the user last picked. (BUG-10273, BUG-10277)
@@ -493,9 +505,11 @@ namespace pluginLib
 			s.write(static_cast<uint8_t>(m_resamplerMode));
 		}
 
-		m_midiPorts.saveChunkData(s);
+		if (m_features.physicalMidiPorts)
+			m_midiPorts.saveChunkData(s);
 		m_skinVariables.saveChunkData(s);
-		m_midiRoutingMatrix.saveChunkData(s);
+		if (m_features.midiRoutingMatrix)
+			m_midiRoutingMatrix.saveChunkData(s);
 
 		if (m_midiLearnTranslator)
 			m_midiLearnTranslator->saveChunkData(s);
@@ -541,6 +555,12 @@ namespace pluginLib
 				setResamplerMode(static_cast<synthLib::Resampler::Mode>(mode));
 		});
 
+		// a state from before has none and keeps the default, on
+		_cr.add("TRST", 1, [this](baseLib::BinaryStream& _binaryStream, uint32_t _version)
+		{
+			setResetOnTransport(_binaryStream.read<uint8_t>() != 0);
+		});
+
 		_cr.add("PROG", 1, [this](baseLib::BinaryStream& _binaryStream, uint32_t _version)
 		{
 			m_programName = _binaryStream.readString();
@@ -566,13 +586,15 @@ namespace pluginLib
 			const auto type = static_cast<DeviceType>(_binaryStream.read<int32_t>());
 			const auto host = _binaryStream.readString();
 			const auto port = _binaryStream.read<uint32_t>();
-			if (type == DeviceType::Remote)
+			if (type == DeviceType::Remote && m_features.dspBridge)
 				setRemoteDevice(host, port);
 		});
 
-		m_midiPorts.loadChunkData(_cr);
+		if (m_features.physicalMidiPorts)
+			m_midiPorts.loadChunkData(_cr);
 		m_skinVariables.loadChunkData(_cr);
-		m_midiRoutingMatrix.loadChunkData(_cr);
+		if (m_features.midiRoutingMatrix)
+			m_midiRoutingMatrix.loadChunkData(_cr);
 		
 		if (m_midiLearnTranslator)
 			m_midiLearnTranslator->loadChunkData(_cr);
@@ -613,11 +635,25 @@ namespace pluginLib
 		return m_device->getDspClockHz();
 	}
 
+	void Processor::setFeatures(const Features& _features)
+	{
+		m_features = _features;
+		if (!m_features.midiLearn)
+			m_midiLearnTranslator.reset();
+		if (!m_features.physicalMidiPorts)
+			m_midiPorts.close();
+	}
+
 	bool Processor::canModifyDspClock() const
 	{
 		if(!m_device)
 			return false;
 		return m_device->canModifyDspClock();
+	}
+
+	bool Processor::usesResampler() const
+	{
+		return !m_device || !m_device->followsHostSamplerate();
 	}
 
 	bool Processor::setPreferredDeviceSamplerate(const float _samplerate)
@@ -662,6 +698,20 @@ namespace pluginLib
 		// A plugin created later picks the mode up in getPlugin().
 		if (m_plugin)
 			m_plugin->setResamplerMode(_mode);
+	}
+
+	bool Processor::canResetOnTransport() const
+	{
+		return m_device && m_device->canResetOnTransport();
+	}
+
+	void Processor::setResetOnTransport(const bool _enabled)
+	{
+		m_resetOnTransport = _enabled;
+
+		// like the resampler mode, a device created later gets it in getPlugin()
+		if (m_device)
+			m_device->setResetOnTransport(_enabled);
 	}
 
 	std::optional<std::pair<const char*, uint32_t>> Processor::findResource(const BinaryDataRef& _binaryData,	const std::string& _filename)
@@ -870,18 +920,19 @@ namespace pluginLib
 
 	bool Processor::isBusesLayoutSupported(const BusesLayout& _busesLayout) const
 	{
-	    // This is the place where you check if the layout is supported.
-	    // In this template code we only support mono or stereo.
 	    // Some plugin hosts, such as certain GarageBand versions, will only
 	    // load plugins that support stereo bus layouts.
 	    if (_busesLayout.getMainOutputChannelSet() != juce::AudioChannelSet::stereo())
 	        return false;
 
-	    // This checks if the input is stereo
-	    if (_busesLayout.getMainInputChannelSet() != juce::AudioChannelSet::stereo())
-	        return false;
+		const auto& input = _busesLayout.getMainInputChannelSet();
 
-	    return true;
+		// An effect takes a mono input too, played as dual mono, see processBlock(). Without a mono layout Logic does
+		// not offer it on a mono track
+		if (!getProperties().isSynth && _busesLayout.inputBuses.size() == 1 && input == juce::AudioChannelSet::mono())
+			return true;
+
+	    return input == juce::AudioChannelSet::stereo();
 	}
 
 	//==============================================================================
@@ -949,7 +1000,7 @@ namespace pluginLib
 		// The buffer can have fewer channels than the buses: a standalone that cannot match the bus layout of a product
 		// plays it with the channels of the audio device (BUG-10518). The plugin plays the inputs missing here as silence
 		// and writes the outputs missing here into a dummy buffer
-	    const auto totalNumInputChannels  = std::min(getTotalNumInputChannels(), buffer.getNumChannels());
+	    auto totalNumInputChannels  = std::min(getTotalNumInputChannels(), buffer.getNumChannels());
 	    const auto totalNumOutputChannels = std::min(getTotalNumOutputChannels(), buffer.getNumChannels());
 
 	    const int numSamples = buffer.getNumSamples();
@@ -974,6 +1025,14 @@ namespace pluginLib
 	    synthLib::TAudioOutputs outputs{};
 
 		injectTestInput(buffer, totalNumInputChannels, numSamples);
+
+		// A mono input, see isBusesLayoutSupported(), goes into both device inputs. The buffer has the channel for the
+		// right one because the output is stereo
+		if (totalNumInputChannels == 1 && getBusCount(true) == 1 && buffer.getNumChannels() >= 2)
+		{
+			buffer.copyFrom(1, 0, buffer, 0, 0, numSamples);
+			totalNumInputChannels = 2;
+		}
 
 		for (int channel = 0; channel < totalNumInputChannels; ++channel)
 			inputs[channel] = buffer.getReadPointer(channel);
@@ -1055,7 +1114,7 @@ namespace pluginLib
 			}
 		}
 
-		getPlugin().process(inputs, outputs, numSamples, bpm, ppqPos, isPlaying, hasPpqPosition, loop);
+		getPlugin().process(inputs, outputs, numSamples, bpm, ppqPos, isPlaying, hasPpqPosition, loop, isNonRealtime());
 
 		// Both checks are plain atomic loads, cheap enough per block. The work they stand for
 		// belongs to the message thread, see handleAsyncUpdate().
@@ -1339,7 +1398,15 @@ namespace pluginLib
 
 		const auto sampleCount = static_cast<uint32_t>(_buffer.getNumSamples());
 		const auto outCount = static_cast<uint32_t>(getTotalNumOutputChannels());
-		const auto inCount = static_cast<uint32_t>(getTotalNumInputChannels());
+		auto inCount = static_cast<uint32_t>(getTotalNumInputChannels());
+
+		// A mono input goes to both outputs, as in processBlock(). Copied up front: processed in place, the right output
+		// would otherwise read the left one after it was replaced by its delayed copy
+		if(inCount == 1 && getBusCount(true) == 1 && _buffer.getNumChannels() >= 2)
+		{
+			_buffer.copyFrom(1, 0, _buffer, 0, 0, _buffer.getNumSamples());
+			inCount = 2;
+		}
 
 		uint32_t inCh = 0;
 

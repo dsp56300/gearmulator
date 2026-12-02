@@ -78,7 +78,7 @@ namespace jucePluginEditorLib
 		}
 
 		m_tooltip.reset(new FocusedParameterTooltip(tooltip));
-		m_tooltipEnabled = !_editor.getProcessor().getConfig().getBoolValue("disableTooltips", false);
+		setTooltipEnabled(!_editor.getProcessor().getConfig().getBoolValue("disableTooltips", false));
 
 		updateControlLabel(nullptr, Priority::None);
 
@@ -175,9 +175,9 @@ namespace jucePluginEditorLib
 
 	void FocusedParameter::setTooltipEnabled(const bool _enabled)
 	{
-		m_tooltipEnabled = _enabled;
+		m_tooltipEnabled = _enabled && m_editor.supportsParameterTooltips();
 
-		if (!_enabled)
+		if (!m_tooltipEnabled)
 			m_tooltip->setVisible(false);
 	}
 

@@ -1,0 +1,3424 @@
+<rml>
+	<head>
+		<link type="text/template" href="tus_colorpicker.rml"/>
+		<link type="text/template" href="tus_patchmanager.rml"/>
+		<link type="text/rcss" href="tus_default.rcss"/>
+		<link type="text/rcss" href="tus_juceskin.rcss"/>
+		<link type="text/rcss" href="sdeTrancy.rcss"/>
+		<link type="text/rcss" href="triplex.rcss"/>
+		<script src="triplex.lua"></script>
+	</head>
+
+	<body onload="triplexInit()" debugger="0" id="Root" rootScale="0.5">
+		<img class="background" src="background.png"/>
+
+		<div style="width: 100%; height: 100%; display: flex;" data-model="partCurrent">
+
+			<knob class="abs rotary_small" style="top: 126dp; left: 177dp" id="Balance" param="Balance"/>
+			<knob class="abs rotary_small" style="top: 126dp; left: 358dp" id="Volume" param="Volume"/>
+			<knob class="abs rotary_small" style="top: 126dp; left: 539dp" id="InputGain" param="InputGain"/>
+			<div class="abs stripValue" style="left: 166dp;">{{Balance_text}}</div>
+			<div class="abs stripValue" style="left: 347dp;">{{Volume_text}}</div>
+			<div class="abs stripValue" style="left: 528dp;">{{InputGain_text}}</div>
+
+			<!-- LCD. A double click renames the patch -->
+			<!-- PROGRAM. A drag or the wheel steps through the factory presets, the asterisk says the patch is edited -->
+			<div class="lcdContainer" style="width: 100dp; padding-top: 120dp; padding-left: 953dp">
+				<div id="lcdSmall" class="lcd lcdSmall" lcdBackgroundColor="2f2619" lcdTextColor="F4C63A"/></div>
+			<div id="programModified" class="abs programModified">*</div>
+
+			<div class="lcdContainer" style="width: 330dp; padding-top: 120dp; padding-left: 26dp">
+				<div id="lcd" class="lcd lcdLarge" lcdBackgroundColor="2f2619" lcdTextColor="F4C63A"/></div>
+
+			<!-- Stereo level meter — two vertical stripes (L/R) of 7 LEDs each, digital
+			     scale referenced to 0 dBFS: OVER, 0, -3, -6, -9, -12, -15 (top→bottom).
+			     OVER = clip (red), 0 dB = warning (yellow), -3..-15 dB = signal (green). -->
+			<div class="abs ledMeterContainer" style="left: 709dp; top: 110dp; width: 141dp;">
+				<div class="ledStripe" id="ledMeterLeft">
+					<div id="ledMeter_L_6" class="led ledRed"/>
+					<div id="ledMeter_L_5" class="led ledYellow"/>
+					<div id="ledMeter_L_4" class="led ledGreen"/>
+					<div id="ledMeter_L_3" class="led ledGreen"/>
+					<div id="ledMeter_L_2" class="led ledGreen"/>
+					<div id="ledMeter_L_1" class="led ledGreen"/>
+					<div id="ledMeter_L_0" class="led ledGreen"/>
+				</div>
+				<div class="ledStripe" id="ledMeterRight">
+					<div id="ledMeter_R_6" class="led ledRed"/>
+					<div id="ledMeter_R_5" class="led ledYellow"/>
+					<div id="ledMeter_R_4" class="led ledGreen"/>
+					<div id="ledMeter_R_3" class="led ledGreen"/>
+					<div id="ledMeter_R_2" class="led ledGreen"/>
+					<div id="ledMeter_R_1" class="led ledGreen"/>
+					<div id="ledMeter_R_0" class="led ledGreen"/>
+				</div>
+			</div>
+
+			<div id="ledMidi" class="abs led ledGreen" style="left: 884dp; top: 172dp;"/>
+
+			<!-- ALGO, in a window of its own: folded, the editor is too short for the list -->
+			<combo param="AlgorithmNumber" id="AlgorithmNumber" class="jucePos comboxtext3" popup="window" style="left: 1106dp; top: 200dp; width: 334dp; height: 48dp; line-height: 45dp;"></combo>
+
+			<!-- SAVE into the browser, and BYPASS, the one key of the unit's own panel that is left, in the well the
+			     art has for them -->
+			<button class="abs btSave" style="left: 1498dp; top: 86dp;" id="btSave"/>
+			<button class="abs btBypass" style="left: 1498dp; top: 168dp;" id="btBypass"/>
+
+			<!-- The page tabs. The one that is open folds the editor to the rack strip, triplex.lua -->
+			<button id="button_1_param" class="jucePos juceButton button_param" isToggle="1" tabbutton="0" tabgroup="pages" onmousedown="pageTabDown('page_1_param')" onclick="pageTabClick()" style="left: 128dp; top: 283dp; width: 230dp; height: 44.5dp;"/>
+			<button id="button_2_browser" class="jucePos juceButton button_browser" isToggle="1" tabbutton="1" tabgroup="pages" onmousedown="pageTabDown('page_2_browser')" onclick="pageTabClick()" style="left: 358dp; top: 283dp; width: 230dp; height: 44.5dp;"/>
+
+			<div id="page_1_param" class="jucePos" tabgroup="pages" tabpage="0" style="left: 131dp; top: 340dp; width: 1480dp; height: 720dp;">
+				<img id="imgEffects" class="jucePos" data-model="plugin" src="effects_line.png" style="left: 0dp; top: 53dp;"/>
+
+				<!-- A tab is hidden while the current algorithm has no parameter on it -->
+				<div class="layoutTabButtons">
+					<button tabbutton="6" tabgroup="effects" class="btTab btTabAlgorithm" data-class-juceConditionDisabled="false"/>
+					<button tabbutton="0" tabgroup="effects" class="btTab btTabEdit" data-class-juceConditionDisabled="false"/>
+					<button tabbutton="1" tabgroup="effects" class="btTab btTabPitch" data-class-juceConditionDisabled="!((AlgorithmNumber_value >= 10 && AlgorithmNumber_value <= 11))"/>
+					<button tabbutton="2" tabgroup="effects" class="btTab btTabDucking" data-class-juceConditionDisabled="!((AlgorithmNumber_value >= 8 && AlgorithmNumber_value <= 9))"/>
+					<button tabbutton="3" tabgroup="effects" class="btTab btTabModulation" data-class-juceConditionDisabled="!((AlgorithmNumber_value >= 2 && AlgorithmNumber_value <= 3))"/>
+					<button tabbutton="4" tabgroup="effects" class="btTab btTabThreeD" data-class-juceConditionDisabled="!(AlgorithmNumber_value == 16)"/>
+					<button tabbutton="5" tabgroup="effects" class="btTab btTabLevel" data-class-juceConditionDisabled="!(AlgorithmNumber_value == 17)"/>
+					<button tabbutton="7" tabgroup="effects" class="btTab btTabEqualizer" data-class-juceConditionDisabled="false"/>
+					<button tabbutton="8" tabgroup="effects" class="btTab btTabCtrlAssign" data-class-juceConditionDisabled="false"/>
+				</div>
+
+				<div class="abs effectArea">
+					<div id="page_btTabEdit" class="abs effectPage editPage" tabgroup="effects" tabpage="0">
+						<div class="editFamily" data-class-juceConditionDisabled="!((AlgorithmNumber_value >= 0 && AlgorithmNumber_value <= 1))">
+							<div class="sec" style="width: 548dp;">
+								<div class="secTitle">DELAY</div>
+								<div class="secBody" style="width: 530dp;">
+									<div class="dlyGraph" style="width: 530dp;">
+										<canvas id="dlyGraph1" class="dlyCanvas" data-taps="Delay:Level:Note:FbLvl" data-unit="0.1" data-color="#f4c63a" data-tempo="Tempo" data-tpsrc="TpSrc"/>
+										<div class="dlyTip"/>
+										<div class="dlyScale"/>
+										<div class="inspPills"/>
+									</div>
+									<div class="knobItem" data-class-knobDisabled="TpSrc_value != 0 && Note_value != 0">
+										<div class="knobTitle"><div class="knobTitleText">Delay Time</div></div>
+										<div class="knobFace">
+											<div class="knobBack"/>
+											<knob class="knobBtn" id="Delay" param="Delay"/>
+										</div>
+										<div class="knobValue">{{Delay_text}}</div>
+									</div>
+									<div class="knobItem">
+										<div class="knobTitle"><div class="knobTitleText">Delay as Note</div></div>
+										<div class="comboFace">
+											<combo class="cellCombo" id="Note" param="Note"/>
+										</div>
+										<div class="knobValue noteTempo" data-note="Note" data-tempo="Tempo" data-tpsrc="TpSrc"/>
+									</div>
+									<div class="knobItem">
+										<div class="knobTitle"><div class="knobTitleText">Level</div></div>
+										<div class="knobFace">
+											<div class="knobBack"/>
+											<knob class="knobBtn" id="Level" param="Level"/>
+										</div>
+										<div class="knobValue">{{Level_text}}</div>
+									</div>
+									<div class="knobItem" data-class-juceConditionDisabled="!((AlgorithmNumber_value >= 1 && AlgorithmNumber_value <= 18))">
+										<div class="knobTitle"><div class="knobTitleText">Pan</div></div>
+										<div class="knobFace">
+											<div class="knobBack"/>
+											<knob class="knobBtn" id="Pan" param="Pan"/>
+										</div>
+										<div class="knobValue">{{Pan_text}}</div>
+									</div>
+									<div class="knobItem knobSpacer" data-class-juceConditionDisabled="!(AlgorithmNumber_value == 0 || (AlgorithmNumber_value >= 2 && AlgorithmNumber_value <= 18))"/>
+									<div class="knobItem">
+										<div class="knobTitle"><div class="knobTitleText">Feedback Level</div></div>
+										<div class="knobFace">
+											<div class="knobBack"/>
+											<knob class="knobBtn" id="FbLvl" param="FbLvl"/>
+										</div>
+										<div class="knobValue">{{FbLvl_text}}</div>
+									</div>
+									<div class="knobItem">
+										<div class="knobTitle"><div class="knobTitleText">HF Damp Freq</div></div>
+										<div class="knobFace">
+											<div class="knobBack"/>
+											<knob class="knobBtn" id="DmpFq" param="DmpFq"/>
+										</div>
+										<div class="knobValue">{{DmpFq_text}}</div>
+									</div>
+									<div class="knobItem">
+										<div class="knobTitle"><div class="knobTitleText">HF Damp Gain</div></div>
+										<div class="knobFace">
+											<div class="knobBack"/>
+											<knob class="knobBtn" id="DmpGn" param="DmpGn"/>
+										</div>
+										<div class="knobValue">{{DmpGn_text}}</div>
+									</div>
+									<div class="knobItem">
+										<div class="knobTitle"><div class="knobTitleText">Effect Output Level</div></div>
+										<div class="knobFace">
+											<div class="knobBack"/>
+											<knob class="knobBtn" id="OutLv" param="OutLv"/>
+										</div>
+										<div class="knobValue">{{OutLv_text}}</div>
+									</div>
+								</div>
+							</div>
+							<div class="sec" data-class-juceConditionDisabled="!(AlgorithmNumber_value == 0 || (AlgorithmNumber_value >= 2 && AlgorithmNumber_value <= 18))" style="width: 280dp;">
+								<div class="secTitle">3D</div>
+								<div class="secBody" style="width: 262dp;">
+									<div class="spaceGraph" data-class-juceConditionDisabled="!(AlgorithmNumber_value == 0 || (AlgorithmNumber_value >= 2 && AlgorithmNumber_value <= 18))" style="width: 262dp;">
+										<canvas id="spaceGraph2" class="spaceCanvas" data-points="Azmt:Elev" data-labels="" data-color="#f4c63a"/>
+										<div class="spaceTip"/>
+									</div>
+									<div class="knobItem" data-class-juceConditionDisabled="!(AlgorithmNumber_value == 0 || (AlgorithmNumber_value >= 2 && AlgorithmNumber_value <= 18))">
+										<div class="knobTitle"><div class="knobTitleText">Azimuth</div></div>
+										<div class="knobFace">
+											<div class="knobBack"/>
+											<knob class="knobBtn" id="Azmt" param="Azmt"/>
+										</div>
+										<div class="knobValue">{{Azmt_text}}</div>
+									</div>
+									<div class="knobItem knobSpacer" data-class-juceConditionDisabled="!((AlgorithmNumber_value >= 1 && AlgorithmNumber_value <= 18))"/>
+									<div class="knobItem" data-class-juceConditionDisabled="!(AlgorithmNumber_value == 0 || (AlgorithmNumber_value >= 2 && AlgorithmNumber_value <= 18))">
+										<div class="knobTitle"><div class="knobTitleText">Elevation</div></div>
+										<div class="knobFace">
+											<div class="knobBack"/>
+											<knob class="knobBtn" id="Elev" param="Elev"/>
+										</div>
+										<div class="knobValue">{{Elev_text}}</div>
+									</div>
+									<div class="knobItem knobSpacer" data-class-juceConditionDisabled="!((AlgorithmNumber_value >= 1 && AlgorithmNumber_value <= 18))"/>
+								</div>
+							</div>
+							<div class="sec" style="width: 414dp;">
+								<div class="secTitle">MODULATION</div>
+								<div class="secBody" style="width: 396dp;">
+									<div class="lfoGraph" style="width: 396dp;">
+										<canvas id="lfoGraph3" class="lfoCanvas" data-rate="Rate" data-depth="Depth" data-wave="LFO"/>
+										<div class="lfoTip"/>
+										<div class="lfoScale"/>
+									</div>
+									<div class="knobItem">
+										<div class="knobTitle"><div class="knobTitleText">LFO Wave</div></div>
+										<div class="segFace seg2">
+											<button class="segBtn" isToggle="1" param="LFO" valueOn="0">TRI</button>
+											<button class="segBtn" isToggle="1" param="LFO" valueOn="1">SIN</button>
+										</div>
+									</div>
+									<div class="knobItem">
+										<div class="knobTitle"><div class="knobTitleText">LFO Rate</div></div>
+										<div class="knobFace">
+											<div class="knobBack"/>
+											<knob class="knobBtn" id="Rate" param="Rate"/>
+											<button class="tempo-note" tempo-param="Rate" title="Sync to host tempo"><svg src="tempo_note.svg"/></button>
+											<div class="tempo-label" tempo-label="Rate"/>
+										</div>
+										<div class="knobValue">{{Rate_text}}</div>
+									</div>
+									<div class="knobItem">
+										<div class="knobTitle"><div class="knobTitleText">LFO Depth</div></div>
+										<div class="knobFace">
+											<div class="knobBack"/>
+											<knob class="knobBtn" id="Depth" param="Depth"/>
+										</div>
+										<div class="knobValue">{{Depth_text}}</div>
+									</div>
+								</div>
+							</div>
+							<div class="sec" style="width: 146dp;">
+								<div class="secTitle">TEMPO</div>
+								<div class="secBody" style="width: 128dp;">
+									<div class="knobItem" data-class-knobDisabled="TpSrc_value == 2">
+										<div class="knobTitle"><div class="knobTitleText">Tempo</div></div>
+										<div class="knobFace">
+											<div class="knobBack"/>
+											<knob class="knobBtn" id="Tempo" param="Tempo"/>
+										</div>
+										<div class="knobValue">{{Tempo_text}}</div>
+									</div>
+									<div class="knobItem">
+										<div class="knobTitle"><div class="knobTitleText">Tempo Source</div></div>
+										<div class="segFace seg4">
+											<button class="segBtn" isToggle="1" param="TpSrc" valueOn="0">No Tempo</button>
+											<button class="segBtn" isToggle="1" param="TpSrc" valueOn="1">MANUAL</button>
+											<button class="segBtn" isToggle="1" param="TpSrc" valueOn="2">MIDI</button>
+											<button class="segBtn" isToggle="1" param="TpSrc" valueOn="3">CTRL SW</button>
+										</div>
+									</div>
+								</div>
+							</div>
+						</div>
+						<div class="editFamily" data-class-juceConditionDisabled="!((AlgorithmNumber_value >= 2 && AlgorithmNumber_value <= 3))">
+							<div class="sec" style="width: 414dp;">
+								<div class="secTitle">DELAY</div>
+								<div class="secBody" style="width: 396dp;">
+									<div class="dlyGraph" style="width: 396dp;">
+										<canvas id="dlyGraph4" class="dlyCanvas" data-taps="Dly-L:Lvl-L:NoteL:FbLvL,Dly-R:Lvl-R:NoteR:FbLvR" data-unit="0.1" data-color="#f4c63a" data-labels="L,R" data-tempo="Tempo" data-tpsrc="TpSrc"/>
+										<div class="dlyTip"/>
+										<div class="dlyScale"/>
+										<div class="inspPills"/>
+									</div>
+									<div class="knobItem" data-class-knobDisabled="TpSrc_value != 0 && NoteL_value != 0">
+										<div class="knobTitle"><div class="knobTitleText">Delay Time L</div></div>
+										<div class="knobFace">
+											<div class="knobBack"/>
+											<knob class="knobBtn" id="Dly-L" param="Dly-L"/>
+										</div>
+										<div class="knobValue">{{Dly_L_text}}</div>
+									</div>
+									<div class="knobItem" data-class-knobDisabled="TpSrc_value != 0 && NoteR_value != 0">
+										<div class="knobTitle"><div class="knobTitleText">Delay Time R</div></div>
+										<div class="knobFace">
+											<div class="knobBack"/>
+											<knob class="knobBtn" id="Dly-R" param="Dly-R"/>
+										</div>
+										<div class="knobValue">{{Dly_R_text}}</div>
+									</div>
+									<div class="knobItem">
+										<div class="knobTitle"><div class="knobTitleText">Effect Output Level</div></div>
+										<div class="knobFace">
+											<div class="knobBack"/>
+											<knob class="knobBtn" id="OutLv" param="OutLv"/>
+										</div>
+										<div class="knobValue">{{OutLv_text}}</div>
+									</div>
+									<div class="knobItem">
+										<div class="knobTitle"><div class="knobTitleText">Level L</div></div>
+										<div class="knobFace">
+											<div class="knobBack"/>
+											<knob class="knobBtn" id="Lvl-L" param="Lvl-L"/>
+										</div>
+										<div class="knobValue">{{Lvl_L_text}}</div>
+									</div>
+									<div class="knobItem">
+										<div class="knobTitle"><div class="knobTitleText">Level R</div></div>
+										<div class="knobFace">
+											<div class="knobBack"/>
+											<knob class="knobBtn" id="Lvl-R" param="Lvl-R"/>
+										</div>
+										<div class="knobValue">{{Lvl_R_text}}</div>
+									</div>
+									<div class="knobItem knobSpacer"/>
+								</div>
+							</div>
+							<div class="sec" style="width: 280dp;">
+								<div class="secTitle">PAN / 3D</div>
+								<div class="secBody" style="width: 262dp;">
+									<div class="spaceGraph" data-class-juceConditionDisabled="!((AlgorithmNumber_value >= 0 && AlgorithmNumber_value <= 2) || (AlgorithmNumber_value >= 4 && AlgorithmNumber_value <= 18))" style="width: 262dp;">
+										<canvas id="spaceGraph5" class="spaceCanvas" data-points="AzmtL:ElevL,AzmtR:ElevR" data-labels="L,R" data-color="#f4c63a"/>
+										<div class="spaceTip"/>
+									</div>
+									<div class="knobItem" data-class-juceConditionDisabled="!((AlgorithmNumber_value >= 0 && AlgorithmNumber_value <= 1) || (AlgorithmNumber_value >= 3 && AlgorithmNumber_value <= 18))">
+										<div class="knobTitle"><div class="knobTitleText">Pan L</div></div>
+										<div class="knobFace">
+											<div class="knobBack"/>
+											<knob class="knobBtn" id="Pan-L" param="Pan-L"/>
+										</div>
+										<div class="knobValue">{{Pan_L_text}}</div>
+									</div>
+									<div class="knobItem" data-class-juceConditionDisabled="!((AlgorithmNumber_value >= 0 && AlgorithmNumber_value <= 2) || (AlgorithmNumber_value >= 4 && AlgorithmNumber_value <= 18))">
+										<div class="knobTitle"><div class="knobTitleText">Azimuth L</div></div>
+										<div class="knobFace">
+											<div class="knobBack"/>
+											<knob class="knobBtn" id="AzmtL" param="AzmtL"/>
+										</div>
+										<div class="knobValue">{{AzmtL_text}}</div>
+									</div>
+									<div class="knobItem" data-class-juceConditionDisabled="!((AlgorithmNumber_value >= 0 && AlgorithmNumber_value <= 1) || (AlgorithmNumber_value >= 3 && AlgorithmNumber_value <= 18))">
+										<div class="knobTitle"><div class="knobTitleText">Pan R</div></div>
+										<div class="knobFace">
+											<div class="knobBack"/>
+											<knob class="knobBtn" id="Pan-R" param="Pan-R"/>
+										</div>
+										<div class="knobValue">{{Pan_R_text}}</div>
+									</div>
+									<div class="knobItem" data-class-juceConditionDisabled="!((AlgorithmNumber_value >= 0 && AlgorithmNumber_value <= 2) || (AlgorithmNumber_value >= 4 && AlgorithmNumber_value <= 18))">
+										<div class="knobTitle"><div class="knobTitleText">Azimuth R</div></div>
+										<div class="knobFace">
+											<div class="knobBack"/>
+											<knob class="knobBtn" id="AzmtR" param="AzmtR"/>
+										</div>
+										<div class="knobValue">{{AzmtR_text}}</div>
+									</div>
+									<div class="knobItem" data-class-juceConditionDisabled="!((AlgorithmNumber_value >= 0 && AlgorithmNumber_value <= 2) || (AlgorithmNumber_value >= 4 && AlgorithmNumber_value <= 18))">
+										<div class="knobTitle"><div class="knobTitleText">Elevation L</div></div>
+										<div class="knobFace">
+											<div class="knobBack"/>
+											<knob class="knobBtn" id="ElevL" param="ElevL"/>
+										</div>
+										<div class="knobValue">{{ElevL_text}}</div>
+									</div>
+									<div class="knobItem knobSpacer" data-class-juceConditionDisabled="!((AlgorithmNumber_value >= 0 && AlgorithmNumber_value <= 1) || (AlgorithmNumber_value >= 3 && AlgorithmNumber_value <= 18))"/>
+									<div class="knobItem" data-class-juceConditionDisabled="!((AlgorithmNumber_value >= 0 && AlgorithmNumber_value <= 2) || (AlgorithmNumber_value >= 4 && AlgorithmNumber_value <= 18))">
+										<div class="knobTitle"><div class="knobTitleText">Elevation R</div></div>
+										<div class="knobFace">
+											<div class="knobBack"/>
+											<knob class="knobBtn" id="ElevR" param="ElevR"/>
+										</div>
+										<div class="knobValue">{{ElevR_text}}</div>
+									</div>
+									<div class="knobItem knobSpacer" data-class-juceConditionDisabled="!((AlgorithmNumber_value >= 0 && AlgorithmNumber_value <= 1) || (AlgorithmNumber_value >= 3 && AlgorithmNumber_value <= 18))"/>
+								</div>
+							</div>
+							<div class="sec" style="width: 548dp;">
+								<div class="secTitle">FEEDBACK</div>
+								<div class="secBody" style="width: 530dp;">
+									<div class="graphBox fbxGraph" style="width: 530dp;">
+										<canvas id="fbxGraph6" class="fbxCanvas" data-left="FbLvL" data-right="FbLvR" data-lr="XFLvL" data-rl="XFLvR"/>
+										<div class="graphTip"/>
+										<div class="graphScale"/>
+										<div class="inspPills"/>
+									</div>
+									<div class="knobItem">
+										<div class="knobTitle"><div class="knobTitleText">Feedback L</div></div>
+										<div class="knobFace">
+											<div class="knobBack"/>
+											<knob class="knobBtn" id="FbLvL" param="FbLvL"/>
+										</div>
+										<div class="knobValue">{{FbLvL_text}}</div>
+									</div>
+									<div class="knobItem">
+										<div class="knobTitle"><div class="knobTitleText">Cross L to R</div></div>
+										<div class="knobFace">
+											<div class="knobBack"/>
+											<knob class="knobBtn" id="XFLvL" param="XFLvL"/>
+										</div>
+										<div class="knobValue">{{XFLvL_text}}</div>
+									</div>
+									<div class="knobItem">
+										<div class="knobTitle"><div class="knobTitleText">Cross R to L</div></div>
+										<div class="knobFace">
+											<div class="knobBack"/>
+											<knob class="knobBtn" id="XFLvR" param="XFLvR"/>
+										</div>
+										<div class="knobValue">{{XFLvR_text}}</div>
+									</div>
+									<div class="knobItem">
+										<div class="knobTitle"><div class="knobTitleText">Feedback R</div></div>
+										<div class="knobFace">
+											<div class="knobBack"/>
+											<knob class="knobBtn" id="FbLvR" param="FbLvR"/>
+										</div>
+										<div class="knobValue">{{FbLvR_text}}</div>
+									</div>
+									<div class="compactRow" style="width: 530dp;">
+										<div class="knobItem knobCompact">
+											<div class="knobTitle"><div class="knobTitleText">Freq L</div></div>
+											<div class="knobFace">
+												<div class="knobBack"/>
+												<knob class="knobBtn" id="DpFqL" param="DpFqL"/>
+											</div>
+											<div class="knobValue">{{DpFqL_text}}</div>
+										</div>
+										<div class="knobItem knobCompact">
+											<div class="knobTitle"><div class="knobTitleText">Gain L</div></div>
+											<div class="knobFace">
+												<div class="knobBack"/>
+												<knob class="knobBtn" id="DpGnL" param="DpGnL"/>
+											</div>
+											<div class="knobValue">{{DpGnL_text}}</div>
+										</div>
+										<div class="knobItem knobCompact">
+											<div class="knobTitle"><div class="knobTitleText">Freq R</div></div>
+											<div class="knobFace">
+												<div class="knobBack"/>
+												<knob class="knobBtn" id="DpFqR" param="DpFqR"/>
+											</div>
+											<div class="knobValue">{{DpFqR_text}}</div>
+										</div>
+										<div class="knobItem knobCompact">
+											<div class="knobTitle"><div class="knobTitleText">Gain R</div></div>
+											<div class="knobFace">
+												<div class="knobBack"/>
+												<knob class="knobBtn" id="DpGnR" param="DpGnR"/>
+											</div>
+											<div class="knobValue">{{DpGnR_text}}</div>
+										</div>
+									</div>
+								</div>
+							</div>
+						</div>
+						<div class="editFamily" data-class-juceConditionDisabled="!(AlgorithmNumber_value == 18)">
+							<div class="sec" style="width: 414dp;">
+								<div class="secTitle">DELAY</div>
+								<div class="secBody" style="width: 396dp;">
+									<div class="dlyGraph" style="width: 396dp;">
+										<canvas id="dlyGraph8" class="dlyCanvas" data-taps="Dly-L:Lvl-L::,Dly-R:Lvl-R::" data-unit="0.01" data-color="#f4c63a" data-labels="L,R"/>
+										<div class="dlyTip"/>
+										<div class="dlyScale"/>
+										<div class="inspPills"/>
+									</div>
+									<div class="knobItem">
+										<div class="knobTitle"><div class="knobTitleText">Delay Time L</div></div>
+										<div class="knobFace">
+											<div class="knobBack"/>
+											<knob class="knobBtn" id="Dly-L" param="Dly-L"/>
+											<button class="tempo-note" tempo-param="Dly-L" title="Sync to host tempo"><svg src="tempo_note.svg"/></button>
+											<div class="tempo-label" tempo-label="Dly-L"/>
+										</div>
+										<div class="knobValue">{{Dly_L_text}}</div>
+									</div>
+									<div class="knobItem">
+										<div class="knobTitle"><div class="knobTitleText">Delay Time R</div></div>
+										<div class="knobFace">
+											<div class="knobBack"/>
+											<knob class="knobBtn" id="Dly-R" param="Dly-R"/>
+											<button class="tempo-note" tempo-param="Dly-R" title="Sync to host tempo"><svg src="tempo_note.svg"/></button>
+											<div class="tempo-label" tempo-label="Dly-R"/>
+										</div>
+										<div class="knobValue">{{Dly_R_text}}</div>
+									</div>
+									<div class="knobItem">
+										<div class="knobTitle"><div class="knobTitleText">Effect Output Level</div></div>
+										<div class="knobFace">
+											<div class="knobBack"/>
+											<knob class="knobBtn" id="OutLv" param="OutLv"/>
+										</div>
+										<div class="knobValue">{{OutLv_text}}</div>
+									</div>
+									<div class="knobItem">
+										<div class="knobTitle"><div class="knobTitleText">Level L</div></div>
+										<div class="knobFace">
+											<div class="knobBack"/>
+											<knob class="knobBtn" id="Lvl-L" param="Lvl-L"/>
+										</div>
+										<div class="knobValue">{{Lvl_L_text}}</div>
+									</div>
+									<div class="knobItem">
+										<div class="knobTitle"><div class="knobTitleText">Level R</div></div>
+										<div class="knobFace">
+											<div class="knobBack"/>
+											<knob class="knobBtn" id="Lvl-R" param="Lvl-R"/>
+										</div>
+										<div class="knobValue">{{Lvl_R_text}}</div>
+									</div>
+									<div class="knobItem knobSpacer"/>
+								</div>
+							</div>
+						</div>
+						<div class="editFamily" data-class-juceConditionDisabled="!((AlgorithmNumber_value >= 4 && AlgorithmNumber_value <= 5))">
+							<div class="sec" style="width: 548dp;">
+								<div class="secTitle">TAPS</div>
+								<div class="secBody" style="width: 530dp;">
+									<div class="dlyGraph" style="width: 530dp;">
+										<canvas id="dlyGraph9" class="dlyCanvas" data-taps="Dly-1:Lvl-1:Note1:,Dly-2:Lvl-2:Note2:,Dly-3:Lvl-3:Note3:,Dly-4:Lvl-4:Note4:,Dly-5:Lvl-5:Note5:,Dly-6:Lvl-6:Note6:,Dly-7:Lvl-7:Note7:,Dly-8:Lvl-8:Note8:" data-unit="0.1" data-color="#f4c63a" data-labels="1,2,3,4,5,6,7,8" data-fblevel="FbLvl" data-tempo="Tempo" data-tpsrc="TpSrc" data-fbdelay="FbDly:NoteF"/>
+										<div class="dlyTip"/>
+										<div class="dlyScale"/>
+										<div class="inspPills"/>
+									</div>
+									<div class="inspector" style="width: 530dp;">
+										<div class="inspTap" data-tap="1">
+											<div class="knobItem" data-class-knobDisabled="TpSrc_value != 0 && Note1_value != 0">
+												<div class="knobTitle"><div class="knobTitleText">Time 1</div></div>
+												<div class="knobFace">
+													<div class="knobBack"/>
+													<knob class="knobBtn" id="Dly-1" param="Dly-1"/>
+												</div>
+												<div class="knobValue">{{Dly_1_text}}</div>
+											</div>
+											<div class="knobItem">
+												<div class="knobTitle"><div class="knobTitleText">Note 1</div></div>
+												<div class="comboFace">
+													<combo class="cellCombo" id="Note1" param="Note1"/>
+												</div>
+												<div class="knobValue noteTempo" data-note="Note1" data-tempo="Tempo" data-tpsrc="TpSrc"/>
+											</div>
+											<div class="knobItem">
+												<div class="knobTitle"><div class="knobTitleText">Level 1</div></div>
+												<div class="knobFace">
+													<div class="knobBack"/>
+													<knob class="knobBtn" id="Lvl-1" param="Lvl-1"/>
+												</div>
+												<div class="knobValue">{{Lvl_1_text}}</div>
+											</div>
+											<div class="knobItem" data-class-juceConditionDisabled="!((AlgorithmNumber_value >= 0 && AlgorithmNumber_value <= 3) || (AlgorithmNumber_value >= 5 && AlgorithmNumber_value <= 18))">
+												<div class="knobTitle"><div class="knobTitleText">Pan 1</div></div>
+												<div class="knobFace">
+													<div class="knobBack"/>
+													<knob class="knobBtn" id="Pan-1" param="Pan-1"/>
+												</div>
+												<div class="knobValue">{{Pan_1_text}}</div>
+											</div>
+											<div class="knobItem" data-class-juceConditionDisabled="!((AlgorithmNumber_value >= 0 && AlgorithmNumber_value <= 4) || (AlgorithmNumber_value >= 6 && AlgorithmNumber_value <= 18))">
+												<div class="knobTitle"><div class="knobTitleText">Azimuth 1</div></div>
+												<div class="knobFace">
+													<div class="knobBack"/>
+													<knob class="knobBtn" id="Azmt1" param="Azmt1"/>
+												</div>
+												<div class="knobValue">{{Azmt1_text}}</div>
+											</div>
+										</div>
+										<div class="inspTap" data-tap="2">
+											<div class="knobItem" data-class-knobDisabled="TpSrc_value != 0 && Note2_value != 0">
+												<div class="knobTitle"><div class="knobTitleText">Time 2</div></div>
+												<div class="knobFace">
+													<div class="knobBack"/>
+													<knob class="knobBtn" id="Dly-2" param="Dly-2"/>
+												</div>
+												<div class="knobValue">{{Dly_2_text}}</div>
+											</div>
+											<div class="knobItem">
+												<div class="knobTitle"><div class="knobTitleText">Note 2</div></div>
+												<div class="comboFace">
+													<combo class="cellCombo" id="Note2" param="Note2"/>
+												</div>
+												<div class="knobValue noteTempo" data-note="Note2" data-tempo="Tempo" data-tpsrc="TpSrc"/>
+											</div>
+											<div class="knobItem">
+												<div class="knobTitle"><div class="knobTitleText">Level 2</div></div>
+												<div class="knobFace">
+													<div class="knobBack"/>
+													<knob class="knobBtn" id="Lvl-2" param="Lvl-2"/>
+												</div>
+												<div class="knobValue">{{Lvl_2_text}}</div>
+											</div>
+											<div class="knobItem" data-class-juceConditionDisabled="!((AlgorithmNumber_value >= 0 && AlgorithmNumber_value <= 3) || (AlgorithmNumber_value >= 5 && AlgorithmNumber_value <= 18))">
+												<div class="knobTitle"><div class="knobTitleText">Pan 2</div></div>
+												<div class="knobFace">
+													<div class="knobBack"/>
+													<knob class="knobBtn" id="Pan-2" param="Pan-2"/>
+												</div>
+												<div class="knobValue">{{Pan_2_text}}</div>
+											</div>
+											<div class="knobItem" data-class-juceConditionDisabled="!((AlgorithmNumber_value >= 0 && AlgorithmNumber_value <= 4) || (AlgorithmNumber_value >= 6 && AlgorithmNumber_value <= 18))">
+												<div class="knobTitle"><div class="knobTitleText">Azimuth 2</div></div>
+												<div class="knobFace">
+													<div class="knobBack"/>
+													<knob class="knobBtn" id="Azmt2" param="Azmt2"/>
+												</div>
+												<div class="knobValue">{{Azmt2_text}}</div>
+											</div>
+										</div>
+										<div class="inspTap" data-tap="3">
+											<div class="knobItem" data-class-knobDisabled="TpSrc_value != 0 && Note3_value != 0">
+												<div class="knobTitle"><div class="knobTitleText">Time 3</div></div>
+												<div class="knobFace">
+													<div class="knobBack"/>
+													<knob class="knobBtn" id="Dly-3" param="Dly-3"/>
+												</div>
+												<div class="knobValue">{{Dly_3_text}}</div>
+											</div>
+											<div class="knobItem">
+												<div class="knobTitle"><div class="knobTitleText">Note 3</div></div>
+												<div class="comboFace">
+													<combo class="cellCombo" id="Note3" param="Note3"/>
+												</div>
+												<div class="knobValue noteTempo" data-note="Note3" data-tempo="Tempo" data-tpsrc="TpSrc"/>
+											</div>
+											<div class="knobItem">
+												<div class="knobTitle"><div class="knobTitleText">Level 3</div></div>
+												<div class="knobFace">
+													<div class="knobBack"/>
+													<knob class="knobBtn" id="Lvl-3" param="Lvl-3"/>
+												</div>
+												<div class="knobValue">{{Lvl_3_text}}</div>
+											</div>
+											<div class="knobItem" data-class-juceConditionDisabled="!((AlgorithmNumber_value >= 0 && AlgorithmNumber_value <= 3) || (AlgorithmNumber_value >= 5 && AlgorithmNumber_value <= 18))">
+												<div class="knobTitle"><div class="knobTitleText">Pan 3</div></div>
+												<div class="knobFace">
+													<div class="knobBack"/>
+													<knob class="knobBtn" id="Pan-3" param="Pan-3"/>
+												</div>
+												<div class="knobValue">{{Pan_3_text}}</div>
+											</div>
+											<div class="knobItem" data-class-juceConditionDisabled="!((AlgorithmNumber_value >= 0 && AlgorithmNumber_value <= 4) || (AlgorithmNumber_value >= 6 && AlgorithmNumber_value <= 18))">
+												<div class="knobTitle"><div class="knobTitleText">Azimuth 3</div></div>
+												<div class="knobFace">
+													<div class="knobBack"/>
+													<knob class="knobBtn" id="Azmt3" param="Azmt3"/>
+												</div>
+												<div class="knobValue">{{Azmt3_text}}</div>
+											</div>
+										</div>
+										<div class="inspTap" data-tap="4">
+											<div class="knobItem" data-class-knobDisabled="TpSrc_value != 0 && Note4_value != 0">
+												<div class="knobTitle"><div class="knobTitleText">Time 4</div></div>
+												<div class="knobFace">
+													<div class="knobBack"/>
+													<knob class="knobBtn" id="Dly-4" param="Dly-4"/>
+												</div>
+												<div class="knobValue">{{Dly_4_text}}</div>
+											</div>
+											<div class="knobItem">
+												<div class="knobTitle"><div class="knobTitleText">Note 4</div></div>
+												<div class="comboFace">
+													<combo class="cellCombo" id="Note4" param="Note4"/>
+												</div>
+												<div class="knobValue noteTempo" data-note="Note4" data-tempo="Tempo" data-tpsrc="TpSrc"/>
+											</div>
+											<div class="knobItem">
+												<div class="knobTitle"><div class="knobTitleText">Level 4</div></div>
+												<div class="knobFace">
+													<div class="knobBack"/>
+													<knob class="knobBtn" id="Lvl-4" param="Lvl-4"/>
+												</div>
+												<div class="knobValue">{{Lvl_4_text}}</div>
+											</div>
+											<div class="knobItem" data-class-juceConditionDisabled="!((AlgorithmNumber_value >= 0 && AlgorithmNumber_value <= 3) || (AlgorithmNumber_value >= 5 && AlgorithmNumber_value <= 18))">
+												<div class="knobTitle"><div class="knobTitleText">Pan 4</div></div>
+												<div class="knobFace">
+													<div class="knobBack"/>
+													<knob class="knobBtn" id="Pan-4" param="Pan-4"/>
+												</div>
+												<div class="knobValue">{{Pan_4_text}}</div>
+											</div>
+											<div class="knobItem" data-class-juceConditionDisabled="!((AlgorithmNumber_value >= 0 && AlgorithmNumber_value <= 4) || (AlgorithmNumber_value >= 6 && AlgorithmNumber_value <= 18))">
+												<div class="knobTitle"><div class="knobTitleText">Azimuth 4</div></div>
+												<div class="knobFace">
+													<div class="knobBack"/>
+													<knob class="knobBtn" id="Azmt4" param="Azmt4"/>
+												</div>
+												<div class="knobValue">{{Azmt4_text}}</div>
+											</div>
+										</div>
+										<div class="inspTap" data-tap="5">
+											<div class="knobItem" data-class-knobDisabled="TpSrc_value != 0 && Note5_value != 0">
+												<div class="knobTitle"><div class="knobTitleText">Time 5</div></div>
+												<div class="knobFace">
+													<div class="knobBack"/>
+													<knob class="knobBtn" id="Dly-5" param="Dly-5"/>
+												</div>
+												<div class="knobValue">{{Dly_5_text}}</div>
+											</div>
+											<div class="knobItem">
+												<div class="knobTitle"><div class="knobTitleText">Note 5</div></div>
+												<div class="comboFace">
+													<combo class="cellCombo" id="Note5" param="Note5"/>
+												</div>
+												<div class="knobValue noteTempo" data-note="Note5" data-tempo="Tempo" data-tpsrc="TpSrc"/>
+											</div>
+											<div class="knobItem">
+												<div class="knobTitle"><div class="knobTitleText">Level 5</div></div>
+												<div class="knobFace">
+													<div class="knobBack"/>
+													<knob class="knobBtn" id="Lvl-5" param="Lvl-5"/>
+												</div>
+												<div class="knobValue">{{Lvl_5_text}}</div>
+											</div>
+											<div class="knobItem" data-class-juceConditionDisabled="!((AlgorithmNumber_value >= 0 && AlgorithmNumber_value <= 3) || (AlgorithmNumber_value >= 5 && AlgorithmNumber_value <= 18))">
+												<div class="knobTitle"><div class="knobTitleText">Pan 5</div></div>
+												<div class="knobFace">
+													<div class="knobBack"/>
+													<knob class="knobBtn" id="Pan-5" param="Pan-5"/>
+												</div>
+												<div class="knobValue">{{Pan_5_text}}</div>
+											</div>
+											<div class="knobItem" data-class-juceConditionDisabled="!((AlgorithmNumber_value >= 0 && AlgorithmNumber_value <= 4) || (AlgorithmNumber_value >= 6 && AlgorithmNumber_value <= 18))">
+												<div class="knobTitle"><div class="knobTitleText">Azimuth 5</div></div>
+												<div class="knobFace">
+													<div class="knobBack"/>
+													<knob class="knobBtn" id="Azmt5" param="Azmt5"/>
+												</div>
+												<div class="knobValue">{{Azmt5_text}}</div>
+											</div>
+										</div>
+										<div class="inspTap" data-tap="6">
+											<div class="knobItem" data-class-knobDisabled="TpSrc_value != 0 && Note6_value != 0">
+												<div class="knobTitle"><div class="knobTitleText">Time 6</div></div>
+												<div class="knobFace">
+													<div class="knobBack"/>
+													<knob class="knobBtn" id="Dly-6" param="Dly-6"/>
+												</div>
+												<div class="knobValue">{{Dly_6_text}}</div>
+											</div>
+											<div class="knobItem">
+												<div class="knobTitle"><div class="knobTitleText">Note 6</div></div>
+												<div class="comboFace">
+													<combo class="cellCombo" id="Note6" param="Note6"/>
+												</div>
+												<div class="knobValue noteTempo" data-note="Note6" data-tempo="Tempo" data-tpsrc="TpSrc"/>
+											</div>
+											<div class="knobItem">
+												<div class="knobTitle"><div class="knobTitleText">Level 6</div></div>
+												<div class="knobFace">
+													<div class="knobBack"/>
+													<knob class="knobBtn" id="Lvl-6" param="Lvl-6"/>
+												</div>
+												<div class="knobValue">{{Lvl_6_text}}</div>
+											</div>
+											<div class="knobItem" data-class-juceConditionDisabled="!((AlgorithmNumber_value >= 0 && AlgorithmNumber_value <= 3) || (AlgorithmNumber_value >= 5 && AlgorithmNumber_value <= 18))">
+												<div class="knobTitle"><div class="knobTitleText">Pan 6</div></div>
+												<div class="knobFace">
+													<div class="knobBack"/>
+													<knob class="knobBtn" id="Pan-6" param="Pan-6"/>
+												</div>
+												<div class="knobValue">{{Pan_6_text}}</div>
+											</div>
+											<div class="knobItem" data-class-juceConditionDisabled="!((AlgorithmNumber_value >= 0 && AlgorithmNumber_value <= 4) || (AlgorithmNumber_value >= 6 && AlgorithmNumber_value <= 18))">
+												<div class="knobTitle"><div class="knobTitleText">Azimuth 6</div></div>
+												<div class="knobFace">
+													<div class="knobBack"/>
+													<knob class="knobBtn" id="Azmt6" param="Azmt6"/>
+												</div>
+												<div class="knobValue">{{Azmt6_text}}</div>
+											</div>
+										</div>
+										<div class="inspTap" data-tap="7">
+											<div class="knobItem" data-class-knobDisabled="TpSrc_value != 0 && Note7_value != 0">
+												<div class="knobTitle"><div class="knobTitleText">Time 7</div></div>
+												<div class="knobFace">
+													<div class="knobBack"/>
+													<knob class="knobBtn" id="Dly-7" param="Dly-7"/>
+												</div>
+												<div class="knobValue">{{Dly_7_text}}</div>
+											</div>
+											<div class="knobItem">
+												<div class="knobTitle"><div class="knobTitleText">Note 7</div></div>
+												<div class="comboFace">
+													<combo class="cellCombo" id="Note7" param="Note7"/>
+												</div>
+												<div class="knobValue noteTempo" data-note="Note7" data-tempo="Tempo" data-tpsrc="TpSrc"/>
+											</div>
+											<div class="knobItem">
+												<div class="knobTitle"><div class="knobTitleText">Level 7</div></div>
+												<div class="knobFace">
+													<div class="knobBack"/>
+													<knob class="knobBtn" id="Lvl-7" param="Lvl-7"/>
+												</div>
+												<div class="knobValue">{{Lvl_7_text}}</div>
+											</div>
+											<div class="knobItem" data-class-juceConditionDisabled="!((AlgorithmNumber_value >= 0 && AlgorithmNumber_value <= 3) || (AlgorithmNumber_value >= 5 && AlgorithmNumber_value <= 18))">
+												<div class="knobTitle"><div class="knobTitleText">Pan 7</div></div>
+												<div class="knobFace">
+													<div class="knobBack"/>
+													<knob class="knobBtn" id="Pan-7" param="Pan-7"/>
+												</div>
+												<div class="knobValue">{{Pan_7_text}}</div>
+											</div>
+											<div class="knobItem" data-class-juceConditionDisabled="!((AlgorithmNumber_value >= 0 && AlgorithmNumber_value <= 4) || (AlgorithmNumber_value >= 6 && AlgorithmNumber_value <= 18))">
+												<div class="knobTitle"><div class="knobTitleText">Azimuth 7</div></div>
+												<div class="knobFace">
+													<div class="knobBack"/>
+													<knob class="knobBtn" id="Azmt7" param="Azmt7"/>
+												</div>
+												<div class="knobValue">{{Azmt7_text}}</div>
+											</div>
+										</div>
+										<div class="inspTap" data-tap="8">
+											<div class="knobItem" data-class-knobDisabled="TpSrc_value != 0 && Note8_value != 0">
+												<div class="knobTitle"><div class="knobTitleText">Time 8</div></div>
+												<div class="knobFace">
+													<div class="knobBack"/>
+													<knob class="knobBtn" id="Dly-8" param="Dly-8"/>
+												</div>
+												<div class="knobValue">{{Dly_8_text}}</div>
+											</div>
+											<div class="knobItem">
+												<div class="knobTitle"><div class="knobTitleText">Note 8</div></div>
+												<div class="comboFace">
+													<combo class="cellCombo" id="Note8" param="Note8"/>
+												</div>
+												<div class="knobValue noteTempo" data-note="Note8" data-tempo="Tempo" data-tpsrc="TpSrc"/>
+											</div>
+											<div class="knobItem">
+												<div class="knobTitle"><div class="knobTitleText">Level 8</div></div>
+												<div class="knobFace">
+													<div class="knobBack"/>
+													<knob class="knobBtn" id="Lvl-8" param="Lvl-8"/>
+												</div>
+												<div class="knobValue">{{Lvl_8_text}}</div>
+											</div>
+											<div class="knobItem" data-class-juceConditionDisabled="!((AlgorithmNumber_value >= 0 && AlgorithmNumber_value <= 3) || (AlgorithmNumber_value >= 5 && AlgorithmNumber_value <= 18))">
+												<div class="knobTitle"><div class="knobTitleText">Pan 8</div></div>
+												<div class="knobFace">
+													<div class="knobBack"/>
+													<knob class="knobBtn" id="Pan-8" param="Pan-8"/>
+												</div>
+												<div class="knobValue">{{Pan_8_text}}</div>
+											</div>
+											<div class="knobItem" data-class-juceConditionDisabled="!((AlgorithmNumber_value >= 0 && AlgorithmNumber_value <= 4) || (AlgorithmNumber_value >= 6 && AlgorithmNumber_value <= 18))">
+												<div class="knobTitle"><div class="knobTitleText">Azimuth 8</div></div>
+												<div class="knobFace">
+													<div class="knobBack"/>
+													<knob class="knobBtn" id="Azmt8" param="Azmt8"/>
+												</div>
+												<div class="knobValue">{{Azmt8_text}}</div>
+											</div>
+										</div>
+									</div>
+									<div class="knobItem" data-class-knobDisabled="TpSrc_value == 2">
+										<div class="knobTitle"><div class="knobTitleText">Tempo</div></div>
+										<div class="knobFace">
+											<div class="knobBack"/>
+											<knob class="knobBtn" id="Tempo" param="Tempo"/>
+										</div>
+										<div class="knobValue">{{Tempo_text}}</div>
+									</div>
+									<div class="knobItem">
+										<div class="knobTitle"><div class="knobTitleText">Tempo Source</div></div>
+										<div class="segFace seg4">
+											<button class="segBtn" isToggle="1" param="TpSrc" valueOn="0">No Tempo</button>
+											<button class="segBtn" isToggle="1" param="TpSrc" valueOn="1">MANUAL</button>
+											<button class="segBtn" isToggle="1" param="TpSrc" valueOn="2">MIDI</button>
+											<button class="segBtn" isToggle="1" param="TpSrc" valueOn="3">CTRL SW</button>
+										</div>
+									</div>
+									<div class="knobItem">
+										<div class="knobTitle"><div class="knobTitleText">Fb Note</div></div>
+										<div class="comboFace">
+											<combo class="cellCombo" id="NoteF" param="NoteF"/>
+										</div>
+										<div class="knobValue noteTempo" data-note="NoteF" data-tempo="Tempo" data-tpsrc="TpSrc"/>
+									</div>
+									<div class="knobItem knobSpacer"/>
+								</div>
+							</div>
+							<div class="sec" style="width: 280dp;">
+								<div class="secTitle">FEEDBACK</div>
+								<div class="secBody" style="width: 262dp;">
+									<div class="graphBox dampGraph" style="width: 262dp;">
+										<canvas id="dampGraph10" class="dampCanvas" data-curves="DmpFq:DmpGn:hi"/>
+										<div class="graphTip"/>
+										<div class="graphScale"/>
+										<div class="inspPills"/>
+									</div>
+									<div class="knobItem" data-class-knobDisabled="TpSrc_value != 0 && NoteF_value != 0">
+										<div class="knobTitle"><div class="knobTitleText">Fb Delay Time</div></div>
+										<div class="knobFace">
+											<div class="knobBack"/>
+											<knob class="knobBtn" id="FbDly" param="FbDly"/>
+										</div>
+										<div class="knobValue">{{FbDly_text}}</div>
+									</div>
+									<div class="knobItem">
+										<div class="knobTitle"><div class="knobTitleText">Feedback Level</div></div>
+										<div class="knobFace">
+											<div class="knobBack"/>
+											<knob class="knobBtn" id="FbLvl" param="FbLvl"/>
+										</div>
+										<div class="knobValue">{{FbLvl_text}}</div>
+									</div>
+									<div class="compactRow" style="width: 262dp;">
+										<div class="knobItem knobCompact">
+											<div class="knobTitle"><div class="knobTitleText">HF Freq</div></div>
+											<div class="knobFace">
+												<div class="knobBack"/>
+												<knob class="knobBtn" id="DmpFq" param="DmpFq"/>
+											</div>
+											<div class="knobValue">{{DmpFq_text}}</div>
+										</div>
+										<div class="knobItem knobCompact">
+											<div class="knobTitle"><div class="knobTitleText">HF Gain</div></div>
+											<div class="knobFace">
+												<div class="knobBack"/>
+												<knob class="knobBtn" id="DmpGn" param="DmpGn"/>
+											</div>
+											<div class="knobValue">{{DmpGn_text}}</div>
+										</div>
+										<div class="knobItem knobCompact">
+											<div class="knobTitle"><div class="knobTitleText">Output</div></div>
+											<div class="knobFace">
+												<div class="knobBack"/>
+												<knob class="knobBtn" id="OutLv" param="OutLv"/>
+											</div>
+											<div class="knobValue">{{OutLv_text}}</div>
+										</div>
+									</div>
+								</div>
+							</div>
+							<div class="sec" data-class-juceConditionDisabled="!((AlgorithmNumber_value >= 0 && AlgorithmNumber_value <= 4) || (AlgorithmNumber_value >= 6 && AlgorithmNumber_value <= 18))" style="width: 280dp;">
+								<div class="secTitle">3D</div>
+								<div class="secBody" style="width: 262dp;">
+									<div class="spaceGraph" data-class-juceConditionDisabled="!((AlgorithmNumber_value >= 0 && AlgorithmNumber_value <= 4) || (AlgorithmNumber_value >= 6 && AlgorithmNumber_value <= 18))" style="width: 262dp;">
+										<canvas id="spaceGraph11" class="spaceCanvas" data-points="Azmt1,Azmt2,Azmt3,Azmt4,Azmt5,Azmt6,Azmt7,Azmt8" data-labels="1,2,3,4,5,6,7,8" data-color="#f4c63a"/>
+										<div class="spaceTip"/>
+									</div>
+								</div>
+							</div>
+						</div>
+						<div class="editFamily" data-class-juceConditionDisabled="!((AlgorithmNumber_value >= 6 && AlgorithmNumber_value <= 7))">
+							<div class="sec" style="width: 816dp;">
+								<div class="secTitle">TAPS</div>
+								<div class="secBody" style="width: 798dp;">
+									<div class="dlyGraph" style="width: 798dp;">
+										<canvas id="dlyGraph12" class="dlyCanvas" data-taps="Dly-1:Lvl-1:Note1:FbLv1,Dly-2:Lvl-2:Note2:FbLv2,Dly-3:Lvl-3:Note3:FbLv3,Dly-4:Lvl-4:Note4:FbLv4" data-unit="0.1" data-color="#f4c63a" data-labels="1,2,3,4" data-tempo="Tempo" data-tpsrc="TpSrc"/>
+										<div class="dlyTip"/>
+										<div class="dlyScale"/>
+										<div class="inspPills"/>
+									</div>
+									<div class="inspector" style="width: 798dp;">
+										<div class="inspTap" data-tap="1">
+											<div class="knobItem" data-class-knobDisabled="TpSrc_value != 0 && Note1_value != 0">
+												<div class="knobTitle"><div class="knobTitleText">Time 1</div></div>
+												<div class="knobFace">
+													<div class="knobBack"/>
+													<knob class="knobBtn" id="Dly-1" param="Dly-1"/>
+												</div>
+												<div class="knobValue">{{Dly_1_text}}</div>
+											</div>
+											<div class="knobItem">
+												<div class="knobTitle"><div class="knobTitleText">Note 1</div></div>
+												<div class="comboFace">
+													<combo class="cellCombo" id="Note1" param="Note1"/>
+												</div>
+												<div class="knobValue noteTempo" data-note="Note1" data-tempo="Tempo" data-tpsrc="TpSrc"/>
+											</div>
+											<div class="knobItem">
+												<div class="knobTitle"><div class="knobTitleText">Level 1</div></div>
+												<div class="knobFace">
+													<div class="knobBack"/>
+													<knob class="knobBtn" id="Lvl-1" param="Lvl-1"/>
+												</div>
+												<div class="knobValue">{{Lvl_1_text}}</div>
+											</div>
+											<div class="knobItem">
+												<div class="knobTitle"><div class="knobTitleText">Feedback 1</div></div>
+												<div class="knobFace">
+													<div class="knobBack"/>
+													<knob class="knobBtn" id="FbLv1" param="FbLv1"/>
+												</div>
+												<div class="knobValue">{{FbLv1_text}}</div>
+											</div>
+											<div class="knobItem" data-class-juceConditionDisabled="!((AlgorithmNumber_value >= 0 && AlgorithmNumber_value <= 5) || (AlgorithmNumber_value >= 7 && AlgorithmNumber_value <= 18))">
+												<div class="knobTitle"><div class="knobTitleText">Pan 1</div></div>
+												<div class="knobFace">
+													<div class="knobBack"/>
+													<knob class="knobBtn" id="Pan-1" param="Pan-1"/>
+												</div>
+												<div class="knobValue">{{Pan_1_text}}</div>
+											</div>
+											<div class="knobItem" data-class-juceConditionDisabled="!((AlgorithmNumber_value >= 0 && AlgorithmNumber_value <= 6) || (AlgorithmNumber_value >= 8 && AlgorithmNumber_value <= 18))">
+												<div class="knobTitle"><div class="knobTitleText">Azimuth 1</div></div>
+												<div class="knobFace">
+													<div class="knobBack"/>
+													<knob class="knobBtn" id="Azmt1" param="Azmt1"/>
+												</div>
+												<div class="knobValue">{{Azmt1_text}}</div>
+											</div>
+											<div class="knobItem" data-class-juceConditionDisabled="!((AlgorithmNumber_value >= 0 && AlgorithmNumber_value <= 6) || (AlgorithmNumber_value >= 8 && AlgorithmNumber_value <= 18))">
+												<div class="knobTitle"><div class="knobTitleText">Elevation 1</div></div>
+												<div class="knobFace">
+													<div class="knobBack"/>
+													<knob class="knobBtn" id="Elev1" param="Elev1"/>
+												</div>
+												<div class="knobValue">{{Elev1_text}}</div>
+											</div>
+											<div class="knobItem knobSpacer" data-class-juceConditionDisabled="!((AlgorithmNumber_value >= 0 && AlgorithmNumber_value <= 5) || (AlgorithmNumber_value >= 7 && AlgorithmNumber_value <= 18))"/>
+										</div>
+										<div class="inspTap" data-tap="2">
+											<div class="knobItem" data-class-knobDisabled="TpSrc_value != 0 && Note2_value != 0">
+												<div class="knobTitle"><div class="knobTitleText">Time 2</div></div>
+												<div class="knobFace">
+													<div class="knobBack"/>
+													<knob class="knobBtn" id="Dly-2" param="Dly-2"/>
+												</div>
+												<div class="knobValue">{{Dly_2_text}}</div>
+											</div>
+											<div class="knobItem">
+												<div class="knobTitle"><div class="knobTitleText">Note 2</div></div>
+												<div class="comboFace">
+													<combo class="cellCombo" id="Note2" param="Note2"/>
+												</div>
+												<div class="knobValue noteTempo" data-note="Note2" data-tempo="Tempo" data-tpsrc="TpSrc"/>
+											</div>
+											<div class="knobItem">
+												<div class="knobTitle"><div class="knobTitleText">Level 2</div></div>
+												<div class="knobFace">
+													<div class="knobBack"/>
+													<knob class="knobBtn" id="Lvl-2" param="Lvl-2"/>
+												</div>
+												<div class="knobValue">{{Lvl_2_text}}</div>
+											</div>
+											<div class="knobItem">
+												<div class="knobTitle"><div class="knobTitleText">Feedback 2</div></div>
+												<div class="knobFace">
+													<div class="knobBack"/>
+													<knob class="knobBtn" id="FbLv2" param="FbLv2"/>
+												</div>
+												<div class="knobValue">{{FbLv2_text}}</div>
+											</div>
+											<div class="knobItem" data-class-juceConditionDisabled="!((AlgorithmNumber_value >= 0 && AlgorithmNumber_value <= 5) || (AlgorithmNumber_value >= 7 && AlgorithmNumber_value <= 18))">
+												<div class="knobTitle"><div class="knobTitleText">Pan 2</div></div>
+												<div class="knobFace">
+													<div class="knobBack"/>
+													<knob class="knobBtn" id="Pan-2" param="Pan-2"/>
+												</div>
+												<div class="knobValue">{{Pan_2_text}}</div>
+											</div>
+											<div class="knobItem" data-class-juceConditionDisabled="!((AlgorithmNumber_value >= 0 && AlgorithmNumber_value <= 6) || (AlgorithmNumber_value >= 8 && AlgorithmNumber_value <= 18))">
+												<div class="knobTitle"><div class="knobTitleText">Azimuth 2</div></div>
+												<div class="knobFace">
+													<div class="knobBack"/>
+													<knob class="knobBtn" id="Azmt2" param="Azmt2"/>
+												</div>
+												<div class="knobValue">{{Azmt2_text}}</div>
+											</div>
+											<div class="knobItem" data-class-juceConditionDisabled="!((AlgorithmNumber_value >= 0 && AlgorithmNumber_value <= 6) || (AlgorithmNumber_value >= 8 && AlgorithmNumber_value <= 18))">
+												<div class="knobTitle"><div class="knobTitleText">Elevation 2</div></div>
+												<div class="knobFace">
+													<div class="knobBack"/>
+													<knob class="knobBtn" id="Elev2" param="Elev2"/>
+												</div>
+												<div class="knobValue">{{Elev2_text}}</div>
+											</div>
+											<div class="knobItem knobSpacer" data-class-juceConditionDisabled="!((AlgorithmNumber_value >= 0 && AlgorithmNumber_value <= 5) || (AlgorithmNumber_value >= 7 && AlgorithmNumber_value <= 18))"/>
+										</div>
+										<div class="inspTap" data-tap="3">
+											<div class="knobItem" data-class-knobDisabled="TpSrc_value != 0 && Note3_value != 0">
+												<div class="knobTitle"><div class="knobTitleText">Time 3</div></div>
+												<div class="knobFace">
+													<div class="knobBack"/>
+													<knob class="knobBtn" id="Dly-3" param="Dly-3"/>
+												</div>
+												<div class="knobValue">{{Dly_3_text}}</div>
+											</div>
+											<div class="knobItem">
+												<div class="knobTitle"><div class="knobTitleText">Note 3</div></div>
+												<div class="comboFace">
+													<combo class="cellCombo" id="Note3" param="Note3"/>
+												</div>
+												<div class="knobValue noteTempo" data-note="Note3" data-tempo="Tempo" data-tpsrc="TpSrc"/>
+											</div>
+											<div class="knobItem">
+												<div class="knobTitle"><div class="knobTitleText">Level 3</div></div>
+												<div class="knobFace">
+													<div class="knobBack"/>
+													<knob class="knobBtn" id="Lvl-3" param="Lvl-3"/>
+												</div>
+												<div class="knobValue">{{Lvl_3_text}}</div>
+											</div>
+											<div class="knobItem">
+												<div class="knobTitle"><div class="knobTitleText">Feedback 3</div></div>
+												<div class="knobFace">
+													<div class="knobBack"/>
+													<knob class="knobBtn" id="FbLv3" param="FbLv3"/>
+												</div>
+												<div class="knobValue">{{FbLv3_text}}</div>
+											</div>
+											<div class="knobItem" data-class-juceConditionDisabled="!((AlgorithmNumber_value >= 0 && AlgorithmNumber_value <= 5) || (AlgorithmNumber_value >= 7 && AlgorithmNumber_value <= 18))">
+												<div class="knobTitle"><div class="knobTitleText">Pan 3</div></div>
+												<div class="knobFace">
+													<div class="knobBack"/>
+													<knob class="knobBtn" id="Pan-3" param="Pan-3"/>
+												</div>
+												<div class="knobValue">{{Pan_3_text}}</div>
+											</div>
+											<div class="knobItem" data-class-juceConditionDisabled="!((AlgorithmNumber_value >= 0 && AlgorithmNumber_value <= 6) || (AlgorithmNumber_value >= 8 && AlgorithmNumber_value <= 18))">
+												<div class="knobTitle"><div class="knobTitleText">Azimuth 3</div></div>
+												<div class="knobFace">
+													<div class="knobBack"/>
+													<knob class="knobBtn" id="Azmt3" param="Azmt3"/>
+												</div>
+												<div class="knobValue">{{Azmt3_text}}</div>
+											</div>
+											<div class="knobItem" data-class-juceConditionDisabled="!((AlgorithmNumber_value >= 0 && AlgorithmNumber_value <= 6) || (AlgorithmNumber_value >= 8 && AlgorithmNumber_value <= 18))">
+												<div class="knobTitle"><div class="knobTitleText">Elevation 3</div></div>
+												<div class="knobFace">
+													<div class="knobBack"/>
+													<knob class="knobBtn" id="Elev3" param="Elev3"/>
+												</div>
+												<div class="knobValue">{{Elev3_text}}</div>
+											</div>
+											<div class="knobItem knobSpacer" data-class-juceConditionDisabled="!((AlgorithmNumber_value >= 0 && AlgorithmNumber_value <= 5) || (AlgorithmNumber_value >= 7 && AlgorithmNumber_value <= 18))"/>
+										</div>
+										<div class="inspTap" data-tap="4">
+											<div class="knobItem" data-class-knobDisabled="TpSrc_value != 0 && Note4_value != 0">
+												<div class="knobTitle"><div class="knobTitleText">Time 4</div></div>
+												<div class="knobFace">
+													<div class="knobBack"/>
+													<knob class="knobBtn" id="Dly-4" param="Dly-4"/>
+												</div>
+												<div class="knobValue">{{Dly_4_text}}</div>
+											</div>
+											<div class="knobItem">
+												<div class="knobTitle"><div class="knobTitleText">Note 4</div></div>
+												<div class="comboFace">
+													<combo class="cellCombo" id="Note4" param="Note4"/>
+												</div>
+												<div class="knobValue noteTempo" data-note="Note4" data-tempo="Tempo" data-tpsrc="TpSrc"/>
+											</div>
+											<div class="knobItem">
+												<div class="knobTitle"><div class="knobTitleText">Level 4</div></div>
+												<div class="knobFace">
+													<div class="knobBack"/>
+													<knob class="knobBtn" id="Lvl-4" param="Lvl-4"/>
+												</div>
+												<div class="knobValue">{{Lvl_4_text}}</div>
+											</div>
+											<div class="knobItem">
+												<div class="knobTitle"><div class="knobTitleText">Feedback 4</div></div>
+												<div class="knobFace">
+													<div class="knobBack"/>
+													<knob class="knobBtn" id="FbLv4" param="FbLv4"/>
+												</div>
+												<div class="knobValue">{{FbLv4_text}}</div>
+											</div>
+											<div class="knobItem" data-class-juceConditionDisabled="!((AlgorithmNumber_value >= 0 && AlgorithmNumber_value <= 5) || (AlgorithmNumber_value >= 7 && AlgorithmNumber_value <= 18))">
+												<div class="knobTitle"><div class="knobTitleText">Pan 4</div></div>
+												<div class="knobFace">
+													<div class="knobBack"/>
+													<knob class="knobBtn" id="Pan-4" param="Pan-4"/>
+												</div>
+												<div class="knobValue">{{Pan_4_text}}</div>
+											</div>
+											<div class="knobItem" data-class-juceConditionDisabled="!((AlgorithmNumber_value >= 0 && AlgorithmNumber_value <= 6) || (AlgorithmNumber_value >= 8 && AlgorithmNumber_value <= 18))">
+												<div class="knobTitle"><div class="knobTitleText">Azimuth 4</div></div>
+												<div class="knobFace">
+													<div class="knobBack"/>
+													<knob class="knobBtn" id="Azmt4" param="Azmt4"/>
+												</div>
+												<div class="knobValue">{{Azmt4_text}}</div>
+											</div>
+											<div class="knobItem" data-class-juceConditionDisabled="!((AlgorithmNumber_value >= 0 && AlgorithmNumber_value <= 6) || (AlgorithmNumber_value >= 8 && AlgorithmNumber_value <= 18))">
+												<div class="knobTitle"><div class="knobTitleText">Elevation 4</div></div>
+												<div class="knobFace">
+													<div class="knobBack"/>
+													<knob class="knobBtn" id="Elev4" param="Elev4"/>
+												</div>
+												<div class="knobValue">{{Elev4_text}}</div>
+											</div>
+											<div class="knobItem knobSpacer" data-class-juceConditionDisabled="!((AlgorithmNumber_value >= 0 && AlgorithmNumber_value <= 5) || (AlgorithmNumber_value >= 7 && AlgorithmNumber_value <= 18))"/>
+										</div>
+									</div>
+									<div class="knobItem" data-class-knobDisabled="TpSrc_value == 2">
+										<div class="knobTitle"><div class="knobTitleText">Tempo</div></div>
+										<div class="knobFace">
+											<div class="knobBack"/>
+											<knob class="knobBtn" id="Tempo" param="Tempo"/>
+										</div>
+										<div class="knobValue">{{Tempo_text}}</div>
+									</div>
+									<div class="knobItem">
+										<div class="knobTitle"><div class="knobTitleText">Tempo Source</div></div>
+										<div class="segFace seg4">
+											<button class="segBtn" isToggle="1" param="TpSrc" valueOn="0">No Tempo</button>
+											<button class="segBtn" isToggle="1" param="TpSrc" valueOn="1">MANUAL</button>
+											<button class="segBtn" isToggle="1" param="TpSrc" valueOn="2">MIDI</button>
+											<button class="segBtn" isToggle="1" param="TpSrc" valueOn="3">CTRL SW</button>
+										</div>
+									</div>
+									<div class="knobItem knobSpacer"/>
+									<div class="knobItem knobSpacer"/>
+									<div class="knobItem knobSpacer"/>
+									<div class="knobItem knobSpacer"/>
+								</div>
+							</div>
+							<div class="sec" style="width: 280dp;">
+								<div class="secTitle">FEEDBACK</div>
+								<div class="secBody" style="width: 262dp;">
+									<div class="graphBox dampGraph" style="width: 262dp;">
+										<canvas id="dampGraph13" class="dampCanvas" data-curves="DmpFq:DmpGn:hi"/>
+										<div class="graphTip"/>
+										<div class="graphScale"/>
+										<div class="inspPills"/>
+									</div>
+									<div class="compactRow" style="width: 262dp;">
+										<div class="knobItem knobCompact">
+											<div class="knobTitle"><div class="knobTitleText">HF Freq</div></div>
+											<div class="knobFace">
+												<div class="knobBack"/>
+												<knob class="knobBtn" id="DmpFq" param="DmpFq"/>
+											</div>
+											<div class="knobValue">{{DmpFq_text}}</div>
+										</div>
+										<div class="knobItem knobCompact">
+											<div class="knobTitle"><div class="knobTitleText">HF Gain</div></div>
+											<div class="knobFace">
+												<div class="knobBack"/>
+												<knob class="knobBtn" id="DmpGn" param="DmpGn"/>
+											</div>
+											<div class="knobValue">{{DmpGn_text}}</div>
+										</div>
+										<div class="knobItem knobCompact">
+											<div class="knobTitle"><div class="knobTitleText">Output</div></div>
+											<div class="knobFace">
+												<div class="knobBack"/>
+												<knob class="knobBtn" id="OutLv" param="OutLv"/>
+											</div>
+											<div class="knobValue">{{OutLv_text}}</div>
+										</div>
+									</div>
+								</div>
+							</div>
+							<div class="sec" data-class-juceConditionDisabled="!((AlgorithmNumber_value >= 0 && AlgorithmNumber_value <= 6) || (AlgorithmNumber_value >= 8 && AlgorithmNumber_value <= 18))" style="width: 280dp;">
+								<div class="secTitle">3D</div>
+								<div class="secBody" style="width: 262dp;">
+									<div class="spaceGraph" data-class-juceConditionDisabled="!((AlgorithmNumber_value >= 0 && AlgorithmNumber_value <= 6) || (AlgorithmNumber_value >= 8 && AlgorithmNumber_value <= 18))" style="width: 262dp;">
+										<canvas id="spaceGraph14" class="spaceCanvas" data-points="Azmt1:Elev1,Azmt2:Elev2,Azmt3:Elev3,Azmt4:Elev4" data-labels="1,2,3,4" data-color="#f4c63a"/>
+										<div class="spaceTip"/>
+									</div>
+								</div>
+							</div>
+						</div>
+						<div class="editFamily" data-class-juceConditionDisabled="!((AlgorithmNumber_value >= 8 && AlgorithmNumber_value <= 9))">
+							<div class="sec" style="width: 682dp;">
+								<div class="secTitle">TAPS</div>
+								<div class="secBody" style="width: 664dp;">
+									<div class="dlyGraph" style="width: 664dp;">
+										<canvas id="dlyGraph15" class="dlyCanvas" data-taps="Dly-1:Lvl-1:Note1:,Dly-2:Lvl-2:Note2:,Dly-3:Lvl-3:Note3:" data-unit="0.1" data-color="#f4c63a" data-labels="1,2,3" data-fblevel="FbLvl" data-tempo="Tempo" data-tpsrc="TpSrc" data-fbdelay="FbDly:NoteF"/>
+										<div class="dlyTip"/>
+										<div class="dlyScale"/>
+										<div class="inspPills"/>
+									</div>
+									<div class="inspector" style="width: 664dp;">
+										<div class="inspTap" data-tap="1">
+											<div class="knobItem" data-class-knobDisabled="TpSrc_value != 0 && Note1_value != 0">
+												<div class="knobTitle"><div class="knobTitleText">Time 1</div></div>
+												<div class="knobFace">
+													<div class="knobBack"/>
+													<knob class="knobBtn" id="Dly-1" param="Dly-1"/>
+												</div>
+												<div class="knobValue">{{Dly_1_text}}</div>
+											</div>
+											<div class="knobItem">
+												<div class="knobTitle"><div class="knobTitleText">Note 1</div></div>
+												<div class="comboFace">
+													<combo class="cellCombo" id="Note1" param="Note1"/>
+												</div>
+												<div class="knobValue noteTempo" data-note="Note1" data-tempo="Tempo" data-tpsrc="TpSrc"/>
+											</div>
+											<div class="knobItem">
+												<div class="knobTitle"><div class="knobTitleText">Level 1</div></div>
+												<div class="knobFace">
+													<div class="knobBack"/>
+													<knob class="knobBtn" id="Lvl-1" param="Lvl-1"/>
+												</div>
+												<div class="knobValue">{{Lvl_1_text}}</div>
+											</div>
+											<div class="knobItem" data-class-juceConditionDisabled="!((AlgorithmNumber_value >= 0 && AlgorithmNumber_value <= 7) || (AlgorithmNumber_value >= 9 && AlgorithmNumber_value <= 18))">
+												<div class="knobTitle"><div class="knobTitleText">Pan 1</div></div>
+												<div class="knobFace">
+													<div class="knobBack"/>
+													<knob class="knobBtn" id="Pan-1" param="Pan-1"/>
+												</div>
+												<div class="knobValue">{{Pan_1_text}}</div>
+											</div>
+											<div class="knobItem" data-class-juceConditionDisabled="!((AlgorithmNumber_value >= 0 && AlgorithmNumber_value <= 8) || (AlgorithmNumber_value >= 10 && AlgorithmNumber_value <= 18))">
+												<div class="knobTitle"><div class="knobTitleText">Azimuth 1</div></div>
+												<div class="knobFace">
+													<div class="knobBack"/>
+													<knob class="knobBtn" id="Azmt1" param="Azmt1"/>
+												</div>
+												<div class="knobValue">{{Azmt1_text}}</div>
+											</div>
+											<div class="knobItem" data-class-juceConditionDisabled="!((AlgorithmNumber_value >= 0 && AlgorithmNumber_value <= 8) || (AlgorithmNumber_value >= 10 && AlgorithmNumber_value <= 18))">
+												<div class="knobTitle"><div class="knobTitleText">Elevation 1</div></div>
+												<div class="knobFace">
+													<div class="knobBack"/>
+													<knob class="knobBtn" id="Elev1" param="Elev1"/>
+												</div>
+												<div class="knobValue">{{Elev1_text}}</div>
+											</div>
+											<div class="knobItem knobSpacer" data-class-juceConditionDisabled="!((AlgorithmNumber_value >= 0 && AlgorithmNumber_value <= 7) || (AlgorithmNumber_value >= 9 && AlgorithmNumber_value <= 18))"/>
+										</div>
+										<div class="inspTap" data-tap="2">
+											<div class="knobItem" data-class-knobDisabled="TpSrc_value != 0 && Note2_value != 0">
+												<div class="knobTitle"><div class="knobTitleText">Time 2</div></div>
+												<div class="knobFace">
+													<div class="knobBack"/>
+													<knob class="knobBtn" id="Dly-2" param="Dly-2"/>
+												</div>
+												<div class="knobValue">{{Dly_2_text}}</div>
+											</div>
+											<div class="knobItem">
+												<div class="knobTitle"><div class="knobTitleText">Note 2</div></div>
+												<div class="comboFace">
+													<combo class="cellCombo" id="Note2" param="Note2"/>
+												</div>
+												<div class="knobValue noteTempo" data-note="Note2" data-tempo="Tempo" data-tpsrc="TpSrc"/>
+											</div>
+											<div class="knobItem">
+												<div class="knobTitle"><div class="knobTitleText">Level 2</div></div>
+												<div class="knobFace">
+													<div class="knobBack"/>
+													<knob class="knobBtn" id="Lvl-2" param="Lvl-2"/>
+												</div>
+												<div class="knobValue">{{Lvl_2_text}}</div>
+											</div>
+											<div class="knobItem" data-class-juceConditionDisabled="!((AlgorithmNumber_value >= 0 && AlgorithmNumber_value <= 7) || (AlgorithmNumber_value >= 9 && AlgorithmNumber_value <= 18))">
+												<div class="knobTitle"><div class="knobTitleText">Pan 2</div></div>
+												<div class="knobFace">
+													<div class="knobBack"/>
+													<knob class="knobBtn" id="Pan-2" param="Pan-2"/>
+												</div>
+												<div class="knobValue">{{Pan_2_text}}</div>
+											</div>
+											<div class="knobItem" data-class-juceConditionDisabled="!((AlgorithmNumber_value >= 0 && AlgorithmNumber_value <= 8) || (AlgorithmNumber_value >= 10 && AlgorithmNumber_value <= 18))">
+												<div class="knobTitle"><div class="knobTitleText">Azimuth 2</div></div>
+												<div class="knobFace">
+													<div class="knobBack"/>
+													<knob class="knobBtn" id="Azmt2" param="Azmt2"/>
+												</div>
+												<div class="knobValue">{{Azmt2_text}}</div>
+											</div>
+											<div class="knobItem" data-class-juceConditionDisabled="!((AlgorithmNumber_value >= 0 && AlgorithmNumber_value <= 8) || (AlgorithmNumber_value >= 10 && AlgorithmNumber_value <= 18))">
+												<div class="knobTitle"><div class="knobTitleText">Elevation 2</div></div>
+												<div class="knobFace">
+													<div class="knobBack"/>
+													<knob class="knobBtn" id="Elev2" param="Elev2"/>
+												</div>
+												<div class="knobValue">{{Elev2_text}}</div>
+											</div>
+											<div class="knobItem knobSpacer" data-class-juceConditionDisabled="!((AlgorithmNumber_value >= 0 && AlgorithmNumber_value <= 7) || (AlgorithmNumber_value >= 9 && AlgorithmNumber_value <= 18))"/>
+										</div>
+										<div class="inspTap" data-tap="3">
+											<div class="knobItem" data-class-knobDisabled="TpSrc_value != 0 && Note3_value != 0">
+												<div class="knobTitle"><div class="knobTitleText">Time 3</div></div>
+												<div class="knobFace">
+													<div class="knobBack"/>
+													<knob class="knobBtn" id="Dly-3" param="Dly-3"/>
+												</div>
+												<div class="knobValue">{{Dly_3_text}}</div>
+											</div>
+											<div class="knobItem">
+												<div class="knobTitle"><div class="knobTitleText">Note 3</div></div>
+												<div class="comboFace">
+													<combo class="cellCombo" id="Note3" param="Note3"/>
+												</div>
+												<div class="knobValue noteTempo" data-note="Note3" data-tempo="Tempo" data-tpsrc="TpSrc"/>
+											</div>
+											<div class="knobItem">
+												<div class="knobTitle"><div class="knobTitleText">Level 3</div></div>
+												<div class="knobFace">
+													<div class="knobBack"/>
+													<knob class="knobBtn" id="Lvl-3" param="Lvl-3"/>
+												</div>
+												<div class="knobValue">{{Lvl_3_text}}</div>
+											</div>
+											<div class="knobItem" data-class-juceConditionDisabled="!((AlgorithmNumber_value >= 0 && AlgorithmNumber_value <= 7) || (AlgorithmNumber_value >= 9 && AlgorithmNumber_value <= 18))">
+												<div class="knobTitle"><div class="knobTitleText">Pan 3</div></div>
+												<div class="knobFace">
+													<div class="knobBack"/>
+													<knob class="knobBtn" id="Pan-3" param="Pan-3"/>
+												</div>
+												<div class="knobValue">{{Pan_3_text}}</div>
+											</div>
+											<div class="knobItem" data-class-juceConditionDisabled="!((AlgorithmNumber_value >= 0 && AlgorithmNumber_value <= 8) || (AlgorithmNumber_value >= 10 && AlgorithmNumber_value <= 18))">
+												<div class="knobTitle"><div class="knobTitleText">Azimuth 3</div></div>
+												<div class="knobFace">
+													<div class="knobBack"/>
+													<knob class="knobBtn" id="Azmt3" param="Azmt3"/>
+												</div>
+												<div class="knobValue">{{Azmt3_text}}</div>
+											</div>
+											<div class="knobItem" data-class-juceConditionDisabled="!((AlgorithmNumber_value >= 0 && AlgorithmNumber_value <= 8) || (AlgorithmNumber_value >= 10 && AlgorithmNumber_value <= 18))">
+												<div class="knobTitle"><div class="knobTitleText">Elevation 3</div></div>
+												<div class="knobFace">
+													<div class="knobBack"/>
+													<knob class="knobBtn" id="Elev3" param="Elev3"/>
+												</div>
+												<div class="knobValue">{{Elev3_text}}</div>
+											</div>
+											<div class="knobItem knobSpacer" data-class-juceConditionDisabled="!((AlgorithmNumber_value >= 0 && AlgorithmNumber_value <= 7) || (AlgorithmNumber_value >= 9 && AlgorithmNumber_value <= 18))"/>
+										</div>
+									</div>
+									<div class="knobItem" data-class-knobDisabled="TpSrc_value == 2">
+										<div class="knobTitle"><div class="knobTitleText">Tempo</div></div>
+										<div class="knobFace">
+											<div class="knobBack"/>
+											<knob class="knobBtn" id="Tempo" param="Tempo"/>
+										</div>
+										<div class="knobValue">{{Tempo_text}}</div>
+									</div>
+									<div class="knobItem">
+										<div class="knobTitle"><div class="knobTitleText">Tempo Source</div></div>
+										<div class="segFace seg4">
+											<button class="segBtn" isToggle="1" param="TpSrc" valueOn="0">No Tempo</button>
+											<button class="segBtn" isToggle="1" param="TpSrc" valueOn="1">MANUAL</button>
+											<button class="segBtn" isToggle="1" param="TpSrc" valueOn="2">MIDI</button>
+											<button class="segBtn" isToggle="1" param="TpSrc" valueOn="3">CTRL SW</button>
+										</div>
+									</div>
+									<div class="knobItem">
+										<div class="knobTitle"><div class="knobTitleText">Fb Note</div></div>
+										<div class="comboFace">
+											<combo class="cellCombo" id="NoteF" param="NoteF"/>
+										</div>
+										<div class="knobValue noteTempo" data-note="NoteF" data-tempo="Tempo" data-tpsrc="TpSrc"/>
+									</div>
+									<div class="knobItem knobSpacer"/>
+									<div class="knobItem knobSpacer"/>
+								</div>
+							</div>
+							<div class="sec" style="width: 280dp;">
+								<div class="secTitle">FEEDBACK</div>
+								<div class="secBody" style="width: 262dp;">
+									<div class="graphBox dampGraph" style="width: 262dp;">
+										<canvas id="dampGraph16" class="dampCanvas" data-curves="DmpFq:DmpGn:hi"/>
+										<div class="graphTip"/>
+										<div class="graphScale"/>
+										<div class="inspPills"/>
+									</div>
+									<div class="knobItem" data-class-knobDisabled="TpSrc_value != 0 && NoteF_value != 0">
+										<div class="knobTitle"><div class="knobTitleText">Fb Delay Time</div></div>
+										<div class="knobFace">
+											<div class="knobBack"/>
+											<knob class="knobBtn" id="FbDly" param="FbDly"/>
+										</div>
+										<div class="knobValue">{{FbDly_text}}</div>
+									</div>
+									<div class="knobItem">
+										<div class="knobTitle"><div class="knobTitleText">Feedback Level</div></div>
+										<div class="knobFace">
+											<div class="knobBack"/>
+											<knob class="knobBtn" id="FbLvl" param="FbLvl"/>
+										</div>
+										<div class="knobValue">{{FbLvl_text}}</div>
+									</div>
+									<div class="compactRow" style="width: 262dp;">
+										<div class="knobItem knobCompact">
+											<div class="knobTitle"><div class="knobTitleText">HF Freq</div></div>
+											<div class="knobFace">
+												<div class="knobBack"/>
+												<knob class="knobBtn" id="DmpFq" param="DmpFq"/>
+											</div>
+											<div class="knobValue">{{DmpFq_text}}</div>
+										</div>
+										<div class="knobItem knobCompact">
+											<div class="knobTitle"><div class="knobTitleText">HF Gain</div></div>
+											<div class="knobFace">
+												<div class="knobBack"/>
+												<knob class="knobBtn" id="DmpGn" param="DmpGn"/>
+											</div>
+											<div class="knobValue">{{DmpGn_text}}</div>
+										</div>
+										<div class="knobItem knobCompact">
+											<div class="knobTitle"><div class="knobTitleText">Output</div></div>
+											<div class="knobFace">
+												<div class="knobBack"/>
+												<knob class="knobBtn" id="OutLv" param="OutLv"/>
+											</div>
+											<div class="knobValue">{{OutLv_text}}</div>
+										</div>
+									</div>
+								</div>
+							</div>
+							<div class="sec" data-class-juceConditionDisabled="!((AlgorithmNumber_value >= 0 && AlgorithmNumber_value <= 8) || (AlgorithmNumber_value >= 10 && AlgorithmNumber_value <= 18))" style="width: 414dp;">
+								<div class="secTitle">3D</div>
+								<div class="secBody" style="width: 396dp;">
+									<div class="spaceGraph" data-class-juceConditionDisabled="!((AlgorithmNumber_value >= 0 && AlgorithmNumber_value <= 8) || (AlgorithmNumber_value >= 10 && AlgorithmNumber_value <= 18))" style="width: 396dp;">
+										<canvas id="spaceGraph17" class="spaceCanvas" data-points="Azmt1:Elev1,Azmt2:Elev2,Azmt3:Elev3" data-labels="1,2,3" data-color="#f4c63a"/>
+										<div class="spaceTip"/>
+									</div>
+								</div>
+							</div>
+						</div>
+						<div class="editFamily" data-class-juceConditionDisabled="!((AlgorithmNumber_value >= 10 && AlgorithmNumber_value <= 11))">
+							<div class="sec" style="width: 682dp;">
+								<div class="secTitle">TAPS</div>
+								<div class="secBody" style="width: 664dp;">
+									<div class="dlyGraph" style="width: 664dp;">
+										<canvas id="dlyGraph19" class="dlyCanvas" data-taps="Dly-1:Lvl-1:Note1:,Dly-2:Lvl-2:Note2:,Dly-3:Lvl-3:Note3:,Dly-4:Lvl-4:Note4:" data-unit="0.1" data-color="#f4c63a" data-labels="1,2,3,4" data-fblevel="FbLvl" data-tempo="Tempo" data-tpsrc="TpSrc" data-fbdelay="FbDly:NoteF"/>
+										<div class="dlyTip"/>
+										<div class="dlyScale"/>
+										<div class="inspPills"/>
+									</div>
+									<div class="inspector" style="width: 664dp;">
+										<div class="inspTap" data-tap="1">
+											<div class="knobItem" data-class-knobDisabled="TpSrc_value != 0 && Note1_value != 0">
+												<div class="knobTitle"><div class="knobTitleText">Time 1</div></div>
+												<div class="knobFace">
+													<div class="knobBack"/>
+													<knob class="knobBtn" id="Dly-1" param="Dly-1"/>
+												</div>
+												<div class="knobValue">{{Dly_1_text}}</div>
+											</div>
+											<div class="knobItem">
+												<div class="knobTitle"><div class="knobTitleText">Note 1</div></div>
+												<div class="comboFace">
+													<combo class="cellCombo" id="Note1" param="Note1"/>
+												</div>
+												<div class="knobValue noteTempo" data-note="Note1" data-tempo="Tempo" data-tpsrc="TpSrc"/>
+											</div>
+											<div class="knobItem">
+												<div class="knobTitle"><div class="knobTitleText">Level 1</div></div>
+												<div class="knobFace">
+													<div class="knobBack"/>
+													<knob class="knobBtn" id="Lvl-1" param="Lvl-1"/>
+												</div>
+												<div class="knobValue">{{Lvl_1_text}}</div>
+											</div>
+											<div class="knobItem" data-class-juceConditionDisabled="!((AlgorithmNumber_value >= 0 && AlgorithmNumber_value <= 9) || (AlgorithmNumber_value >= 11 && AlgorithmNumber_value <= 18))">
+												<div class="knobTitle"><div class="knobTitleText">Pan 1</div></div>
+												<div class="knobFace">
+													<div class="knobBack"/>
+													<knob class="knobBtn" id="Pan-1" param="Pan-1"/>
+												</div>
+												<div class="knobValue">{{Pan_1_text}}</div>
+											</div>
+											<div class="knobItem" data-class-juceConditionDisabled="!((AlgorithmNumber_value >= 0 && AlgorithmNumber_value <= 10) || (AlgorithmNumber_value >= 12 && AlgorithmNumber_value <= 18))">
+												<div class="knobTitle"><div class="knobTitleText">Azimuth 1</div></div>
+												<div class="knobFace">
+													<div class="knobBack"/>
+													<knob class="knobBtn" id="Azmt1" param="Azmt1"/>
+												</div>
+												<div class="knobValue">{{Azmt1_text}}</div>
+											</div>
+											<div class="knobItem" data-class-juceConditionDisabled="!((AlgorithmNumber_value >= 0 && AlgorithmNumber_value <= 10) || (AlgorithmNumber_value >= 12 && AlgorithmNumber_value <= 18))">
+												<div class="knobTitle"><div class="knobTitleText">Elevation 1</div></div>
+												<div class="knobFace">
+													<div class="knobBack"/>
+													<knob class="knobBtn" id="Elev1" param="Elev1"/>
+												</div>
+												<div class="knobValue">{{Elev1_text}}</div>
+											</div>
+											<div class="knobItem knobSpacer" data-class-juceConditionDisabled="!((AlgorithmNumber_value >= 0 && AlgorithmNumber_value <= 9) || (AlgorithmNumber_value >= 11 && AlgorithmNumber_value <= 18))"/>
+										</div>
+										<div class="inspTap" data-tap="2">
+											<div class="knobItem" data-class-knobDisabled="TpSrc_value != 0 && Note2_value != 0">
+												<div class="knobTitle"><div class="knobTitleText">Time 2</div></div>
+												<div class="knobFace">
+													<div class="knobBack"/>
+													<knob class="knobBtn" id="Dly-2" param="Dly-2"/>
+												</div>
+												<div class="knobValue">{{Dly_2_text}}</div>
+											</div>
+											<div class="knobItem">
+												<div class="knobTitle"><div class="knobTitleText">Note 2</div></div>
+												<div class="comboFace">
+													<combo class="cellCombo" id="Note2" param="Note2"/>
+												</div>
+												<div class="knobValue noteTempo" data-note="Note2" data-tempo="Tempo" data-tpsrc="TpSrc"/>
+											</div>
+											<div class="knobItem">
+												<div class="knobTitle"><div class="knobTitleText">Level 2</div></div>
+												<div class="knobFace">
+													<div class="knobBack"/>
+													<knob class="knobBtn" id="Lvl-2" param="Lvl-2"/>
+												</div>
+												<div class="knobValue">{{Lvl_2_text}}</div>
+											</div>
+											<div class="knobItem" data-class-juceConditionDisabled="!((AlgorithmNumber_value >= 0 && AlgorithmNumber_value <= 9) || (AlgorithmNumber_value >= 11 && AlgorithmNumber_value <= 18))">
+												<div class="knobTitle"><div class="knobTitleText">Pan 2</div></div>
+												<div class="knobFace">
+													<div class="knobBack"/>
+													<knob class="knobBtn" id="Pan-2" param="Pan-2"/>
+												</div>
+												<div class="knobValue">{{Pan_2_text}}</div>
+											</div>
+											<div class="knobItem" data-class-juceConditionDisabled="!((AlgorithmNumber_value >= 0 && AlgorithmNumber_value <= 10) || (AlgorithmNumber_value >= 12 && AlgorithmNumber_value <= 18))">
+												<div class="knobTitle"><div class="knobTitleText">Azimuth 2</div></div>
+												<div class="knobFace">
+													<div class="knobBack"/>
+													<knob class="knobBtn" id="Azmt2" param="Azmt2"/>
+												</div>
+												<div class="knobValue">{{Azmt2_text}}</div>
+											</div>
+											<div class="knobItem" data-class-juceConditionDisabled="!((AlgorithmNumber_value >= 0 && AlgorithmNumber_value <= 10) || (AlgorithmNumber_value >= 12 && AlgorithmNumber_value <= 18))">
+												<div class="knobTitle"><div class="knobTitleText">Elevation 2</div></div>
+												<div class="knobFace">
+													<div class="knobBack"/>
+													<knob class="knobBtn" id="Elev2" param="Elev2"/>
+												</div>
+												<div class="knobValue">{{Elev2_text}}</div>
+											</div>
+											<div class="knobItem knobSpacer" data-class-juceConditionDisabled="!((AlgorithmNumber_value >= 0 && AlgorithmNumber_value <= 9) || (AlgorithmNumber_value >= 11 && AlgorithmNumber_value <= 18))"/>
+										</div>
+										<div class="inspTap" data-tap="3">
+											<div class="knobItem" data-class-knobDisabled="TpSrc_value != 0 && Note3_value != 0">
+												<div class="knobTitle"><div class="knobTitleText">Time 3</div></div>
+												<div class="knobFace">
+													<div class="knobBack"/>
+													<knob class="knobBtn" id="Dly-3" param="Dly-3"/>
+												</div>
+												<div class="knobValue">{{Dly_3_text}}</div>
+											</div>
+											<div class="knobItem">
+												<div class="knobTitle"><div class="knobTitleText">Note 3</div></div>
+												<div class="comboFace">
+													<combo class="cellCombo" id="Note3" param="Note3"/>
+												</div>
+												<div class="knobValue noteTempo" data-note="Note3" data-tempo="Tempo" data-tpsrc="TpSrc"/>
+											</div>
+											<div class="knobItem">
+												<div class="knobTitle"><div class="knobTitleText">Level 3</div></div>
+												<div class="knobFace">
+													<div class="knobBack"/>
+													<knob class="knobBtn" id="Lvl-3" param="Lvl-3"/>
+												</div>
+												<div class="knobValue">{{Lvl_3_text}}</div>
+											</div>
+											<div class="knobItem" data-class-juceConditionDisabled="!((AlgorithmNumber_value >= 0 && AlgorithmNumber_value <= 9) || (AlgorithmNumber_value >= 11 && AlgorithmNumber_value <= 18))">
+												<div class="knobTitle"><div class="knobTitleText">Pan 3</div></div>
+												<div class="knobFace">
+													<div class="knobBack"/>
+													<knob class="knobBtn" id="Pan-3" param="Pan-3"/>
+												</div>
+												<div class="knobValue">{{Pan_3_text}}</div>
+											</div>
+											<div class="knobItem" data-class-juceConditionDisabled="!((AlgorithmNumber_value >= 0 && AlgorithmNumber_value <= 10) || (AlgorithmNumber_value >= 12 && AlgorithmNumber_value <= 18))">
+												<div class="knobTitle"><div class="knobTitleText">Azimuth 3</div></div>
+												<div class="knobFace">
+													<div class="knobBack"/>
+													<knob class="knobBtn" id="Azmt3" param="Azmt3"/>
+												</div>
+												<div class="knobValue">{{Azmt3_text}}</div>
+											</div>
+											<div class="knobItem" data-class-juceConditionDisabled="!((AlgorithmNumber_value >= 0 && AlgorithmNumber_value <= 10) || (AlgorithmNumber_value >= 12 && AlgorithmNumber_value <= 18))">
+												<div class="knobTitle"><div class="knobTitleText">Elevation 3</div></div>
+												<div class="knobFace">
+													<div class="knobBack"/>
+													<knob class="knobBtn" id="Elev3" param="Elev3"/>
+												</div>
+												<div class="knobValue">{{Elev3_text}}</div>
+											</div>
+											<div class="knobItem knobSpacer" data-class-juceConditionDisabled="!((AlgorithmNumber_value >= 0 && AlgorithmNumber_value <= 9) || (AlgorithmNumber_value >= 11 && AlgorithmNumber_value <= 18))"/>
+										</div>
+										<div class="inspTap" data-tap="4">
+											<div class="knobItem" data-class-knobDisabled="TpSrc_value != 0 && Note4_value != 0">
+												<div class="knobTitle"><div class="knobTitleText">Time 4</div></div>
+												<div class="knobFace">
+													<div class="knobBack"/>
+													<knob class="knobBtn" id="Dly-4" param="Dly-4"/>
+												</div>
+												<div class="knobValue">{{Dly_4_text}}</div>
+											</div>
+											<div class="knobItem">
+												<div class="knobTitle"><div class="knobTitleText">Note 4</div></div>
+												<div class="comboFace">
+													<combo class="cellCombo" id="Note4" param="Note4"/>
+												</div>
+												<div class="knobValue noteTempo" data-note="Note4" data-tempo="Tempo" data-tpsrc="TpSrc"/>
+											</div>
+											<div class="knobItem">
+												<div class="knobTitle"><div class="knobTitleText">Level 4</div></div>
+												<div class="knobFace">
+													<div class="knobBack"/>
+													<knob class="knobBtn" id="Lvl-4" param="Lvl-4"/>
+												</div>
+												<div class="knobValue">{{Lvl_4_text}}</div>
+											</div>
+											<div class="knobItem" data-class-juceConditionDisabled="!((AlgorithmNumber_value >= 0 && AlgorithmNumber_value <= 9) || (AlgorithmNumber_value >= 11 && AlgorithmNumber_value <= 18))">
+												<div class="knobTitle"><div class="knobTitleText">Pan 4</div></div>
+												<div class="knobFace">
+													<div class="knobBack"/>
+													<knob class="knobBtn" id="Pan-4" param="Pan-4"/>
+												</div>
+												<div class="knobValue">{{Pan_4_text}}</div>
+											</div>
+											<div class="knobItem" data-class-juceConditionDisabled="!((AlgorithmNumber_value >= 0 && AlgorithmNumber_value <= 10) || (AlgorithmNumber_value >= 12 && AlgorithmNumber_value <= 18))">
+												<div class="knobTitle"><div class="knobTitleText">Azimuth 4</div></div>
+												<div class="knobFace">
+													<div class="knobBack"/>
+													<knob class="knobBtn" id="Azmt4" param="Azmt4"/>
+												</div>
+												<div class="knobValue">{{Azmt4_text}}</div>
+											</div>
+											<div class="knobItem" data-class-juceConditionDisabled="!((AlgorithmNumber_value >= 0 && AlgorithmNumber_value <= 10) || (AlgorithmNumber_value >= 12 && AlgorithmNumber_value <= 18))">
+												<div class="knobTitle"><div class="knobTitleText">Elevation 4</div></div>
+												<div class="knobFace">
+													<div class="knobBack"/>
+													<knob class="knobBtn" id="Elev4" param="Elev4"/>
+												</div>
+												<div class="knobValue">{{Elev4_text}}</div>
+											</div>
+											<div class="knobItem knobSpacer" data-class-juceConditionDisabled="!((AlgorithmNumber_value >= 0 && AlgorithmNumber_value <= 9) || (AlgorithmNumber_value >= 11 && AlgorithmNumber_value <= 18))"/>
+										</div>
+									</div>
+									<div class="knobItem" data-class-knobDisabled="TpSrc_value == 2">
+										<div class="knobTitle"><div class="knobTitleText">Tempo</div></div>
+										<div class="knobFace">
+											<div class="knobBack"/>
+											<knob class="knobBtn" id="Tempo" param="Tempo"/>
+										</div>
+										<div class="knobValue">{{Tempo_text}}</div>
+									</div>
+									<div class="knobItem">
+										<div class="knobTitle"><div class="knobTitleText">Tempo Source</div></div>
+										<div class="segFace seg4">
+											<button class="segBtn" isToggle="1" param="TpSrc" valueOn="0">No Tempo</button>
+											<button class="segBtn" isToggle="1" param="TpSrc" valueOn="1">MANUAL</button>
+											<button class="segBtn" isToggle="1" param="TpSrc" valueOn="2">MIDI</button>
+											<button class="segBtn" isToggle="1" param="TpSrc" valueOn="3">CTRL SW</button>
+										</div>
+									</div>
+									<div class="knobItem">
+										<div class="knobTitle"><div class="knobTitleText">Fb Note</div></div>
+										<div class="comboFace">
+											<combo class="cellCombo" id="NoteF" param="NoteF"/>
+										</div>
+										<div class="knobValue noteTempo" data-note="NoteF" data-tempo="Tempo" data-tpsrc="TpSrc"/>
+									</div>
+									<div class="knobItem knobSpacer"/>
+									<div class="knobItem knobSpacer"/>
+								</div>
+							</div>
+							<div class="sec" style="width: 280dp;">
+								<div class="secTitle">FEEDBACK</div>
+								<div class="secBody" style="width: 262dp;">
+									<div class="graphBox dampGraph" style="width: 262dp;">
+										<canvas id="dampGraph20" class="dampCanvas" data-curves="DmpFq:DmpGn:hi"/>
+										<div class="graphTip"/>
+										<div class="graphScale"/>
+										<div class="inspPills"/>
+									</div>
+									<div class="knobItem" data-class-knobDisabled="TpSrc_value != 0 && NoteF_value != 0">
+										<div class="knobTitle"><div class="knobTitleText">Fb Delay Time</div></div>
+										<div class="knobFace">
+											<div class="knobBack"/>
+											<knob class="knobBtn" id="FbDly" param="FbDly"/>
+										</div>
+										<div class="knobValue">{{FbDly_text}}</div>
+									</div>
+									<div class="knobItem">
+										<div class="knobTitle"><div class="knobTitleText">Feedback Level</div></div>
+										<div class="knobFace">
+											<div class="knobBack"/>
+											<knob class="knobBtn" id="FbLvl" param="FbLvl"/>
+										</div>
+										<div class="knobValue">{{FbLvl_text}}</div>
+									</div>
+									<div class="compactRow" style="width: 262dp;">
+										<div class="knobItem knobCompact">
+											<div class="knobTitle"><div class="knobTitleText">HF Freq</div></div>
+											<div class="knobFace">
+												<div class="knobBack"/>
+												<knob class="knobBtn" id="DmpFq" param="DmpFq"/>
+											</div>
+											<div class="knobValue">{{DmpFq_text}}</div>
+										</div>
+										<div class="knobItem knobCompact">
+											<div class="knobTitle"><div class="knobTitleText">HF Gain</div></div>
+											<div class="knobFace">
+												<div class="knobBack"/>
+												<knob class="knobBtn" id="DmpGn" param="DmpGn"/>
+											</div>
+											<div class="knobValue">{{DmpGn_text}}</div>
+										</div>
+										<div class="knobItem knobCompact">
+											<div class="knobTitle"><div class="knobTitleText">Output</div></div>
+											<div class="knobFace">
+												<div class="knobBack"/>
+												<knob class="knobBtn" id="OutLv" param="OutLv"/>
+											</div>
+											<div class="knobValue">{{OutLv_text}}</div>
+										</div>
+									</div>
+								</div>
+							</div>
+							<div class="sec" data-class-juceConditionDisabled="!((AlgorithmNumber_value >= 0 && AlgorithmNumber_value <= 10) || (AlgorithmNumber_value >= 12 && AlgorithmNumber_value <= 18))" style="width: 280dp;">
+								<div class="secTitle">3D</div>
+								<div class="secBody" style="width: 262dp;">
+									<div class="spaceGraph" data-class-juceConditionDisabled="!((AlgorithmNumber_value >= 0 && AlgorithmNumber_value <= 10) || (AlgorithmNumber_value >= 12 && AlgorithmNumber_value <= 18))" style="width: 262dp;">
+										<canvas id="spaceGraph21" class="spaceCanvas" data-points="Azmt1:Elev1,Azmt2:Elev2,Azmt3:Elev3,Azmt4:Elev4" data-labels="1,2,3,4" data-color="#f4c63a"/>
+										<div class="spaceTip"/>
+									</div>
+								</div>
+							</div>
+						</div>
+						<div class="editFamily" data-class-juceConditionDisabled="!((AlgorithmNumber_value >= 12 && AlgorithmNumber_value <= 13))">
+							<div class="sec" style="width: 682dp;">
+								<div class="secTitle">TAPS</div>
+								<div class="secBody" style="width: 664dp;">
+									<div class="dlyGraph" style="width: 664dp;">
+										<canvas id="dlyGraph23" class="dlyCanvas" data-taps="Dly-1:Lvl-1:Note1:,Dly-2:Lvl-2:Note2:,Dly-3:Lvl-3:Note3:" data-unit="0.1" data-color="#f4c63a" data-labels="1,2,3" data-fblevel="FbLvl" data-tempo="Tempo" data-tpsrc="TpSrc" data-fbdelay="FbDly:NoteF"/>
+										<div class="dlyTip"/>
+										<div class="dlyScale"/>
+										<div class="inspPills"/>
+									</div>
+									<div class="inspector" style="width: 664dp;">
+										<div class="inspTap" data-tap="1">
+											<div class="knobItem" data-class-knobDisabled="TpSrc_value != 0 && Note1_value != 0">
+												<div class="knobTitle"><div class="knobTitleText">Time 1</div></div>
+												<div class="knobFace">
+													<div class="knobBack"/>
+													<knob class="knobBtn" id="Dly-1" param="Dly-1"/>
+												</div>
+												<div class="knobValue">{{Dly_1_text}}</div>
+											</div>
+											<div class="knobItem">
+												<div class="knobTitle"><div class="knobTitleText">Note 1</div></div>
+												<div class="comboFace">
+													<combo class="cellCombo" id="Note1" param="Note1"/>
+												</div>
+												<div class="knobValue noteTempo" data-note="Note1" data-tempo="Tempo" data-tpsrc="TpSrc"/>
+											</div>
+											<div class="knobItem">
+												<div class="knobTitle"><div class="knobTitleText">Level 1</div></div>
+												<div class="knobFace">
+													<div class="knobBack"/>
+													<knob class="knobBtn" id="Lvl-1" param="Lvl-1"/>
+												</div>
+												<div class="knobValue">{{Lvl_1_text}}</div>
+											</div>
+											<div class="knobItem" data-class-juceConditionDisabled="!((AlgorithmNumber_value >= 0 && AlgorithmNumber_value <= 11) || (AlgorithmNumber_value >= 13 && AlgorithmNumber_value <= 18))">
+												<div class="knobTitle"><div class="knobTitleText">Pan 1</div></div>
+												<div class="knobFace">
+													<div class="knobBack"/>
+													<knob class="knobBtn" id="Pan-1" param="Pan-1"/>
+												</div>
+												<div class="knobValue">{{Pan_1_text}}</div>
+											</div>
+											<div class="knobItem" data-class-juceConditionDisabled="!((AlgorithmNumber_value >= 0 && AlgorithmNumber_value <= 12) || (AlgorithmNumber_value >= 14 && AlgorithmNumber_value <= 18))">
+												<div class="knobTitle"><div class="knobTitleText">Azimuth 1</div></div>
+												<div class="knobFace">
+													<div class="knobBack"/>
+													<knob class="knobBtn" id="Azmt1" param="Azmt1"/>
+												</div>
+												<div class="knobValue">{{Azmt1_text}}</div>
+											</div>
+											<div class="knobItem" data-class-juceConditionDisabled="!((AlgorithmNumber_value >= 0 && AlgorithmNumber_value <= 12) || (AlgorithmNumber_value >= 14 && AlgorithmNumber_value <= 18))">
+												<div class="knobTitle"><div class="knobTitleText">Elevation 1</div></div>
+												<div class="knobFace">
+													<div class="knobBack"/>
+													<knob class="knobBtn" id="Elev1" param="Elev1"/>
+												</div>
+												<div class="knobValue">{{Elev1_text}}</div>
+											</div>
+											<div class="knobItem knobSpacer" data-class-juceConditionDisabled="!((AlgorithmNumber_value >= 0 && AlgorithmNumber_value <= 11) || (AlgorithmNumber_value >= 13 && AlgorithmNumber_value <= 18))"/>
+										</div>
+										<div class="inspTap" data-tap="2">
+											<div class="knobItem" data-class-knobDisabled="TpSrc_value != 0 && Note2_value != 0">
+												<div class="knobTitle"><div class="knobTitleText">Time 2</div></div>
+												<div class="knobFace">
+													<div class="knobBack"/>
+													<knob class="knobBtn" id="Dly-2" param="Dly-2"/>
+												</div>
+												<div class="knobValue">{{Dly_2_text}}</div>
+											</div>
+											<div class="knobItem">
+												<div class="knobTitle"><div class="knobTitleText">Note 2</div></div>
+												<div class="comboFace">
+													<combo class="cellCombo" id="Note2" param="Note2"/>
+												</div>
+												<div class="knobValue noteTempo" data-note="Note2" data-tempo="Tempo" data-tpsrc="TpSrc"/>
+											</div>
+											<div class="knobItem">
+												<div class="knobTitle"><div class="knobTitleText">Level 2</div></div>
+												<div class="knobFace">
+													<div class="knobBack"/>
+													<knob class="knobBtn" id="Lvl-2" param="Lvl-2"/>
+												</div>
+												<div class="knobValue">{{Lvl_2_text}}</div>
+											</div>
+											<div class="knobItem" data-class-juceConditionDisabled="!((AlgorithmNumber_value >= 0 && AlgorithmNumber_value <= 11) || (AlgorithmNumber_value >= 13 && AlgorithmNumber_value <= 18))">
+												<div class="knobTitle"><div class="knobTitleText">Pan 2</div></div>
+												<div class="knobFace">
+													<div class="knobBack"/>
+													<knob class="knobBtn" id="Pan-2" param="Pan-2"/>
+												</div>
+												<div class="knobValue">{{Pan_2_text}}</div>
+											</div>
+											<div class="knobItem" data-class-juceConditionDisabled="!((AlgorithmNumber_value >= 0 && AlgorithmNumber_value <= 12) || (AlgorithmNumber_value >= 14 && AlgorithmNumber_value <= 18))">
+												<div class="knobTitle"><div class="knobTitleText">Azimuth 2</div></div>
+												<div class="knobFace">
+													<div class="knobBack"/>
+													<knob class="knobBtn" id="Azmt2" param="Azmt2"/>
+												</div>
+												<div class="knobValue">{{Azmt2_text}}</div>
+											</div>
+											<div class="knobItem" data-class-juceConditionDisabled="!((AlgorithmNumber_value >= 0 && AlgorithmNumber_value <= 12) || (AlgorithmNumber_value >= 14 && AlgorithmNumber_value <= 18))">
+												<div class="knobTitle"><div class="knobTitleText">Elevation 2</div></div>
+												<div class="knobFace">
+													<div class="knobBack"/>
+													<knob class="knobBtn" id="Elev2" param="Elev2"/>
+												</div>
+												<div class="knobValue">{{Elev2_text}}</div>
+											</div>
+											<div class="knobItem knobSpacer" data-class-juceConditionDisabled="!((AlgorithmNumber_value >= 0 && AlgorithmNumber_value <= 11) || (AlgorithmNumber_value >= 13 && AlgorithmNumber_value <= 18))"/>
+										</div>
+										<div class="inspTap" data-tap="3">
+											<div class="knobItem" data-class-knobDisabled="TpSrc_value != 0 && Note3_value != 0">
+												<div class="knobTitle"><div class="knobTitleText">Time 3</div></div>
+												<div class="knobFace">
+													<div class="knobBack"/>
+													<knob class="knobBtn" id="Dly-3" param="Dly-3"/>
+												</div>
+												<div class="knobValue">{{Dly_3_text}}</div>
+											</div>
+											<div class="knobItem">
+												<div class="knobTitle"><div class="knobTitleText">Note 3</div></div>
+												<div class="comboFace">
+													<combo class="cellCombo" id="Note3" param="Note3"/>
+												</div>
+												<div class="knobValue noteTempo" data-note="Note3" data-tempo="Tempo" data-tpsrc="TpSrc"/>
+											</div>
+											<div class="knobItem">
+												<div class="knobTitle"><div class="knobTitleText">Level 3</div></div>
+												<div class="knobFace">
+													<div class="knobBack"/>
+													<knob class="knobBtn" id="Lvl-3" param="Lvl-3"/>
+												</div>
+												<div class="knobValue">{{Lvl_3_text}}</div>
+											</div>
+											<div class="knobItem" data-class-juceConditionDisabled="!((AlgorithmNumber_value >= 0 && AlgorithmNumber_value <= 11) || (AlgorithmNumber_value >= 13 && AlgorithmNumber_value <= 18))">
+												<div class="knobTitle"><div class="knobTitleText">Pan 3</div></div>
+												<div class="knobFace">
+													<div class="knobBack"/>
+													<knob class="knobBtn" id="Pan-3" param="Pan-3"/>
+												</div>
+												<div class="knobValue">{{Pan_3_text}}</div>
+											</div>
+											<div class="knobItem" data-class-juceConditionDisabled="!((AlgorithmNumber_value >= 0 && AlgorithmNumber_value <= 12) || (AlgorithmNumber_value >= 14 && AlgorithmNumber_value <= 18))">
+												<div class="knobTitle"><div class="knobTitleText">Azimuth 3</div></div>
+												<div class="knobFace">
+													<div class="knobBack"/>
+													<knob class="knobBtn" id="Azmt3" param="Azmt3"/>
+												</div>
+												<div class="knobValue">{{Azmt3_text}}</div>
+											</div>
+											<div class="knobItem" data-class-juceConditionDisabled="!((AlgorithmNumber_value >= 0 && AlgorithmNumber_value <= 12) || (AlgorithmNumber_value >= 14 && AlgorithmNumber_value <= 18))">
+												<div class="knobTitle"><div class="knobTitleText">Elevation 3</div></div>
+												<div class="knobFace">
+													<div class="knobBack"/>
+													<knob class="knobBtn" id="Elev3" param="Elev3"/>
+												</div>
+												<div class="knobValue">{{Elev3_text}}</div>
+											</div>
+											<div class="knobItem knobSpacer" data-class-juceConditionDisabled="!((AlgorithmNumber_value >= 0 && AlgorithmNumber_value <= 11) || (AlgorithmNumber_value >= 13 && AlgorithmNumber_value <= 18))"/>
+										</div>
+									</div>
+									<div class="knobItem" data-class-knobDisabled="TpSrc_value == 2">
+										<div class="knobTitle"><div class="knobTitleText">Tempo</div></div>
+										<div class="knobFace">
+											<div class="knobBack"/>
+											<knob class="knobBtn" id="Tempo" param="Tempo"/>
+										</div>
+										<div class="knobValue">{{Tempo_text}}</div>
+									</div>
+									<div class="knobItem">
+										<div class="knobTitle"><div class="knobTitleText">Tempo Source</div></div>
+										<div class="segFace seg4">
+											<button class="segBtn" isToggle="1" param="TpSrc" valueOn="0">No Tempo</button>
+											<button class="segBtn" isToggle="1" param="TpSrc" valueOn="1">MANUAL</button>
+											<button class="segBtn" isToggle="1" param="TpSrc" valueOn="2">MIDI</button>
+											<button class="segBtn" isToggle="1" param="TpSrc" valueOn="3">CTRL SW</button>
+										</div>
+									</div>
+									<div class="knobItem">
+										<div class="knobTitle"><div class="knobTitleText">Fb Note</div></div>
+										<div class="comboFace">
+											<combo class="cellCombo" id="NoteF" param="NoteF"/>
+										</div>
+										<div class="knobValue noteTempo" data-note="NoteF" data-tempo="Tempo" data-tpsrc="TpSrc"/>
+									</div>
+									<div class="knobItem">
+										<div class="knobTitle"><div class="knobTitleText">Threshold</div></div>
+										<div class="knobFace">
+											<div class="knobBack"/>
+											<knob class="knobBtn" id="Thshd" param="Thshd"/>
+										</div>
+										<div class="knobValue">{{Thshd_text}}</div>
+									</div>
+									<div class="knobItem knobSpacer"/>
+								</div>
+							</div>
+							<div class="sec" style="width: 414dp;">
+								<div class="secTitle">FEEDBACK</div>
+								<div class="secBody" style="width: 396dp;">
+									<div class="graphBox dampGraph" style="width: 396dp;">
+										<canvas id="dampGraph24" class="dampCanvas" data-curves="DmpFq:DmpGn:hi"/>
+										<div class="graphTip"/>
+										<div class="graphScale"/>
+										<div class="inspPills"/>
+									</div>
+									<div class="knobItem" data-class-knobDisabled="TpSrc_value != 0 && NoteF_value != 0">
+										<div class="knobTitle"><div class="knobTitleText">Fb Delay Time</div></div>
+										<div class="knobFace">
+											<div class="knobBack"/>
+											<knob class="knobBtn" id="FbDly" param="FbDly"/>
+										</div>
+										<div class="knobValue">{{FbDly_text}}</div>
+									</div>
+									<div class="knobItem">
+										<div class="knobTitle"><div class="knobTitleText">Feedback Level</div></div>
+										<div class="knobFace">
+											<div class="knobBack"/>
+											<knob class="knobBtn" id="FbLvl" param="FbLvl"/>
+										</div>
+										<div class="knobValue">{{FbLvl_text}}</div>
+									</div>
+									<div class="knobItem">
+										<div class="knobTitle"><div class="knobTitleText">Reverse Fb</div></div>
+										<div class="knobFace">
+											<div class="knobBack"/>
+											<knob class="knobBtn" id="FbLv1" param="FbLv1"/>
+										</div>
+										<div class="knobValue">{{FbLv1_text}}</div>
+									</div>
+									<div class="compactRow" style="width: 396dp;">
+										<div class="knobItem knobCompact">
+											<div class="knobTitle"><div class="knobTitleText">HF Freq</div></div>
+											<div class="knobFace">
+												<div class="knobBack"/>
+												<knob class="knobBtn" id="DmpFq" param="DmpFq"/>
+											</div>
+											<div class="knobValue">{{DmpFq_text}}</div>
+										</div>
+										<div class="knobItem knobCompact">
+											<div class="knobTitle"><div class="knobTitleText">HF Gain</div></div>
+											<div class="knobFace">
+												<div class="knobBack"/>
+												<knob class="knobBtn" id="DmpGn" param="DmpGn"/>
+											</div>
+											<div class="knobValue">{{DmpGn_text}}</div>
+										</div>
+										<div class="knobItem knobCompact">
+											<div class="knobTitle"><div class="knobTitleText">Output</div></div>
+											<div class="knobFace">
+												<div class="knobBack"/>
+												<knob class="knobBtn" id="OutLv" param="OutLv"/>
+											</div>
+											<div class="knobValue">{{OutLv_text}}</div>
+										</div>
+									</div>
+								</div>
+							</div>
+							<div class="sec" data-class-juceConditionDisabled="!((AlgorithmNumber_value >= 0 && AlgorithmNumber_value <= 12) || (AlgorithmNumber_value >= 14 && AlgorithmNumber_value <= 18))" style="width: 280dp;">
+								<div class="secTitle">3D</div>
+								<div class="secBody" style="width: 262dp;">
+									<div class="spaceGraph" data-class-juceConditionDisabled="!((AlgorithmNumber_value >= 0 && AlgorithmNumber_value <= 12) || (AlgorithmNumber_value >= 14 && AlgorithmNumber_value <= 18))" style="width: 262dp;">
+										<canvas id="spaceGraph25" class="spaceCanvas" data-points="Azmt1:Elev1,Azmt2:Elev2,Azmt3:Elev3" data-labels="1,2,3" data-color="#f4c63a"/>
+										<div class="spaceTip"/>
+									</div>
+								</div>
+							</div>
+						</div>
+						<div class="editFamily" data-class-juceConditionDisabled="!((AlgorithmNumber_value >= 14 && AlgorithmNumber_value <= 15))">
+							<div class="sec" style="width: 682dp;">
+								<div class="secTitle">NON-LINEAR</div>
+								<div class="secBody" style="width: 664dp;">
+									<div class="knobItem">
+										<div class="knobTitle"><div class="knobTitleText">Non-linear Type</div></div>
+										<div class="segFace seg3">
+											<button class="segBtn" isToggle="1" param="Type" valueOn="0">1&lt;-2</button>
+											<button class="segBtn" isToggle="1" param="Type" valueOn="1">NORMAL</button>
+											<button class="segBtn" isToggle="1" param="Type" valueOn="2">1-&gt;2</button>
+										</div>
+									</div>
+									<div class="knobItem">
+										<div class="knobTitle"><div class="knobTitleText">Density</div></div>
+										<div class="knobFace">
+											<div class="knobBack"/>
+											<knob class="knobBtn" id="Dnsty" param="Dnsty"/>
+										</div>
+										<div class="knobValue">{{Dnsty_text}}</div>
+									</div>
+									<div class="knobItem">
+										<div class="knobTitle"><div class="knobTitleText">Fb Delay Time</div></div>
+										<div class="knobFace">
+											<div class="knobBack"/>
+											<knob class="knobBtn" id="FbDly" param="FbDly"/>
+											<button class="tempo-note" tempo-param="FbDly" title="Sync to host tempo"><svg src="tempo_note.svg"/></button>
+											<div class="tempo-label" tempo-label="FbDly"/>
+										</div>
+										<div class="knobValue">{{FbDly_text}}</div>
+									</div>
+									<div class="knobItem">
+										<div class="knobTitle"><div class="knobTitleText">Feedback Level</div></div>
+										<div class="knobFace">
+											<div class="knobBack"/>
+											<knob class="knobBtn" id="FbLvl" param="FbLvl"/>
+										</div>
+										<div class="knobValue">{{FbLvl_text}}</div>
+									</div>
+									<div class="knobItem">
+										<div class="knobTitle"><div class="knobTitleText">Effect Output Level</div></div>
+										<div class="knobFace">
+											<div class="knobBack"/>
+											<knob class="knobBtn" id="OutLv" param="OutLv"/>
+										</div>
+										<div class="knobValue">{{OutLv_text}}</div>
+									</div>
+									<div class="envGraph" style="width: 664dp;">
+										<canvas id="envGraph26" class="envCanvas" data-times="EnvT1,EnvT2,EnvT3,EnvT4" data-levels="EnvL1,EnvL2,EnvL3" data-delay="PrDly" data-color="#f4c63a" data-limit="2100"/>
+										<div class="envTip"/>
+										<div class="envScale"/>
+									</div>
+									<div class="compactRow" style="width: 664dp;">
+										<div class="knobItem knobCompact">
+											<div class="knobTitle"><div class="knobTitleText">Delay</div></div>
+											<div class="knobFace">
+												<div class="knobBack"/>
+												<knob class="knobBtn" id="PrDly" param="PrDly"/>
+												<button class="tempo-note" tempo-param="PrDly" title="Sync to host tempo"><svg src="tempo_note.svg"/></button>
+												<div class="tempo-label" tempo-label="PrDly"/>
+											</div>
+											<div class="knobValue">{{PrDly_text}}</div>
+										</div>
+										<div class="knobItem knobCompact">
+											<div class="knobTitle"><div class="knobTitleText">T1</div></div>
+											<div class="knobFace">
+												<div class="knobBack"/>
+												<knob class="knobBtn" id="EnvT1" param="EnvT1"/>
+											</div>
+											<div class="knobValue">{{EnvT1_text}}</div>
+										</div>
+										<div class="knobItem knobCompact">
+											<div class="knobTitle"><div class="knobTitleText">T2</div></div>
+											<div class="knobFace">
+												<div class="knobBack"/>
+												<knob class="knobBtn" id="EnvT2" param="EnvT2"/>
+											</div>
+											<div class="knobValue">{{EnvT2_text}}</div>
+										</div>
+										<div class="knobItem knobCompact">
+											<div class="knobTitle"><div class="knobTitleText">T3</div></div>
+											<div class="knobFace">
+												<div class="knobBack"/>
+												<knob class="knobBtn" id="EnvT3" param="EnvT3"/>
+											</div>
+											<div class="knobValue">{{EnvT3_text}}</div>
+										</div>
+										<div class="knobItem knobCompact">
+											<div class="knobTitle"><div class="knobTitleText">T4</div></div>
+											<div class="knobFace">
+												<div class="knobBack"/>
+												<knob class="knobBtn" id="EnvT4" param="EnvT4"/>
+											</div>
+											<div class="knobValue">{{EnvT4_text}}</div>
+										</div>
+										<div class="knobItem knobCompact">
+											<div class="knobTitle"><div class="knobTitleText">L1</div></div>
+											<div class="knobFace">
+												<div class="knobBack"/>
+												<knob class="knobBtn" id="EnvL1" param="EnvL1"/>
+											</div>
+											<div class="knobValue">{{EnvL1_text}}</div>
+										</div>
+										<div class="knobItem knobCompact">
+											<div class="knobTitle"><div class="knobTitleText">L2</div></div>
+											<div class="knobFace">
+												<div class="knobBack"/>
+												<knob class="knobBtn" id="EnvL2" param="EnvL2"/>
+											</div>
+											<div class="knobValue">{{EnvL2_text}}</div>
+										</div>
+										<div class="knobItem knobCompact">
+											<div class="knobTitle"><div class="knobTitleText">L3</div></div>
+											<div class="knobFace">
+												<div class="knobBack"/>
+												<knob class="knobBtn" id="EnvL3" param="EnvL3"/>
+											</div>
+											<div class="knobValue">{{EnvL3_text}}</div>
+										</div>
+									</div>
+								</div>
+							</div>
+							<div class="sec" style="width: 280dp;">
+								<div class="secTitle">DAMPING</div>
+								<div class="secBody" style="width: 262dp;">
+									<div class="graphBox dampGraph" style="width: 262dp;">
+										<canvas id="dampGraph27" class="dampCanvas" data-curves="DmpFq:DmpGn:hi"/>
+										<div class="graphTip"/>
+										<div class="graphScale"/>
+										<div class="inspPills"/>
+									</div>
+									<div class="compactRow" style="width: 262dp;">
+										<div class="knobItem knobCompact">
+											<div class="knobTitle"><div class="knobTitleText">HF Freq</div></div>
+											<div class="knobFace">
+												<div class="knobBack"/>
+												<knob class="knobBtn" id="DmpFq" param="DmpFq"/>
+											</div>
+											<div class="knobValue">{{DmpFq_text}}</div>
+										</div>
+										<div class="knobItem knobCompact">
+											<div class="knobTitle"><div class="knobTitleText">HF Gain</div></div>
+											<div class="knobFace">
+												<div class="knobBack"/>
+												<knob class="knobBtn" id="DmpGn" param="DmpGn"/>
+											</div>
+											<div class="knobValue">{{DmpGn_text}}</div>
+										</div>
+									</div>
+								</div>
+							</div>
+							<div class="sec" style="width: 280dp;">
+								<div class="secTitle">PAN / 3D</div>
+								<div class="secBody" style="width: 262dp;">
+									<div class="spaceGraph" data-class-juceConditionDisabled="!((AlgorithmNumber_value >= 0 && AlgorithmNumber_value <= 14) || (AlgorithmNumber_value >= 16 && AlgorithmNumber_value <= 18))" style="width: 262dp;">
+										<canvas id="spaceGraph28" class="spaceCanvas" data-points="Azmt1:Elev1,Azmt2:Elev2" data-labels="1,2" data-color="#f4c63a" data-type="Type"/>
+										<div class="spaceTip"/>
+									</div>
+									<div class="knobItem" data-class-juceConditionDisabled="!((AlgorithmNumber_value >= 0 && AlgorithmNumber_value <= 13) || (AlgorithmNumber_value >= 15 && AlgorithmNumber_value <= 18))">
+										<div class="knobTitle"><div class="knobTitleText">Pan 1</div></div>
+										<div class="knobFace">
+											<div class="knobBack"/>
+											<knob class="knobBtn" id="Pan-1" param="Pan-1"/>
+										</div>
+										<div class="knobValue">{{Pan_1_text}}</div>
+									</div>
+									<div class="knobItem" data-class-juceConditionDisabled="!((AlgorithmNumber_value >= 0 && AlgorithmNumber_value <= 14) || (AlgorithmNumber_value >= 16 && AlgorithmNumber_value <= 18))">
+										<div class="knobTitle"><div class="knobTitleText">Azimuth 1</div></div>
+										<div class="knobFace">
+											<div class="knobBack"/>
+											<knob class="knobBtn" id="Azmt1" param="Azmt1"/>
+										</div>
+										<div class="knobValue">{{Azmt1_text}}</div>
+									</div>
+									<div class="knobItem" data-class-juceConditionDisabled="!((AlgorithmNumber_value >= 0 && AlgorithmNumber_value <= 13) || (AlgorithmNumber_value >= 15 && AlgorithmNumber_value <= 18))">
+										<div class="knobTitle"><div class="knobTitleText">Pan 2</div></div>
+										<div class="knobFace">
+											<div class="knobBack"/>
+											<knob class="knobBtn" id="Pan-2" param="Pan-2"/>
+										</div>
+										<div class="knobValue">{{Pan_2_text}}</div>
+									</div>
+									<div class="knobItem" data-class-juceConditionDisabled="!((AlgorithmNumber_value >= 0 && AlgorithmNumber_value <= 14) || (AlgorithmNumber_value >= 16 && AlgorithmNumber_value <= 18))">
+										<div class="knobTitle"><div class="knobTitleText">Azimuth 2</div></div>
+										<div class="knobFace">
+											<div class="knobBack"/>
+											<knob class="knobBtn" id="Azmt2" param="Azmt2"/>
+										</div>
+										<div class="knobValue">{{Azmt2_text}}</div>
+									</div>
+									<div class="knobItem" data-class-juceConditionDisabled="!((AlgorithmNumber_value >= 0 && AlgorithmNumber_value <= 14) || (AlgorithmNumber_value >= 16 && AlgorithmNumber_value <= 18))">
+										<div class="knobTitle"><div class="knobTitleText">Elevation 1</div></div>
+										<div class="knobFace">
+											<div class="knobBack"/>
+											<knob class="knobBtn" id="Elev1" param="Elev1"/>
+										</div>
+										<div class="knobValue">{{Elev1_text}}</div>
+									</div>
+									<div class="knobItem knobSpacer" data-class-juceConditionDisabled="!((AlgorithmNumber_value >= 0 && AlgorithmNumber_value <= 13) || (AlgorithmNumber_value >= 15 && AlgorithmNumber_value <= 18))"/>
+									<div class="knobItem" data-class-juceConditionDisabled="!((AlgorithmNumber_value >= 0 && AlgorithmNumber_value <= 14) || (AlgorithmNumber_value >= 16 && AlgorithmNumber_value <= 18))">
+										<div class="knobTitle"><div class="knobTitleText">Elevation 2</div></div>
+										<div class="knobFace">
+											<div class="knobBack"/>
+											<knob class="knobBtn" id="Elev2" param="Elev2"/>
+										</div>
+										<div class="knobValue">{{Elev2_text}}</div>
+									</div>
+									<div class="knobItem knobSpacer" data-class-juceConditionDisabled="!((AlgorithmNumber_value >= 0 && AlgorithmNumber_value <= 13) || (AlgorithmNumber_value >= 15 && AlgorithmNumber_value <= 18))"/>
+								</div>
+							</div>
+						</div>
+						<div class="editFamily" data-class-juceConditionDisabled="!(AlgorithmNumber_value == 16)">
+							<div class="sec" style="width: 682dp;">
+								<div class="secTitle">NON-LINEAR L</div>
+								<div class="secBody" style="width: 664dp;">
+									<div class="knobItem">
+										<div class="knobTitle"><div class="knobTitleText">Non-linear Type L</div></div>
+										<div class="segFace seg3">
+											<button class="segBtn" isToggle="1" param="TypeL" valueOn="0">1&lt;-2</button>
+											<button class="segBtn" isToggle="1" param="TypeL" valueOn="1">NORMAL</button>
+											<button class="segBtn" isToggle="1" param="TypeL" valueOn="2">1-&gt;2</button>
+										</div>
+									</div>
+									<div class="knobItem">
+										<div class="knobTitle"><div class="knobTitleText">Density L</div></div>
+										<div class="knobFace">
+											<div class="knobBack"/>
+											<knob class="knobBtn" id="DnstL" param="DnstL"/>
+										</div>
+										<div class="knobValue">{{DnstL_text}}</div>
+									</div>
+									<div class="knobItem">
+										<div class="knobTitle"><div class="knobTitleText">Fb Delay Time L</div></div>
+										<div class="knobFace">
+											<div class="knobBack"/>
+											<knob class="knobBtn" id="FbD-L" param="FbD-L"/>
+											<button class="tempo-note" tempo-param="FbD-L" title="Sync to host tempo"><svg src="tempo_note.svg"/></button>
+											<div class="tempo-label" tempo-label="FbD-L"/>
+										</div>
+										<div class="knobValue">{{FbD_L_text}}</div>
+									</div>
+									<div class="knobItem">
+										<div class="knobTitle"><div class="knobTitleText">Feedback Lvl L</div></div>
+										<div class="knobFace">
+											<div class="knobBack"/>
+											<knob class="knobBtn" id="FbLvL" param="FbLvL"/>
+										</div>
+										<div class="knobValue">{{FbLvL_text}}</div>
+									</div>
+									<div class="knobItem knobSpacer"/>
+									<div class="envGraph" style="width: 664dp;">
+										<canvas id="envGraph29" class="envCanvas" data-times="EnT1L,EnT2L,EnT3L,EnT4L" data-levels="EnL1L,EnL2L,EnL3L" data-delay="PrD-L" data-color="#f4c63a" data-limit="1200"/>
+										<div class="envTip"/>
+										<div class="envScale"/>
+									</div>
+									<div class="compactRow" style="width: 664dp;">
+										<div class="knobItem knobCompact">
+											<div class="knobTitle"><div class="knobTitleText">Delay</div></div>
+											<div class="knobFace">
+												<div class="knobBack"/>
+												<knob class="knobBtn" id="PrD-L" param="PrD-L"/>
+												<button class="tempo-note" tempo-param="PrD-L" title="Sync to host tempo"><svg src="tempo_note.svg"/></button>
+												<div class="tempo-label" tempo-label="PrD-L"/>
+											</div>
+											<div class="knobValue">{{PrD_L_text}}</div>
+										</div>
+										<div class="knobItem knobCompact">
+											<div class="knobTitle"><div class="knobTitleText">T1</div></div>
+											<div class="knobFace">
+												<div class="knobBack"/>
+												<knob class="knobBtn" id="EnT1L" param="EnT1L"/>
+											</div>
+											<div class="knobValue">{{EnT1L_text}}</div>
+										</div>
+										<div class="knobItem knobCompact">
+											<div class="knobTitle"><div class="knobTitleText">T2</div></div>
+											<div class="knobFace">
+												<div class="knobBack"/>
+												<knob class="knobBtn" id="EnT2L" param="EnT2L"/>
+											</div>
+											<div class="knobValue">{{EnT2L_text}}</div>
+										</div>
+										<div class="knobItem knobCompact">
+											<div class="knobTitle"><div class="knobTitleText">T3</div></div>
+											<div class="knobFace">
+												<div class="knobBack"/>
+												<knob class="knobBtn" id="EnT3L" param="EnT3L"/>
+											</div>
+											<div class="knobValue">{{EnT3L_text}}</div>
+										</div>
+										<div class="knobItem knobCompact">
+											<div class="knobTitle"><div class="knobTitleText">T4</div></div>
+											<div class="knobFace">
+												<div class="knobBack"/>
+												<knob class="knobBtn" id="EnT4L" param="EnT4L"/>
+											</div>
+											<div class="knobValue">{{EnT4L_text}}</div>
+										</div>
+										<div class="knobItem knobCompact">
+											<div class="knobTitle"><div class="knobTitleText">L1</div></div>
+											<div class="knobFace">
+												<div class="knobBack"/>
+												<knob class="knobBtn" id="EnL1L" param="EnL1L"/>
+											</div>
+											<div class="knobValue">{{EnL1L_text}}</div>
+										</div>
+										<div class="knobItem knobCompact">
+											<div class="knobTitle"><div class="knobTitleText">L2</div></div>
+											<div class="knobFace">
+												<div class="knobBack"/>
+												<knob class="knobBtn" id="EnL2L" param="EnL2L"/>
+											</div>
+											<div class="knobValue">{{EnL2L_text}}</div>
+										</div>
+										<div class="knobItem knobCompact">
+											<div class="knobTitle"><div class="knobTitleText">L3</div></div>
+											<div class="knobFace">
+												<div class="knobBack"/>
+												<knob class="knobBtn" id="EnL3L" param="EnL3L"/>
+											</div>
+											<div class="knobValue">{{EnL3L_text}}</div>
+										</div>
+									</div>
+								</div>
+							</div>
+							<div class="sec" style="width: 682dp;">
+								<div class="secTitle">NON-LINEAR R</div>
+								<div class="secBody" style="width: 664dp;">
+									<div class="knobItem">
+										<div class="knobTitle"><div class="knobTitleText">Non-linear Type R</div></div>
+										<div class="segFace seg3">
+											<button class="segBtn" isToggle="1" param="TypeR" valueOn="0">1&lt;-2</button>
+											<button class="segBtn" isToggle="1" param="TypeR" valueOn="1">NORMAL</button>
+											<button class="segBtn" isToggle="1" param="TypeR" valueOn="2">1-&gt;2</button>
+										</div>
+									</div>
+									<div class="knobItem">
+										<div class="knobTitle"><div class="knobTitleText">Density R</div></div>
+										<div class="knobFace">
+											<div class="knobBack"/>
+											<knob class="knobBtn" id="DnstR" param="DnstR"/>
+										</div>
+										<div class="knobValue">{{DnstR_text}}</div>
+									</div>
+									<div class="knobItem">
+										<div class="knobTitle"><div class="knobTitleText">Fb Delay Time R</div></div>
+										<div class="knobFace">
+											<div class="knobBack"/>
+											<knob class="knobBtn" id="FbD-R" param="FbD-R"/>
+											<button class="tempo-note" tempo-param="FbD-R" title="Sync to host tempo"><svg src="tempo_note.svg"/></button>
+											<div class="tempo-label" tempo-label="FbD-R"/>
+										</div>
+										<div class="knobValue">{{FbD_R_text}}</div>
+									</div>
+									<div class="knobItem">
+										<div class="knobTitle"><div class="knobTitleText">Feedback Lvl R</div></div>
+										<div class="knobFace">
+											<div class="knobBack"/>
+											<knob class="knobBtn" id="FbLvR" param="FbLvR"/>
+										</div>
+										<div class="knobValue">{{FbLvR_text}}</div>
+									</div>
+									<div class="knobItem knobSpacer"/>
+									<div class="envGraph" style="width: 664dp;">
+										<canvas id="envGraph30" class="envCanvas" data-times="EnT1R,EnT2R,EnT3R,EnT4R" data-levels="EnL1R,EnL2R,EnL3R" data-delay="PrD-R" data-color="#6fb6dd" data-limit="1200"/>
+										<div class="envTip"/>
+										<div class="envScale"/>
+									</div>
+									<div class="compactRow" style="width: 664dp;">
+										<div class="knobItem knobCompact">
+											<div class="knobTitle"><div class="knobTitleText">Delay</div></div>
+											<div class="knobFace">
+												<div class="knobBack"/>
+												<knob class="knobBtn" id="PrD-R" param="PrD-R"/>
+												<button class="tempo-note" tempo-param="PrD-R" title="Sync to host tempo"><svg src="tempo_note.svg"/></button>
+												<div class="tempo-label" tempo-label="PrD-R"/>
+											</div>
+											<div class="knobValue">{{PrD_R_text}}</div>
+										</div>
+										<div class="knobItem knobCompact">
+											<div class="knobTitle"><div class="knobTitleText">T1</div></div>
+											<div class="knobFace">
+												<div class="knobBack"/>
+												<knob class="knobBtn" id="EnT1R" param="EnT1R"/>
+											</div>
+											<div class="knobValue">{{EnT1R_text}}</div>
+										</div>
+										<div class="knobItem knobCompact">
+											<div class="knobTitle"><div class="knobTitleText">T2</div></div>
+											<div class="knobFace">
+												<div class="knobBack"/>
+												<knob class="knobBtn" id="EnT2R" param="EnT2R"/>
+											</div>
+											<div class="knobValue">{{EnT2R_text}}</div>
+										</div>
+										<div class="knobItem knobCompact">
+											<div class="knobTitle"><div class="knobTitleText">T3</div></div>
+											<div class="knobFace">
+												<div class="knobBack"/>
+												<knob class="knobBtn" id="EnT3R" param="EnT3R"/>
+											</div>
+											<div class="knobValue">{{EnT3R_text}}</div>
+										</div>
+										<div class="knobItem knobCompact">
+											<div class="knobTitle"><div class="knobTitleText">T4</div></div>
+											<div class="knobFace">
+												<div class="knobBack"/>
+												<knob class="knobBtn" id="EnT4R" param="EnT4R"/>
+											</div>
+											<div class="knobValue">{{EnT4R_text}}</div>
+										</div>
+										<div class="knobItem knobCompact">
+											<div class="knobTitle"><div class="knobTitleText">L1</div></div>
+											<div class="knobFace">
+												<div class="knobBack"/>
+												<knob class="knobBtn" id="EnL1R" param="EnL1R"/>
+											</div>
+											<div class="knobValue">{{EnL1R_text}}</div>
+										</div>
+										<div class="knobItem knobCompact">
+											<div class="knobTitle"><div class="knobTitleText">L2</div></div>
+											<div class="knobFace">
+												<div class="knobBack"/>
+												<knob class="knobBtn" id="EnL2R" param="EnL2R"/>
+											</div>
+											<div class="knobValue">{{EnL2R_text}}</div>
+										</div>
+										<div class="knobItem knobCompact">
+											<div class="knobTitle"><div class="knobTitleText">L3</div></div>
+											<div class="knobFace">
+												<div class="knobBack"/>
+												<knob class="knobBtn" id="EnL3R" param="EnL3R"/>
+											</div>
+											<div class="knobValue">{{EnL3R_text}}</div>
+										</div>
+									</div>
+								</div>
+							</div>
+						</div>
+						<div class="editFamily" data-class-juceConditionDisabled="!(AlgorithmNumber_value == 17)">
+							<div class="sec" style="width: 682dp;">
+								<div class="secTitle">NON-LINEAR L</div>
+								<div class="secBody" style="width: 664dp;">
+									<div class="knobItem">
+										<div class="knobTitle"><div class="knobTitleText">Non-linear Type L</div></div>
+										<div class="segFace seg3">
+											<button class="segBtn" isToggle="1" param="TypeL" valueOn="0">1&lt;-2</button>
+											<button class="segBtn" isToggle="1" param="TypeL" valueOn="1">NORMAL</button>
+											<button class="segBtn" isToggle="1" param="TypeL" valueOn="2">1-&gt;2</button>
+										</div>
+									</div>
+									<div class="knobItem">
+										<div class="knobTitle"><div class="knobTitleText">Density L</div></div>
+										<div class="knobFace">
+											<div class="knobBack"/>
+											<knob class="knobBtn" id="DnstL" param="DnstL"/>
+										</div>
+										<div class="knobValue">{{DnstL_text}}</div>
+									</div>
+									<div class="knobItem">
+										<div class="knobTitle"><div class="knobTitleText">Fb Delay Time L</div></div>
+										<div class="knobFace">
+											<div class="knobBack"/>
+											<knob class="knobBtn" id="FbD-L" param="FbD-L"/>
+											<button class="tempo-note" tempo-param="FbD-L" title="Sync to host tempo"><svg src="tempo_note.svg"/></button>
+											<div class="tempo-label" tempo-label="FbD-L"/>
+										</div>
+										<div class="knobValue">{{FbD_L_text}}</div>
+									</div>
+									<div class="knobItem">
+										<div class="knobTitle"><div class="knobTitleText">Feedback Lvl L</div></div>
+										<div class="knobFace">
+											<div class="knobBack"/>
+											<knob class="knobBtn" id="FbLvL" param="FbLvL"/>
+										</div>
+										<div class="knobValue">{{FbLvL_text}}</div>
+									</div>
+									<div class="knobItem knobSpacer"/>
+									<div class="envGraph" style="width: 664dp;">
+										<canvas id="envGraph33" class="envCanvas" data-times="EnT1L,EnT2L,EnT3L,EnT4L" data-levels="EnL1L,EnL2L,EnL3L" data-delay="PrD-L" data-color="#f4c63a" data-limit="1200"/>
+										<div class="envTip"/>
+										<div class="envScale"/>
+									</div>
+									<div class="compactRow" style="width: 664dp;">
+										<div class="knobItem knobCompact">
+											<div class="knobTitle"><div class="knobTitleText">Delay</div></div>
+											<div class="knobFace">
+												<div class="knobBack"/>
+												<knob class="knobBtn" id="PrD-L" param="PrD-L"/>
+												<button class="tempo-note" tempo-param="PrD-L" title="Sync to host tempo"><svg src="tempo_note.svg"/></button>
+												<div class="tempo-label" tempo-label="PrD-L"/>
+											</div>
+											<div class="knobValue">{{PrD_L_text}}</div>
+										</div>
+										<div class="knobItem knobCompact">
+											<div class="knobTitle"><div class="knobTitleText">T1</div></div>
+											<div class="knobFace">
+												<div class="knobBack"/>
+												<knob class="knobBtn" id="EnT1L" param="EnT1L"/>
+											</div>
+											<div class="knobValue">{{EnT1L_text}}</div>
+										</div>
+										<div class="knobItem knobCompact">
+											<div class="knobTitle"><div class="knobTitleText">T2</div></div>
+											<div class="knobFace">
+												<div class="knobBack"/>
+												<knob class="knobBtn" id="EnT2L" param="EnT2L"/>
+											</div>
+											<div class="knobValue">{{EnT2L_text}}</div>
+										</div>
+										<div class="knobItem knobCompact">
+											<div class="knobTitle"><div class="knobTitleText">T3</div></div>
+											<div class="knobFace">
+												<div class="knobBack"/>
+												<knob class="knobBtn" id="EnT3L" param="EnT3L"/>
+											</div>
+											<div class="knobValue">{{EnT3L_text}}</div>
+										</div>
+										<div class="knobItem knobCompact">
+											<div class="knobTitle"><div class="knobTitleText">T4</div></div>
+											<div class="knobFace">
+												<div class="knobBack"/>
+												<knob class="knobBtn" id="EnT4L" param="EnT4L"/>
+											</div>
+											<div class="knobValue">{{EnT4L_text}}</div>
+										</div>
+										<div class="knobItem knobCompact">
+											<div class="knobTitle"><div class="knobTitleText">L1</div></div>
+											<div class="knobFace">
+												<div class="knobBack"/>
+												<knob class="knobBtn" id="EnL1L" param="EnL1L"/>
+											</div>
+											<div class="knobValue">{{EnL1L_text}}</div>
+										</div>
+										<div class="knobItem knobCompact">
+											<div class="knobTitle"><div class="knobTitleText">L2</div></div>
+											<div class="knobFace">
+												<div class="knobBack"/>
+												<knob class="knobBtn" id="EnL2L" param="EnL2L"/>
+											</div>
+											<div class="knobValue">{{EnL2L_text}}</div>
+										</div>
+										<div class="knobItem knobCompact">
+											<div class="knobTitle"><div class="knobTitleText">L3</div></div>
+											<div class="knobFace">
+												<div class="knobBack"/>
+												<knob class="knobBtn" id="EnL3L" param="EnL3L"/>
+											</div>
+											<div class="knobValue">{{EnL3L_text}}</div>
+										</div>
+									</div>
+								</div>
+							</div>
+							<div class="sec" style="width: 682dp;">
+								<div class="secTitle">NON-LINEAR R</div>
+								<div class="secBody" style="width: 664dp;">
+									<div class="knobItem">
+										<div class="knobTitle"><div class="knobTitleText">Non-linear Type R</div></div>
+										<div class="segFace seg3">
+											<button class="segBtn" isToggle="1" param="TypeR" valueOn="0">1&lt;-2</button>
+											<button class="segBtn" isToggle="1" param="TypeR" valueOn="1">NORMAL</button>
+											<button class="segBtn" isToggle="1" param="TypeR" valueOn="2">1-&gt;2</button>
+										</div>
+									</div>
+									<div class="knobItem">
+										<div class="knobTitle"><div class="knobTitleText">Density R</div></div>
+										<div class="knobFace">
+											<div class="knobBack"/>
+											<knob class="knobBtn" id="DnstR" param="DnstR"/>
+										</div>
+										<div class="knobValue">{{DnstR_text}}</div>
+									</div>
+									<div class="knobItem">
+										<div class="knobTitle"><div class="knobTitleText">Fb Delay Time R</div></div>
+										<div class="knobFace">
+											<div class="knobBack"/>
+											<knob class="knobBtn" id="FbD-R" param="FbD-R"/>
+											<button class="tempo-note" tempo-param="FbD-R" title="Sync to host tempo"><svg src="tempo_note.svg"/></button>
+											<div class="tempo-label" tempo-label="FbD-R"/>
+										</div>
+										<div class="knobValue">{{FbD_R_text}}</div>
+									</div>
+									<div class="knobItem">
+										<div class="knobTitle"><div class="knobTitleText">Feedback Lvl R</div></div>
+										<div class="knobFace">
+											<div class="knobBack"/>
+											<knob class="knobBtn" id="FbLvR" param="FbLvR"/>
+										</div>
+										<div class="knobValue">{{FbLvR_text}}</div>
+									</div>
+									<div class="knobItem knobSpacer"/>
+									<div class="envGraph" style="width: 664dp;">
+										<canvas id="envGraph34" class="envCanvas" data-times="EnT1R,EnT2R,EnT3R,EnT4R" data-levels="EnL1R,EnL2R,EnL3R" data-delay="PrD-R" data-color="#6fb6dd" data-limit="1200"/>
+										<div class="envTip"/>
+										<div class="envScale"/>
+									</div>
+									<div class="compactRow" style="width: 664dp;">
+										<div class="knobItem knobCompact">
+											<div class="knobTitle"><div class="knobTitleText">Delay</div></div>
+											<div class="knobFace">
+												<div class="knobBack"/>
+												<knob class="knobBtn" id="PrD-R" param="PrD-R"/>
+												<button class="tempo-note" tempo-param="PrD-R" title="Sync to host tempo"><svg src="tempo_note.svg"/></button>
+												<div class="tempo-label" tempo-label="PrD-R"/>
+											</div>
+											<div class="knobValue">{{PrD_R_text}}</div>
+										</div>
+										<div class="knobItem knobCompact">
+											<div class="knobTitle"><div class="knobTitleText">T1</div></div>
+											<div class="knobFace">
+												<div class="knobBack"/>
+												<knob class="knobBtn" id="EnT1R" param="EnT1R"/>
+											</div>
+											<div class="knobValue">{{EnT1R_text}}</div>
+										</div>
+										<div class="knobItem knobCompact">
+											<div class="knobTitle"><div class="knobTitleText">T2</div></div>
+											<div class="knobFace">
+												<div class="knobBack"/>
+												<knob class="knobBtn" id="EnT2R" param="EnT2R"/>
+											</div>
+											<div class="knobValue">{{EnT2R_text}}</div>
+										</div>
+										<div class="knobItem knobCompact">
+											<div class="knobTitle"><div class="knobTitleText">T3</div></div>
+											<div class="knobFace">
+												<div class="knobBack"/>
+												<knob class="knobBtn" id="EnT3R" param="EnT3R"/>
+											</div>
+											<div class="knobValue">{{EnT3R_text}}</div>
+										</div>
+										<div class="knobItem knobCompact">
+											<div class="knobTitle"><div class="knobTitleText">T4</div></div>
+											<div class="knobFace">
+												<div class="knobBack"/>
+												<knob class="knobBtn" id="EnT4R" param="EnT4R"/>
+											</div>
+											<div class="knobValue">{{EnT4R_text}}</div>
+										</div>
+										<div class="knobItem knobCompact">
+											<div class="knobTitle"><div class="knobTitleText">L1</div></div>
+											<div class="knobFace">
+												<div class="knobBack"/>
+												<knob class="knobBtn" id="EnL1R" param="EnL1R"/>
+											</div>
+											<div class="knobValue">{{EnL1R_text}}</div>
+										</div>
+										<div class="knobItem knobCompact">
+											<div class="knobTitle"><div class="knobTitleText">L2</div></div>
+											<div class="knobFace">
+												<div class="knobBack"/>
+												<knob class="knobBtn" id="EnL2R" param="EnL2R"/>
+											</div>
+											<div class="knobValue">{{EnL2R_text}}</div>
+										</div>
+										<div class="knobItem knobCompact">
+											<div class="knobTitle"><div class="knobTitleText">L3</div></div>
+											<div class="knobFace">
+												<div class="knobBack"/>
+												<knob class="knobBtn" id="EnL3R" param="EnL3R"/>
+											</div>
+											<div class="knobValue">{{EnL3R_text}}</div>
+										</div>
+									</div>
+								</div>
+							</div>
+						</div>
+					</div>
+
+					<div id="page_btTabPitch" class="abs effectPage editPage" tabgroup="effects" tabpage="1">
+						<div class="editFamily" data-class-juceConditionDisabled="!((AlgorithmNumber_value >= 10 && AlgorithmNumber_value <= 11))">
+							<div class="sec" style="width: 548dp;">
+								<div class="secTitle">PITCH SHIFT</div>
+								<div class="secBody" style="width: 530dp;">
+									<div class="graphBox pitchGraph" style="width: 530dp;">
+										<canvas id="pitchGraph22" class="pitchCanvas" data-voices="PCrm1:PFin1:PMod1,PCrm2:PFin2:PMod2,PCrm3:PFin3:PMod3,PCrm4:PFin4:PMod4" data-labels="1,2,3,4"/>
+										<div class="graphTip"/>
+										<div class="graphScale"/>
+										<div class="inspPills"/>
+									</div>
+									<div class="knobItem">
+										<div class="knobTitle"><div class="knobTitleText">Chromatic 1</div></div>
+										<div class="knobFace">
+											<div class="knobBack"/>
+											<knob class="knobBtn" id="PCrm1" param="PCrm1"/>
+										</div>
+										<div class="knobValue">{{PCrm1_text}}</div>
+									</div>
+									<div class="knobItem">
+										<div class="knobTitle"><div class="knobTitleText">Chromatic 2</div></div>
+										<div class="knobFace">
+											<div class="knobBack"/>
+											<knob class="knobBtn" id="PCrm2" param="PCrm2"/>
+										</div>
+										<div class="knobValue">{{PCrm2_text}}</div>
+									</div>
+									<div class="knobItem">
+										<div class="knobTitle"><div class="knobTitleText">Chromatic 3</div></div>
+										<div class="knobFace">
+											<div class="knobBack"/>
+											<knob class="knobBtn" id="PCrm3" param="PCrm3"/>
+										</div>
+										<div class="knobValue">{{PCrm3_text}}</div>
+									</div>
+									<div class="knobItem">
+										<div class="knobTitle"><div class="knobTitleText">Chromatic 4</div></div>
+										<div class="knobFace">
+											<div class="knobBack"/>
+											<knob class="knobBtn" id="PCrm4" param="PCrm4"/>
+										</div>
+										<div class="knobValue">{{PCrm4_text}}</div>
+									</div>
+									<div class="knobItem">
+										<div class="knobTitle"><div class="knobTitleText">Fine 1</div></div>
+										<div class="knobFace">
+											<div class="knobBack"/>
+											<knob class="knobBtn" id="PFin1" param="PFin1"/>
+										</div>
+										<div class="knobValue">{{PFin1_text}}</div>
+									</div>
+									<div class="knobItem">
+										<div class="knobTitle"><div class="knobTitleText">Fine 2</div></div>
+										<div class="knobFace">
+											<div class="knobBack"/>
+											<knob class="knobBtn" id="PFin2" param="PFin2"/>
+										</div>
+										<div class="knobValue">{{PFin2_text}}</div>
+									</div>
+									<div class="knobItem">
+										<div class="knobTitle"><div class="knobTitleText">Fine 3</div></div>
+										<div class="knobFace">
+											<div class="knobBack"/>
+											<knob class="knobBtn" id="PFin3" param="PFin3"/>
+										</div>
+										<div class="knobValue">{{PFin3_text}}</div>
+									</div>
+									<div class="knobItem">
+										<div class="knobTitle"><div class="knobTitleText">Fine 4</div></div>
+										<div class="knobFace">
+											<div class="knobBack"/>
+											<knob class="knobBtn" id="PFin4" param="PFin4"/>
+										</div>
+										<div class="knobValue">{{PFin4_text}}</div>
+									</div>
+								</div>
+							</div>
+							<div class="sec" style="width: 280dp;">
+								<div class="secTitle">MODE</div>
+								<div class="secBody" style="width: 262dp;">
+									<div class="knobItem">
+										<div class="knobTitle"><div class="knobTitleText">Mode 1</div></div>
+										<div class="segFace seg2">
+											<button class="segBtn" isToggle="1" param="PMod1" valueOn="0">HiS</button>
+											<button class="segBtn" isToggle="1" param="PMod1" valueOn="1">HiQ</button>
+										</div>
+									</div>
+									<div class="knobItem">
+										<div class="knobTitle"><div class="knobTitleText">Mode 2</div></div>
+										<div class="segFace seg2">
+											<button class="segBtn" isToggle="1" param="PMod2" valueOn="0">HiS</button>
+											<button class="segBtn" isToggle="1" param="PMod2" valueOn="1">HiQ</button>
+										</div>
+									</div>
+									<div class="knobItem">
+										<div class="knobTitle"><div class="knobTitleText">Mode 3</div></div>
+										<div class="segFace seg2">
+											<button class="segBtn" isToggle="1" param="PMod3" valueOn="0">HiS</button>
+											<button class="segBtn" isToggle="1" param="PMod3" valueOn="1">HiQ</button>
+										</div>
+									</div>
+									<div class="knobItem">
+										<div class="knobTitle"><div class="knobTitleText">Mode 4</div></div>
+										<div class="segFace seg2">
+											<button class="segBtn" isToggle="1" param="PMod4" valueOn="0">HiS</button>
+											<button class="segBtn" isToggle="1" param="PMod4" valueOn="1">HiQ</button>
+										</div>
+									</div>
+								</div>
+							</div>
+						</div>
+					</div>
+
+					<div id="page_btTabDucking" class="abs effectPage editPage" tabgroup="effects" tabpage="2">
+						<div class="editFamily" data-class-juceConditionDisabled="!((AlgorithmNumber_value >= 8 && AlgorithmNumber_value <= 9))">
+							<div class="sec" style="width: 548dp;">
+								<div class="secTitle">DUCKING</div>
+								<div class="secBody" style="width: 530dp;">
+									<div class="graphBox duckGraph" style="width: 530dp;">
+										<canvas id="duckGraph18" class="duckCanvas" data-sense="Sense" data-atack="Atack" data-reles="Reles" data-depth="D-DCA" data-mode="D-Mod" data-fbdepth="FbDCA" data-fbmode="FbMod"/>
+										<div class="graphTip"/>
+										<div class="graphScale"/>
+										<div class="inspPills"/>
+									</div>
+									<div class="knobItem">
+										<div class="knobTitle"><div class="knobTitleText">Sense</div></div>
+										<div class="knobFace">
+											<div class="knobBack"/>
+											<knob class="knobBtn" id="Sense" param="Sense"/>
+										</div>
+										<div class="knobValue">{{Sense_text}}</div>
+									</div>
+									<div class="knobItem">
+										<div class="knobTitle"><div class="knobTitleText">Attack</div></div>
+										<div class="knobFace">
+											<div class="knobBack"/>
+											<knob class="knobBtn" id="Atack" param="Atack"/>
+										</div>
+										<div class="knobValue">{{Atack_text}}</div>
+									</div>
+									<div class="knobItem">
+										<div class="knobTitle"><div class="knobTitleText">Release</div></div>
+										<div class="knobFace">
+											<div class="knobBack"/>
+											<knob class="knobBtn" id="Reles" param="Reles"/>
+										</div>
+										<div class="knobValue">{{Reles_text}}</div>
+									</div>
+									<div class="knobItem">
+										<div class="knobTitle"><div class="knobTitleText">Delay/Fb Mix</div></div>
+										<div class="knobFace">
+											<div class="knobBack"/>
+											<knob class="knobBtn" id="DFMix" param="DFMix"/>
+										</div>
+										<div class="knobValue">{{DFMix_text}}</div>
+									</div>
+									<div class="knobItem">
+										<div class="knobTitle"><div class="knobTitleText">Delay Out DCA</div></div>
+										<div class="knobFace">
+											<div class="knobBack"/>
+											<knob class="knobBtn" id="D-DCA" param="D-DCA"/>
+										</div>
+										<div class="knobValue">{{D_DCA_text}}</div>
+									</div>
+									<div class="knobItem">
+										<div class="knobTitle"><div class="knobTitleText">Delay DCA Mode</div></div>
+										<div class="segFace seg2">
+											<button class="segBtn" isToggle="1" param="D-Mod" valueOn="0">NORMAL</button>
+											<button class="segBtn" isToggle="1" param="D-Mod" valueOn="1">INV</button>
+										</div>
+									</div>
+									<div class="knobItem">
+										<div class="knobTitle"><div class="knobTitleText">Feedback DCA</div></div>
+										<div class="knobFace">
+											<div class="knobBack"/>
+											<knob class="knobBtn" id="FbDCA" param="FbDCA"/>
+										</div>
+										<div class="knobValue">{{FbDCA_text}}</div>
+									</div>
+									<div class="knobItem">
+										<div class="knobTitle"><div class="knobTitleText">Fb DCA Mode</div></div>
+										<div class="segFace seg2">
+											<button class="segBtn" isToggle="1" param="FbMod" valueOn="0">NORMAL</button>
+											<button class="segBtn" isToggle="1" param="FbMod" valueOn="1">INV</button>
+										</div>
+									</div>
+								</div>
+							</div>
+						</div>
+					</div>
+
+					<div id="page_btTabModulation" class="abs effectPage editPage" tabgroup="effects" tabpage="3">
+						<div class="editFamily" data-class-juceConditionDisabled="!((AlgorithmNumber_value >= 2 && AlgorithmNumber_value <= 3))">
+							<div class="sec" style="width: 816dp;">
+								<div class="secTitle">MODULATION</div>
+								<div class="secBody" style="width: 798dp;">
+									<div class="lfoGraph" style="width: 798dp;">
+										<canvas id="lfoGraph7" class="lfoCanvas" data-rate="RateL" data-depth="DpthL" data-rate2="RateR" data-depth2="DpthR" data-wave2="LFO-R" data-wave="LFO-L"/>
+										<div class="lfoTip"/>
+										<div class="lfoScale"/>
+									</div>
+									<div class="knobItem">
+										<div class="knobTitle"><div class="knobTitleText">Wave L</div></div>
+										<div class="segFace seg4">
+											<button class="segBtn" isToggle="1" param="LFO-L" valueOn="0">TRI</button>
+											<button class="segBtn" isToggle="1" param="LFO-L" valueOn="1">SIN</button>
+											<button class="segBtn" isToggle="1" param="LFO-L" valueOn="2">SYNC</button>
+											<button class="segBtn" isToggle="1" param="LFO-L" valueOn="3">INV</button>
+										</div>
+									</div>
+									<div class="knobItem">
+										<div class="knobTitle"><div class="knobTitleText">Rate L</div></div>
+										<div class="knobFace">
+											<div class="knobBack"/>
+											<knob class="knobBtn" id="RateL" param="RateL"/>
+											<button class="tempo-note" tempo-param="RateL" title="Sync to host tempo"><svg src="tempo_note.svg"/></button>
+											<div class="tempo-label" tempo-label="RateL"/>
+										</div>
+										<div class="knobValue">{{RateL_text}}</div>
+									</div>
+									<div class="knobItem">
+										<div class="knobTitle"><div class="knobTitleText">Depth L</div></div>
+										<div class="knobFace">
+											<div class="knobBack"/>
+											<knob class="knobBtn" id="DpthL" param="DpthL"/>
+										</div>
+										<div class="knobValue">{{DpthL_text}}</div>
+									</div>
+									<div class="knobItem">
+										<div class="knobTitle"><div class="knobTitleText">Wave R</div></div>
+										<div class="segFace seg4">
+											<button class="segBtn" isToggle="1" param="LFO-R" valueOn="0">TRI</button>
+											<button class="segBtn" isToggle="1" param="LFO-R" valueOn="1">SIN</button>
+											<button class="segBtn" isToggle="1" param="LFO-R" valueOn="2">SYNC</button>
+											<button class="segBtn" isToggle="1" param="LFO-R" valueOn="3">INV</button>
+										</div>
+									</div>
+									<div class="knobItem">
+										<div class="knobTitle"><div class="knobTitleText">Rate R</div></div>
+										<div class="knobFace">
+											<div class="knobBack"/>
+											<knob class="knobBtn" id="RateR" param="RateR"/>
+											<button class="tempo-note" tempo-param="RateR" title="Sync to host tempo"><svg src="tempo_note.svg"/></button>
+											<div class="tempo-label" tempo-label="RateR"/>
+										</div>
+										<div class="knobValue">{{RateR_text}}</div>
+									</div>
+									<div class="knobItem">
+										<div class="knobTitle"><div class="knobTitleText">Depth R</div></div>
+										<div class="knobFace">
+											<div class="knobBack"/>
+											<knob class="knobBtn" id="DpthR" param="DpthR"/>
+										</div>
+										<div class="knobValue">{{DpthR_text}}</div>
+									</div>
+								</div>
+							</div>
+							<div class="sec" style="width: 280dp;">
+								<div class="secTitle">TEMPO</div>
+								<div class="secBody" style="width: 262dp;">
+									<div class="knobItem" data-class-knobDisabled="TpSrc_value == 2">
+										<div class="knobTitle"><div class="knobTitleText">Tempo</div></div>
+										<div class="knobFace">
+											<div class="knobBack"/>
+											<knob class="knobBtn" id="Tempo" param="Tempo"/>
+										</div>
+										<div class="knobValue">{{Tempo_text}}</div>
+									</div>
+									<div class="knobItem">
+										<div class="knobTitle"><div class="knobTitleText">Tempo Source</div></div>
+										<div class="segFace seg4">
+											<button class="segBtn" isToggle="1" param="TpSrc" valueOn="0">No Tempo</button>
+											<button class="segBtn" isToggle="1" param="TpSrc" valueOn="1">MANUAL</button>
+											<button class="segBtn" isToggle="1" param="TpSrc" valueOn="2">MIDI</button>
+											<button class="segBtn" isToggle="1" param="TpSrc" valueOn="3">CTRL SW</button>
+										</div>
+									</div>
+									<div class="knobItem">
+										<div class="knobTitle"><div class="knobTitleText">Note L</div></div>
+										<div class="comboFace">
+											<combo class="cellCombo" id="NoteL" param="NoteL"/>
+										</div>
+										<div class="knobValue noteTempo" data-note="NoteL" data-tempo="Tempo" data-tpsrc="TpSrc"/>
+									</div>
+									<div class="knobItem">
+										<div class="knobTitle"><div class="knobTitleText">Note R</div></div>
+										<div class="comboFace">
+											<combo class="cellCombo" id="NoteR" param="NoteR"/>
+										</div>
+										<div class="knobValue noteTempo" data-note="NoteR" data-tempo="Tempo" data-tpsrc="TpSrc"/>
+									</div>
+								</div>
+							</div>
+						</div>
+					</div>
+
+					<div id="page_btTabThreeD" class="abs effectPage editPage" tabgroup="effects" tabpage="4">
+						<div class="editFamily" data-class-juceConditionDisabled="!(AlgorithmNumber_value == 16)">
+							<div class="sec" style="width: 414dp;">
+								<div class="secTitle">DAMPING</div>
+								<div class="secBody" style="width: 396dp;">
+									<div class="graphBox dampGraph" style="width: 396dp;">
+										<canvas id="dampGraph31" class="dampCanvas" data-curves="DpFqL:DpGnL:hi,DpFqR:DpGnR:hi" data-labels="L,R"/>
+										<div class="graphTip"/>
+										<div class="graphScale"/>
+										<div class="inspPills"/>
+									</div>
+									<div class="compactRow" style="width: 396dp;">
+										<div class="knobItem knobCompact">
+											<div class="knobTitle"><div class="knobTitleText">Freq L</div></div>
+											<div class="knobFace">
+												<div class="knobBack"/>
+												<knob class="knobBtn" id="DpFqL" param="DpFqL"/>
+											</div>
+											<div class="knobValue">{{DpFqL_text}}</div>
+										</div>
+										<div class="knobItem knobCompact">
+											<div class="knobTitle"><div class="knobTitleText">Gain L</div></div>
+											<div class="knobFace">
+												<div class="knobBack"/>
+												<knob class="knobBtn" id="DpGnL" param="DpGnL"/>
+											</div>
+											<div class="knobValue">{{DpGnL_text}}</div>
+										</div>
+										<div class="knobItem knobCompact">
+											<div class="knobTitle"><div class="knobTitleText">Freq R</div></div>
+											<div class="knobFace">
+												<div class="knobBack"/>
+												<knob class="knobBtn" id="DpFqR" param="DpFqR"/>
+											</div>
+											<div class="knobValue">{{DpFqR_text}}</div>
+										</div>
+										<div class="knobItem knobCompact">
+											<div class="knobTitle"><div class="knobTitleText">Gain R</div></div>
+											<div class="knobFace">
+												<div class="knobBack"/>
+												<knob class="knobBtn" id="DpGnR" param="DpGnR"/>
+											</div>
+											<div class="knobValue">{{DpGnR_text}}</div>
+										</div>
+									</div>
+								</div>
+							</div>
+							<div class="sec" style="width: 280dp;">
+								<div class="secTitle">3D</div>
+								<div class="secBody" style="width: 262dp;">
+									<div class="spaceGraph" style="width: 262dp;">
+										<canvas id="spaceGraph32" class="spaceCanvas" data-points="Azmt1:Elev1,Azmt2:Elev2" data-labels="1,2" data-color="#f4c63a"/>
+										<div class="spaceTip"/>
+									</div>
+									<div class="knobItem">
+										<div class="knobTitle"><div class="knobTitleText">Azimuth 1</div></div>
+										<div class="knobFace">
+											<div class="knobBack"/>
+											<knob class="knobBtn" id="Azmt1" param="Azmt1"/>
+										</div>
+										<div class="knobValue">{{Azmt1_text}}</div>
+									</div>
+									<div class="knobItem">
+										<div class="knobTitle"><div class="knobTitleText">Azimuth 2</div></div>
+										<div class="knobFace">
+											<div class="knobBack"/>
+											<knob class="knobBtn" id="Azmt2" param="Azmt2"/>
+										</div>
+										<div class="knobValue">{{Azmt2_text}}</div>
+									</div>
+									<div class="knobItem">
+										<div class="knobTitle"><div class="knobTitleText">Elevation 1</div></div>
+										<div class="knobFace">
+											<div class="knobBack"/>
+											<knob class="knobBtn" id="Elev1" param="Elev1"/>
+										</div>
+										<div class="knobValue">{{Elev1_text}}</div>
+									</div>
+									<div class="knobItem">
+										<div class="knobTitle"><div class="knobTitleText">Elevation 2</div></div>
+										<div class="knobFace">
+											<div class="knobBack"/>
+											<knob class="knobBtn" id="Elev2" param="Elev2"/>
+										</div>
+										<div class="knobValue">{{Elev2_text}}</div>
+									</div>
+								</div>
+							</div>
+							<div class="sec" style="width: 146dp;">
+								<div class="secTitle">OUTPUT</div>
+								<div class="secBody" style="width: 128dp;">
+									<div class="knobItem">
+										<div class="knobTitle"><div class="knobTitleText">Effect Output Level</div></div>
+										<div class="knobFace">
+											<div class="knobBack"/>
+											<knob class="knobBtn" id="OutLv" param="OutLv"/>
+										</div>
+										<div class="knobValue">{{OutLv_text}}</div>
+									</div>
+								</div>
+							</div>
+						</div>
+					</div>
+
+					<div id="page_btTabLevel" class="abs effectPage editPage" tabgroup="effects" tabpage="5">
+						<div class="editFamily" data-class-juceConditionDisabled="!(AlgorithmNumber_value == 17)">
+							<div class="sec" style="width: 414dp;">
+								<div class="secTitle">DAMPING</div>
+								<div class="secBody" style="width: 396dp;">
+									<div class="graphBox dampGraph" style="width: 396dp;">
+										<canvas id="dampGraph35" class="dampCanvas" data-curves="DpFqL:DpGnL:hi,DpFqR:DpGnR:hi" data-labels="L,R"/>
+										<div class="graphTip"/>
+										<div class="graphScale"/>
+										<div class="inspPills"/>
+									</div>
+									<div class="compactRow" style="width: 396dp;">
+										<div class="knobItem knobCompact">
+											<div class="knobTitle"><div class="knobTitleText">Freq L</div></div>
+											<div class="knobFace">
+												<div class="knobBack"/>
+												<knob class="knobBtn" id="DpFqL" param="DpFqL"/>
+											</div>
+											<div class="knobValue">{{DpFqL_text}}</div>
+										</div>
+										<div class="knobItem knobCompact">
+											<div class="knobTitle"><div class="knobTitleText">Gain L</div></div>
+											<div class="knobFace">
+												<div class="knobBack"/>
+												<knob class="knobBtn" id="DpGnL" param="DpGnL"/>
+											</div>
+											<div class="knobValue">{{DpGnL_text}}</div>
+										</div>
+										<div class="knobItem knobCompact">
+											<div class="knobTitle"><div class="knobTitleText">Freq R</div></div>
+											<div class="knobFace">
+												<div class="knobBack"/>
+												<knob class="knobBtn" id="DpFqR" param="DpFqR"/>
+											</div>
+											<div class="knobValue">{{DpFqR_text}}</div>
+										</div>
+										<div class="knobItem knobCompact">
+											<div class="knobTitle"><div class="knobTitleText">Gain R</div></div>
+											<div class="knobFace">
+												<div class="knobBack"/>
+												<knob class="knobBtn" id="DpGnR" param="DpGnR"/>
+											</div>
+											<div class="knobValue">{{DpGnR_text}}</div>
+										</div>
+									</div>
+								</div>
+							</div>
+							<div class="sec" style="width: 280dp;">
+								<div class="secTitle">PAN</div>
+								<div class="secBody" style="width: 262dp;">
+									<div class="knobItem">
+										<div class="knobTitle"><div class="knobTitleText">Pan 1</div></div>
+										<div class="knobFace">
+											<div class="knobBack"/>
+											<knob class="knobBtn" id="Pan-1" param="Pan-1"/>
+										</div>
+										<div class="knobValue">{{Pan_1_text}}</div>
+									</div>
+									<div class="knobItem">
+										<div class="knobTitle"><div class="knobTitleText">Pan 2</div></div>
+										<div class="knobFace">
+											<div class="knobBack"/>
+											<knob class="knobBtn" id="Pan-2" param="Pan-2"/>
+										</div>
+										<div class="knobValue">{{Pan_2_text}}</div>
+									</div>
+								</div>
+							</div>
+							<div class="sec" style="width: 146dp;">
+								<div class="secTitle">OUTPUT</div>
+								<div class="secBody" style="width: 128dp;">
+									<div class="knobItem">
+										<div class="knobTitle"><div class="knobTitleText">Effect Output Level</div></div>
+										<div class="knobFace">
+											<div class="knobBack"/>
+											<knob class="knobBtn" id="OutLv" param="OutLv"/>
+										</div>
+										<div class="knobValue">{{OutLv_text}}</div>
+									</div>
+								</div>
+							</div>
+						</div>
+					</div>
+
+					<div id="page_btTabAlgorithm" class="abs effectPage" tabgroup="effects" tabpage="6">
+						<img class="abs algoImage" src="algo_00.png" style="left: 0dp; top: 106dp; width: 1464dp; height: 428dp;" data-class-juceConditionDisabled="!(AlgorithmNumber_value == 0)"/>
+						<img class="abs algoImage" src="algo_01.png" style="left: 0dp; top: 106dp; width: 1464dp; height: 428dp;" data-class-juceConditionDisabled="!(AlgorithmNumber_value == 1)"/>
+						<img class="abs algoImage" src="algo_02.png" style="left: 0dp; top: 106dp; width: 1464dp; height: 428dp;" data-class-juceConditionDisabled="!(AlgorithmNumber_value == 2)"/>
+						<img class="abs algoImage" src="algo_03.png" style="left: 0dp; top: 106dp; width: 1464dp; height: 428dp;" data-class-juceConditionDisabled="!(AlgorithmNumber_value == 3)"/>
+						<img class="abs algoImage" src="algo_04.png" style="left: 0dp; top: 106dp; width: 1464dp; height: 428dp;" data-class-juceConditionDisabled="!(AlgorithmNumber_value == 4)"/>
+						<img class="abs algoImage" src="algo_05.png" style="left: 0dp; top: 106dp; width: 1464dp; height: 428dp;" data-class-juceConditionDisabled="!(AlgorithmNumber_value == 5)"/>
+						<img class="abs algoImage" src="algo_06.png" style="left: 0dp; top: 106dp; width: 1464dp; height: 428dp;" data-class-juceConditionDisabled="!(AlgorithmNumber_value == 6)"/>
+						<img class="abs algoImage" src="algo_07.png" style="left: 0dp; top: 106dp; width: 1464dp; height: 428dp;" data-class-juceConditionDisabled="!(AlgorithmNumber_value == 7)"/>
+						<img class="abs algoImage" src="algo_08.png" style="left: 0dp; top: 106dp; width: 1464dp; height: 428dp;" data-class-juceConditionDisabled="!(AlgorithmNumber_value == 8)"/>
+						<img class="abs algoImage" src="algo_09.png" style="left: 0dp; top: 106dp; width: 1464dp; height: 428dp;" data-class-juceConditionDisabled="!(AlgorithmNumber_value == 9)"/>
+						<img class="abs algoImage" src="algo_10.png" style="left: 0dp; top: 106dp; width: 1464dp; height: 428dp;" data-class-juceConditionDisabled="!(AlgorithmNumber_value == 10)"/>
+						<img class="abs algoImage" src="algo_11.png" style="left: 0dp; top: 106dp; width: 1464dp; height: 428dp;" data-class-juceConditionDisabled="!(AlgorithmNumber_value == 11)"/>
+						<img class="abs algoImage" src="algo_12.png" style="left: 0dp; top: 106dp; width: 1464dp; height: 428dp;" data-class-juceConditionDisabled="!(AlgorithmNumber_value == 12)"/>
+						<img class="abs algoImage" src="algo_13.png" style="left: 0dp; top: 106dp; width: 1464dp; height: 428dp;" data-class-juceConditionDisabled="!(AlgorithmNumber_value == 13)"/>
+						<img class="abs algoImage" src="algo_14.png" style="left: 0dp; top: 106dp; width: 1464dp; height: 428dp;" data-class-juceConditionDisabled="!(AlgorithmNumber_value == 14)"/>
+						<img class="abs algoImage" src="algo_15.png" style="left: 0dp; top: 106dp; width: 1464dp; height: 428dp;" data-class-juceConditionDisabled="!(AlgorithmNumber_value == 15)"/>
+						<img class="abs algoImage" src="algo_16.png" style="left: 0dp; top: 106dp; width: 1464dp; height: 428dp;" data-class-juceConditionDisabled="!(AlgorithmNumber_value == 16)"/>
+						<img class="abs algoImage" src="algo_17.png" style="left: 0dp; top: 106dp; width: 1464dp; height: 428dp;" data-class-juceConditionDisabled="!(AlgorithmNumber_value == 17)"/>
+						<img class="abs algoImage" src="algo_18.png" style="left: 0dp; top: 106dp; width: 1464dp; height: 428dp;" data-class-juceConditionDisabled="!(AlgorithmNumber_value == 18)"/>
+					</div>
+
+					<div id="page_btTabEqualizer" class="abs effectPage" tabgroup="effects" tabpage="7">
+						<div class="eqPage">
+							<div class="eqGraph">
+								<canvas id="eqCurve" class="eqCanvas"/>
+								<div class="eqLabels">
+									<span class="eqDb" style="top: 14.80%;">+12</span>
+									<span class="eqDb" style="top: 32.40%;">+6</span>
+									<span class="eqDb" style="top: 50%;">0</span>
+									<span class="eqDb" style="top: 67.60%;">-6</span>
+									<span class="eqDb" style="top: 85.20%;">-12</span>
+									<span class="eqHz" style="left: 13.26%;">50</span>
+									<span class="eqHz" style="left: 23.30%;">100</span>
+									<span class="eqHz" style="left: 33.33%;">200</span>
+									<span class="eqHz" style="left: 46.60%;">500</span>
+									<span class="eqHz" style="left: 56.63%;">1k</span>
+									<span class="eqHz" style="left: 66.67%;">2k</span>
+									<span class="eqHz" style="left: 79.93%;">5k</span>
+									<span class="eqHz" style="left: 89.97%;">10k</span>
+								</div>
+								<div id="eqTip" class="eqTip"/>
+							</div>
+							<div class="eqBand eqBandLow">
+								<div id="eqBandLow" class="eqBandTitle">LOW</div>
+								<div class="knobItem">
+									<div class="knobTitle"><div class="knobTitleText">Freq</div></div>
+									<div class="knobFace">
+										<div class="knobBack"/>
+										<knob class="knobBtn" id="LowFq" param="LowFq"/>
+									</div>
+									<div class="knobValue">{{LowFq_text}}</div>
+								</div>
+								<div class="knobItem">
+									<div class="knobTitle"><div class="knobTitleText">Gain</div></div>
+									<div class="knobFace">
+										<div class="knobBack"/>
+										<knob class="knobBtn" id="LowGn" param="LowGn"/>
+									</div>
+									<div class="knobValue">{{LowGn_text}}</div>
+								</div>
+								<div class="knobItem">
+									<div class="knobTitle"><div class="knobTitleText">Q</div></div>
+									<div class="knobFace">
+										<div class="knobBack"/>
+										<knob class="knobBtn" id="Low_Q" param="Low_Q"/>
+									</div>
+									<div class="knobValue">{{Low_Q_text}}</div>
+								</div>
+							</div>
+							<div class="eqBand eqBandMid">
+								<div id="eqBandMid" class="eqBandTitle">MID</div>
+								<div class="knobItem">
+									<div class="knobTitle"><div class="knobTitleText">Freq</div></div>
+									<div class="knobFace">
+										<div class="knobBack"/>
+										<knob class="knobBtn" id="MidFq" param="MidFq"/>
+									</div>
+									<div class="knobValue">{{MidFq_text}}</div>
+								</div>
+								<div class="knobItem">
+									<div class="knobTitle"><div class="knobTitleText">Gain</div></div>
+									<div class="knobFace">
+										<div class="knobBack"/>
+										<knob class="knobBtn" id="MidGn" param="MidGn"/>
+									</div>
+									<div class="knobValue">{{MidGn_text}}</div>
+								</div>
+								<div class="knobItem">
+									<div class="knobTitle"><div class="knobTitleText">Q</div></div>
+									<div class="knobFace">
+										<div class="knobBack"/>
+										<knob class="knobBtn" id="Mid_Q" param="Mid_Q"/>
+									</div>
+									<div class="knobValue">{{Mid_Q_text}}</div>
+								</div>
+							</div>
+							<div class="eqBand eqBandHigh">
+								<div id="eqBandHigh" class="eqBandTitle">HIGH</div>
+								<div class="knobItem">
+									<div class="knobTitle"><div class="knobTitleText">Freq</div></div>
+									<div class="knobFace">
+										<div class="knobBack"/>
+										<knob class="knobBtn" id="HigFq" param="HigFq"/>
+									</div>
+									<div class="knobValue">{{HigFq_text}}</div>
+								</div>
+								<div class="knobItem">
+									<div class="knobTitle"><div class="knobTitleText">Gain</div></div>
+									<div class="knobFace">
+										<div class="knobBack"/>
+										<knob class="knobBtn" id="HigGn" param="HigGn"/>
+									</div>
+									<div class="knobValue">{{HigGn_text}}</div>
+								</div>
+								<div class="knobItem">
+									<div class="knobTitle"><div class="knobTitleText">Q</div></div>
+									<div class="knobFace">
+										<div class="knobBack"/>
+										<knob class="knobBtn" id="Hig_Q" param="Hig_Q"/>
+									</div>
+									<div class="knobValue">{{Hig_Q_text}}</div>
+								</div>
+							</div>
+						</div>
+					</div>
+
+					<div id="page_btTabCtrlAssign" class="abs effectPage" tabgroup="effects" tabpage="8">
+						<div class="grpRow">
+							<div class="grp" style="width: 154dp;">
+								<div class="grpTitle">CTRL 1</div>
+								<div class="grpBody">
+									<div class="knobItem routeItem">
+										<div class="routeLabel">Source</div>
+										<combo class="cellCombo" id="C1Src" param="C1Src"/>
+										<div class="routeLabel">Target</div>
+										<combo class="cellCombo" id="C1Trg" param="C1Trg"/>
+									</div>
+								</div>
+							</div>
+							<div class="grp" style="width: 154dp;">
+								<div class="grpTitle">CTRL 2</div>
+								<div class="grpBody">
+									<div class="knobItem routeItem">
+										<div class="routeLabel">Source</div>
+										<combo class="cellCombo" id="C2Src" param="C2Src"/>
+										<div class="routeLabel">Target</div>
+										<combo class="cellCombo" id="C2Trg" param="C2Trg"/>
+									</div>
+								</div>
+							</div>
+							<div class="grp" style="width: 154dp;">
+								<div class="grpTitle">CTRL 3</div>
+								<div class="grpBody">
+									<div class="knobItem routeItem">
+										<div class="routeLabel">Source</div>
+										<combo class="cellCombo" id="C3Src" param="C3Src"/>
+										<div class="routeLabel">Target</div>
+										<combo class="cellCombo" id="C3Trg" param="C3Trg"/>
+									</div>
+								</div>
+							</div>
+							<div class="grp" style="width: 154dp;">
+								<div class="grpTitle">Common</div>
+								<div class="grpBody">
+									<div class="knobItem">
+										<div class="knobTitle"><div class="knobTitleText">Ctrl SW Mode</div></div>
+										<div class="segFace seg2">
+											<button class="segBtn" isToggle="1" param="SwMod" valueOn="0">NORMAL</button>
+											<button class="segBtn" isToggle="1" param="SwMod" valueOn="1">TOGGLE</button>
+										</div>
+									</div>
+								</div>
+							</div>
+						</div>
+					</div>
+
+				</div>
+			</div>
+
+			<div id="page_2_browser" class="jucePos" tabgroup="pages" tabpage="1" style="left: 131dp; top: 340dp; width: 1480dp; height: 720dp;">
+				<div id="container-patchmanager" class="jucePos" style="left: 3dp; top: 10dp; width: 1475dp; height: 680dp;">
+					<template src="patchmanager"/>
+				</div>
+			</div>
+
+			<!-- The bottom bar. Two flowing groups, so a longer version or ROM name pushes the rest along instead of
+			     running into it -->
+			<div class="abs bottomBar">
+				<div class="bottomGroup">
+					<div class="bottomLabel">PLUG-IN VERSION:</div>
+					<div data-model="plugin" class="bottomLabel bottomValue">{{versionString}}</div>
+					<div class="bottomLabel">|</div>
+					<div class="bottomLabel">ROM LOADED:</div>
+					<div id="romName" class="bottomLabel bottomValue"></div>
+				</div>
+				<div class="bottomGroup">
+					<div class="bottomLabel">Donate: <span class="donateUrl" url="https://paypal.me/dsp56300">paypal.me/dsp56300</span></div>
+					<div class="bottomLabel">|</div>
+					<div class="bottomLabel">THE USUAL SUSPECTS</div>
+					<div class="bottomLabel">|</div>
+					<div class="bottomLabel">OPEN SOURCE PROJECT</div>
+				</div>
+			</div>
+		</div>
+	</body>
+</rml>

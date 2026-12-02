@@ -136,6 +136,12 @@ namespace rLib
 		void releaseTemp(uint8_t index);
 
 		void clear();
+		// Flush all dirty non-temp pooled regs to memory and drop them from the
+		// cache. Skips locked regs and temporaries — safe to call mid-instruction
+		// while temps are alive. Use at JIT-emitted control-flow boundaries
+		// (jump sources / destinations) where the regpool's "this value is in
+		// register R" assumption no longer holds across paths.
+		void evictAllNonTemp();
 		void checkUninit(const asmjit::x86::Gpq& reg) const;
 
 	private:

@@ -21,6 +21,11 @@ pipeline {
 		booleanParam(name: 'SynthXenia', defaultValue: true, description: '')
 		booleanParam(name: 'SynthNodalRed2x', defaultValue: true, description: '')
 		booleanParam(name: 'SynthJe8086', defaultValue: true, description: '')
+		booleanParam(name: 'SynthJade', defaultValue: true, description: 'Build Jade')
+		booleanParam(name: 'SynthCandyVerb', defaultValue: true, description: 'Build CandyVerb')
+		booleanParam(name: 'SynthDigiSpace', defaultValue: true, description: 'Build DigiSpace')
+		booleanParam(name: 'SynthOl3s', defaultValue: true, description: 'Build OL-3S')
+		booleanParam(name: 'SynthTriplex', defaultValue: true, description: 'Build Triplex')
 		booleanParam(name: 'DSPBridge', defaultValue: true, description: '')
 		booleanParam(name: 'PluginManager', defaultValue: true, description: '')
 	}
@@ -51,6 +56,11 @@ pipeline {
 					if(params.SynthXenia)			    env.childDisplayName += " Sxt"
 					if(params.SynthNodalRed2x)          env.childDisplayName += " Sn2x"
 					if(params.SynthJe8086)              env.childDisplayName += " Sje"
+					if(params.SynthJade)                env.childDisplayName += " Jade"
+					if(params.SynthCandyVerb)           env.childDisplayName += " CandyVerb"
+					if(params.SynthDigiSpace)           env.childDisplayName += " DigiSpace"
+					if(params.SynthOl3s)                env.childDisplayName += " OL-3S"
+					if(params.SynthTriplex)             env.childDisplayName += " Triplex"
 					if(params.DSPBridge)	    	    env.childDisplayName += " Net"
 					if(params.PluginManager)            env.childDisplayName += " PM"
 
@@ -63,6 +73,11 @@ pipeline {
                         " -Dgearmulator_SYNTH_XENIA=" + (params.SynthXenia ? "on" : "off") +
                         " -Dgearmulator_SYNTH_NODALRED2X=" + (params.SynthNodalRed2x ? "on" : "off") +
                         " -Dgearmulator_SYNTH_JE8086=" + (params.SynthJe8086 ? "on" : "off") +
+                        " -Dgearmulator_SYNTH_JADE=" + (params.SynthJade ? "on" : "off") +
+                        " -Dgearmulator_SYNTH_CANDYVERB=" + (params.SynthCandyVerb ? "on" : "off") +
+                        " -Dgearmulator_SYNTH_DIGISPACE=" + (params.SynthDigiSpace ? "on" : "off") +
+                        " -Dgearmulator_SYNTH_OL3S=" + (params.SynthOl3s ? "on" : "off") +
+                        " -Dgearmulator_SYNTH_SXX330=" + (params.SynthTriplex ? "on" : "off") +
                         " -Dgearmulator_COMPONENT_DSPBRIDGE=" + (params.DSPBridge ? "on" : "off") +
                         " -Dgearmulator_BUILD_INSTALLER=" + (params.PluginManager ? "on" : "off")
 

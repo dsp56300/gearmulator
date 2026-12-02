@@ -35,7 +35,7 @@ namespace jucePluginEditorLib
 PluginEditorState::PluginEditorState(Processor& _processor, pluginLib::Controller& _controller, std::vector<Skin> _includedSkins)
 	: m_processor(_processor), m_includedSkins(std::move(_includedSkins))
 {
-	if (m_processor.getConfig().getBoolValue("supportDspBridge", false))
+	if (m_processor.getFeatures().dspBridge && m_processor.getConfig().getBoolValue("supportDspBridge", false))
 		m_remoteServerList.reset(new bridgeClient::ServerList(getPluginDesc(_processor)));
 
 	juce::File(getSkinFolder()).createDirectory();
@@ -435,11 +435,14 @@ void PluginEditorState::openMenu(const Rml::Event& _event)
 
 	menu.addSubMenu("GUI Scale", std::move(scaleMenu));
 
-	menu.addSeparator();
+	const bool lockRegions = m_processor.getFeatures().lockRegions;
+
+	if (lockRegions)
+		menu.addSeparator();
 
 	auto& regions = m_processor.getController().getParameterDescriptions().getRegions();
 
-	if(!regions.empty())
+	if(!regions.empty() && lockRegions)
 	{
 		const auto part = m_processor.getController().getCurrentPart();
 
@@ -531,10 +534,14 @@ Skin PluginEditorState::readSkinFromConfig() const
 {
 	auto& config = m_processor.getConfig();
 
+	const auto keySkinDisplayName = "skinDisplayName" + m_skinConfigSuffix;
+	const auto keySkinFile = "skinFile" + m_skinConfigSuffix;
+	const auto keySkinFolder = "skinFolder" + m_skinConfigSuffix;
+
 	Skin skin;
-	skin.displayName = config.getValue("skinDisplayName", "").toStdString();
-	skin.filename = config.getValue("skinFile", "").toStdString();
-	skin.folder = config.getValue("skinFolder", "").toStdString();
+	skin.displayName = config.getValue(juce::String(keySkinDisplayName), "").toStdString();
+	skin.filename = config.getValue(juce::String(keySkinFile), "").toStdString();
+	skin.folder = config.getValue(juce::String(keySkinFolder), "").toStdString();
 
 	if (skin.folder.empty())
 	{
@@ -542,15 +549,23 @@ Skin PluginEditorState::readSkinFromConfig() const
 		if (baseLib::filesystem::hasExtension(skin.filename, ".json"))
 		{
 			skin.filename = baseLib::filesystem::stripExtension(skin.filename) + ".rml";
-			config.setValue("skinFile", juce::String::fromUTF8(skin.filename.c_str()));
+			config.setValue(juce::String(keySkinFile), juce::String::fromUTF8(skin.filename.c_str()));
 		}
 
 		// if the skin is embedded, we do not know the files that this skin was made of. Find them
+		bool included = false;
 		for (const auto & s : m_includedSkins)
 		{
 			if (s.filename == skin.filename)
+			{
 				skin.files = s.files;
+				included = true;
+			}
 		}
+
+		// an embedded skin that this build does not offer, the default skin instead
+		if (!included)
+			skin = {};
 	}
 
 	// do not load legacy skins automatically anymore, revert to default skin
@@ -564,9 +579,9 @@ void PluginEditorState::writeSkinToConfig(const Skin& _skin) const
 {
 	auto& config = m_processor.getConfig();
 
-	config.setValue("skinDisplayName", _skin.displayName.c_str());
-	config.setValue("skinFile", juce::String::fromUTF8(_skin.filename.c_str()));
-	config.setValue("skinFolder", juce::String::fromUTF8(_skin.folder.c_str()));
+	config.setValue(juce::String("skinDisplayName" + m_skinConfigSuffix), _skin.displayName.c_str());
+	config.setValue(juce::String("skinFile" + m_skinConfigSuffix), juce::String::fromUTF8(_skin.filename.c_str()));
+	config.setValue(juce::String("skinFolder" + m_skinConfigSuffix), juce::String::fromUTF8(_skin.folder.c_str()));
 }
 
 }

@@ -1,10 +1,17 @@
 #include "parameterOverlays.h"
 
 #include "juceRmlPlugin/rmlPlugin.h"
+#include "juceRmlUi/juceRmlComponent.h"
+
+#include "RmlUi/Core/ElementDocument.h"
 
 namespace jucePluginEditorLib
 {
-	ParameterOverlays::ParameterOverlays(Editor& _editor, rmlPlugin::RmlParameterBinding& _binding) : m_editor(_editor), m_binding(_binding)
+	ParameterOverlays::ParameterOverlays(Editor& _editor, rmlPlugin::RmlParameterBinding& _binding, juceRmlUi::RmlComponent& _component)
+		: m_editor(_editor)
+		, m_binding(_binding)
+		, m_component(_component)
+		, m_onPostUpdate(_component.evPostUpdate, [this](juceRmlUi::RmlComponent*) { onPostUpdate(); })
 	{
 		m_onBindListenerId = m_binding.evBind.addListener([this](pluginLib::Parameter* _param, Rml::Element* _element)
 		{
@@ -30,6 +37,7 @@ namespace jucePluginEditorLib
 		// would re-enter onElementDestroyed() while the maps are being torn down.
 		m_binding.evElementDestroyed.removeListener(m_onElementDestroyedListenerId);
 
+		m_pendingRefresh.clear();
 		m_overlays.clear();
 		m_overlayElementOwners.clear();
 	}
@@ -108,8 +116,37 @@ namespace jucePluginEditorLib
 		o->onUnbind(_param, _elem);
 	}
 
+	void ParameterOverlays::refreshAfterLayout(const Rml::Element* _component)
+	{
+		m_pendingRefresh.insert(_component);
+	}
+
+	void ParameterOverlays::onPostUpdate()
+	{
+		if (m_pendingRefresh.empty())
+			return;
+
+		const auto pending = std::move(m_pendingRefresh);
+		m_pendingRefresh.clear();
+
+		// laid out by the frame already, unless something changed after it
+		if (auto* doc = m_component.getDocument())
+			doc->UpdateDocument();
+
+		for (const auto* component : pending)
+		{
+			if (auto* overlay = getOverlay(component))
+				overlay->refresh();
+		}
+
+		// the frame that just ended was drawn without them
+		m_component.enqueueUpdate();
+	}
+
 	void ParameterOverlays::onElementDestroyed(Rml::Element* _elem)
 	{
+		m_pendingRefresh.erase(_elem);
+
 		// m_overlays is keyed by raw element pointers and nothing else ever erases from it, so an
 		// element destroyed while this object lives - SetInnerRML on a dynamic area does exactly
 		// that - would leave both a dangling key and an overlay for an element that is gone. The

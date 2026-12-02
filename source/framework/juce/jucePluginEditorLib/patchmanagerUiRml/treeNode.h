@@ -39,6 +39,7 @@ namespace jucePluginEditorLib::patchManagerRml
 
 		PatchManagerUiRml& getPatchManager() const;
 		patchManager::PatchManager& getDB() const;
+		Tree& getTreeRef() const { return m_treeRef; }
 
 		void cancelSearch();
 		void search(pluginLib::patchDB::SearchRequest&& _request);

@@ -1,6 +1,9 @@
 #pragma once
 
 #include <atomic>
+#include <condition_variable>
+#include <functional>
+#include <vector>
 #include <memory>
 #include <mutex>
 #include <thread>
@@ -74,6 +77,13 @@ namespace pluginLib
 			return send(toJuceMidiMessage(_message));
 		}
 
+		// Queue a timed batch on the selected physical output. Positions use _sampleRate ticks/sec.
+		bool sendScheduled(const juce::MidiBuffer& _messages, double _sampleRate);
+
+		// Accept a whole patch transfer. Completion counts messages submitted to the selected port.
+		using TransferComplete = std::function<void(size_t, size_t)>;
+		bool sendSysexTransfer(std::vector<juce::MidiMessage> _messages, TransferComplete _complete);
+
 		void close();
 
 		static juce::MidiMessage toJuceMidiMessage(const synthLib::SMidiEvent& _e);
@@ -106,9 +116,10 @@ namespace pluginLib
 			if (!m_outputOpen)
 				return;
 			std::lock_guard lock(m_mutexProducers);
-			if (m_midiOutMessages.full())
+			if (!m_outputOpen || m_midiOutMessages.full())
 				return;
 			m_midiOutMessages.push_back(std::move(_message));
+			m_senderWake.notify_one();
 		}
 
 		Processor& m_processor;
@@ -126,8 +137,11 @@ namespace pluginLib
 		std::unique_ptr<juce::MidiOutput> m_midiOutput{};
 		std::unique_ptr<juce::MidiInput> m_midiInput{};
 
-		dsp56k::RingBuffer<juce::MidiMessage, 128, true> m_midiOutMessages;
-		// the ring takes one producer at a time
+		dsp56k::RingBuffer<juce::MidiMessage, 128, false> m_midiOutMessages;
+		std::condition_variable m_senderWake;
+		std::vector<juce::MidiMessage> m_transfer;
+		TransferComplete m_transferComplete;
+		// Protects both queues. The sender releases this before calling the MIDI driver.
 		std::mutex m_mutexProducers;
 		// guards m_midiOutput for everyone but the sender thread, which only runs while the port stays as it is
 		std::mutex m_mutexOutput;

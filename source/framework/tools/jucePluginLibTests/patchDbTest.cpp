@@ -1,11 +1,13 @@
 #include "jucePluginLibTests.h"
 
 #include <chrono>
+#include <future>
 #include <iostream>
 #include <map>
 #include <memory>
 #include <thread>
 
+#include "jucePluginLib/filetype.h"
 #include "jucePluginLib/patchdb/db.h"
 #include "jucePluginLib/patchdb/patch.h"
 #include "jucePluginLib/patchdb/patchmodifications.h"
@@ -113,12 +115,14 @@ namespace
 		std::cout << "  legacy modification key tests passed" << std::endl;
 	}
 
-	// A DB with nothing to load, enough to scan folders. The loader thread is never started.
+	// A DB with nothing to load, enough to exercise the loader and folder scans.
 	class FolderScanDb final : public DB
 	{
 	public:
 		explicit FolderScanDb(const juce::File& _settingsDir) : DB(_settingsDir) {}
 		~FolderScanDb() override { stopLoaderThread(); }
+		using DB::startLoaderThread;
+		using DB::runOnLoaderThread;
 
 		bool requestPatchForPart(Data&, uint32_t, uint64_t) override { return false; }
 		bool loadRomData(DataList&, uint32_t, uint32_t) override { return false; }
@@ -126,6 +130,32 @@ namespace
 		Data applyModifications(const PatchPtr&, const pluginLib::FileType&, pluginLib::ExportType) const override { return {}; }
 		void processDirty(const Dirty&) override {}
 	};
+
+	void testInterruptedScanDoesNotSaveCache()
+	{
+		const auto root = juce::File::getSpecialLocation(juce::File::tempDirectory).getNonexistentChildFile("patchDbTest", "");
+		std::promise<void> running;
+		size_t queued = 1, ran = 0;
+		std::function<void()> scan;
+		{
+			FolderScanDb db(root);
+			db.startLoaderThread();
+			// A scan that discovers more work in every job. Once shutdown queues its stop,
+			// the job immediately ahead of it will leave a successor that never runs.
+			scan = [&]
+			{
+				if (++ran == 1)
+					running.set_value();
+				++queued;
+				db.runOnLoaderThread(std::function<void()>(scan));
+			};
+			db.runOnLoaderThread(std::function<void()>(scan));
+			running.get_future().wait();
+		}
+		TEST_ASSERT(queued == ran + 1);
+		TEST_ASSERT(!root.getChildFile("patchmanagerdb.cache").existsAsFile());
+		root.deleteRecursively();
+	}
 
 	void testFolderFindsSubfolders()
 	{
@@ -211,13 +241,49 @@ namespace
 			return patch;
 		}
 
-		Data applyModifications(const PatchPtr&, const pluginLib::FileType&, pluginLib::ExportType) const override { return {}; }
+		using DB::getMidiMessages;
+		Data applyModifications(const PatchPtr& _patch, const pluginLib::FileType& _fileType, pluginLib::ExportType _type) const override
+		{
+			if (_fileType == pluginLib::FileType::Syx && _type == pluginLib::ExportType::File)
+				return _patch->sysex;
+			return {};
+		}
 		void processDirty(const Dirty&) override {}
 
 	private:
 		const DataList m_presets;
 		const uint32_t m_bank;
 	};
+
+	void testMidiBankSnapshot()
+	{
+		const auto root = juce::File::getSpecialLocation(juce::File::tempDirectory).getNonexistentChildFile("midiBankTest", "");
+		const auto first = dump(0, 0, {0x11}, 0x40);
+		const auto second = dump(0, 1, {0x22}, 0x40);
+		const auto third = dump(0, 2, {0x33}, 0x40);
+		const DataList expected{first, second, third};
+		{
+			RomDb db(root, {concat(first, second), third});
+			TEST_ASSERT(db.waitIdle());
+			const auto bank = db.getDataSource(RomDb::romBank());
+			TEST_ASSERT(bank && db.getMidiMessages(bank) == expected);
+
+			// A refresh clears and repopulates this same node on the loader thread.
+			db.refreshDataSource(bank);
+			do
+			{
+				const auto snapshot = db.getMidiMessages(bank);
+				TEST_ASSERT(snapshot.empty() || snapshot == expected);
+			} while (db.isScanning());
+			TEST_ASSERT(db.getMidiMessages(bank) == expected);
+		}
+		{
+			RomDb db(root, {first, concat(second, {0x90, 0xf0, 0x01, 0xf7})});
+			TEST_ASSERT(db.waitIdle());
+			TEST_ASSERT(db.getMidiMessages(db.getDataSource(RomDb::romBank())).empty());
+		}
+		root.deleteRecursively();
+	}
 
 	void testRomBanksAreNotTakenFromCache()
 	{
@@ -344,7 +410,9 @@ void testPatchDb()
 {
 	testHash();
 	testLegacyModificationKeys();
+	testInterruptedScanDoesNotSaveCache();
 	testFolderFindsSubfolders();
+	testMidiBankSnapshot();
 	testRomBanksAreNotTakenFromCache();
 	testUnreachableMidiBankNumbersAreDropped();
 }

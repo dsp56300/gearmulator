@@ -64,6 +64,9 @@ private:
 public:
 	void prepareProcess();
 
+	// input/output sample buffer (shared: filled as input, overwritten by the callback)
+	AudioBuffer<float>& getBuffer() { return m_buffer; }
+
     void processAudio()
     {
 		m_callback->audioDeviceIOCallbackWithContext(m_buffer.getArrayOfReadPointers(),

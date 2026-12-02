@@ -11,6 +11,8 @@
 namespace juce
 {
 	class Component;
+	class Image;
+	template<typename T> class Rectangle;
 }
 
 namespace juceRmlUi
@@ -42,6 +44,8 @@ namespace juceRmlUi
 		void attachTo(juce::Component& _component);
 		void detach();
 		void triggerRepaint();
+		void showCanvasImage(const juce::Image&, const juce::Rectangle<int>&);
+		void hideCanvasImage();
 		void setContinuousRepainting(bool _enabled);
 		// Reads the view geometry and resizes the layer to match. Message thread only, the render
 		// thread just consumes the result.
@@ -72,6 +76,7 @@ namespace juceRmlUi
 
 		void* m_device = nullptr;
 		void* m_commandQueue = nullptr;
+		void* m_canvasLayer = nullptr;
 		void* m_metalLayer = nullptr;
 		void* m_metalView = nullptr;
 		void* m_viewAttachment = nullptr; // juce::ReferenceCountedObject* via bridging

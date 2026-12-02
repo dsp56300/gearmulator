@@ -9,6 +9,7 @@
 #include "status.h"
 #include "tagsTree.h"
 
+#include "jucePluginEditorLib/patchmanager/patchmanager.h"
 #include "jucePluginEditorLib/patchmanager/patchmanagerui.h"
 
 #include "juceRmlUi/rmlElemTree.h"
@@ -39,7 +40,7 @@ namespace jucePluginEditorLib::patchManagerRml
 			Grid
 		};
 
-		PatchManagerUiRml(Editor& _editor, patchManager::PatchManager& _db, juceRmlUi::RmlComponent& _comp, Rml::Element* _root, PatchManagerDataModel& _dataModel, const std::vector<patchManager::GroupType>& _groupTypes);
+		PatchManagerUiRml(Editor& _editor, patchManager::PatchManager& _db, juceRmlUi::RmlComponent& _comp, Rml::Element* _root, PatchManagerDataModel& _dataModel, const std::vector<patchManager::GroupType>& _groupTypes, patchManager::LayoutType _defaultLayout);
 		~PatchManagerUiRml() override;
 
 		// base implementation

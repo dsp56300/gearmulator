@@ -123,6 +123,19 @@ namespace jucePluginEditorLib::patchManagerRml
 			getDB().refreshDataSource(m_dataSource);
 		});
 
+		if (m_dataSource->type == pluginLib::patchDB::SourceType::File || m_dataSource->type == pluginLib::patchDB::SourceType::LocalStorage)
+		{
+			menu.addEntry("Send to MIDI Output", getDB().hasMidiOutput(), false, [this]
+			{
+				if (getDB().sendDataSourceToMidiOutput(m_dataSource))
+					return;
+
+				genericUI::MessageBox::showOk(genericUI::MessageBox::Icon::Warning,
+					"Patch Manager",
+					"Could not start the bank transfer. Check that the MIDI output is open, the previous transfer has finished, and the selection contains valid SysEx.");
+			});
+		}
+
 		if(m_dataSource->type == pluginLib::patchDB::SourceType::File || 
 			m_dataSource->type == pluginLib::patchDB::SourceType::Folder ||
 			m_dataSource->type == pluginLib::patchDB::SourceType::LocalStorage)

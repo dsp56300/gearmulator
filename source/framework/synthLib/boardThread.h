@@ -145,6 +145,15 @@ namespace synthLib
 			return m_output.data();
 		}
 
+		// Returns once the worker has rendered everything requested so far. Until the next process() call, which the
+		// caller has to hold off, nothing touches the board and the caller may use it directly - to load media into a
+		// sampler, for example
+		void waitIdle()
+		{
+			std::unique_lock lock(m_mutex);
+			m_consumerCv.wait(lock, [this] { return m_requested == m_done; });
+		}
+
 	private:
 		static constexpr uint64_t RingSize = 32768;
 		static constexpr uint64_t RingMask = RingSize - 1;
@@ -210,7 +219,8 @@ namespace synthLib
 					if (m_processed == target)
 						m_done = target;
 
-					m_consumerCv.notify_one();
+					// process() and waitIdle() both wait on it
+					m_consumerCv.notify_all();
 				}
 			}
 		}

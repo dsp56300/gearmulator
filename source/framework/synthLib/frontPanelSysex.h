@@ -35,9 +35,11 @@ namespace synthLib
 			LcdBitmap		= 0x0a,	// a graphic LCD: width and height as 4 nibbles each, then the rows packed with pack7.
 									// A row has bitmapStride(width) bytes, pixel x is bit 7 - x % 8 of byte x / 8, 1 = on
 
+			LcdCursor		= 0x09,	// column, row (0x7f each: not on a visible cell), flags: bit 0 display on, bit 1
+									// underline cursor, bit 2 blinking block
+
 			// reserved, implemented by the first product that needs them
 			Pot				= 0x08,	// index, value hi7, value lo7
-			LcdCursor		= 0x09,
 			Buttons			= 0x0b,	// all buttons as a bitmap
 			LedLevels		= 0x0c,
 
@@ -76,9 +78,18 @@ namespace synthLib
 		void sendEncoder(std::vector<SMidiEvent>& _dst, uint32_t _index, int32_t _delta);
 		void sendParam(std::vector<SMidiEvent>& _dst, uint8_t _page, uint8_t _index, int32_t _value);
 		void sendRequestState(std::vector<SMidiEvent>& _dst, uint8_t _mask = 0);
+		// _column / _row negative: the address counter is off the visible window
+		void sendLcdCursor(std::vector<SMidiEvent>& _dst, int32_t _column, int32_t _row, bool _displayOn, bool _cursorOn, bool _blinking);
+
+		enum LcdCursorFlags : uint8_t
+		{
+			LcdCursorDisplayOn	= 0x01,
+			LcdCursorOn			= 0x02,
+			LcdCursorBlinking	= 0x04
+		};
 	}
 
-	// Decodes front panel frames into events. LcdText, LcdCgRam, LcdBitmap and LedMask are retained, a listener added later gets
+	// Decodes front panel frames into events. LcdText, LcdCgRam, LcdBitmap, LcdCursor and LedMask are retained, a listener added later gets
 	// the current state at once. A device owns one and calls receive() before anything else sees the sysex, the editor
 	// side owns one in pluginLib::Controller
 	class FrontPanelTransport
@@ -87,6 +98,7 @@ namespace synthLib
 		baseLib::Event<uint32_t, uint32_t, std::vector<uint8_t>> evLcdText;	// cols, rows, cells
 		baseLib::Event<std::array<uint8_t, fp::g_cgRamSize>> evLcdCgRam;
 		baseLib::Event<uint32_t, uint32_t, std::vector<uint8_t>> evLcdBitmap;	// width, height, pixels as in the frame
+		baseLib::Event<int32_t, int32_t, uint8_t> evLcdCursor;				// column, row (-1 for none), fp::LcdCursorFlags
 		baseLib::Event<std::vector<bool>> evLedMask;
 		baseLib::Event<uint32_t, bool> evButton;							// index, pressed
 		baseLib::Event<uint32_t, int32_t> evEncoder;						// index, delta

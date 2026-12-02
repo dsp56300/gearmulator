@@ -186,7 +186,37 @@ namespace jucePluginEditorLib
 			});
 		}
 
-		// Resampler mode buttons
+		// Reset on transport, offered when the device can do it
+		if (auto* containerReset = juceRmlUi::helper::findChild(_root, "containerResetOnTransport", false))
+		{
+			auto* buttonContainer = juceRmlUi::helper::findChild(containerReset, "btResetOnTransport", false);
+			auto* button = buttonContainer ? juceRmlUi::helper::findChildT<juceRmlUi::ElemButton>(buttonContainer, "button") : nullptr;
+
+			if (!button || !m_processor.canResetOnTransport())
+			{
+				juceRmlUi::helper::setVisible(containerReset, false);
+			}
+			else
+			{
+				button->setChecked(m_processor.getResetOnTransport());
+
+				juceRmlUi::EventListener::Add(buttonContainer, Rml::EventId::Click, [this, button](Rml::Event& _event)
+				{
+					_event.StopPropagation();
+					m_processor.setResetOnTransport(!m_processor.getResetOnTransport());
+					button->setChecked(m_processor.getResetOnTransport());
+				});
+			}
+		}
+
+		// Resampler mode buttons. A device that runs at the host rate is never resampled.
+		if (!m_processor.usesResampler())
+		{
+			if (auto* containerResampler = juceRmlUi::helper::findChild(_root, "containerResampler", false))
+				juceRmlUi::helper::setVisible(containerResampler, false);
+			return;
+		}
+
 		const auto currentResamplerMode = m_processor.getResamplerMode();
 
 		for (const auto& kvp : g_resamplerModes)

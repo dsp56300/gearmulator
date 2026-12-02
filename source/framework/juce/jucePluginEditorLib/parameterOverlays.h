@@ -3,7 +3,10 @@
 #include <functional>
 #include <map>
 #include <memory>
+#include <set>
 #include <unordered_map>
+
+#include "baseLib/event.h"
 
 #include "parameterOverlay.h"
 
@@ -17,6 +20,11 @@ namespace rmlPlugin
 	class RmlParameterBinding;
 }
 
+namespace juceRmlUi
+{
+	class RmlComponent;
+}
+
 namespace jucePluginEditorLib
 {
 	class Editor;
@@ -24,7 +32,7 @@ namespace jucePluginEditorLib
 	class ParameterOverlays
 	{
 	public:
-		explicit ParameterOverlays(Editor& _editor, rmlPlugin::RmlParameterBinding& _binding);
+		explicit ParameterOverlays(Editor& _editor, rmlPlugin::RmlParameterBinding& _binding, juceRmlUi::RmlComponent& _component);
 		~ParameterOverlays();
 
 		bool registerComponent(Rml::Element* _component);
@@ -45,10 +53,17 @@ namespace jucePluginEditorLib
 		void registerOverlayElement(const Rml::Element* _element, ParameterOverlay* _owner);
 		void unregisterOverlayElement(const Rml::Element* _element);
 
+		// A component that was shown has no layout yet to place its icons from. They are added at the end of
+		// the frame, from the layout the frame computed, all of them at once: placing each one right away needs
+		// a layout update first, and every icon added dirties the layout again, so a page with many icons made
+		// that many full layouts of the document.
+		void refreshAfterLayout(const Rml::Element* _component);
+
 	private:
 		void onBind(pluginLib::Parameter* _param, Rml::Element* _elem);
 		void onUnbind(pluginLib::Parameter* _param, Rml::Element* _elem);
 		void onElementDestroyed(Rml::Element* _elem);
+		void onPostUpdate();
 
 		ParameterOverlay* getOverlay(const Rml::Element* _comp);
 
@@ -57,6 +72,10 @@ namespace jucePluginEditorLib
 
 		std::map<const Rml::Element*, std::unique_ptr<ParameterOverlay>> m_overlays;
 		std::unordered_map<const Rml::Element*, ParameterOverlay*> m_overlayElementOwners;
+		std::set<const Rml::Element*> m_pendingRefresh;
+
+		juceRmlUi::RmlComponent& m_component;
+		baseLib::EventListener<juceRmlUi::RmlComponent*> m_onPostUpdate;
 
 		size_t m_onBindListenerId;
 		size_t m_onUnbindListenerId;

@@ -1,0 +1,750 @@
+/* jadeBeely - Figma-designed three-tab skin ("Alpha v2" page). The editor tab
+ * has its own stylesheets, see jadeBeelyEditor.rml.
+ *
+ * Design space is 1351x475 @1x; artwork is exported at 4x (5404x1900) and the
+ * document uses rootScale 0.25, so 1 design px = 4dp here.
+ *
+ * Colors are lifted straight from the Figma fills:
+ *   button label   #cccccc
+ *   accent green   #8ac901 (selected tone row border, ON chip - baked in art)
+ *   panel green    #598004 (LCD pixel-off, hamburger box)
+ *   LCD pixel-on   #1d2a01
+ *   bottom labels  #a8a8a8 / values #dadada
+ */
+
+@spritesheet beely_tab_main
+{
+	beely_tab_main_active:   0px 0px   440px 154px;
+	beely_tab_main_inactive: 0px 154px 440px 154px;
+	beely_tab_main_hover:    0px 308px 440px 154px;
+	beely_tab_main_down:     0px 462px 440px 154px;
+	src: beely_tab_main.png;
+}
+
+@spritesheet beely_tab_editor
+{
+	beely_tab_editor_active:   0px 0px   440px 154px;
+	beely_tab_editor_inactive: 0px 154px 440px 154px;
+	beely_tab_editor_hover:    0px 308px 440px 154px;
+	beely_tab_editor_down:     0px 462px 440px 154px;
+	src: beely_tab_editor.png;
+}
+
+@spritesheet beely_tab_browser
+{
+	beely_tab_browser_active:   0px 0px   440px 154px;
+	beely_tab_browser_inactive: 0px 154px 440px 154px;
+	beely_tab_browser_hover:    0px 308px 440px 154px;
+	beely_tab_browser_down:     0px 462px 440px 154px;
+	src: beely_tab_browser.png;
+}
+
+@spritesheet beely_btn_mode
+{
+	beely_btn_mode_off: 0px 0px   454px 144px;
+	beely_btn_mode_on:  0px 144px 454px 144px;
+	src: beely_btn_mode.png;
+}
+
+@spritesheet beely_btn_tonesw
+{
+	beely_btn_tonesw_off: 0px 0px   211px 144px;
+	beely_btn_tonesw_on:  0px 144px 211px 144px;
+	src: beely_btn_tonesw.png;
+}
+
+@spritesheet beely_btn_tone_a
+{
+	beely_btn_tone_a_normal:   0px 0px   700px 144px;
+	beely_btn_tone_a_selected: 0px 144px 700px 144px;
+	beely_btn_tone_a_hover:    0px 288px 700px 144px;
+	beely_btn_tone_a_down:     0px 432px 700px 144px;
+	src: beely_btn_tone_a.png;
+}
+
+@spritesheet beely_btn_tone_b
+{
+	beely_btn_tone_b_normal:   0px 0px   700px 144px;
+	beely_btn_tone_b_selected: 0px 144px 700px 144px;
+	beely_btn_tone_b_hover:    0px 288px 700px 144px;
+	beely_btn_tone_b_down:     0px 432px 700px 144px;
+	src: beely_btn_tone_b.png;
+}
+
+@spritesheet beely_btn_tone_c
+{
+	beely_btn_tone_c_normal:   0px 0px   700px 144px;
+	beely_btn_tone_c_selected: 0px 144px 700px 144px;
+	beely_btn_tone_c_hover:    0px 288px 700px 144px;
+	beely_btn_tone_c_down:     0px 432px 700px 144px;
+	src: beely_btn_tone_c.png;
+}
+
+@spritesheet beely_btn_tone_d
+{
+	beely_btn_tone_d_normal:   0px 0px   700px 144px;
+	beely_btn_tone_d_selected: 0px 144px 700px 144px;
+	beely_btn_tone_d_hover:    0px 288px 700px 144px;
+	beely_btn_tone_d_down:     0px 432px 700px 144px;
+	src: beely_btn_tone_d.png;
+}
+
+/* Typography, from the Figma text styles (design px x4 = dp):
+ *   buttons        Jura Bold 14px
+ *   patch name     Jura Medium 15px, spacing 0.75
+ *   TUNE value     Jura Bold 11px, spacing 0.55
+ *   tone INT       HD44780 8px / tone name Jura Bold 12px
+ *   bottom bar     Jura Medium 12px, spacing 0.6
+ * The Jura statics are instanced from the Google Fonts variable font with the
+ * typographic family (name ID 16) forced to "Jura", so all weights register
+ * under one family and are selected with numeric font-weight (Medium 500 /
+ * SemiBold 600 / Bold 700). Tab, WRITE, prev/next, ON/OFF and cursor-arrow
+ * labels are baked into their artwork. */
+body
+{
+	width: 5404dp;
+	height: 1900dp;
+	font-family: Jura;
+}
+
+.abs
+{
+	position: absolute;
+	top: 0dp;
+	left: 0dp;
+	width: 100%;
+	height: 100%;
+}
+
+.background
+{
+	position: absolute;
+	top: 0dp;
+	left: 0dp;
+	width: 5404dp;
+	height: 1900dp;
+}
+
+/* the browser's panel frame, a nine-patch of the original 5303x1549 art
+ * (make_editor_art.py); the browser tab is as tall as the editor tab */
+@spritesheet beely_ed_browser_panel
+{
+	beely_ed_browser_panel_outer: 0px 0px 104px 128px;
+	beely_ed_browser_panel_inner: 40px 60px 8px 8px;
+	src: beely_ed_browser_panel.png;
+}
+
+/* a tall tab (the browser) on the main background: it ends at its bottom bar
+ * (1796dp), plain backdrop follows, and the same bar, cut from the main
+ * background, closes the taller page */
+.tallFill
+{
+	position: absolute;
+	left: 0dp;
+	top: 1796dp;
+	width: 5404dp;
+	height: 444dp;
+	background-color: #121212;
+}
+
+.tallBar
+{
+	position: absolute;
+	left: 0dp;
+	top: 2240dp;
+	width: 5404dp;
+	height: 104dp;
+	overflow: hidden;
+}
+
+/* in flow, not absolute: overflow only clips the content it lays out */
+.tallBar img
+{
+	position: relative;
+	display: block;
+	top: -1796dp;
+	width: 5404dp;
+	height: 1900dp;
+}
+
+.background_panel
+{
+	position: absolute;
+	left: 50dp;
+	top: 200dp;
+	width: 5302dp;
+	height: 1991dp;
+	z-index: 0;
+	pointer-events: none;
+	decorator: ninepatch(beely_ed_browser_panel_outer, beely_ed_browser_panel_inner);
+}
+
+/* everything clickable or draggable shows the pointer, each element on its own;
+ * a page or graph around them keeps the default */
+button, knob, combo { cursor: pointer; }
+button:disabled     { cursor: default; }
+
+/* "Copy Tone A into Tone B" above the tone a dragged tone would be copied onto
+ * (made and placed by Jade's ToneDragButton at the tone's top centre) */
+#toneDragTip
+{
+	position: absolute;
+	z-index: 100;
+	transform: translate(-50%, -100%);
+	margin-top: -14dp;
+	padding: 14dp 26dp;
+	background-color: #0b0c0bf0;
+	border: 3dp #7ccf4f;
+	border-radius: 12dp;
+	color: #e8e8e8;
+	font-family: Jura;
+	font-weight: 700;
+	font-size: 40dp;
+	letter-spacing: 2dp;
+	white-space: nowrap;
+	pointer-events: none;
+}
+
+/* ===== LCD ===== */
+
+/* Green screen rect in the design: (47.5,137) 742x195 @1x. The 320x80 pixel
+ * area is the LCD mock inside it: (54.6,142.7) 730.8x183 @1x. */
+/* The canvas stretches the 320x80 framebuffer over this box, so the box must
+ * be exactly 320:80 = 4:1 or the dots come out non-square. The Figma mock is
+ * 730.8x183 @1x (3.9932:1 - rounding), so the width is snapped up to 4x the
+ * height (732 * 4 = 2928dp = 9.15dp per dot) and the left edge shifted to keep
+ * the design's center. */
+.lcd
+{
+	position: absolute;
+	left: 216dp;
+	top: 584dp;
+	width: 2900dp;
+	height: 725dp;
+}
+
+/* Clicking a soft-key label on the LCD's bottom row presses the matching F
+ * button (which lights up on hover, see Editor::setFkeyHover) — the hand cursor
+ * is the other half of saying so. The overlay is invisible; it exists only to
+ * carry this. */
+.lcdFkeyRow
+{
+	cursor: pointer;
+}
+
+/* Double-clicking the patch name on the play screen renames it in place. The
+ * editor's input is parented to an invisible overlay pinned over the name
+ * (JadeLcd::createPatchNameArea), 40% of the LCD height = 293dp tall, and it
+ * inherits its font from here — so this rule is what sizes the rename. HD44780
+ * is the LCD dot-matrix face, so the editor matches the display it sits on;
+ * text color is the LCD's lit-pixel color. */
+.lcdPatchName
+{
+	font-family: HD44780;
+	font-size: 160dp;
+	color: #1d2a01;
+	font-weight: 400;
+	letter-spacing: 0;
+}
+
+.lcdCommonPatchName
+{
+	font-family: HD44780;
+	font-size: 44dp;
+	color: #1d2a01;
+	font-weight: 400;
+	letter-spacing: 0;
+}
+
+/* ===== Buttons ===== */
+
+.btn
+{
+	position: absolute;
+	display: block;
+	background-color: transparent;
+	text-align: center;
+}
+
+/* Labels are decorative: RmlUi only emits a click when press AND release
+ * resolve to the same deepest element, so any child span that takes hits
+ * fragments its button into invisible micro-targets (a few px of mouse drift
+ * across a span edge silently eats the click - very noticeable at this skin's
+ * small rootScale). Keep every such child transparent to the mouse. */
+.btn .lbl
+{
+	color: #cccccc;
+	font-weight: 700;
+	font-size: 56dp;
+	letter-spacing: 0;
+	pointer-events: none;
+}
+
+/* hover/press feedback: slight size change, instant (no interpolation) */
+.btn:hover
+{
+/*
+	transform: scale(1.02);
+*/
+}
+
+.btn:active
+{
+	transform: scale(0.98);
+	image-color: #ccc;
+}
+
+/* Small buttons (F keys / INC / DEC / EXIT / cursor pad): 102x35 @1x face; the
+ * art is 102x36 (4dp of baked drop shadow below the face), so the element is
+ * 144dp tall with the label centered on the 140dp face. */
+.btn.key
+{
+	width: 408dp;
+	height: 144dp;
+	line-height: 140dp;
+	decorator: image(beely_btn_small.png fill);
+}
+
+/* Cursor pad arrows are baked into the art. The design has no distinct
+ * right-arrow asset; beely_btn_cursor_right.png is beely_btn_cursor_left.png mirrored,
+ * exactly like the Figma design mirrors the left-arrow instance. The selectors
+ * repeat .btn.key so they outweigh its blank-face decorator. */
+.btn.key.curUp    { decorator: image(beely_btn_cursor_up.png fill); }
+.btn.key.curDown  { decorator: image(beely_btn_cursor_down.png fill); }
+.btn.key.curLeft  { decorator: image(beely_btn_cursor_left.png fill); }
+.btn.key.curRight { decorator: image(beely_btn_cursor_right.png fill); }
+
+.btn.modeButton
+{
+	width: 454dp;
+	height: 144dp;
+	line-height: 144dp;
+	decorator: image(beely_btn_mode_off fill);
+}
+
+/* :checked follows the PATCH / RHYTHM mode lamp on the device (see JadeEditor's
+ * LED map), so the lit button is whichever mode the firmware is actually in. */
+.btn.modeButton:checked
+{
+	decorator: image(beely_btn_mode_on fill);
+}
+
+.btn.modeButton:checked .lbl
+{
+	color: #D2882E;
+}
+
+/* ===== Nav bar tabs: 110x38.5 @1x at y=4.5, labels + states baked in the art ===== */
+
+.navTab
+{
+	top: 19dp;
+	width: 440dp;
+	height: 154dp;
+}
+
+/* Active tabs are already selected, so they do not accept hover/click states. */
+.navTab:checked
+{
+	cursor: default;
+	pointer-events: none;
+}
+
+.navTab:active
+{
+	transform: none;
+	image-color: #fff;
+}
+
+.navTabMain          { decorator: image(beely_tab_main_inactive fill); }
+.navTabMain:hover    { decorator: image(beely_tab_main_hover fill); }
+.navTabMain:active   { decorator: image(beely_tab_main_down fill); }
+.navTabMain:checked  { decorator: image(beely_tab_main_active fill); }
+
+.navTabEditor          { decorator: image(beely_tab_editor_inactive fill); }
+.navTabEditor:hover    { decorator: image(beely_tab_editor_hover fill); }
+.navTabEditor:active   { decorator: image(beely_tab_editor_down fill); }
+.navTabEditor:checked  { decorator: image(beely_tab_editor_active fill); }
+
+.navTabBrowser          { decorator: image(beely_tab_browser_inactive fill); }
+.navTabBrowser:hover    { decorator: image(beely_tab_browser_hover fill); }
+.navTabBrowser:active   { decorator: image(beely_tab_browser_down fill); }
+.navTabBrowser:checked  { decorator: image(beely_tab_browser_active fill); }
+
+/* ===== Nav bar overlays ===== */
+
+/* patch name, left-aligned inside the baked name box (512,4) 329x27 @1x */
+.navName
+{
+	position: absolute;
+	left: 2104dp;
+	top: 16dp;
+	width: 800dp;
+	height: 108dp;
+	line-height: 108dp;
+	color: #ffffffcc;
+	font-weight: 500;	/* Jura Medium, as designed */
+	font-size: 60dp;
+	letter-spacing: 3dp;
+}
+
+/* WRITE + prev/next chips inside the name box; labels/arrows baked in the art,
+ * which carries 4px @1x of drop shadow around the 44x20 / 23x20 faces */
+.navChip
+{
+	top: 16dp;
+	height: 111dp;
+	decorator: image(beely_chip_write.png fill);
+}
+
+.navChip:hover
+{
+	transform: scale(1.04);
+}
+
+.navChip:active
+{
+	transform: scale(0.98);
+}
+
+.chipPrev { width: 124dp; decorator: image(beely_chip_prev.png fill); }
+.chipNext { width: 124dp; decorator: image(beely_chip_next.png fill); }
+
+/* master tune value, over the baked TUNE box (1175,7) 46x21 @1x, left of its
+ * up/down arrow; dragging vertically edits it (wired in JadeEditor). The padding
+ * takes the arrow into the drag area. */
+.navTune
+{
+	position: absolute;
+	left: 4672dp;
+	top: 30dp;
+	width: 162dp;
+	padding-right: 42dp;
+	height: 84dp;
+	line-height: 84dp;
+	text-align: center;
+	color: #cccccccc;
+	font-weight: 700;
+	font-size: 44dp;
+	letter-spacing: 2.2dp;
+	drag: drag;
+	cursor: move;
+}
+
+/* invisible hit areas over baked artwork (EFFECTS, hamburger) */
+.navHit
+{
+	position: absolute;
+	display: block;
+	background-color: transparent;
+}
+
+.effectsText {
+	position: absolute;
+	left: 4960dp;
+	top: 30dp;
+	width: 204dp;
+	height: 144dp;
+	line-height: 84dp;
+	text-align: left;
+	color: #cccccccc;
+	font-weight: 700;
+	font-size: 44dp;
+	letter-spacing: 2.2dp;
+}
+
+/* ===== TONES panel (main tab) ===== */
+
+/* rows: 700x144 sprite frames, pitch/positions tweaked in RML */
+.toneRow
+{
+	left: 4436dp;
+	width: 700dp;
+	height: 144dp;
+	text-align: left;
+}
+
+#btToneSelectA { decorator: image(beely_btn_tone_a_normal fill); }
+#btToneSelectA:checked { decorator: image(beely_btn_tone_a_selected fill); }
+#btToneSelectA:hover { decorator: image(beely_btn_tone_a_hover fill); }
+#btToneSelectA:active,
+#btToneSelectA:checked:hover,
+#btToneSelectA:checked:active { decorator: image(beely_btn_tone_a_selected fill); }
+
+#btToneSelectB { decorator: image(beely_btn_tone_b_normal fill); }
+#btToneSelectB:checked { decorator: image(beely_btn_tone_b_selected fill); }
+#btToneSelectB:hover { decorator: image(beely_btn_tone_b_hover fill); }
+#btToneSelectB:active,
+#btToneSelectB:checked:hover,
+#btToneSelectB:checked:active { decorator: image(beely_btn_tone_b_selected fill); }
+
+#btToneSelectC { decorator: image(beely_btn_tone_c_normal fill); }
+#btToneSelectC:checked { decorator: image(beely_btn_tone_c_selected fill); }
+#btToneSelectC:hover { decorator: image(beely_btn_tone_c_hover fill); }
+#btToneSelectC:active,
+#btToneSelectC:checked:hover,
+#btToneSelectC:checked:active { decorator: image(beely_btn_tone_c_selected fill); }
+
+#btToneSelectD { decorator: image(beely_btn_tone_d_normal fill); }
+#btToneSelectD:checked { decorator: image(beely_btn_tone_d_selected fill); }
+#btToneSelectD:hover { decorator: image(beely_btn_tone_d_hover fill); }
+#btToneSelectD:active,
+#btToneSelectD:checked:hover,
+#btToneSelectD:checked:active { decorator: image(beely_btn_tone_d_selected fill); }
+
+.toneRow:hover,
+.toneRow:active,
+.toneRow:checked:hover,
+.toneRow:checked:active
+{
+	transform: none;
+	image-color: #fff;
+}
+
+/* The wave labels span the full row height; without pointer-events: none they
+ * would split the row's hit area into row/INT/row/name/row strips (see the
+ * .btn .lbl comment) and row clicks would flake. */
+.toneRow .toneInt
+{
+	position: absolute;
+	left: 124dp;
+	top: 0dp;
+	height: 144dp;
+	line-height: 144dp;
+	color: #D2882E;
+
+/*
+	left: 124dp;
+	top: 0dp;
+	height: 144dp;
+	line-height: 144dp;
+	font-family: HD44780;
+	font-weight: 400;
+	font-size: 28dp;
+*/
+
+	font-weight: 700;
+	font-size: 38dp;
+	pointer-events: none;
+}
+
+.toneRow .toneName
+{
+	position: absolute;
+	left: 306dp;
+	top: -3dp;
+	height: 144dp;
+	line-height: 144dp;
+	color: #cccccc;
+	font-weight: 700;	/* Jura Bold 12px */
+	font-size: 48dp;
+	letter-spacing: 0;
+	pointer-events: none;
+}
+
+/* on/off chip: 211x144 sprite frames with a separate text overlay. */
+.toneChip
+{
+	left: 5100dp;
+	width: 211dp;
+	height: 144dp;
+}
+
+.toneChip .toneChipArt
+{
+	position: absolute;
+	left: 0dp;
+	top: 0dp;
+	width: 211dp;
+	height: 144dp;
+	decorator: image(beely_btn_tonesw_off fill);
+	pointer-events: none;
+}
+
+.toneChip:checked .toneChipArt { decorator: image(beely_btn_tonesw_on fill); }
+.toneChip:active .toneChipArt  { image-color: #ccc; }
+
+.toneChip .toneChipLabel
+{
+	position: absolute;
+	left: 0dp;
+	top: 0dp;
+	width: 211dp;
+	height: 144dp;
+	line-height: 144dp;
+	color: #cccccc;
+	font-weight: 700;
+	font-size: 36dp;
+	text-align: center;
+	pointer-events: none;
+}
+
+/* Rhythm mode: a kit has no tones A-D, so Editor::setPatchControlsEnabled makes
+ * the rows and their chips unclickable and blanks the wave labels. Dim them so
+ * the panel shows that, rather than looking live and quietly ignoring clicks.
+ * (The editor sets pointer-events itself, so this rule is purely the look and a
+ * skin without it still gets inert controls.) */
+.toneRow.disabled,
+.toneChip.disabled,
+.toneChip.disabled .toneChipArt
+{
+	image-color: #ffffff4d;
+}
+
+.toneChip.disabled .toneChipLabel
+{
+	color: #cccccc4d;
+}
+
+/* ===== Browser tab ===== */
+
+/* Patch manager sits inside the browser panel artwork ("Frame 7 1" in the
+ * design: (12,44) 1327x387 @1x), inset past the panel's 15px border. */
+.browserPanel
+{
+	position: absolute;
+	left: 108dp;
+	top: 250dp;
+	width: 5188dp;
+	height: 1872dp;
+
+	/* The patch manager's tree/list text inherits the tiny RmlUi 12px default
+	 * (px ignores the 4x/rootScale document space) - set a proper base here.
+	 * The info panel keeps its own explicit sizes. */
+	font-size: 68dp;
+	font-weight: 800;
+}
+
+/* The shared patch manager styles .pm-count italic (tus_patchmanager.rcss) and
+ * .input-placeholder italic (tus_default.rcss). Those defaults assume the body
+ * font is Roboto, which ships an italic. This skin's body font is Jura, whose
+ * three faces are all upright, so the italic request matches nothing: RmlUi
+ * logs "No font face defined" for every such element and then lays the text out
+ * with zeroed metrics, which makes the (n) counts and the "Search..."
+ * placeholders invisible rather than merely upright. Keep them upright. */
+.pm-count,
+.input-placeholder
+{
+	font-style: normal;
+}
+
+/* Keep the insertion point away from the one-pixel input outline. This skin is
+ * drawn in a 4x design space, so 20dp becomes a small five-pixel inset on each
+ * side of the three visible search fields (and the alternate grid search). */
+.browserPanel .pm-search
+{
+	font-size: 52dp;
+	line-height: 52dp;
+	height: 68dp;
+	padding-left: 20dp;
+	padding-right: 20dp;
+}
+
+/* Scrollbars: the shared default is 12dp, which in this document's 4x space is
+ * three screen pixels - far too thin to grab. Sized here rather than in
+ * tus_default.rcss so 1x skins keep theirs. */
+.browserPanel scrollbarvertical
+{
+	width: 35dp;
+}
+
+.browserPanel scrollbarhorizontal
+{
+	height: 35dp;
+}
+
+.browserPanel scrollbarvertical slidertrack,
+.browserPanel scrollbarhorizontal slidertrack
+{
+	background-color: #ffffff14;
+	border-radius: 28dp;
+}
+
+.browserPanel scrollbarvertical sliderbar,
+.browserPanel scrollbarhorizontal sliderbar
+{
+	background-color: #999;
+	border-radius: 28dp;
+}
+
+.browserPanel scrollbarvertical sliderbar:hover,
+.browserPanel scrollbarhorizontal sliderbar:hover
+{
+	background-color: #ccc;
+}
+
+.browserPanel scrollbarvertical sliderbar
+{
+	min-height: 120dp;
+}
+
+.browserPanel scrollbarhorizontal sliderbar
+{
+	min-width: 120dp;
+}
+
+.pm-infotext
+{
+	font-size: 64dp;
+}
+
+.pm-info-name
+{
+	font-size: 78dp;
+}
+
+/* ===== Shared editor chrome ===== */
+
+/* Context menus (incl. combo dropdowns) and the settings dialog keep the
+ * framework's default font rather than inheriting Jura, slightly larger than
+ * the RmlUi 12px default. Settings internals are em-based, so sizing the root
+ * cascades. */
+.menubox, .settings-parent
+{
+	font-family: Roboto;
+	font-size: 46dp;
+}
+
+.settings-root
+{
+    font-size: 48dp;
+}
+
+.settings-categories
+{
+    font-size: 40dp;
+}
+
+.settings-page h1
+{
+    font-size: 68dp;
+}
+
+/* ===== Bottom status bar ===== */
+
+.bottomLabel
+{
+	position: absolute;
+	top: 1820dp;
+	height: 56dp;
+	line-height: 56dp;
+	color: #a8a8a8;
+	font-weight: 500;	/* Jura Medium 12px */
+	font-size: 48dp;
+	letter-spacing: 2.4dp;
+}
+
+/* value labels use the brighter style from the design (#dadada) */
+.bottomValue { color: #dadada; }
+
+.bottomRight
+{
+	text-align: right;
+}
+
+/* only the URL inside the donate line is the link */
+.donateUrl
+{
+	text-decoration: underline;
+	cursor: pointer;
+}

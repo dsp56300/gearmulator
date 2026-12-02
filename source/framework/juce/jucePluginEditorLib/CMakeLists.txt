@@ -35,6 +35,7 @@ set(SOURCES
 	settingsSkin.cpp settingsSkin.h
 	settingsVoiceExpansion.cpp settingsVoiceExpansion.h
 	settingsPlugin.cpp settingsPlugin.h
+	tempoSyncUi.cpp tempoSyncUi.h
 	skin.h
 )
 

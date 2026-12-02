@@ -156,7 +156,12 @@ class Machine final : public ResetSink {
 
   // Advance the machine by at least `states`, honouring every scheduled event.
   // Returns the number of states actually elapsed.
-  u64 run(u64 states) {
+  u64 run(u64 states) { return run_impl<false>(states, 0); }
+  u64 run_until(u64 states, u32 address) { return run_impl<true>(states, address); }
+
+ private:
+  template<bool Stop>
+  u64 run_impl(u64 states, u32 address) {
     const u64 start = now();
     const u64 end = start + states;
     while (now() < end) {
@@ -165,7 +170,12 @@ class Machine final : public ResetSink {
       cpu_.poll();     // an interrupt raised by an event is taken at this boundary
       const u64 next = std::min(sched_.next_time(), end);
       const u64 want = next > now() ? next - now() : 1;
-      cpu_.run(want);
+      if constexpr (Stop) {
+        cpu_.run_until(want, address);
+        if (cpu_.stopped_at_address()) break;
+      } else {
+        cpu_.run(want);
+      }
     }
     sched_.run_due(now());
     dtc_.service();

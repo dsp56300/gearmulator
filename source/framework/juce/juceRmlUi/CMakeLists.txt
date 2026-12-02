@@ -8,6 +8,7 @@ set(SOURCES
 	juceRmlComponentConfig.h
 	juceRmlDrag.cpp juceRmlDrag.h
 	juceRmlUi.cpp juceRmlUi.h
+	rmlCanvasFrame.h
 	rmlColorPicker.cpp rmlColorPicker.h
 	rmlDataProvider.h
 	rmlDocuments.h
@@ -127,3 +128,11 @@ if(APPLE)
 endif()
 
 target_include_directories(juceRmlUi PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/..)
+
+if(BUILD_TESTING)
+	add_executable(rml_data_view_lifetime_test dataViewLifetime_test.cpp)
+	target_link_libraries(rml_data_view_lifetime_test PRIVATE rmlui_core)
+	get_target_property(RML_CORE_SOURCE_DIR rmlui_core SOURCE_DIR)
+	target_include_directories(rml_data_view_lifetime_test PRIVATE ${RML_CORE_SOURCE_DIR}/..)
+	add_test(NAME rml_data_view_lifetime COMMAND rml_data_view_lifetime_test)
+endif()

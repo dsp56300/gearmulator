@@ -10,6 +10,7 @@ namespace jucePluginEditorLib::patchManager
 		"Data Sources",
 		"User",
 		"Factory",
+		"Expansion Cards",
 		"MIDI Banks",
 		"Categories",
 		"Tags",
@@ -28,6 +29,7 @@ namespace jucePluginEditorLib::patchManager
 		case GroupType::DataSources:
 		case GroupType::LocalStorage:
 		case GroupType::Factory:
+		case GroupType::FactoryExpansions:
 		case GroupType::MidiBanks:		return pluginLib::patchDB::TagType::Invalid;
 		case GroupType::Categories:		return pluginLib::patchDB::TagType::Category;
 		case GroupType::Tags:			return pluginLib::patchDB::TagType::Tag;
@@ -74,6 +76,7 @@ namespace jucePluginEditorLib::patchManager
 		case GroupType::DataSources:	return pluginLib::patchDB::SourceType::File;
 		case GroupType::LocalStorage:	return pluginLib::patchDB::SourceType::LocalStorage;
 		case GroupType::Factory:		return pluginLib::patchDB::SourceType::Rom;
+		case GroupType::FactoryExpansions:	return pluginLib::patchDB::SourceType::Rom;
 		default:						return pluginLib::patchDB::SourceType::Invalid;
 		}
 	}

@@ -2,6 +2,7 @@
 
 #include "juceRmlComponent.h"
 #include "rmlHelper.h"
+#include "rmlCanvasFrame.h"
 #include "juce_graphics/juce_graphics.h"
 
 #include "RmlUi/Core/ComputedValues.h"
@@ -36,12 +37,40 @@ namespace juceRmlUi
 
 	void ElemCanvas::repaint()
 	{
+		if (m_blink)
+		{
+			m_blink->key.clear();
+			for (auto& phase : m_blink->phases) phase.key.clear();
+		}
 		m_textureDirty = true;
 		auto* comp = RmlComponent::fromElement(this);
 		if (comp)
 			comp->enqueueUpdate();
 		else
 			GetContext()->RequestNextUpdate(0);
+	}
+
+	void ElemCanvas::repaint(const std::vector<uint8_t>& _key)
+	{
+		if (!m_blink || _key.empty())
+		{
+			repaint();
+			return;
+		}
+
+		m_blink->key = _key;
+		auto* comp = RmlComponent::fromElement(this);
+		for (size_t i = 0; i < m_blink->phases.size(); ++i)
+		{
+			const auto& phase = m_blink->phases[i];
+			if (phase.key != _key || phase.size != m_textureSize) continue;
+			m_blink->current = i;
+			m_textureDirty = false;
+			if (!comp->presentCanvasPhase(phase.handle)) comp->enqueueUpdate(0);
+			return;
+		}
+		m_textureDirty = true;
+		comp->enqueueUpdate(0);
 	}
 
 	void ElemCanvas::setClearEveryFrame(const bool _clearEveryFrame)
@@ -74,6 +103,7 @@ namespace juceRmlUi
 		c->SetProperty(PropertyId::Width, Property(100, Unit::PERCENT));
 		c->SetProperty(PropertyId::Height, Property(100, Unit::PERCENT));
 
+		c->m_cachePhases = _parent->HasAttribute("cacheBlinkPhases");
 		return c;
 	}
 
@@ -133,6 +163,31 @@ namespace juceRmlUi
 		m_imageBuffer.resize(m_textureSize.x * m_textureSize.y * 4); // RGBA format
 		m_repaintCallback(m_imageBuffer);
 
+		if (m_blink)
+		{
+			for (size_t i = 0; i < m_blink->phases.size(); ++i)
+			{
+				auto& phase = m_blink->phases[i];
+				if (phase.size == m_textureSize && phase.pixels && *phase.pixels == m_imageBuffer)
+				{
+					phase.key = m_blink->key;
+					m_blink->current = i;
+					return;
+				}
+			}
+			m_blink->current = (m_blink->current + 1) % m_blink->phases.size();
+			auto& phase = m_blink->phases[m_blink->current];
+			phase.key = m_blink->key;
+			phase.handle = 0;
+			phase.size = m_textureSize;
+			phase.pixels = std::make_shared<const std::vector<uint8_t>>(m_imageBuffer);
+			phase.texture = rm->MakeCallbackTexture([pixels = phase.pixels, size = phase.size](const CallbackTextureInterface& cb)
+			{
+				return cb.GenerateTexture(*pixels, size);
+			});
+			return;
+		}
+
 		// Same size as before: replace the contents of the existing texture instead of creating a new one
 		if (m_texture.Update(m_imageBuffer, m_textureSize))
 			return;
@@ -150,13 +205,34 @@ namespace juceRmlUi
 	{
 		Element::OnRender();
 
+		auto* frame = m_cachePhases ? RmlComponent::fromElement(this)->getMetalCanvasFrame() : nullptr;
+		if (bool(frame) != bool(m_blink))
+		{
+			m_blink = frame ? std::make_unique<BlinkCache>() : nullptr;
+			m_textureDirty = true;
+		}
+
 		if (m_geometryDirty)
 			generateGeometry();
 		if (m_textureDirty)
 			generateTexture();
 
-		if (m_textureSize.x > 0 && m_textureSize.y > 0)
-			m_geometry.Render(GetAbsoluteOffset(BoxArea::Border), m_texture);
+		if (m_textureSize.x <= 0 || m_textureSize.y <= 0) return;
+		const auto offset = GetAbsoluteOffset(BoxArea::Border);
+		if (frame && m_blink->phases[m_blink->current].pixels)
+		{
+			const auto box = GetRenderBox(BoxArea::Content);
+			const auto pos = offset + box.GetFillOffset();
+			const auto size = box.GetFillSize();
+			frame->bounds = juce::Rectangle<float>(pos.x, pos.y, size.x, size.y).getSmallestIntegerContainer().expanded(1);
+			frame->insideCanvas = true;
+			auto& phase = m_blink->phases[m_blink->current];
+			m_geometry.Render(offset, phase.texture);
+			frame->insideCanvas = false;
+			phase.handle = frame->texture;
+			return;
+		}
+		m_geometry.Render(offset, m_texture);
 	}
 
 	void ElemCanvas::OnResize()

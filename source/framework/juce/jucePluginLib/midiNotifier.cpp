@@ -97,6 +97,7 @@ namespace pluginLib
 		if (status != synthLib::M_NOTEON && status != synthLib::M_NOTEOFF)
 			return false;
 
+		_note.fromEditor = _ev.source == synthLib::MidiEventSource::Editor;
 		_note.note = _ev.b & 0x7f;
 		_note.velocity = _ev.c & 0x7f;
 		_note.channel = static_cast<uint8_t>((_ev.a & 0x0f) + 1);

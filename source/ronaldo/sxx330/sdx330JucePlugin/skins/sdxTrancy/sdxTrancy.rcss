@@ -1,0 +1,461 @@
+body
+{
+	font-size: 24dp;
+	left: 0dp; 
+	top: 0dp; 
+	width: 1753dp; 
+	height: 1094dp;
+	decorator: vertical-gradient( #555 #333 );
+}
+
+.background
+{
+	position: absolute;
+	left: 0dp;
+	top: 0dp;
+	/* the size of the art, not of the body: folded (BUG-10434), the body is only as high as the rack strip */
+	width: 1753dp;
+	height: 1094dp;
+}
+
+.abs
+{
+	position: absolute;
+}
+
+.debug
+{
+	background-color: #f0f4;
+}
+
+.vlayout
+{
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+}
+
+.hlayout
+{
+	display: flex;
+	align-items: center;
+}
+
+button:active {
+	transform: scale(0.98);  
+}
+
+.lcdContainer
+{
+	border-top: 3dp #000;
+	border-left: 3dp #000;
+	border-bottom: 3dp #666;
+	border-right: 3dp #666;
+	border-radius: 5dp;
+	height: 68dp;
+	flex: 0 0 auto;
+	/* Dark warm backdrop shown in the gaps between LCD dots and in the padding
+	   frame. Kept darker than the unlit-dot colour (lcdBackgroundColor in the RML)
+	   so the dot grid reads as faint-light-on-dark, like a real backlit LCD. */
+	background-color: #14100aff;
+	padding: 5dp;
+
+	display: flex;
+	justify-content: center;
+	align-items: stretch;
+}
+
+.lcd
+{
+	flex: 0 1 100%;
+	padding: 5dp;
+	position: relative;
+}
+
+.lcdLarge
+{
+}
+.lcdSmall
+{
+	border-top: 5dp transparent;
+	border-left: 5dp transparent;
+	border-right: 5dp transparent;
+
+}
+
+/* Stereo LED level meter — two vertical stripes (L/R) of 7 rectangular LEDs.
+   Uses the same dark bezel as the LCDs so the meter visually matches the
+   neighbouring program-number display. The LED colours derive from a single
+   .led base (size, corners, spacing); .ledGreen / .ledYellow / .ledRed only
+   change the fill so adding a new colour stays a one-line override. */
+.ledMeterContainer
+{
+	height: 116dp;
+	flex: 0 0 auto;
+	padding: 5dp;
+
+	display: flex;
+	flex-direction: row;
+	justify-content: space-between;
+	align-items: stretch;
+}
+
+.ledStripe
+{
+	width: 26dp;
+	display: flex;
+	flex-direction: column;
+	justify-content: space-between;
+	align-items: stretch;
+}
+
+.led
+{
+	width: 24dp;
+	height: 6dp;
+	border-radius: 1dp;
+	background-color: #1a1a1aff;
+}
+
+.ledGreen
+{
+	background-color: #2caa3aff;
+	box-shadow: #4cff60aa 0dp 0dp 4dp 1dp;
+}
+
+.ledYellow
+{
+	background-color: #d8b820ff;
+	box-shadow: #ffe040aa 0dp 0dp 4dp 1dp;
+}
+
+.ledRed
+{
+	background-color: #d22020ff;
+	box-shadow: #ff4040aa 0dp 0dp 4dp 1dp;
+}
+@spritesheet button_bypass
+{
+	button_bypass_off: 0px 0px 104px 76.5px;
+	button_bypass_on:  0px 76.5px 104px 76.5px;
+	src: btn_bypass.png;
+}
+
+@spritesheet button_param
+{
+	button_param_active: 0px 44px 230px 44px;
+	button_param_checked: 0px 44px 230px 44px;
+	button_param_checked-active: 0px 44px 230px 44px;
+	button_param_checked-hover: 0px 44px 230px 44px;
+	button_param_default: 0px 0px 230px 44px;
+	button_param_hover: 0px 44px 230px 44px;
+	src: tab_param.png;
+}
+
+@spritesheet button_browser
+{
+	button_browser_active: 0px 44px 230px 44px;
+	button_browser_checked: 0px 44px 230px 44px;
+	button_browser_checked-active: 0px 44px 230px 44px;
+	button_browser_checked-hover: 0px 44px 230px 44px;
+	button_browser_default: 0px 0px 230px 44px;
+	button_browser_hover: 0px 44px 230px 44px;
+	src: tab_browser.png;
+}
+
+.button_param
+{
+	decorator: image(button_param_default fill);
+}
+.button_param:checked
+{
+	decorator: image(button_param_checked fill);
+}
+.button_param:checked:active
+{
+	decorator: image(button_param_checked-active fill);
+}
+.button_param:checked:hover
+{
+	decorator: image(button_param_checked-hover fill);
+}
+.button_param:hover
+{
+	decorator: image(button_param_hover fill);
+}
+
+.button_browser
+{
+	decorator: image(button_browser_default fill);
+}
+.button_browser:checked
+{
+	decorator: image(button_browser_checked fill);
+}
+.button_browser:checked:active
+{
+	decorator: image(button_browser_checked-active fill);
+}
+.button_browser:checked:hover
+{
+	decorator: image(button_browser_checked-hover fill);
+}
+.button_browser:hover
+{
+	decorator: image(button_browser_hover fill);
+}
+.btBypass
+{
+	width: 104dp;
+	height: 77dp;
+	decorator: image(button_bypass_off fill);
+}
+.btBypass:ledOn
+{
+	decorator: image(button_bypass_on fill);
+}
+
+.comboxtext2
+{
+	color: #ff6600ff;
+	font-size: 24dp;
+	text-align: center;
+}
+
+.comboxtext3
+{
+	color: #ff6600ff;
+	font-size: 24dp;
+	text-align: left;
+}
+
+/* 5) Spritesheets (off/on) – je Tab ein PNG, 2 Slices á 181x39 */
+@spritesheet tab_equalizer { tab_equalizer_off: 0px 0px 181px 39px; tab_equalizer_on: 0px 39px 181px 39px; src: tab_equalizer.png; }
+
+/* 6) Per-Tab Dekorator (2 Zeilen je Tab) */
+.btTabEqualizer        { decorator: image(tab_equalizer_off fill); }
+.btTabEqualizer:hover,
+.btTabEqualizer:checked{ decorator: image(tab_equalizer_on  fill); }
+
+@spritesheet rotary_small 
+{
+	rotary_000: 0px 0px 89px 89px;
+	rotary_001: 89px 0px 89px 89px;
+	rotary_002: 178px 0px 89px 89px;
+	rotary_003: 267px 0px 89px 89px;
+	rotary_004: 356px 0px 89px 89px;
+	rotary_005: 445px 0px 89px 89px;
+	rotary_006: 534px 0px 89px 89px;
+	rotary_007: 623px 0px 89px 89px;
+	rotary_008: 712px 0px 89px 89px;
+	rotary_009: 801px 0px 89px 89px;
+	rotary_010: 890px 0px 89px 89px;
+	rotary_011: 979px 0px 89px 89px;
+	rotary_012: 1068px 0px 89px 89px;
+	rotary_013: 1157px 0px 89px 89px;
+	rotary_014: 1246px 0px 89px 89px;
+	rotary_015: 1335px 0px 89px 89px;
+	rotary_016: 1424px 0px 89px 89px;
+	rotary_017: 1513px 0px 89px 89px;
+	rotary_018: 1602px 0px 89px 89px;
+	rotary_019: 1691px 0px 89px 89px;
+	rotary_020: 0px 89px 89px 89px;
+	rotary_021: 89px 89px 89px 89px;
+	rotary_022: 178px 89px 89px 89px;
+	rotary_023: 267px 89px 89px 89px;
+	rotary_024: 356px 89px 89px 89px;
+	rotary_025: 445px 89px 89px 89px;
+	rotary_026: 534px 89px 89px 89px;
+	rotary_027: 623px 89px 89px 89px;
+	rotary_028: 712px 89px 89px 89px;
+	rotary_029: 801px 89px 89px 89px;
+	rotary_030: 890px 89px 89px 89px;
+	rotary_031: 979px 89px 89px 89px;
+	rotary_032: 1068px 89px 89px 89px;
+	rotary_033: 1157px 89px 89px 89px;
+	rotary_034: 1246px 89px 89px 89px;
+	rotary_035: 1335px 89px 89px 89px;
+	rotary_036: 1424px 89px 89px 89px;
+	rotary_037: 1513px 89px 89px 89px;
+	rotary_038: 1602px 89px 89px 89px;
+	rotary_039: 1691px 89px 89px 89px;
+	rotary_040: 0px 178px 89px 89px;
+	rotary_041: 89px 178px 89px 89px;
+	rotary_042: 178px 178px 89px 89px;
+	rotary_043: 267px 178px 89px 89px;
+	rotary_044: 356px 178px 89px 89px;
+	rotary_045: 445px 178px 89px 89px;
+	rotary_046: 534px 178px 89px 89px;
+	rotary_047: 623px 178px 89px 89px;
+	rotary_048: 712px 178px 89px 89px;
+	rotary_049: 801px 178px 89px 89px;
+	rotary_050: 890px 178px 89px 89px;
+	rotary_051: 979px 178px 89px 89px;
+	rotary_052: 1068px 178px 89px 89px;
+	rotary_053: 1157px 178px 89px 89px;
+	rotary_054: 1246px 178px 89px 89px;
+	rotary_055: 1335px 178px 89px 89px;
+	rotary_056: 1424px 178px 89px 89px;
+	rotary_057: 1513px 178px 89px 89px;
+	rotary_058: 1602px 178px 89px 89px;
+	rotary_059: 1691px 178px 89px 89px;
+	rotary_060: 0px 267px 89px 89px;
+	rotary_061: 89px 267px 89px 89px;
+	rotary_062: 178px 267px 89px 89px;
+	rotary_063: 267px 267px 89px 89px;
+	rotary_064: 356px 267px 89px 89px;
+	rotary_065: 445px 267px 89px 89px;
+	rotary_066: 534px 267px 89px 89px;
+	rotary_067: 623px 267px 89px 89px;
+	rotary_068: 712px 267px 89px 89px;
+	rotary_069: 801px 267px 89px 89px;
+	rotary_070: 890px 267px 89px 89px;
+	rotary_071: 979px 267px 89px 89px;
+	rotary_072: 1068px 267px 89px 89px;
+	rotary_073: 1157px 267px 89px 89px;
+	rotary_074: 1246px 267px 89px 89px;
+	rotary_075: 1335px 267px 89px 89px;
+	rotary_076: 1424px 267px 89px 89px;
+	rotary_077: 1513px 267px 89px 89px;
+	rotary_078: 1602px 267px 89px 89px;
+	rotary_079: 1691px 267px 89px 89px;
+	rotary_080: 0px 356px 89px 89px;
+	rotary_081: 89px 356px 89px 89px;
+	rotary_082: 178px 356px 89px 89px;
+	rotary_083: 267px 356px 89px 89px;
+	rotary_084: 356px 356px 89px 89px;
+	rotary_085: 445px 356px 89px 89px;
+	rotary_086: 534px 356px 89px 89px;
+	rotary_087: 623px 356px 89px 89px;
+	rotary_088: 712px 356px 89px 89px;
+	rotary_089: 801px 356px 89px 89px;
+	rotary_090: 890px 356px 89px 89px;
+	rotary_091: 979px 356px 89px 89px;
+	rotary_092: 1068px 356px 89px 89px;
+	rotary_093: 1157px 356px 89px 89px;
+	rotary_094: 1246px 356px 89px 89px;
+	rotary_095: 1335px 356px 89px 89px;
+	rotary_096: 1424px 356px 89px 89px;
+	rotary_097: 1513px 356px 89px 89px;
+	rotary_098: 1602px 356px 89px 89px;
+	rotary_099: 1691px 356px 89px 89px;
+	rotary_100: 0px 445px 89px 89px;
+	rotary_101: 89px 445px 89px 89px;
+	rotary_102: 178px 445px 89px 89px;
+	rotary_103: 267px 445px 89px 89px;
+	rotary_104: 356px 445px 89px 89px;
+	rotary_105: 445px 445px 89px 89px;
+	rotary_106: 534px 445px 89px 89px;
+	rotary_107: 623px 445px 89px 89px;
+	rotary_108: 712px 445px 89px 89px;
+	rotary_109: 801px 445px 89px 89px;
+	rotary_110: 890px 445px 89px 89px;
+	rotary_111: 979px 445px 89px 89px;
+	rotary_112: 1068px 445px 89px 89px;
+	rotary_113: 1157px 445px 89px 89px;
+	rotary_114: 1246px 445px 89px 89px;
+	rotary_115: 1335px 445px 89px 89px;
+	rotary_116: 1424px 445px 89px 89px;
+	rotary_117: 1513px 445px 89px 89px;
+	rotary_118: 1602px 445px 89px 89px;
+	rotary_119: 1691px 445px 89px 89px;
+	rotary_120: 0px 534px 89px 89px;
+	rotary_121: 89px 534px 89px 89px;
+	rotary_122: 178px 534px 89px 89px;
+	rotary_123: 267px 534px 89px 89px;
+	rotary_124: 356px 534px 89px 89px;
+	rotary_125: 445px 534px 89px 89px;
+	rotary_126: 534px 534px 89px 89px;
+	rotary_127: 623px 534px 89px 89px;
+	src: rotary_small.png;
+}
+
+.rotary_small
+{
+	frames: 128;
+	spriteprefix: rotary_;
+	width: 89dp;
+	height: 89dp;
+}
+
+/* ----------------------------------------------------------------------------
+   Patch manager — recolour the default white text to the burnt-orange of the
+   "TRIPLEX | DSP-330 SRV" headline baked into background.png (sampled #C97A42)
+   and tint the vertical scrollbar to match. Same approach as the jeTrancy skin:
+   override the shared .pm-* element classes plus the scrollbar in the skin RCSS
+   (the patch-manager DOM comes from jucePluginEditorLib, so only its colours are
+   styled here).
+   -------------------------------------------------------------------------- */
+
+/* Tree nodes (Favourites / Factory / Algorithm …) and list/grid entry names. */
+.pm-name
+{
+	color: #c97a42ff;
+}
+
+/* Selected-patch detail panel: the big name and the Source/Categories/Tags body.
+   Every info row also carries .pm-infotext, so this colours names + values. */
+.pm-info-name,
+.pm-infotext
+{
+	color: #c97a42ff;
+}
+
+/* The "Source" / "Categories" / "Tags" headlines: a darker shade of the same
+   orange (~60% brightness) so they read as labels and recede from the values.
+   Comes after .pm-infotext so it wins for the .pm-infotext.pm-info-headline rows. */
+.pm-info-headline
+{
+	color: #794928ff;
+}
+
+/* Selected tree/list/grid entry — the headline orange at ~30% brightness, dark
+   enough that the full-brightness .pm-name text on top stays readable. */
+.listentry:selected,
+.gridentry:selected,
+treenode:selected
+{
+	background-color: #3c2514ff;
+}
+
+/* Search input fields and the status bar: orange border instead of the default
+   near-white / white one. */
+input.text,
+.pm-status
+{
+	border-color: #c97a42ff;
+}
+
+/* Vertical scrollbar thumb. */
+scrollbarvertical sliderbar
+{
+	background-color: #c97a42ff;
+	border-radius: 6dp;
+}
+
+/* Placeholder shown on the parameter page until the SDX-330 effect pages exist. */
+.pageNotice
+{
+	padding: 40dp;
+	font-size: 32dp;
+	color: #bbb;
+}
+
+/* Only the GL3 and Metal renderers apply filter. Elsewhere it has no effect and costs a layer per element, so it is
+   set only where it works, as tus_default.rcss does with backdrop-filter */
+@media (theme: advancedrenderer)
+{
+	button:active { filter: brightness(0.8); }
+}
+
+/* EDIT: the algorithm's page (layouts.py), the ALGORITHM tab's art relabelled in the master */
+@spritesheet tab_edit { tab_edit_off: 0px 0px 181px 39px; tab_edit_on: 0px 39px 181px 39px; src: tab_edit.png; }
+.btTabEdit        { decorator: image(tab_edit_off fill); }
+.btTabEdit:hover,
+.btTabEdit:checked{ decorator: image(tab_edit_on  fill); }
+
+/* CTRL ASSIGN: the X-330's CTRL 1-3 and CTRL 4-5 pages in one, with the other units' tab */
+@spritesheet tab_ctrl_assign { tab_ctrl_assign_off: 0px 0px 181px 39px; tab_ctrl_assign_on: 0px 39px 181px 39px; src: tab_ctrl_assign.png; }
+.btTabCtrlAssign        { decorator: image(tab_ctrl_assign_off fill); }
+.btTabCtrlAssign:hover,
+.btTabCtrlAssign:checked{ decorator: image(tab_ctrl_assign_on  fill); }

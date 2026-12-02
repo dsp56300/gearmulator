@@ -441,7 +441,7 @@ u8 Peripherals::read_port(unsigned port) const {
     return u8((port_input_[2] | 0x25) & (port_latch_[2] | multiplexed));
   }
   if (port == 2) return u8((port_latch_[2] & 0x21) | (port_input_[2] & 0x1E) | (port_input_[2] & port_latch_[2] & 0xC0));
-  return u8(port_input_[port] & port_latch_[port]);
+  return u8((port_input_[port] & port_latch_[port] & ~port_driven_[port]) | (port_input_[port] & port_driven_[port]));
 }
 
 void Peripherals::set_port_input(unsigned port, u8 value) {

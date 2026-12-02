@@ -13,6 +13,8 @@ set(SOURCES
 	boardThread.h
 	consoleTools.cpp consoleTools.h
 	dac.cpp dac.h
+	delayLine.h
+	hostRateBridge.cpp hostRateBridge.h
 	dcFilter.h
 	device.cpp device.h
 	deviceException.cpp deviceException.h
@@ -36,6 +38,7 @@ set(SOURCES
 	mameResamplers.cpp mameResamplers.h
 	resampler.cpp resampler.h
 	resamplerInOut.cpp resamplerInOut.h
+	resetOnTransportCheck.h
 	romLoader.cpp romLoader.h
 	sounddiverLibLoader.cpp sounddiverLibLoader.h
 	sysexRemoteControl.cpp sysexRemoteControl.h
@@ -84,6 +87,10 @@ set_property(TARGET synthLib PROPERTY FOLDER "Gearmulator")
 target_include_directories(synthLib PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/..)
 
 if(BUILD_TESTING)
+	add_executable(idleService_test idleService_test.cpp)
+	target_link_libraries(idleService_test PRIVATE synthLib)
+	add_test(NAME idleService COMMAND idleService_test)
+
 	add_executable(arpeggiator_test arpeggiator_test.cpp)
 	target_link_libraries(arpeggiator_test PRIVATE synthLib)
 	set_property(TARGET arpeggiator_test PROPERTY FOLDER "Tests")
@@ -94,10 +101,20 @@ if(BUILD_TESTING)
 	set_property(TARGET dcFilter_test PROPERTY FOLDER "Tests")
 	add_test(NAME dcFilter COMMAND dcFilter_test)
 
+	add_executable(delayLine_test delayLine_test.cpp)
+	target_link_libraries(delayLine_test PRIVATE synthLib)
+	set_property(TARGET delayLine_test PROPERTY FOLDER "Tests")
+	add_test(NAME delayLine COMMAND delayLine_test)
+
 	add_executable(dynamicSamplerate_test dynamicSamplerate_test.cpp)
 	target_link_libraries(dynamicSamplerate_test PRIVATE synthLib)
 	set_property(TARGET dynamicSamplerate_test PROPERTY FOLDER "Tests")
 	add_test(NAME dynamicSamplerate COMMAND dynamicSamplerate_test)
+
+	add_executable(latency_test latency_test.cpp)
+	target_link_libraries(latency_test PRIVATE synthLib)
+	set_property(TARGET latency_test PROPERTY FOLDER "Tests")
+	add_test(NAME latency COMMAND latency_test)
 
 	add_executable(resamplerLatency_test resamplerLatency_test.cpp)
 	target_link_libraries(resamplerLatency_test PRIVATE synthLib)

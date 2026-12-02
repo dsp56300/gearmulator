@@ -79,6 +79,7 @@ namespace juceRmlUi
 		void visibilityChanged() override;
 
 #ifdef RMLUI_METAL_RENDERER
+		bool presentCachedCanvas(CanvasFrame&);
 		void metalContextCreated(MetalContext& _context) override;
 		void renderMetal(MetalContext& _context) override;
 		void metalContextClosing(MetalContext& _context) override;
@@ -162,7 +163,9 @@ namespace juceRmlUi
 
 		static RmlComponent* fromElement(const Rml::Element* _element);
 
-		void enqueueUpdate();
+		CanvasFrame* getMetalCanvasFrame() const;
+		bool presentCanvasPhase(uintptr_t _texture);
+		void enqueueUpdate(uint32_t _followUpFrames = 3);
 		// Call after a new renderer has been installed. Resources built from a layer snapshot
 		// cannot be carried over - replaying the snapshot on the new renderer would capture
 		// whatever layer happens to be current - so RmlUi has to build them again itself.

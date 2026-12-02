@@ -16,6 +16,7 @@ namespace jucePluginEditorLib::patchManager
 		DataSources,
 		LocalStorage,
 		Factory,
+		FactoryExpansions,	// ROM data sources the plugin marks as expansions (PatchManager::isExpansionDataSource)
 		MidiBanks,
 		Categories,
 		Tags,

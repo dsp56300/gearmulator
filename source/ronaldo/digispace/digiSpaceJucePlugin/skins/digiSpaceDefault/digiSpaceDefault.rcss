@@ -1,0 +1,90 @@
+body
+{
+	width: 860dp;
+	height: 361dp;
+	background-color: #1b1c1e;
+	decorator: image(digispace_bg.png fill);
+	font-family: Roboto;
+}
+
+.panel { position: absolute; left: 0dp; top: 0dp; width: 860dp; height: 361dp; }
+
+/* Lit states, drawn over the background and never in the way of the mouse */
+.state { position: absolute; pointer-events: none; }
+.meter { opacity: 0; }
+.hover { opacity: 0; }
+.panel button.mode:hover + img.hover { opacity: 0.25; }
+.panel button.mode:checked:hover + img.hover { opacity: 0; }
+
+.dk
+{
+	position: absolute;
+	frames: 32;
+	spriteprefix: digispacek_;
+	decorator: image(digispacek_000 contain);
+}
+.dk.dim { opacity: 0.35; }
+
+/* Mode hit boxes: the lit label comes from the state images */
+.panel button.mode
+{
+	position: absolute;
+	background-color: transparent;
+	border-width: 0dp;
+	decorator: none;
+}
+
+.version
+{
+	position: absolute;
+	left: 296dp;
+	top: 39.7dp;
+	font-size: 12dp;
+	color: #a2a6a9;
+	white-space: nowrap;
+	pointer-events: none;
+}
+
+@spritesheet digispace_knob
+{
+	digispacek_000: 0px 0px 128px 128px;
+	digispacek_001: 0px 128px 128px 128px;
+	digispacek_002: 0px 256px 128px 128px;
+	digispacek_003: 0px 384px 128px 128px;
+	digispacek_004: 0px 512px 128px 128px;
+	digispacek_005: 0px 640px 128px 128px;
+	digispacek_006: 0px 768px 128px 128px;
+	digispacek_007: 0px 896px 128px 128px;
+	digispacek_008: 0px 1024px 128px 128px;
+	digispacek_009: 0px 1152px 128px 128px;
+	digispacek_010: 0px 1280px 128px 128px;
+	digispacek_011: 0px 1408px 128px 128px;
+	digispacek_012: 0px 1536px 128px 128px;
+	digispacek_013: 0px 1664px 128px 128px;
+	digispacek_014: 0px 1792px 128px 128px;
+	digispacek_015: 0px 1920px 128px 128px;
+	digispacek_016: 0px 2048px 128px 128px;
+	digispacek_017: 0px 2176px 128px 128px;
+	digispacek_018: 0px 2304px 128px 128px;
+	digispacek_019: 0px 2432px 128px 128px;
+	digispacek_020: 0px 2560px 128px 128px;
+	digispacek_021: 0px 2688px 128px 128px;
+	digispacek_022: 0px 2816px 128px 128px;
+	digispacek_023: 0px 2944px 128px 128px;
+	digispacek_024: 0px 3072px 128px 128px;
+	digispacek_025: 0px 3200px 128px 128px;
+	digispacek_026: 0px 3328px 128px 128px;
+	digispacek_027: 0px 3456px 128px 128px;
+	digispacek_028: 0px 3584px 128px 128px;
+	digispacek_029: 0px 3712px 128px 128px;
+	digispacek_030: 0px 3840px 128px 128px;
+	digispacek_031: 0px 3968px 128px 128px;
+	src: digispace_knob.png;
+}
+
+/* Tempo choices are beside the control; the active division appears below it. */
+.panel button.tempo-note { position: absolute; width: 20dp; height: 22dp; padding: 2dp; border-width: 0dp; background-color: transparent; decorator: none; }
+.tempo-note svg { width: 16dp; height: 18dp; pointer-events: none; }
+.tempo-note:hover { opacity: 0.65; }
+.tempo-note.dim { opacity: 0.35; }
+.tempo-label { position: absolute; width: 100dp; font-size: 11dp; text-align: center; color: #e9dca5; pointer-events: none; }

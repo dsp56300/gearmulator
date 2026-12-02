@@ -46,6 +46,9 @@ namespace synthLib
 		float getSamplerateIn() const { return m_samplerateIn; }
 		float getSamplerateOut() const { return m_samplerateOut; }
 		Mode getMode() const { return m_mode; }
+		// Filter delay in input samples that the caller cannot see from the input it is asked for. Zero for the
+		// legacy converter, which asks for its look-ahead up front. Known once process() has run.
+		double getLatency() const;
 		void clearHistory();
 
 	private:

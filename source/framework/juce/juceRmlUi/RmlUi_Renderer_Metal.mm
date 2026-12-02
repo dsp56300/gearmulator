@@ -380,7 +380,7 @@ static id<MTLTexture> CreateTexture2D(id<MTLDevice> device, int width, int heigh
 
 static id<MTLTexture> CreateStencilTexture(id<MTLDevice> device, int width, int height, int samples)
 {
-	MTLTextureDescriptor* desc = [MTLTextureDescriptor texture2DDescriptorWithPixelFormat:MTLPixelFormatDepth32Float_Stencil8 width:width height:height mipmapped:NO];
+	MTLTextureDescriptor* desc = [MTLTextureDescriptor texture2DDescriptorWithPixelFormat:MTLPixelFormatStencil8 width:width height:height mipmapped:NO];
 	if (samples > 1)
 	{
 		desc.textureType = MTLTextureType2DMultisample;
@@ -796,8 +796,7 @@ struct RenderInterface_Metal::Impl
 		// MSAA render targets
 		pipeDesc.rasterSampleCount = sampleCount;
 		pipeDesc.colorAttachments[0].pixelFormat = MTLPixelFormatRGBA8Unorm;
-		pipeDesc.depthAttachmentPixelFormat = MTLPixelFormatDepth32Float_Stencil8;
-		pipeDesc.stencilAttachmentPixelFormat = MTLPixelFormatDepth32Float_Stencil8;
+		pipeDesc.stencilAttachmentPixelFormat = MTLPixelFormatStencil8;
 
 		// Color write mask
 		if (def.colorWriteDisabled)
@@ -1096,12 +1095,7 @@ struct RenderInterface_Metal::Impl
 		passDesc.colorAttachments[0].storeAction = MTLStoreActionStoreAndMultisampleResolve;
 		passDesc.colorAttachments[0].clearColor = MTLClearColorMake(0, 0, 0, 0);
 
-		// Combined depth-stencil texture (Depth32Float_Stencil8)
-		passDesc.depthAttachment.texture = layer.stencilTexture;
-		passDesc.depthAttachment.loadAction = clear ? MTLLoadActionClear : MTLLoadActionLoad;
-		passDesc.depthAttachment.storeAction = MTLStoreActionStore;
-		passDesc.depthAttachment.clearDepth = 1.0;
-
+		// RmlUi clips with stencil. None of its pipelines reads or writes depth.
 		passDesc.stencilAttachment.texture = layer.stencilTexture;
 		passDesc.stencilAttachment.loadAction = clear ? MTLLoadActionClear : MTLLoadActionLoad;
 		passDesc.stencilAttachment.storeAction = MTLStoreActionStore;
@@ -1332,23 +1326,17 @@ void RenderInterface_Metal::BeginFrame(void* _drawable)
 	m_impl->stencilRef = 1;
 }
 
-bool RenderInterface_Metal::EndFrame(uint8_t* _screenshotDest, const uint32_t _destWidth, const uint32_t _destHeight, const uint32_t _destPitch)
+bool RenderInterface_Metal::EndFrame(uint8_t* _screenshotDest, const uint32_t _destWidth, const uint32_t _destHeight, const uint32_t _destPitch, const uint32_t _srcX, const uint32_t _srcY)
 {
-	// Resolve MSAA top layer to postprocess primary
+	// Ending the pass resolves the top layer into a shader-readable texture.
 	const auto& topLayer = m_impl->renderLayers->GetTopLayer();
-	auto& ppPrimary = m_impl->renderLayers->GetPostprocessPrimary();
-
 	m_impl->EndCurrentRenderEncoder();
-
-	// The resolve already happened via MTLStoreActionMultisampleResolve when we ended the render pass.
-	// Now copy the resolved texture to postprocess primary.
-	m_impl->ResolveLayerToPostprocess(topLayer, ppPrimary);
 
 	// Draw to drawable
 	m_impl->BeginRenderPassOnDrawable(m_impl->currentDrawable, m_impl->currentDrawable.texture.pixelFormat);
 
 	[m_impl->renderEncoder setRenderPipelineState:m_impl->drawablePipeline];
-	[m_impl->renderEncoder setFragmentTexture:ppPrimary.colorTexture atIndex:0];
+	[m_impl->renderEncoder setFragmentTexture:topLayer.resolveTexture atIndex:0];
 	[m_impl->renderEncoder setFragmentSamplerState:m_impl->samplerLinearClamp atIndex:0];
 
 	// Draw fullscreen quad
@@ -1368,15 +1356,17 @@ bool RenderInterface_Metal::EndFrame(uint8_t* _screenshotDest, const uint32_t _d
 	// as part of this command buffer, before commit. The layer is created with
 	// framebufferOnly = NO to allow this.
 	id<MTLBuffer> readback = nil;
-	NSUInteger copyW = 0, copyH = 0;
+	NSUInteger copyW = 0, copyH = 0, rowBytes = 0;
 
 	if (_screenshotDest && _destWidth && _destHeight)
 	{
 		id<MTLTexture> tex = m_impl->currentDrawable.texture;
-		copyW = Rml::Math::Min<NSUInteger>(tex.width, _destWidth);
-		copyH = Rml::Math::Min<NSUInteger>(tex.height, _destHeight);
+		copyW = Rml::Math::Min<NSUInteger>(tex.width - Rml::Math::Min<NSUInteger>(_srcX, tex.width), _destWidth);
+		copyH = Rml::Math::Min<NSUInteger>(tex.height - Rml::Math::Min<NSUInteger>(_srcY, tex.height), _destHeight);
 
-		readback = [m_impl->device newBufferWithLength:copyW * 4 * copyH options:MTLResourceStorageModeShared];
+		rowBytes = (copyW * 4 + 255) & ~NSUInteger(255);
+		if (copyW == _destWidth && copyH == _destHeight)
+			readback = [m_impl->device newBufferWithLength:rowBytes * copyH options:MTLResourceStorageModeShared];
 
 		if (readback)
 		{
@@ -1384,11 +1374,11 @@ bool RenderInterface_Metal::EndFrame(uint8_t* _screenshotDest, const uint32_t _d
 			[blit copyFromTexture:tex
 					  sourceSlice:0
 					  sourceLevel:0
-					 sourceOrigin:MTLOriginMake(0, 0, 0)
+					 sourceOrigin:MTLOriginMake(_srcX, _srcY, 0)
 					   sourceSize:MTLSizeMake(copyW, copyH, 1)
 						 toBuffer:readback
 				destinationOffset:0
-		   destinationBytesPerRow:copyW * 4
+		   destinationBytesPerRow:rowBytes
 		 destinationBytesPerImage:0];
 			[blit endEncoding];
 		}
@@ -1417,11 +1407,13 @@ bool RenderInterface_Metal::EndFrame(uint8_t* _screenshotDest, const uint32_t _d
 
 		// Metal's origin is top-left, same as juce — no vertical flip (unlike GL)
 		const auto* src = static_cast<const uint8_t*>(readback.contents);
-		for (NSUInteger y = 0; y < copyH; ++y)
-			memcpy(_screenshotDest + y * _destPitch, src + y * copyW * 4, copyW * 4);
-
+		if (m_impl->commandBuffer.status == MTLCommandBufferStatusCompleted)
+		{
+			for (NSUInteger y = 0; y < copyH; ++y)
+				memcpy(_screenshotDest + y * _destPitch, src + y * rowBytes, copyW * 4);
+			captured = true;
+		}
 		[readback release];
-		captured = true;
 	}
 
 	m_impl->commandBuffer = nil;

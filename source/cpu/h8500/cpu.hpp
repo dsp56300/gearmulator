@@ -105,6 +105,11 @@ class Cpu final : public emu::SliceCore {
   // Run until at least `states` have elapsed; returns states actually used
   // (may overshoot by one instruction).
   u64 run(u64 states);
+  // Run normally, but stop before executing address. The temporary cache trap
+  // adds no per-instruction check to ordinary execution and changes no ROM bytes.
+  // Also returns on the normal cycle/event boundary; inspect stopped_at_address().
+  u64 run_until(u64 states, u32 address);
+  bool stopped_at_address() const { return stop_hit_; }
   // At an instruction boundary (between run()/step() calls): take any pending
   // exception right away instead of after the next instruction.  Used by the
   // machine after scheduler events have run.  Returns states used.
@@ -216,6 +221,10 @@ class Cpu final : public emu::SliceCore {
     page_cells_ = cells;
     return cells + pc;
   }
+  static const Cell* stop_cell(Cpu& cpu, const Cell* ip);
+  Cell* stop_cell_ = nullptr;
+  Cell stop_saved_{};
+  bool stop_hit_ = false;
   Cell* alloc_page(unsigned page);
   void reset_cells(unsigned page, u32 first, u32 count);
 

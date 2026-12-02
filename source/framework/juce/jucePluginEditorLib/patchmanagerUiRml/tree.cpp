@@ -100,6 +100,9 @@ namespace jucePluginEditorLib::patchManagerRml
 			return false;
 		if (item->setSelectedDatasource(_ds))
 			return true;
+		item = getItemT<GroupNode>(patchManager::GroupType::FactoryExpansions);
+		if (item && item->setSelectedDatasource(_ds))
+			return true;
 		item = getItemT<GroupNode>(patchManager::GroupType::LocalStorage);
 		if (!item)
 			return false;
@@ -143,6 +146,7 @@ namespace jucePluginEditorLib::patchManagerRml
 		auto itemDs = getItemT<GroupNode>(patchManager::GroupType::DataSources);
 		auto itemLocalStorage = getItemT<GroupNode>(patchManager::GroupType::LocalStorage);
 		auto itemFactory = getItemT<GroupNode>(patchManager::GroupType::Factory);
+		auto itemExpansions = getItemT<GroupNode>(patchManager::GroupType::FactoryExpansions);
 		auto itemMidiBanks = getItemT<GroupNode>(patchManager::GroupType::MidiBanks);
 
 		if (!itemDs || !itemLocalStorage)
@@ -153,6 +157,7 @@ namespace jucePluginEditorLib::patchManagerRml
 		std::vector<pluginLib::patchDB::DataSourceNodePtr> readOnlyDataSources;
 		std::vector<pluginLib::patchDB::DataSourceNodePtr> storageDataSources;
 		std::vector<pluginLib::patchDB::DataSourceNodePtr> factoryDataSources;
+		std::vector<pluginLib::patchDB::DataSourceNodePtr> expansionDataSources;
 		std::vector<pluginLib::patchDB::DataSourceNodePtr> midiBankDataSources;
 
 		getDB().getDataSources(allDataSources);
@@ -166,7 +171,14 @@ namespace jucePluginEditorLib::patchManagerRml
 			if (ds->type == pluginLib::patchDB::SourceType::LocalStorage)
 				storageDataSources.push_back(ds);
 			else if (ds->type == pluginLib::patchDB::SourceType::Rom)
-				factoryDataSources.push_back(ds);
+			{
+				// ROM sources the plugin marks as expansions get their own
+				// group, if the plugin requested one
+				if (itemExpansions && getDB().isExpansionDataSource(*ds))
+					expansionDataSources.push_back(ds);
+				else
+					factoryDataSources.push_back(ds);
+			}
 			else
 				readOnlyDataSources.push_back(ds);
 
@@ -186,6 +198,9 @@ namespace jucePluginEditorLib::patchManagerRml
 
 		if (itemFactory)
 			itemFactory->updateFromDataSources(factoryDataSources);
+
+		if (itemExpansions)
+			itemExpansions->updateFromDataSources(expansionDataSources);
 
 		if (itemMidiBanks)
 			itemMidiBanks->updateFromDataSources(midiBankDataSources);

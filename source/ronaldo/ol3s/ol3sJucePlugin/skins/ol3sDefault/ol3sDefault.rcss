@@ -1,0 +1,1099 @@
+/*
+ * SE-70 default skin — skeumorphic top panel.
+ *
+ * background.png is the full 1531x1034 unit. Interactive elements sit on top
+ * with absolute positioning. rootScale=0.5 in the RML gives a ~766x517 px
+ * editor window from this canvas.
+ *
+ * Coordinates come from the ui.svg source (private_art/se-70): Inkscape user
+ * units (96dpi) x 1.25 = the 120dpi export pixels used as dp here.
+ */
+
+@spritesheet knob
+{
+	knob_000: 0px 0px 128px 128px;
+	knob_001: 0px 128px 128px 128px;
+	knob_002: 0px 256px 128px 128px;
+	knob_003: 0px 384px 128px 128px;
+	knob_004: 0px 512px 128px 128px;
+	knob_005: 0px 640px 128px 128px;
+	knob_006: 0px 768px 128px 128px;
+	knob_007: 0px 896px 128px 128px;
+	knob_008: 0px 1024px 128px 128px;
+	knob_009: 0px 1152px 128px 128px;
+	knob_010: 0px 1280px 128px 128px;
+	knob_011: 0px 1408px 128px 128px;
+	knob_012: 0px 1536px 128px 128px;
+	knob_013: 0px 1664px 128px 128px;
+	knob_014: 0px 1792px 128px 128px;
+	knob_015: 0px 1920px 128px 128px;
+	knob_016: 0px 2048px 128px 128px;
+	knob_017: 0px 2176px 128px 128px;
+	knob_018: 0px 2304px 128px 128px;
+	knob_019: 0px 2432px 128px 128px;
+	knob_020: 0px 2560px 128px 128px;
+	knob_021: 0px 2688px 128px 128px;
+	knob_022: 0px 2816px 128px 128px;
+	knob_023: 0px 2944px 128px 128px;
+	knob_024: 0px 3072px 128px 128px;
+	knob_025: 0px 3200px 128px 128px;
+	knob_026: 0px 3328px 128px 128px;
+	knob_027: 0px 3456px 128px 128px;
+	knob_028: 0px 3584px 128px 128px;
+	knob_029: 0px 3712px 128px 128px;
+	knob_030: 0px 3840px 128px 128px;
+	src: knob.png;
+}
+
+/* The editor's rubber key, off and lit, as nine-patches so one image serves
+ * buttons of any size (gen_skin_art.py renders it, at 2x). */
+@spritesheet ui-keys
+{
+	src: ui_key.png;
+	resolution: 2x;
+	key-off: 0px 0px 64px 56px;
+	key-off-inner: 12px 14px 40px 28px;
+	key-on: 64px 0px 64px 56px;
+	key-on-inner: 76px 14px 40px 28px;
+}
+
+body
+{
+	left: 0dp;
+	top: 0dp;
+	width: 1531dp;
+	height: 1034dp;
+	background-color: #181818;
+	color: #d8d8d8;
+	font-family: Roboto;
+	position: relative;
+}
+
+.bg
+{
+	position: absolute;
+	left: 0dp;
+	top: 0dp;
+	width: 100%;
+	height: 100%;
+}
+
+.abs { position: absolute; }
+
+button { flex: 0 0 auto; }
+
+/* ---------- LCD ---------- */
+
+.lcd
+{
+	box-sizing: border-box;
+	padding: 4dp;
+}
+
+/* Clicking the display opens the inline patch rename (Ol3sLcd::onClicked).
+ * juceRmlUi::InplaceEditor appends an <input type="text"> to the LCD canvas and
+ * sizes it 100% x 100%, and RmlUi tags it with the class of its type, so `.text`
+ * is the handle we get. Without a rule here it inherits the rootScale=0.5 base
+ * size and the name comes out a fraction of the LCD characters it covers.
+ * The arithmetic: the viewport is 460 x 106dp, the editor spans all of it, so a
+ * 2dp border leaves a 456 x 102dp content box - hence line-height 102dp, which
+ * centres the single line, and 52dp glyphs, which land close to the height of
+ * the LCD's own characters. A 12-char name (kPatchNameMaxChars) needs roughly
+ * 340dp of the 436dp left after the side padding. */
+.lcd input.text
+{
+	box-sizing: border-box;
+	border: 2dp #ccc;
+	padding: 0dp 10dp;
+	font-size: 52dp;
+	line-height: 102dp;
+}
+
+/* ---------- Overload LEDs (lit overlays only) ---------- */
+
+.ledOverload
+{
+	width: 27dp;
+	height: 27dp;
+	pointer-events: none;
+}
+
+/* ---------- Buttons ---------- */
+
+/* jeTrancy press feedback: shrink + slight image tint. */
+button:active
+{
+	transform: scale(0.95);
+	image-color: #ccc;
+}
+
+.btPlain
+{
+	width: 114dp;
+	height: 36dp;
+	decorator: image(btn.png fill);
+}
+
+.btLed
+{
+	width: 114dp;
+	height: 36dp;
+	decorator: image(btn_off.png fill);
+}
+
+.btLed:checked
+{
+	decorator: image(btn_on.png fill);
+}
+
+/* ---------- EDITOR / BROWSER tabs ----------
+ * The background bakes two blank tab stubs; the buttons overlay them with the
+ * full art of each state (off = raised dark tab, on = lit label + underline). */
+
+.tab
+{
+	width: 212dp;
+	height: 69dp;
+	cursor: pointer;
+}
+
+.tabEditor            { decorator: image(editor_off.png fill); }
+.tabEditor:checked    { decorator: image(editor_on.png fill); }
+.tabBrowser           { decorator: image(browser_off.png fill); }
+.tabBrowser:checked   { decorator: image(browser_on.png fill); }
+
+/* hover/press feedback: instant nudge like the front-panel buttons (no
+ * interpolation). Only the unselected tab reacts — the selected one is inert,
+ * since clicking it does nothing. */
+.tab:hover  { transform: scale(1.02); }
+.tab:active { transform: scale(0.97); image-color: #ccc; }
+
+.tab:checked, .tab:checked:hover, .tab:checked:active
+{
+	transform: none;
+	image-color: #fff;
+}
+
+/* ---------- INPUT volume knob ---------- */
+
+.inputKnob
+{
+	width: 101dp;
+	height: 101dp;
+	frames: 31;
+	spriteprefix: knob_;
+	decorator: image(knob_015 contain);
+	cursor: pointer;
+}
+
+/* ---------- Encoder ---------- */
+
+.encoderBody
+{
+	width: 110dp;
+	height: 110dp;
+	pointer-events: none;
+}
+
+.ledEncoder
+{
+	width: 39dp;
+	height: 39dp;
+	pointer-events: none;
+}
+
+/* Transparent region over the knob: drag up/down or scroll to turn it, click
+ * to push it (Ol3sEditor::installEncoder). The resize cursor says it drags,
+ * since the encoder image gives no hover affordance on its own. */
+.encClick
+{
+	width: 110dp;
+	height: 110dp;
+	border-radius: 55dp;
+	cursor: ns-resize;
+}
+
+/* The EFFECT LED next to the knob indicates its push function, so clicking it
+ * presses the same switch. The lit overlay itself stays presentational (it is
+ * driven by opacity from the firmware's LED state), this region sits on top of
+ * it and matches its 39dp footprint. */
+.encClickLed
+{
+	width: 39dp;
+	height: 39dp;
+	border-radius: 20dp;
+	background-color: transparent;
+	border: 0dp transparent;
+	decorator: none;
+	cursor: pointer;
+}
+
+/* Same affordance for the rest of the front-panel buttons. */
+.btPlain, .btLed
+{
+	cursor: pointer;
+}
+
+/* ---------- Lower patch browser / parameter editor ----------
+ * The EDITOR / BROWSER tabs above switch between the two pages. Both sit
+ * straight on the brushed metal of background.png (y 380..978); boxes inside
+ * them are translucent so the metal shows through. */
+
+.lowerPanel
+{
+	left: 32dp;
+	top: 392dp;
+	width: 1467dp;
+	height: 580dp;
+}
+
+/* the browser has no fixed row to line up with, so it takes the full width */
+.browserPanel
+{
+	left: 12dp;
+	width: 1507dp;
+}
+
+/* rootScale is 0.5, so dp font sizes render at half — these are sized up so
+ * the patch browser / editor / settings text stays readable. */
+.browserPanel
+{
+	font-size: 32dp;
+}
+
+.browserPanel .list, .browserPanel .grid, .browserPanel .pm-infopanel,
+.browserPanel tree, .browserPanel .pm-search, .browserPanel .pm-status
+{
+	background-color: transparent;
+	border-color: #ffffff24;
+}
+
+.browserPanel splitter
+{
+	background-color: transparent;
+}
+
+.browserPanel splitter:hover
+{
+	background-color: #ffffff33;
+}
+
+.browserPanel splitter:active
+{
+	background-color: #ffffff66;
+}
+
+.browserPanel .pm-info-name
+{
+	color: #dce49e;
+}
+
+/* Settings dialog is a shared component whose tus_settings.rcss loads after
+ * this skin, so a plain .settings-root rule would lose the cascade. Qualify by
+ * the #Root id (the dialog is attached under it) to win on specificity and set
+ * the em base for the whole dialog — otherwise rootScale=0.5 leaves it tiny. */
+#Root .settings-root
+{
+	font-size: 23dp;
+}
+
+/* The left category column inherits 1.3em from the shared settings skin, which
+ * reads oversized against the rest of the dialog at this em base — bring it back
+ * in line. */
+#Root .settings-category-button
+{
+	font-size: 1.0em;
+}
+
+/* Right-click context menus set no font-size, so they inherit the tiny
+ * rootScale=0.5 base. Size them up to match the rest of the UI. */
+.menubox
+{
+	font-size: 25dp;
+}
+
+/* The fixed rows: a darker band across the whole unit, its contents lined up
+ * with the panel (left 32dp) - algorithm and master level, then the section
+ * tabs, which wrap to a second line for the big multis. The tab content
+ * takes what is left. */
+.editorPanel
+{
+	display: flex;
+	flex-direction: column;
+	top: 385dp;
+	height: 587dp;
+}
+
+.editorToolbar
+{
+	flex: 0 0 auto;
+	display: flex;
+	flex-direction: column;
+	gap: 10dp;
+	margin: 0dp -32dp;
+	padding: 10dp 32dp 10dp 32dp;
+	background-color: #00000066;
+	border-bottom: 1dp #ffffff1a;
+}
+
+.toolbarRow
+{
+	display: flex;
+	flex-direction: row;
+	align-items: center;
+	gap: 14dp;
+	height: 42dp;
+}
+
+/* qualified by the root id so it beats the display of any single-class rule */
+#Root .hidden { display: none; }
+
+.toolbarLabel
+{
+	color: #8f969d;
+	font-size: 24dp;
+	letter-spacing: 1dp;
+}
+
+.masterLabel { margin-left: 26dp; }
+
+.toolbarCombo
+{
+	box-sizing: border-box;
+	width: 300dp;
+	height: 42dp;
+	line-height: 38dp;
+	padding-left: 10dp;
+	padding-right: 10dp;
+	background-color: #292d31;
+	border: 1dp #697077;
+	border-radius: 4dp;
+	color: #f0f0e8;
+	font-size: 24dp;
+	cursor: pointer;
+}
+
+.toolbarSlider { width: 220dp; }
+
+.toolbarValue
+{
+	width: 68dp;
+	color: #b9c5a0;
+	font-size: 24dp;
+}
+
+/* ---------- Section tabs ----------
+ * Each tab is a segmented button: the effect on/off switch of its stage (an
+ * LED, lit and fixed for a section that is always on) and the label that
+ * selects it. */
+
+.sectionTabs
+{
+	display: flex;
+	flex-direction: row;
+	flex-wrap: wrap;
+	gap: 6dp;
+}
+
+.sectionTab
+{
+	display: flex;
+	flex-direction: row;
+	height: 38dp;
+	decorator: ninepatch(key-off, key-off-inner, 1.0);
+}
+
+.sectionTab.selected { decorator: ninepatch(key-on, key-on-inner, 1.0); }
+
+.sectionPower
+{
+	box-sizing: border-box;
+	width: 34dp;
+	height: 38dp;
+	padding: 13dp 11dp;
+	border-right: 1dp #00000080;
+	cursor: pointer;
+}
+
+.sectionLed
+{
+	display: block;
+	width: 12dp;
+	height: 12dp;
+	border-radius: 6dp;
+	background-color: #1c1f22;
+	border: 1dp #4f555b;
+}
+
+.sectionPower.on .sectionLed, .sectionPower.fixed .sectionLed
+{
+	background-color: #d6ef5c;
+	border-color: #f0ffa8;
+}
+
+/* always on: a click on it selects the tab like the label does */
+.sectionPower.fixed { cursor: default; }
+.sectionPower.fixed .sectionLed { opacity: 0.4; }
+
+.sectionLabel
+{
+	padding: 0dp 14dp;
+	line-height: 38dp;
+	color: #d5d8da;
+	font-size: 22dp;
+	cursor: pointer;
+}
+
+.sectionTab.selected .sectionLabel { color: #ffffff; }
+.sectionTab.stageOff .sectionLabel { color: #858b91; }
+
+.assignTab { margin-left: 26dp; }
+
+/* The selected tab's page. ol3sPages.lua gives each page the density at which it
+ * fits without scrolling; the scroller is a fallback. z-index gives it its
+ * own stacking context: without one, nothing nested in the flex containers
+ * inside it is hit-testable (clicks fall through to the scroller itself).
+ * It is a flex column because as a plain block, its children lose their
+ * margins and width. */
+.editorContent
+{
+	flex: 1 1 0;
+	display: flex;
+	flex-direction: column;
+	margin-top: 12dp;
+	overflow-y: auto;
+	z-index: 0;
+}
+
+.parameterGrid, .assignMatrix
+{
+	flex: 0 0 auto;
+}
+
+.parameterGrid
+{
+	display: flex;
+	flex-direction: column;
+}
+
+/* ---------- Pages and panels ----------
+ * A page stacks bands, a band puts columns side by side, a column stacks
+ * titled panels, each a group of controls or a table. ol3sPages.lua sizes
+ * them with the same numbers: 14dp between panels, 14dp padding (with the
+ * border), a 40dp title band. The columns of a band are as tall as it, and
+ * the last panel of a column grows to fill it, so the bottoms line up. */
+
+.sectionPage
+{
+	flex: 0 0 auto;
+	display: flex;
+	flex-direction: column;
+	gap: 14dp;
+}
+
+.pageBand
+{
+	display: flex;
+	flex-direction: row;
+	align-items: stretch;
+	gap: 14dp;
+}
+
+.pageColumn
+{
+	display: flex;
+	flex-direction: column;
+	gap: 14dp;
+}
+
+.panel.last { flex: 1 1 auto; }
+
+.panel
+{
+	box-sizing: border-box;
+	flex: 0 0 auto;
+	display: flex;
+	flex-direction: column;
+	padding: 7dp 13dp 13dp 13dp;
+	background-color: #ffffff09;
+	border: 1dp #ffffff1f;
+	border-radius: 8dp;
+}
+
+.panelTitle
+{
+	height: 24dp;
+	margin-bottom: 8dp;
+	color: #9aa1a8;
+	font-size: 18dp;
+	letter-spacing: 2dp;
+	text-transform: uppercase;
+	white-space: nowrap;
+}
+
+/* a switched-off stage: the unit skips its pages, the editor still edits them */
+.parameterGrid.stageOff .sectionPage { opacity: 0.45; }
+
+/* a table cell the unit skips keeps its place, so the columns stay aligned */
+#Root .skipped { visibility: hidden; }
+
+/* ---------- Controls ----------
+ * A control: its title with the value on one line, the control full width
+ * below. Sizes per page density, large to compact. */
+
+.controlGrid
+{
+	display: flex;
+	flex-direction: row;
+	flex-wrap: wrap;
+}
+
+.parameterItem
+{
+	box-sizing: border-box;
+	display: flex;
+	flex-direction: column;
+}
+
+.parameterHeader
+{
+	display: flex;
+	flex-direction: row;
+	align-items: center;
+	gap: 8dp;
+}
+
+.parameterTitle
+{
+	flex: 1 1 0;
+	color: #dfe2e5;
+	white-space: nowrap;
+	overflow: hidden;
+}
+
+.parameterValue
+{
+	width: 84dp;
+	color: #c3cf9e;
+	text-align: right;
+	white-space: nowrap;
+	overflow: hidden;
+}
+
+.parameterHeader .parameterValue
+{
+	flex: 0 0 auto;
+	width: auto;
+}
+
+.parameterRow
+{
+	display: flex;
+	flex-direction: row;
+	align-items: center;
+	gap: 8dp;
+}
+
+.density0 .controlGrid { row-gap: 14dp; column-gap: 20dp; }
+.density0 .parameterItem { height: 74dp; }
+.density0 .parameterHeader { height: 30dp; }
+.density0 .parameterTitle, .density0 .parameterHeader .parameterValue { font-size: 26dp; }
+.density0 .parameterRow { height: 34dp; margin-top: 10dp; }
+
+.density1 .controlGrid { row-gap: 12dp; column-gap: 18dp; }
+.density1 .parameterItem { height: 66dp; }
+.density1 .parameterHeader { height: 28dp; }
+.density1 .parameterTitle, .density1 .parameterHeader .parameterValue { font-size: 24dp; }
+.density1 .parameterRow { height: 30dp; margin-top: 8dp; }
+
+.density2 .controlGrid { row-gap: 10dp; column-gap: 14dp; }
+.density2 .parameterItem { height: 60dp; }
+.density2 .parameterHeader { height: 26dp; }
+.density2 .parameterTitle, .density2 .parameterHeader .parameterValue { font-size: 22dp; }
+.density2 .parameterRow { height: 28dp; margin-top: 6dp; }
+
+/* ---------- Sliders ----------
+ * A recessed slot with a brushed aluminium handle (ui_thumb.png). */
+
+.parameterSlider, .toolbarSlider, .assignSlider
+{
+	height: 30dp;
+	background-color: #0e1012;
+	border: 1dp #4d545a;
+	border-radius: 4dp;
+	cursor: pointer;
+}
+
+.parameterSlider sliderbar, .toolbarSlider sliderbar, .assignSlider sliderbar
+{
+	width: 18dp;
+	height: 30dp;
+	decorator: image(ui_thumb.png fill);
+}
+
+.density0 .parameterSlider { height: 30dp; }
+.density0 .parameterSlider sliderbar { width: 18dp; height: 30dp; }
+.density1 .parameterSlider { height: 26dp; }
+.density1 .parameterSlider sliderbar { width: 16dp; height: 26dp; }
+.density2 .parameterSlider { height: 24dp; }
+.density2 .parameterSlider sliderbar { width: 16dp; height: 24dp; }
+
+/* Center-zero sliders: the wrapper draws the slot, so the fill from the
+ * center (sized by Ol3sEditor) and the center mark sit under the handle. */
+.centerTrack
+{
+	position: relative;
+	box-sizing: border-box;
+	background-color: #0e1012;
+	border: 1dp #4d545a;
+	border-radius: 4dp;
+}
+
+.centerTrack .parameterSlider
+{
+	position: relative;
+	background-color: transparent;
+	border-width: 0dp;
+}
+
+.centerFill
+{
+	position: absolute;
+	top: 25%;
+	height: 50%;
+	background-color: #c3cf9e59;
+}
+
+.centerMark
+{
+	position: absolute;
+	top: 0dp;
+	width: 2dp;
+	height: 100%;
+	background-color: #9aa1a8;
+}
+
+.density0 .centerTrack { height: 30dp; }
+.density0 .centerTrack .parameterSlider, .density0 .centerTrack .parameterSlider sliderbar { height: 28dp; }
+.density1 .centerTrack { height: 26dp; }
+.density1 .centerTrack .parameterSlider, .density1 .centerTrack .parameterSlider sliderbar { height: 24dp; }
+.density2 .centerTrack { height: 24dp; }
+.density2 .centerTrack .parameterSlider, .density2 .centerTrack .parameterSlider sliderbar { height: 22dp; }
+
+/* ---------- Choice lists, switches, steppers ---------- */
+
+.parameterCombo, .assignCombo
+{
+	box-sizing: border-box;
+	height: 40dp;
+	line-height: 36dp;
+	padding-left: 8dp;
+	padding-right: 8dp;
+	background-color: #30353a;
+	border: 1dp #72787e;
+	border-radius: 4dp;
+	color: #f0f0e8;
+	font-size: 21dp;
+	overflow: hidden;
+	cursor: pointer;
+}
+
+.density0 .parameterCombo { height: 34dp; line-height: 30dp; font-size: 24dp; }
+.density1 .parameterCombo { height: 30dp; line-height: 26dp; font-size: 22dp; }
+.density2 .parameterCombo { height: 28dp; line-height: 24dp; font-size: 21dp; }
+
+/* Buttons on the rubber key: switches, the options of a short choice list,
+ * the - / + steppers. Lit when on or chosen. ol3sPages.lua sizes the
+ * options to their text at the density's font size. */
+.parameterToggle, .segment, .stepButton
+{
+	box-sizing: border-box;
+	color: #d9dcdf;
+	text-align: center;
+	white-space: nowrap;
+	overflow: hidden;
+	decorator: ninepatch(key-off, key-off-inner, 1.0);
+	cursor: pointer;
+}
+
+.parameterToggle:checked, .segment:checked
+{
+	decorator: ninepatch(key-on, key-on-inner, 1.0);
+	color: #ffffff;
+}
+
+.segments
+{
+	display: flex;
+	flex-direction: row;
+	gap: 4dp;
+}
+
+.stepButton { flex: 0 0 auto; }
+.parameterToggle { width: 120dp; }
+
+.density0 .parameterToggle, .density0 .segment, .density0 .stepButton { height: 34dp; line-height: 33dp; font-size: 23dp; }
+.density0 .stepButton { width: 34dp; font-size: 28dp; }
+.density1 .parameterToggle, .density1 .segment, .density1 .stepButton { height: 30dp; line-height: 29dp; font-size: 21dp; }
+.density1 .stepButton { width: 30dp; font-size: 26dp; }
+.density2 .parameterToggle, .density2 .segment, .density2 .stepButton { height: 28dp; line-height: 27dp; font-size: 19dp; }
+.density2 .stepButton { width: 28dp; font-size: 24dp; }
+
+/* ---------- Tables ----------
+ * Parameters that repeat per voice, tap, band or channel: a heading band,
+ * then a row per voice, every other one shaded. Long tables split into
+ * side-by-side blocks. Column widths come from ol3sPages.lua. */
+
+.paramTable
+{
+	display: flex;
+	flex-direction: row;
+	gap: 24dp;
+}
+
+/* the blocks fill the panel, so the heading band and the shading reach its
+ * edge however narrow the columns are capped */
+.paramTableBlock
+{
+	flex: 1 1 0;
+	display: flex;
+	flex-direction: column;
+}
+
+.paramTableRow
+{
+	display: flex;
+	flex-direction: row;
+	align-items: center;
+	border-bottom: 1dp #ffffff12;
+}
+
+.paramTableRow.odd { background-color: #ffffff08; }
+
+.paramTableHeader
+{
+	background-color: #00000047;
+	border-bottom-color: #ffffff2e;
+	border-radius: 4dp 4dp 0dp 0dp;
+}
+
+.paramTableRowTitle
+{
+	box-sizing: border-box;
+	padding-left: 10dp;
+	color: #eceef0;
+	font-weight: bold;
+	white-space: nowrap;
+	overflow: hidden;
+}
+
+.paramTableHeading
+{
+	color: #9aa1a8;
+	letter-spacing: 1dp;
+	white-space: nowrap;
+	overflow: hidden;
+}
+
+.paramTableCell
+{
+	display: flex;
+	flex-direction: row;
+	align-items: center;
+	gap: 8dp;
+}
+
+/* next to its own slider, not the next column's */
+.paramTableCell .parameterValue { text-align: left; }
+.paramTableCell .stepValue { text-align: center; }
+
+.density0 .paramTableRow { height: 40dp; column-gap: 14dp; }
+.density0 .paramTableHeader { height: 32dp; }
+.density0 .paramTableRowTitle { width: 140dp; font-size: 24dp; }
+.density0 .paramTableHeading { font-size: 21dp; }
+.density0 .paramTableCell { height: 40dp; }
+.density0 .paramTableCell .parameterValue { width: 96dp; font-size: 23dp; }
+.density0 .paramTableCell .parameterSlider { height: 28dp; }
+.density0 .paramTableCell .parameterSlider sliderbar { width: 16dp; height: 28dp; }
+.density0 .paramTableCell .centerTrack { height: 28dp; }
+.density0 .paramTableCell .centerTrack .parameterSlider,
+.density0 .paramTableCell .centerTrack .parameterSlider sliderbar { height: 26dp; }
+.density0 .paramTableCell .parameterCombo { height: 32dp; line-height: 28dp; font-size: 22dp; }
+.density0 .paramTableCell .segment, .density0 .paramTableCell .stepButton,
+.density0 .paramTableCell .parameterToggle { height: 32dp; line-height: 31dp; font-size: 21dp; }
+.density0 .paramTableCell .stepButton { width: 32dp; font-size: 26dp; }
+
+.density1 .paramTableRow { height: 34dp; column-gap: 12dp; }
+.density1 .paramTableHeader { height: 30dp; }
+.density1 .paramTableRowTitle { width: 130dp; font-size: 23dp; }
+.density1 .paramTableHeading { font-size: 20dp; }
+.density1 .paramTableCell { height: 34dp; }
+.density1 .paramTableCell .parameterValue { width: 88dp; font-size: 22dp; }
+.density1 .paramTableCell .parameterSlider { height: 24dp; }
+.density1 .paramTableCell .parameterSlider sliderbar { width: 16dp; height: 24dp; }
+.density1 .paramTableCell .centerTrack { height: 24dp; }
+.density1 .paramTableCell .centerTrack .parameterSlider,
+.density1 .paramTableCell .centerTrack .parameterSlider sliderbar { height: 22dp; }
+.density1 .paramTableCell .parameterCombo { height: 28dp; line-height: 24dp; font-size: 21dp; }
+.density1 .paramTableCell .segment, .density1 .paramTableCell .stepButton,
+.density1 .paramTableCell .parameterToggle { height: 28dp; line-height: 27dp; font-size: 20dp; }
+.density1 .paramTableCell .stepButton { width: 28dp; font-size: 24dp; }
+
+.density2 .paramTableRow { height: 30dp; column-gap: 10dp; }
+.density2 .paramTableHeader { height: 26dp; }
+.density2 .paramTableRowTitle { width: 120dp; font-size: 22dp; }
+.density2 .paramTableHeading { font-size: 19dp; }
+.density2 .paramTableCell { height: 30dp; }
+.density2 .paramTableCell .parameterValue { width: 84dp; font-size: 21dp; }
+.density2 .paramTableCell .parameterSlider { height: 20dp; }
+.density2 .paramTableCell .parameterSlider sliderbar { width: 14dp; height: 20dp; }
+.density2 .paramTableCell .centerTrack { height: 20dp; }
+.density2 .paramTableCell .centerTrack .parameterSlider,
+.density2 .paramTableCell .centerTrack .parameterSlider sliderbar { height: 18dp; }
+.density2 .paramTableCell .parameterCombo { height: 24dp; line-height: 20dp; font-size: 20dp; }
+.density2 .paramTableCell .segment, .density2 .paramTableCell .stepButton,
+.density2 .paramTableCell .parameterToggle { height: 24dp; line-height: 23dp; font-size: 19dp; }
+.density2 .paramTableCell .stepButton { width: 24dp; font-size: 22dp; }
+
+/* ---------- Banks ----------
+ * One row of vertical sliders, the vocoders' voice character bands. */
+
+.paramBankRow
+{
+	display: flex;
+	flex-direction: row;
+	gap: 6dp;
+}
+
+.paramBankItem
+{
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	width: 58dp;
+}
+
+.paramBankLabel, .paramBankValue
+{
+	width: 58dp;
+	height: 24dp;
+	font-size: 21dp;
+	text-align: center;
+}
+
+.paramBankLabel { color: #9aa1a8; }
+.paramBankValue { color: #c3cf9e; }
+
+/* vertical sliders: a slot with a fader cap (ui_fader.png) */
+.bankSlider, .faderSlider { cursor: pointer; }
+
+.bankSlider slidertrack, .faderSlider slidertrack
+{
+	width: 6dp;
+	background-color: #08090a;
+	border: 1dp #3c4045;
+	border-radius: 2dp;
+}
+
+.bankSlider sliderbar, .faderSlider sliderbar { decorator: image(ui_fader.png fill); }
+
+.bankSlider { width: 26dp; height: 112dp; }
+.bankSlider slidertrack { margin-left: 9dp; margin-right: 9dp; }
+.bankSlider sliderbar { width: 26dp; height: 14dp; }
+
+.faderSlider { width: 36dp; height: 150dp; }
+.faderSlider slidertrack { margin-left: 14dp; margin-right: 14dp; }
+.faderSlider sliderbar { width: 36dp; height: 20dp; }
+
+/* ---------- Mixers ----------
+ * A channel strip per channel: sends and pan on knobs (the INPUT knob's
+ * frames), level on a fader. */
+
+.mixer
+{
+	display: flex;
+	flex-direction: row;
+	gap: 16dp;
+}
+
+.mixStrip
+{
+	display: flex;
+	flex-direction: column;
+	padding: 8dp 16dp 10dp 16dp;
+	background-color: #00000026;
+	border: 1dp #ffffff1a;
+	border-radius: 6dp;
+}
+
+.mixTitle
+{
+	height: 30dp;
+	color: #eceef0;
+	font-size: 23dp;
+	font-weight: bold;
+}
+
+.mixBody
+{
+	display: flex;
+	flex-direction: row;
+	gap: 12dp;
+}
+
+.mixKnobItem, .mixFaderItem
+{
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	width: 112dp;
+}
+
+.mixFaderItem { width: 76dp; }
+
+.mixLabel
+{
+	height: 26dp;
+	color: #9aa1a8;
+	font-size: 20dp;
+	white-space: nowrap;
+}
+
+.mixKnob
+{
+	width: 64dp;
+	height: 64dp;
+	frames: 31;
+	spriteprefix: knob_;
+	decorator: image(knob_015 contain);
+	cursor: pointer;
+}
+
+.parameterValue.mixValue
+{
+	width: 100%;
+	height: 28dp;
+	font-size: 22dp;
+	text-align: center;
+}
+
+/* ---------- Control assign matrix ----------
+ * One row per assign, one column per field. Columns are fixed widths on the
+ * cells themselves; the rows are flex, not a table. */
+
+.assignMatrix
+{
+	display: flex;
+	flex-direction: column;
+	gap: 6dp;
+	padding-bottom: 8dp;
+}
+
+.assignRow
+{
+	box-sizing: border-box;
+	display: flex;
+	flex-direction: row;
+	align-items: center;
+	gap: 10dp;
+	height: 56dp;
+	padding: 0dp 12dp;
+	background-color: #ffffff0d;
+	border: 1dp #ffffff24;
+	border-radius: 6dp;
+}
+
+.assignHeader
+{
+	height: 28dp;
+	background-color: transparent;
+	border-width: 0dp;
+}
+
+.assignHeading
+{
+	color: #8f969d;
+	font-size: 20dp;
+	letter-spacing: 1dp;
+}
+
+.assignName
+{
+	width: 120dp;
+	color: #d4d7da;
+	font-size: 23dp;
+}
+
+.assignColWide       { width: 265dp; }
+.assignColMode       { width: 200dp; }
+.assignColRangeHead  { width: 255dp; }
+
+.assignColRange
+{
+	display: flex;
+	flex-direction: row;
+	align-items: center;
+	gap: 8dp;
+	width: 255dp;
+}
+
+.assignSlider { width: 170dp; }
+
+/* Not Assign: the unit skips the Source / Min / Max / Mode pages; an Exp
+ * Pedal source has no Mode */
+.unassigned .assignDim, .assignDim.disabled
+{
+	opacity: 0.35;
+	pointer-events: none;
+}
+
+.assignValue
+{
+	width: 77dp;
+	color: #b9c5a0;
+	font-size: 21dp;
+	text-align: right;
+}
+
+/* ---------- Bottom status bar (version / rom / donate / company) ---------- */
+
+.bottomBar
+{
+	left: 40dp;
+	top: 991dp;
+	width: 1446dp;
+	height: 32dp;
+	display: flex;
+	flex-direction: row;
+	justify-content: space-between;
+}
+
+.bottomGroup
+{
+	display: flex;
+	flex-direction: row;
+	gap: 12dp;
+}
+
+.bottomLabel
+{
+	height: 32dp;
+	line-height: 32dp;
+	color: #8f969d;
+	font-size: 24dp;
+	letter-spacing: 1dp;
+	white-space: nowrap;
+}
+
+.bottomValue
+{
+	color: #d8d8d8;
+	font-weight: 700;
+}
+
+.donateUrl
+{
+	color: #d8d8d8;
+	text-decoration: underline;
+	cursor: pointer;
+}

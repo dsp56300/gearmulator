@@ -83,8 +83,16 @@ class Cpu final : public emu::SliceCore {
 
   Regs& regs() { return regs_; }
   const Regs& regs() const { return regs_; }
+  // PC of the instruction being executed (regs().pc is only valid between
+  // run() / step() calls), for a board's bus-access hooks.
+  u16 current_pc() const { return in_slice_ && cur_ip_ ? pc_of(cur_ip_) : regs_.pc; }
   Bus& bus() { return bus_; }
   Variant variant() const { return variant_; }
+  // Intel's manuals specify a sticky Z for ADDC/SUBC, MAME and the default here use the current
+  // word's Z, which is what a real 8097 does (see add() in exec.cpp). true selects the manual's
+  // model, for comparing the two.
+  void set_sticky_carry_zero(bool enabled) { sticky_carry_zero_ = enabled; }
+  bool sticky_carry_zero() const { return sticky_carry_zero_; }
   bool idle() const { return idle_; }
   bool power_down() const { return power_down_; }
   // Leave idle / power-down (an enabled interrupt or a wake-up pin).
@@ -122,6 +130,17 @@ class Cpu final : public emu::SliceCore {
   void set_psw(u16 v);
 
   DecodedInsn decode_at(u16 addr) const;
+  // True while decode_at() is reading instruction bytes off the bus.  A board
+  // whose gate array banks instruction fetches and data accesses through
+  // separate map registers consults this from its bus device to pick the
+  // map; every other board can ignore it.
+  bool fetching() const { return fetching_; }
+  // Drop every decoded cell, in the banks in place AND in the banks a code
+  // window has swapped out.  invalidate_all() only reaches the former, which
+  // is enough while a bank's backing store cannot change behind its back;
+  // a board that pages RAM through its code windows needs this one.
+  void invalidate_all_banks();
+
   void invalidate_all();
   void invalidate_range(u32 addr, u32 len);
   // Banked code window (see emu::CellPages::select_bank): the board pages
@@ -136,16 +155,6 @@ class Cpu final : public emu::SliceCore {
   }
   void code_line_written(u32 addr) override;
   void code_timing_changed() override {}
-  // True while decode_at() is reading instruction bytes off the bus.  A board
-  // whose gate array banks instruction fetches and data accesses through
-  // separate map registers consults this from its bus device to pick the
-  // map; every other board can ignore it.
-  bool fetching() const { return fetching_; }
-  // Drop every decoded cell, in the banks in place AND in the banks a code
-  // window has swapped out.  invalidate_all() only reaches the former, which
-  // is enough while a bank's backing store cannot change behind its back;
-  // a board that pages RAM through its code windows needs this one.
-  void invalidate_all_banks();
 
   u64 illegal_instructions() const { return illegal_count_; }
 
@@ -188,19 +197,22 @@ class Cpu final : public emu::SliceCore {
 
   Bus& bus_;
   Variant variant_;
+  // On the 8097, ADDC and SUBC set Z from the current word result.
+  bool sticky_carry_zero_ = false;
   SfrBlock* sfr_ = nullptr;
   Regs regs_;
   u8 ram_[kRegisterFileSize - kRegisterRamBase] = {};
+  mutable bool fetching_ = false;  // inside decode_at(): bus reads are instruction bytes
   bool holdoff_ = false;  // the next boundary executes an instruction regardless of requests
   bool idle_ = false;
   bool power_down_ = false;
-  mutable bool fetching_ = false;  // inside decode_at(): bus reads are instruction bytes
   u64 illegal_count_ = 0;
 
   static constexpr u32 kNoPage = 0xFFFFFFFFu;  // page_pc_ value matching no address
   CellPages cells_;
   Cell* page_cells_ = nullptr;
   u32 page_pc_ = kNoPage;
+  const Cell* cur_ip_ = nullptr;
 };
 
 }  // namespace mcs96

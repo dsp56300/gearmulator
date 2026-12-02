@@ -348,11 +348,105 @@ int main(const int _argc, char* _argv[])
 
 		int lastPercent = -1;
 
-		char temp[64];
+		char temp[128];
+
+		// Optional scripted parameter test:
+		//   -script "<block>:<ParamName>=<value>;..."   set unnormalized parameter values at given blocks
+		//                                               (pseudo-param "sine=<hz>,<amp>" feeds a sine input)
+		//   -rmsevery <n>                               print output RMS every n blocks
+		const auto script = cmdLine.get("script");
+		const auto rmsEvery = cmdLine.getInt("rmsevery", 0);
+
+		struct ScriptEvent { int block; std::string name; std::string value; };
+		std::vector<ScriptEvent> scriptEvents;
+		{
+			std::istringstream ss(script);
+			std::string item;
+			while (std::getline(ss, item, ';'))
+			{
+				const auto colon = item.find(':');
+				const auto eq = item.find('=', colon == std::string::npos ? 0 : colon);
+				if (colon == std::string::npos || eq == std::string::npos)
+					continue;
+				scriptEvents.push_back({std::atoi(item.substr(0, colon).c_str()),
+					item.substr(colon + 1, eq - colon - 1), item.substr(eq + 1)});
+			}
+		}
+
+		auto setParam = [&](const std::string& _name, const std::string& _value)
+		{
+			for (auto* p : pluginHost.getCurrentProcessor()->getParameters())
+			{
+				if (p->getName(128).toStdString() != _name)
+					continue;
+				auto* rp = dynamic_cast<RangedAudioParameter*>(p);
+				const auto norm = rp ? rp->convertTo0to1(std::stof(_value)) : std::stof(_value);
+				p->setValueNotifyingHost(norm);
+				(void)snprintf(temp, sizeof(temp), "script: set '%s' = %s (norm %.4f)", _name.c_str(), _value.c_str(), norm);
+				Logger::writeToLog(temp);
+				return;
+			}
+			Logger::writeToLog("script: parameter not found: " + String(_name));
+		};
+
+		float sineHz = 0.f, sineAmp = 0.f;
+		double sinePhase = 0;
+		double rmsAcc = 0;
+		long rmsCount = 0;
 
 		for (int i=0; i<blocks; ++i)
 		{
+			for (const auto& ev : scriptEvents)
+			{
+				if (ev.block != i)
+					continue;
+				if (ev.name == "sine")
+					(void)sscanf(ev.value.c_str(), "%f,%f", &sineHz, &sineAmp);
+				else
+					setParam(ev.name, ev.value);
+			}
+
+			// the sine input goes through the audio device; -notes and -wav process their own buffer
+			if (!direct)
+			{
+				auto& deviceBuffer = audioDevice.getBuffer();
+				if (sineAmp > 0.f)
+				{
+					for (int s = 0; s < deviceBuffer.getNumSamples(); ++s)
+					{
+						const auto v = static_cast<float>(sineAmp * std::sin(sinePhase));
+						sinePhase += 2.0 * 3.14159265358979 * sineHz / samplerate;
+						for (int c = 0; c < deviceBuffer.getNumChannels(); ++c)
+							deviceBuffer.setSample(c, s, v);
+					}
+				}
+				else if (!script.empty())
+					deviceBuffer.clear();
+			}
+
 			processBlock(i);
+
+			if (rmsEvery > 0)
+			{
+				const auto& out = direct ? buffer : audioDevice.getBuffer();
+				for (int c = 0; c < out.getNumChannels(); ++c)
+					for (int s = 0; s < out.getNumSamples(); ++s)
+					{
+						const auto v = out.getSample(c, s);
+						rmsAcc += static_cast<double>(v) * v;
+						++rmsCount;
+					}
+				if ((i + 1) % rmsEvery == 0)
+				{
+					(void)snprintf(temp, sizeof(temp), "block %4d rms %.6f", i + 1, std::sqrt(rmsAcc / static_cast<double>(rmsCount)));
+					Logger::writeToLog(temp);
+					rmsAcc = 0;
+					rmsCount = 0;
+				}
+			}
+
+			if (rmsEvery)
+				continue;
 
 			const auto percent = i * 100 / blocks;
 

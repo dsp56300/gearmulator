@@ -388,6 +388,16 @@ namespace jucePluginEditorLib::patchManagerRml
 				{
 					m_patchManager.setSelectedDataSource(patch->source.lock());
 				});
+
+				menu.addEntry("Send to MIDI Output", getDB().hasMidiOutput(), false, [this, patch]
+				{
+					if (getDB().sendPatchToMidiOutput(patch))
+						return;
+
+					genericUI::MessageBox::showOk(genericUI::MessageBox::Icon::Warning,
+						"Patch Manager",
+						"Could not start the patch transfer. Check that the MIDI output is open, the previous transfer has finished, and the selection contains valid SysEx.");
+				});
 			}
 
 			if(!m_search->request.tags.empty())

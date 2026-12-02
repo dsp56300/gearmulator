@@ -1,5 +1,6 @@
 #include "midiports.h"
 
+#include <chrono>
 #include <set>
 
 #include "processor.h"
@@ -196,15 +197,11 @@ namespace pluginLib
 
 	bool MidiPorts::openMidiOutput(const juce::String& _out)
 	{
-		m_outputOpen = false;
-
 		{
-			// send dummy to wakeup thread. Only if there is one: the dummy is an empty SysEx, which would wait in the
-			// queue and go out to the next port opened
 			std::lock_guard lock(m_mutexProducers);
-			if (m_threadOutput)
-				m_midiOutMessages.push_back(juce::MidiMessage());
+			m_outputOpen = false;
 		}
+		m_senderWake.notify_one();
 
 		// the sender uses the port without the lock, it has to be gone before the port is
 		if (m_threadOutput)
@@ -246,8 +243,8 @@ namespace pluginLib
 		{
 			m_outputIndex = index;
 			m_midiOutput->startBackgroundThread();
-			m_threadOutput.reset(new std::thread([this] { senderThread(); }));
 			m_outputOpen = true;
+			m_threadOutput.reset(new std::thread([this] { senderThread(); }));
 			return true;
 		}
 		return false;
@@ -284,22 +281,72 @@ namespace pluginLib
 		m_processor.handleIncomingMidiMessage(_source, _message);
 	}
 
+	bool MidiPorts::sendScheduled(const juce::MidiBuffer& _messages, const double _sampleRate)
+	{
+		std::lock_guard lock(m_mutexOutput);
+		if (!m_midiOutput) return false;
+		m_midiOutput->sendBlockOfMessages(_messages, juce::Time::getMillisecondCounterHiRes() + 2.0, _sampleRate);
+		return true;
+	}
+
+	bool MidiPorts::sendSysexTransfer(std::vector<juce::MidiMessage> _messages, TransferComplete _complete)
+	{
+		std::lock_guard lock(m_mutexProducers);
+		if (!m_outputOpen || !m_transfer.empty() || _messages.empty())
+			return false;
+		m_transfer = std::move(_messages);
+		m_transferComplete = std::move(_complete);
+		m_senderWake.notify_one();
+		return true;
+	}
+
 	void MidiPorts::senderThread()
 	{
-		dsp56k::ThreadTools::setCurrentThreadName("MIdiOutputSender");
-
-		// setMidiOutput() changes the port only while this thread is not running, so it is used without the lock: a
-		// SysEx can take a while on the wire, and whoever wants the lock meanwhile would wait for it
-		auto* out = m_midiOutput.get();
-
-		while (true)
+		dsp56k::ThreadTools::setCurrentThreadName("MidiOutputSender");
+		using Clock = std::chrono::steady_clock;
+		auto nextSysex = Clock::now();
+		size_t sent = 0;
+		std::unique_lock lock(m_mutexProducers);
+		while (m_outputOpen)
 		{
-			auto msg = m_midiOutMessages.pop_front();
+			if (!m_transfer.empty() && Clock::now() >= nextSysex)
+			{
+				auto msg = std::move(m_transfer[sent]);
+				lock.unlock();
+				// MIDI DIN carries 3125 bytes/s. Leave a further 20 ms for the receiver to apply the dump.
+				nextSysex = Clock::now() + std::chrono::microseconds(320LL * msg.getRawDataSize()) + std::chrono::milliseconds(20);
+				m_midiOutput->sendMessageNow(msg);
+				lock.lock();
+				if (++sent != m_transfer.size())
+					continue;
 
-			if (!m_outputOpen)
-				break;
-
-			out->sendMessageNow(msg);
+				// Release the batch and report completion outside the producers' lock.
+				auto completed = std::move(m_transfer);
+				auto callback = std::move(m_transferComplete);
+				lock.unlock();
+				if (callback)
+					callback(sent, completed.size());
+				sent = 0;
+				completed.clear();
+				lock.lock();
+			}
+			else if (!m_midiOutMessages.empty())
+			{
+				auto msg = m_midiOutMessages.pop_front();
+				lock.unlock();
+				m_midiOutput->sendMessageNow(msg);
+				lock.lock();
+			}
+			else if (!m_transfer.empty())
+				m_senderWake.wait_until(lock, nextSysex);
+			else
+				m_senderWake.wait(lock);
 		}
+
+		auto cancelled = std::move(m_transfer);
+		auto callback = std::move(m_transferComplete);
+		lock.unlock();
+		if (callback)
+			callback(sent, cancelled.size());
 	}
 }

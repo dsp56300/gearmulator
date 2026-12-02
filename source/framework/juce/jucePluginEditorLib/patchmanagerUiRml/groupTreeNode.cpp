@@ -46,7 +46,7 @@ namespace jucePluginEditorLib::patchManagerRml
 
 			createItemForDataSource(d);
 
-			if (size() == 1 && oldCount == 0 && getGroupType() != patchManager::GroupType::Factory && getGroupType() != patchManager::GroupType::MidiBanks)
+			if (size() == 1 && oldCount == 0 && getGroupType() != patchManager::GroupType::Factory && getGroupType() != patchManager::GroupType::FactoryExpansions && getGroupType() != patchManager::GroupType::MidiBanks)
 				setOpened(true);
 		}
 	}
@@ -389,6 +389,26 @@ namespace jucePluginEditorLib::patchManagerRml
 		{
 			pluginLib::patchDB::SearchRequest req = _parentSearchRequest;
 			req.sourceType = sourceType;
+
+			// "Factory" and "Expansion Cards" share SourceType::Rom - restrict
+			// each group to its own sources. Unconditional on purpose: gating on
+			// the FactoryExpansions tree item existing is order-dependent (the
+			// Factory item registers its search BEFORE the expansions item is
+			// created, so its filter would never install), and for plugins that
+			// don't override isExpansionDataSource (always false) the Factory
+			// filter matches every Rom patch anyway.
+			const auto groupType = getGroupType();
+			if (groupType == patchManager::GroupType::Factory || groupType == patchManager::GroupType::FactoryExpansions)
+			{
+				auto& db = getDB();
+				const bool wantExpansion = groupType == patchManager::GroupType::FactoryExpansions;
+				req.customCompareFunc = [&db, wantExpansion](const pluginLib::patchDB::Patch& _patch)
+				{
+					const auto source = _patch.source.lock();
+					return source && db.isExpansionDataSource(*source) == wantExpansion;
+				};
+			}
+
 			search(std::move(req));
 		}
 		else

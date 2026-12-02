@@ -10,52 +10,44 @@
 // 16 cycles per voice per sample
 //
 // Internally, the die features the following components:
-// - multiplier: ONE 14x18 array (top 25 bits, >>7), shared by TVA/ring/mix and
-//   the SVF integrators -- see mulAudio/mulState for the port semantics
+// - multiplier: ONE 14x18 array (top 25 bits, >>7)
 // - 24bit adder (DSP accumulator)
 // - 18bit adder (param interpolation / envelope)
 // - RAM A: 24bit x 128word (4 words/voice: filter state, damping, mode)
 // - RAM B: 20bit x 192word (6 words/voice: cutoff, gain, steps, targets)
 //
 
-// The host interface exposes 32 bit aligned register slots, paged by voice, the
-// same way the EP does. The addresses from 0x00 to 0x3f are the register file,
-// the addresses from 0x40 to 0x7f select which register the 24 bit read port
-// mirrors. Unlike the EP, the write context and the read context are separate:
-// 0x40 latches BOTH (it is the destination selector and the selector for
-// register 0x00), every other selector only re-points the read port.
-
 // Host interface map (on write):
-// 0x00: SVF integrator, LP tap      (24 bit, per voice)
-// 0x04: SVF companion state (HP)    (24 bit, per voice)
+// 0x00: SVF integrator, BP tap      (24 bit, per voice)
+// 0x04: Working/result word         (normal modes: post-gain output; see below)
 // 0x08: Damping + filter flags      (24 bit, per voice)
 //      b0:      ring sum (also sum the ring's B input into its output)
-//      b1-b2:   filter mode (0=LPF, 1=HPF, 2=BPF, 3=unknown/silent)
+//      b1-b2:   filter mode (0=LPF, 1=HPF, 2=BPF, 3=previous filter tap)
 //      b3-b4:   structure (4 topologies)
-//      b5-b7:   never written by firmware, unprobed
+//      b5-b7:   unused
 //      b8-b20:  damping / resonance (Q12, 0x1000 == 1.0, 0x0000 == self-osc)
-// 0x0c: SVF integrator, BP tap      (24 bit, per voice)
+// 0x0c: SVF integrator, LP tap      (24 bit, per voice)
 // 0x10: Voice enable mask, high     (16 bit, global)
 // 0x12: Voice enable mask, low      (16 bit, global)
-// 0x14: Ramp enable                 (16 bit, global)
-//      target loads and the masked follow run iff bit1 & bit2 & (bit3|bit4);
-//      firmware boots 0x0017, other firmware uses 0x001f; bit0 belongs to something else
-// 0x16: Boot config, value 0        (16 bit, global, no observed effect)
-// 0x18: Glide rate                  (16 bit, global, low byte only)
-// 0x1a-0x1e: unused (no observed effect at 0x0001)
+// 0x14: Voice/ramp scan control      (16 bit, global)
+//      [12:8] first voice, [4:0] last voice; wrap switches cutoff/gain pass.
+//      Frame sync also ends a partial pass. The usual firmware configuration is 0x001f.
+// 0x16: Output accumulation: low 3 bits select independent / groups / continuous
+// 0x18: Glide rate                  (16 bit, global, low 5 bits)
+// 0x1a-0x1e: no effect in tested ramp/DC/dynamic single-voice cases
 // 0x20: Cutoff current              (20 bit, per voice)
 // 0x24: Gain current                (20 bit, per voice)
-// 0x28: Cutoff glide step           (20 bit, per voice, signed, ramp-owned)
-// 0x2c: Gain glide step             (20 bit, per voice, signed, ramp-owned)
+// 0x28: Cutoff glide step           (20 bit, per voice, signed, host-writable)
+// 0x2c: Gain glide step             (20 bit, per voice, signed, host-writable)
 // 0x30: Cutoff target               (20 bit, per voice)
-//      b19:     1 = apply instantly, 0 = start the fixed-time glide
+//      b19:     1 = full-distance step (rate 0), 0 = use global glide rate
 //      b4-b18:  destination (Q14, cutoff word << 4)
 // 0x34: Gain target                 (20 bit, per voice, same layout)
 // 0x38: reserved/limit (reads railed 0x0fffff, no firmware writer)
-// 0x3c: reserved/limit (reads railed 0x0fffff, no firmware writer)
+// 0x3c: selector retains the preceding read latch; no storage word
 // 0x40-0x7c: Mirror of 0x00-0x3c, write voice number to read address-0x40.
 //      Bit1 is ignored everywhere, bit4 additionally in the 0x40 block, so e.g.
-//      0x4a aliases 0x48. 0x40 doubles as the WRITE context select.
+//      0x4a aliases 0x48. Also sets the WRITE context.
 
 // Host interface map (on read):
 // 0x00: Read port, lane A (low 16 bits of the selected 24 bit value)
@@ -95,6 +87,13 @@ inline int64_t mul18x14(int64_t signal_18, int64_t coeff_14) {
   return (signal_18 * coeff_14) >> 8;
 }
 
+// TVA's working-scale product wraps to signed 19 bits before output summation.
+// Only min18*min16 overflows; neighboring products remain wide, not sat18.
+inline int64_t tvaProduct(int64_t signal, int64_t gain) {
+  const uint32_t raw = uint32_t((signal * gain) >> 14) & 0x7ffff;
+  return int64_t(int32_t(raw ^ 0x40000) - 0x40000) * 64;
+}
+
 inline int32_t signExtend24(uint32_t raw) {
   return int32_t(raw ^ 0x800000) - 0x800000;
 }
@@ -107,42 +106,49 @@ inline int32_t sat24(int64_t value) {
   return int32_t(value);
 }
 
-// The subtract form truncates the product toward -inf FIRST, then subtracts
-// -- that dead zone below one die LSB is silicon-measured (damping residual
-// floors of 4096/damp).
+// The subtract path rounds the product toward negative infinity before subtraction. Its limiter detects
+// sign reversal. Damping uses the full-sum limiter below.
+inline int32_t addAudio(int64_t acc, int64_t term) {
+  const int32_t result = signExtend24(uint32_t(acc + term) & 0xffffff);
+  if (acc >= 0 && term >= 0 && result < 0) return 0x7fffff;
+  if (acc < 0 && term < 0 && result >= 0) return -0x800000;
+  return result;
+}
 inline int32_t mac(int64_t acc, int64_t sig_18, int64_t coeff_14) {
-  return sat24(acc + mul18x14(sig_18, coeff_14));
+  return addAudio(acc, mul18x14(sig_18, coeff_14));
 }
 inline int32_t macSub(int64_t acc, int64_t sig_18, int64_t coeff_14) {
-  return sat24(acc - mul18x14(sig_18, coeff_14));
+  return addAudio(acc, -mul18x14(sig_18, coeff_14));
 }
 
-// 24 bit RAM A words: reg + 0 = val >> 8, reg + 2 = (val & 0xff) << 8.
-void writeReg24Word0(uint32_t *dest, uint16_t value) {
-  *dest = (*dest & 0x0000ff) | (uint32_t(value) << 8);
-}
-void writeReg24Word2(uint32_t *dest, uint16_t value) {
-  *dest = (*dest & 0xffff00) | (value >> 8);
-}
-// The SVF state slots hold signed samples; they are kept sign-extended from
-// bit 23 so the ramp can use them directly.
-void writeReg24Word0(int32_t *dest, uint16_t value) {
-  uint32_t raw = uint32_t(*dest) & 0xffffff;
-  writeReg24Word0(&raw, value);
-  *dest = signExtend24(raw);
-}
-void writeReg24Word2(int32_t *dest, uint16_t value) {
-  uint32_t raw = uint32_t(*dest) & 0xffffff;
-  writeReg24Word2(&raw, value);
-  *dest = signExtend24(raw);
+inline int32_t integrate(int64_t acc, int64_t signal, int64_t coefficient) {
+  const int64_t sum = acc + mul18x14(signal, coefficient);
+  const int32_t result = signExtend24(uint32_t(sum) & 0xffffff);
+  // Limit sign reversal, including opposite-sign operands whose wide product
+  // dominates. A whole-modulus wrap that retains the true sum sign survives.
+  if (sum < 0 && result >= 0) return -0x800000;
+  if (sum >= 0 && result < 0) return 0x7fffff;
+  return result;
 }
 
-// 20 bit RAM B words: reg + 0 = val >> 4, reg + 2 = (val & 0xf) << 12.
-void writeReg20Word0(uint32_t *dest, uint16_t value) {
-  *dest = (*dest & 0x0000f) | (uint32_t(value) << 4);
+inline int32_t ringMac(int64_t acc, int64_t a, int64_t b) {
+  // One 14x18 array: clamp A to signed 15 bits, discard its low bit, then
+  // retain the top 25 product bits. This is distinct from the gain operation.
+  if (a > 16383) a = 16383;
+  if (a < -16384) a = -16384;
+  // The 24-bit adder receives the signed-minimum product +0x800000 as -0x800000.
+  return addAudio(acc, signExtend24(uint32_t(((a >> 1) * b) >> 7) & 0xffffff));
 }
-void writeReg20Word2(uint32_t *dest, uint16_t value) {
-  *dest = (*dest & 0xffff0) | ((value >> 12) & 0xf);
+
+// Main words commit the shared fractional latch, not a read/modify/write of RAM.
+void writeReg24(uint32_t* dest, uint16_t value, uint8_t fraction) {
+  *dest = (uint32_t(value) << 8) | fraction;
+}
+void writeReg24(int32_t* dest, uint16_t value, uint8_t fraction) {
+  *dest = signExtend24((uint32_t(value) << 8) | fraction);
+}
+void writeReg20(uint32_t* dest, uint16_t value, uint8_t fraction) {
+  *dest = (uint32_t(value) << 4) | (fraction >> 4);
 }
 
 }  // namespace
@@ -153,36 +159,40 @@ void TVFEmulator::reset() {
   memset(global_, 0, sizeof(global_));
   memset(voices_, 0, sizeof(voices_));
   active_mask_ = 0;
-  ramp_enable_ = 0;
+  ramp_scan_ = 0;
   glide_rate_ = 0;
   selected_voice_ = 0;
-  prev_active_mask_ = 0;
-  glide_tick_phase_ = 0;
+  host_fraction_ = 0;
+  ramp_parameter_ = 0;
+  filter_latch_ = 0;
+  output_latch_ = 0;
+  bus_latch_ = 0;
+  audio_control_ = 0;
   port_reg_ = 0;
   port_voice_ = 0;
   port_latch_ = 0;
 }
 
-bool TVFEmulator::rampEnabled() const {
-  return (ramp_enable_ & 0x02) && (ramp_enable_ & 0x04) &&
-         (ramp_enable_ & 0x18);
-}
 
 int32_t TVFEmulator::glideStep(int32_t dist20, uint8_t rate) {
   if ((rate & 0x1f) == 0) return dist20 | 1;
   if ((rate & 0x1f) == 0x1f) return int32_t(int64_t(dist20) >> 10) | 1;
   static const int kMant[4] = {16, 13, 11, 9};
   const int shift = (rate >> 2) & 7;
-  const int64_t step = (int64_t(dist20) * kMant[rate & 3]) >> (6 + shift);
+  // The final rate group rounds odd mantissas down to even, giving 12 and 10 for rates 29 and 30.
+  const int mantissa = shift == 7 ? (kMant[rate & 3] & ~1) : kMant[rate & 3];
+  const int64_t step = (int64_t(dist20) * mantissa) >> (6 + shift);
   return int32_t(step) | 1;
 }
 
 void TVFEmulator::armGlide(int32_t cur20, int32_t tgt20, uint8_t rate,
-                           int32_t* step20, bool* gliding) {
-  const int32_t dist = tgt20 - cur20;
-  if (dist == 0) { *gliding = false; return; }
+                           int32_t* step20) {
+  // The step generator uses the integer target, but endpoint comparison keeps
+  // its fractional nibble. Even equal endpoints generate a persistent +1 step.
+  // Hardware random reloads and all low nibbles: quantize the distance to
+  // a multiple of four before rate scaling, even with the full-step flag.
+  const int32_t dist = ((tgt20 & ~15) - (cur20 & 0x7ffff)) & ~3;
   *step20 = glideStep(dist, rate);
-  *gliding = true;
 }
 
 void TVFEmulator::write(uint16_t offset, uint8_t value) {
@@ -201,8 +211,8 @@ void TVFEmulator::write16(uint16_t offset, uint16_t value) {
   switch (offset) {
     case 0x10: active_mask_ = (active_mask_ & 0x0000ffff) | (uint32_t(value) << 16); return;
     case 0x12: active_mask_ = (active_mask_ & 0xffff0000) | value; return;
-    case 0x14: ramp_enable_ = value; return;
-    case 0x16: return;
+    case 0x14: ramp_scan_ = value; return;
+    case 0x16: audio_control_ = value & 7; return;
     case 0x18: glide_rate_ = uint8_t(value); return;
     case 0x1a: return;
     case 0x1c: return;
@@ -213,74 +223,67 @@ void TVFEmulator::write16(uint16_t offset, uint16_t value) {
   // voice read/select
   if (offset >= 0x40) {
     selected_voice_ = value & 0x1f;
+    host_fraction_ = 0;
     port_reg_ = offset < 0x60 ? uint8_t(offset & 0x0c)
                               : uint8_t(0x20 | (offset & 0x1c));
     port_voice_ = uint8_t(value & 0x1f);
-    port_latch_ = readPort24();  // silicon latches the value at select time
+    port_latch_ = readPort24();  // Approximation: silicon fetch needs subsequent clocks.
     return;
   }
 
+  // Tail transfers only change the shared input latch. Any selector clears it;
+  // global writes leave it alone. Pending-write retargeting still needs clocks.
+  if ((offset < 0x10 || (offset >= 0x20 && offset < 0x38)) && (offset & 2)) {
+    host_fraction_ = uint8_t(value >> 8);
+    return;
+  }
   Voice& voice = voices_[selected_voice_];
-  const bool ramp = rampEnabled();
-  const bool active = (active_mask_ & (1u << selected_voice_)) != 0;
 
   // per-voice block
   switch (offset) {
-  case 0x00: writeReg24Word0(&voice.svfStateBand_00, value); break;
-  case 0x02: writeReg24Word2(&voice.svfStateBand_00, value); break;
-  case 0x04: writeReg24Word0(&voice.svfStateHigh_04, value); break;
-  case 0x06: writeReg24Word2(&voice.svfStateHigh_04, value); break;
+  case 0x00: writeReg24(&voice.svfStateBand_00, value, host_fraction_); break;
+  case 0x04: writeReg24(&voice.result_04, value, host_fraction_); break;
 
-  case 0x08: writeReg24Word0(&voice.filterControl_08, value); break;
-  case 0x0a: writeReg24Word2(&voice.filterControl_08, value); break;
+  case 0x08: writeReg24(&voice.filterControl_08, value, host_fraction_); break;
 
-  case 0x0c: writeReg24Word0(&voice.svfStateLow_0c, value); break;
-  case 0x0e: writeReg24Word2(&voice.svfStateLow_0c, value); break;
+  case 0x0c: writeReg24(&voice.svfStateLow_0c, value, host_fraction_); break;
 
   case 0x20:
-    if (!ramp) break;
-    writeReg20Word0(&voice.cutoffCurrent_20, value);
-    voice.cutoff_gliding = false;
+    writeReg20(&voice.cutoffCurrent_20, value, host_fraction_);
     break;
-  case 0x22: writeReg20Word2(&voice.cutoffCurrent_20, value); break;
   case 0x24:
-    if (!ramp) break;
-    writeReg20Word0(&voice.gainCurrent_24, value);
-    voice.gain_gliding = false;
+    writeReg20(&voice.gainCurrent_24, value, host_fraction_);
     break;
-  case 0x26: writeReg20Word2(&voice.gainCurrent_24, value); break;
 
-  // TODO cutoff/gain integrator
-  case 0x28: case 0x2a: case 0x2c: case 0x2e: break;
+  // The signed 20-bit step words are host writable, including during a glide.
+  // Zero freezes it; a replacement step is used on
+  // the next tick, with the ordinary endpoint comparison/clamp.
+  case 0x28: case 0x2c: {
+    int32_t& destination = offset < 0x2c ? voice.cutoffStep_28 : voice.gainStep_2c;
+    uint32_t raw = uint32_t(destination) & 0xfffff;
+    writeReg20(&raw, value, host_fraction_);
+    destination = int32_t(raw ^ 0x80000) - 0x80000;
+    break;
+  }
 
   case 0x30:
-    writeReg20Word0(&voice.cutoffTarget_30, value);
-    if (ramp && active) {
-      if (voice.cutoffTarget_30 & kTargetSnap) {
-        voice.cutoffCurrent_20 = voice.cutoffTarget_30 & kTargetValue;
-        voice.cutoff_gliding = false;
-      } else {
-        armGlide(int32_t(voice.cutoffCurrent_20),
-                 int32_t(voice.cutoffTarget_30 & kTargetValue), glide_rate_,
-                 &voice.cutoffStep_28, &voice.cutoff_gliding);
-      }
+    writeReg20(&voice.cutoffTarget_30, value, host_fraction_);
+    {
+      armGlide(int32_t(voice.cutoffCurrent_20),
+               int32_t(voice.cutoffTarget_30 & kTargetValue),
+               (voice.cutoffTarget_30 & kTargetFullStep) ? 0 : glide_rate_,
+               &voice.cutoffStep_28);
     }
     break;
-  case 0x32: writeReg20Word2(&voice.cutoffTarget_30, value); break;
   case 0x34:
-    writeReg20Word0(&voice.gainTarget_34, value);
-    if (ramp && active) {
-      if (voice.gainTarget_34 & kTargetSnap) {
-        voice.gainCurrent_24 = voice.gainTarget_34 & kTargetValue;
-        voice.gain_gliding = false;
-      } else {
-        armGlide(int32_t(voice.gainCurrent_24),
-                 int32_t(voice.gainTarget_34 & kTargetValue), glide_rate_,
-                 &voice.gainStep_2c, &voice.gain_gliding);
-      }
+    writeReg20(&voice.gainTarget_34, value, host_fraction_);
+    {
+      armGlide(int32_t(voice.gainCurrent_24),
+               int32_t(voice.gainTarget_34 & kTargetValue),
+               (voice.gainTarget_34 & kTargetFullStep) ? 0 : glide_rate_,
+               &voice.gainStep_2c);
     }
     break;
-  case 0x36: writeReg20Word2(&voice.gainTarget_34, value); break;
 
   default: break;
   }
@@ -290,7 +293,7 @@ uint32_t TVFEmulator::readPort24() const {
   const Voice& voice = voices_[port_voice_];
   switch (port_reg_) {
     case 0x00: return uint32_t(voice.svfStateBand_00) & 0xffffff;  // SVF BP integrator (die scale)
-    case 0x04: return uint32_t(voice.svfStateHigh_04) & 0xffffff;  // companion (HP node)
+    case 0x04: return uint32_t(voice.result_04) & 0xffffff;  // normal-mode post-gain result
     case 0x08: return voice.filterControl_08 & 0xffffff;
     case 0x0c: return uint32_t(voice.svfStateLow_0c) & 0xffffff;   // SVF LP integrator (die scale)
     case 0x20: return voice.cutoffCurrent_20 & 0xfffff;
@@ -299,14 +302,17 @@ uint32_t TVFEmulator::readPort24() const {
     case 0x2c: return uint32_t(voice.gainStep_2c) & 0xfffff;
     case 0x30: return voice.cutoffTarget_30 & 0xfffff;
     case 0x34: return voice.gainTarget_34 & 0xfffff;
-    case 0x38: case 0x3c: return 0x0fffff;
+    case 0x38: return 0x0fffff;
+    case 0x3c: return port_latch_;
     default: return 0;
   }
 }
 
 uint8_t TVFEmulator::read(uint16_t offset) const {
   offset &= 0x7f;
-  const uint32_t v24 = little_endian_bus_ ? readPort24() : port_latch_;
+  // The hardware also holds the selected value across frames. Bus byte order
+  // changes lane packing, not whether the read port is latched.
+  const uint32_t v24 = port_latch_;
   const uint16_t lane = (offset & 2) ? uint16_t(v24 >> 16)
                                      : uint16_t(v24 & 0xffff);
   return little_endian_bus_ ? uint8_t((offset & 1) ? (lane >> 8) : lane)
@@ -317,7 +323,7 @@ enum class MuxMode : uint8_t {
     LowPass = 0,
     HighPass = 1,
     BandPass = 2,
-    Silent = 3,
+    Previous = 3,
 };
 
 enum class MuxStructure : uint8_t {
@@ -332,12 +338,12 @@ enum class MuxStructure : uint8_t {
     abort();
 }
 
-static inline int32_t filterModeMux(MuxMode mode, int32_t svfStateLow_00, int32_t svfStateHigh_04, int32_t svfStateBand_0c) {
+static inline int32_t filterModeMux(MuxMode mode, int32_t svfStateLow_00, int32_t svfStateHigh_04, int32_t svfStateBand_0c, int32_t previous) {
     switch (mode) {
         case MuxMode::LowPass: return svfStateLow_00;
         case MuxMode::HighPass: return svfStateHigh_04;
         case MuxMode::BandPass: return svfStateBand_0c;
-        case MuxMode::Silent: return 0;
+        case MuxMode::Previous: return previous;
     }
     invalidMuxSelector();
 }
@@ -382,16 +388,6 @@ static inline int32_t preTvaAMux(int32_t gainA, MuxStructure struct_) {
     invalidMuxSelector();
 }
 
-static inline int32_t postTvaAMux(int32_t gainA, MuxStructure struct_) {
-    switch (struct_) {
-        case MuxStructure::Single: return gainA;
-        case MuxStructure::Serial: return 0;
-        case MuxStructure::RingPre: return mulUnity >> 1; // unsure
-        case MuxStructure::RingPost: return gainA;
-    }
-    invalidMuxSelector();
-}
-
 static inline int64_t& tvfAMux(MuxStructure struct_, int64_t& accA, int64_t& accB) {
     switch (struct_) {
         case MuxStructure::Single: return accA;
@@ -410,63 +406,39 @@ void TVFEmulator::processFrame(const int32_t* const in_voices,
   static_assert((RenderVoiceCount & 1) == 0, "TVF renders paired voice contexts");
   const uint32_t active_mask = active_mask_;
 
-  const bool ramp = rampEnabled();
-  const bool tick = ++glide_tick_phase_ >= unsigned(2);
-  if (tick) glide_tick_phase_ = 0;
-  const uint8_t rate = glide_rate_;
-  for (size_t index = 0; index < RenderVoiceCount; ++index) {
-    Voice& voice = voices_[index];
-    const bool active = (active_mask & (1u << index)) != 0;
-    const bool rose = active && !(prev_active_mask_ & (1u << index));
-    if (ramp && active) {
-      const int32_t cutoff_tgt20 = int32_t(voice.cutoffTarget_30 & kTargetValue);
-      const int32_t gain_tgt20 = int32_t(voice.gainTarget_34 & kTargetValue);
-      if (rose) {
-        if (voice.cutoffTarget_30 & kTargetSnap) {
-          voice.cutoffCurrent_20 = uint32_t(cutoff_tgt20);
-          voice.cutoff_gliding = false;
-        } else {
-          armGlide(int32_t(voice.cutoffCurrent_20), cutoff_tgt20, rate,
-                   &voice.cutoffStep_28, &voice.cutoff_gliding);
-        }
-        if (voice.gainTarget_34 & kTargetSnap) {
-          voice.gainCurrent_24 = uint32_t(gain_tgt20);
-          voice.gain_gliding = false;
-        } else {
-          armGlide(int32_t(voice.gainCurrent_24), gain_tgt20, rate,
-                   &voice.gainStep_2c, &voice.gain_gliding);
-        }
+  const auto advance = [](uint32_t current, int32_t step, uint32_t target, uint32_t retained) {
+    int32_t next = int32_t(current & 0x7ffff) + step;
+    const int32_t endpoint = int32_t(target & 0x7ffff);
+    if ((step >= 0 && next >= endpoint) || (step < 0 && next <= endpoint))
+      next = endpoint & ~15;
+    return (uint32_t(next) & 0x7ffff) | retained;
+  };
+  
+  const auto advanceRamps = [&]() {
+    const unsigned first = (ramp_scan_ >> 8) & 31;
+    const unsigned last = ramp_scan_ & 31;
+    unsigned rampVoice = first;
+    bool wrapped = false;
+    for (size_t slot = 0; slot < RenderVoiceCount; ++slot) {
+      Voice& voice = voices_[rampVoice];
+      if (active_mask & (1u << rampVoice)) {
+        if (ramp_parameter_ == 0)
+          voice.cutoffCurrent_20 = advance(voice.cutoffCurrent_20, voice.cutoffStep_28,
+                                          voice.cutoffTarget_30, voice.gainCurrent_24 & 0x80000);
+        else
+          voice.gainCurrent_24 = advance(voice.gainCurrent_24, voice.gainStep_2c,
+                                        voice.gainTarget_34, voice.gainCurrent_24 & 0x80000);
       }
-      if (!voice.cutoff_gliding && int32_t(voice.cutoffCurrent_20) != cutoff_tgt20)
-        armGlide(int32_t(voice.cutoffCurrent_20), cutoff_tgt20, rate,
-                 &voice.cutoffStep_28, &voice.cutoff_gliding);
-      if (!voice.gain_gliding && int32_t(voice.gainCurrent_24) != gain_tgt20)
-        armGlide(int32_t(voice.gainCurrent_24), gain_tgt20, rate,
-                 &voice.gainStep_2c, &voice.gain_gliding);
-      if (tick) {
-        if (voice.cutoff_gliding) {
-          int32_t cur = int32_t(voice.cutoffCurrent_20) + voice.cutoffStep_28;
-          if ((voice.cutoffStep_28 > 0 && cur >= cutoff_tgt20) ||
-              (voice.cutoffStep_28 < 0 && cur <= cutoff_tgt20)) {
-            cur = cutoff_tgt20;
-            voice.cutoff_gliding = false;
-          }
-          voice.cutoffCurrent_20 = uint32_t(cur) & 0xfffff;
-        }
-        if (voice.gain_gliding) {
-          int32_t cur = int32_t(voice.gainCurrent_24) + voice.gainStep_2c;
-          if ((voice.gainStep_2c > 0 && cur >= gain_tgt20) ||
-              (voice.gainStep_2c < 0 && cur <= gain_tgt20)) {
-            cur = gain_tgt20;
-            voice.gain_gliding = false;
-          }
-          voice.gainCurrent_24 = uint32_t(cur) & 0xfffff;
-        }
+      wrapped = rampVoice == last;
+      if (wrapped) {
+        rampVoice = first;
+        ramp_parameter_ ^= 1;
+      } else {
+        rampVoice = (rampVoice + 1) & 31;
       }
     }
-    out_voices[index] = 0;
-  }
-  prev_active_mask_ = active_mask;
+    if (!wrapped) ramp_parameter_ ^= 1;
+  };
 
   for (size_t index = 0; index < RenderVoiceCount; index += 2) {
     Voice& vA = voices_[index];
@@ -480,16 +452,16 @@ void TVFEmulator::processFrame(const int32_t* const in_voices,
     
     const int32_t input_A = in_voices[index];
     const int32_t input_B = in_voices[index + 1];
-    const int32_t gain_A = int32_t(vA.gainCurrent_24 >> 4);
-    const int32_t gain_B = int32_t(vB.gainCurrent_24 >> 4);
-    const int32_t f_A = int32_t(vA.cutoffCurrent_20 >> 4);
-    const int32_t f_B = int32_t(vB.cutoffCurrent_20 >> 4);
+    const int32_t gain_A = int16_t(vA.gainCurrent_24 >> 4);
+    const int32_t gain_B = int16_t(vB.gainCurrent_24 >> 4);
+    const int32_t f_A = int32_t((vA.cutoffCurrent_20 & 0x7ffc0) >> 4);
+    const int32_t f_B = int32_t((vB.cutoffCurrent_20 & 0x7ffc0) >> 4);
     const int32_t q_A = int32_t((vA.filterControl_08 >> 8) & 0x1fff) << 2;
     const int32_t q_B = int32_t((vB.filterControl_08 >> 8) & 0x1fff) << 2;
     int32_t &svfStateBand_00_A = vA.svfStateBand_00;
     int32_t &svfStateBand_00_B = vB.svfStateBand_00;
-    int32_t &svfStateHigh_04_A = vA.svfStateHigh_04;
-    int32_t &svfStateHigh_04_B = vB.svfStateHigh_04;
+    int32_t svfStateHigh_04_A = 0;
+    int32_t svfStateHigh_04_B = 0;
     int32_t &svfStateLow_0c_A = vA.svfStateLow_0c;
     int32_t &svfStateLow_0c_B = vB.svfStateLow_0c;
     const auto mode_A = static_cast<MuxMode>((vA.filterControl_08 & 0x06) >> 1);
@@ -512,35 +484,87 @@ void TVFEmulator::processFrame(const int32_t* const in_voices,
 
     // 0: ??
     out_A = mac(0, input_A, preTvaAMux(gain_A, struct_A));  // 1: pre TVA A
-    out_B = mac(mixMux(out_A, struct_A), input_B, mulUnity);  // 2: mix A + B
-    out_B = mac(preRingBypassMux(out_B, struct_A, tvfRingBypass_A), (struct_A == MuxStructure::RingPre ? out_A >> 6 : 0), out_B >> 6);  // 3: pre RING
+    // Serial mix injects B through the clamped 14-bit path (8191/128),
+    // whereas its A contribution retains exact unity scaling.
+    out_B = struct_A == MuxStructure::Serial ? ringMac(out_A, 16383, input_B) :
+            mac(mixMux(out_A, struct_A), input_B, mulUnity);  // 2: mix A + B
+    out_B = ringMac(preRingBypassMux(out_B, struct_A, tvfRingBypass_A), (struct_A == MuxStructure::RingPre && active_A ? out_A >> 6 : 0), out_B >> 6);  // 3: pre RING
 
-    if (!active_A) out_A = 0;
-    if (!active_B) out_B = 0;
+    const int32_t pre_filter_result = int32_t(out_B);
+
+    // The active bitmap gates ramps, final output and the ring multiplicand.
+    // Normal/serial LP input still excites the filter with the bitmap clear;
+    // disabling A in pre-ring mode removes its multiplicative excitation.
 
     // 4/5/6/7: TVF A
-    svfStateLow_0c_A  = mac(svfStateLow_0c_A,                       svfStateBand_00_A >> 6, f_A);   // 4
-    svfStateHigh_04_A = macSub(tvfAMux(struct_A, out_A, out_B),     svfStateLow_0c_A  >> 6, mulUnity);  // 5
-    svfStateHigh_04_A = macSub(svfStateHigh_04_A,                   svfStateBand_00_A >> 6, q_A);   // 6
-    svfStateBand_00_A = mac(svfStateBand_00_A,                      svfStateHigh_04_A >> 6, f_A);   // 7
-    tvfAMux(struct_A, out_A, out_B) = filterModeMux(mode_A, svfStateLow_0c_A, svfStateHigh_04_A, svfStateBand_00_A);
+    svfStateLow_0c_A  = integrate(svfStateLow_0c_A,                       svfStateBand_00_A >> 6, f_A);   // 4
+    svfStateHigh_04_A = integrate(svfStateLow_0c_A, svfStateBand_00_A >> 6, q_A);  // 5: LP + damping
+    // Serial/pre-ring A input comes from the preceding A04 SRAM word. The
+    // newly calculated mix is stored below for the next frame (host-injection proof).
+    svfStateHigh_04_A = sat24((struct_A == MuxStructure::Serial || struct_A == MuxStructure::RingPre ? vA.result_04 : out_A) - svfStateHigh_04_A);  // 6: full-width subtraction
+    svfStateBand_00_A = integrate(svfStateBand_00_A,                      svfStateHigh_04_A >> 6, f_A);   // 7
+    filter_latch_ = filterModeMux(mode_A, svfStateLow_0c_A, svfStateHigh_04_A, svfStateBand_00_A, filter_latch_);
+    tvfAMux(struct_A, out_A, out_B) = filter_latch_;
 
     // 8/9/a/b: TVF B
-    svfStateLow_0c_B  = mac(svfStateLow_0c_B,     svfStateBand_00_B >> 6, f_B);   // 8
-    svfStateHigh_04_B = macSub(out_B,             svfStateLow_0c_B  >> 6, mulUnity);  // 9
-    svfStateHigh_04_B = macSub(svfStateHigh_04_B, svfStateBand_00_B >> 6, q_B);  // a
-    svfStateBand_00_B = mac(svfStateBand_00_B,    svfStateHigh_04_B >> 6, f_B);   // b
-    out_B = filterModeMux(mode_B, svfStateLow_0c_B, svfStateHigh_04_B, svfStateBand_00_B);
+    svfStateLow_0c_B  = integrate(svfStateLow_0c_B,     svfStateBand_00_B >> 6, f_B);   // 8
+    svfStateHigh_04_B = integrate(svfStateLow_0c_B, svfStateBand_00_B >> 6, q_B);  // 9: LP + damping
+    svfStateHigh_04_B = sat24(out_B - svfStateHigh_04_B);  // a: full-width subtraction
+    svfStateBand_00_B = integrate(svfStateBand_00_B,    svfStateHigh_04_B >> 6, f_B);   // b
+    filter_latch_ = filterModeMux(mode_B, svfStateLow_0c_B, svfStateHigh_04_B, svfStateBand_00_B, filter_latch_);
+    out_B = filter_latch_;
 
-    out_A = mac(0, out_A >> 6, postTvaAMux(gain_A, struct_A));  // c: post TVA A
-    out_B = mac(postRingBypassMux(out_B, struct_A, tvfRingBypass_A), (struct_A == MuxStructure::RingPost ? out_A >> 6 : 0), out_B >> 6);  // d: post RING
-    out_B = mac(0, out_B >> 6, gain_B);  // e: TVA B
+    // Post-gain readback retains the wide product: the hardware reports values
+    // outside signed 18 bits. The filter's sat24 limiter does not apply here.
+    if (struct_A == MuxStructure::Single || struct_A == MuxStructure::RingPost)
+      out_A = tvaProduct(out_A >> 6, gain_A);  // c: post TVA A
+    out_B = ringMac(postRingBypassMux(out_B, struct_A, tvfRingBypass_A), (struct_A == MuxStructure::RingPost && active_A ? out_A >> 6 : 0), out_B >> 6);  // d: post RING
+    const int32_t ring_result = int32_t(out_B);
+    // A direct host overwrite of even 04 appears once in the next odd result.
+    // Post-ring therefore consumes the old SRAM word, before storing ring_result.
+    out_B = tvaProduct((struct_A == MuxStructure::RingPost ? vA.result_04 : out_B) >> 6, gain_B);  // e: TVA B
     // f: ??
 
-    // die scale -> the 18-bit output bus
-    out_voices[index] = int32_t(out_A >> 6);
-    out_voices[index + 1] = int32_t(out_B >> 6);
+    const auto keepSum = [this](size_t voice) {
+      switch (audio_control_) {
+        case 0: return false;
+        case 1: return (voice & 1) != 0;
+        case 2: return (voice & 3) != 0;
+        case 3: return (voice & 7) != 0;
+        case 4: return voice != 0;
+        default: return true;
+      }
+    };
+    const int32_t previous_output = output_latch_;
+    vA.result_04 = struct_A == MuxStructure::RingPost ? ring_result :
+                   struct_A == MuxStructure::Serial || struct_A == MuxStructure::RingPre ? pre_filter_result :
+                   active_A ? int32_t(out_A >> 6) : 0;
+    if (uint32_t(struct_A) == 0 && keepSum(index))
+      vA.result_04 = sat24(int64_t(vA.result_04) + previous_output);
+    const int32_t carry = uint32_t(struct_A) != 0 ?
+                          (audio_control_ == 0 || keepSum(index) ? previous_output : 0) :
+                          keepSum(index + 1) ? vA.result_04 : 0;
+    vB.result_04 = sat24((active_B ? out_B >> 6 : 0) + carry);
+    output_latch_ = vB.result_04;
+    // The output bus emits completed sums, not every SRAM-04 writeback.
+    // Coupled even words hold internal staging and never drive an audio slot.
+    const auto emit = [this](size_t voice) {
+      switch (audio_control_) {
+        case 0: return true;
+        case 1: return (voice & 1) == 1;
+        case 2: return (voice & 3) == 3;
+        case 3: return (voice & 7) == 7;
+        case 4: return voice == 31;
+        default: return false;
+      }
+    };
+    if (struct_A == MuxStructure::Single && emit(index)) bus_latch_ = vA.result_04;
+    out_voices[index] = bus_latch_;
+    if (emit(index + 1)) bus_latch_ = vB.result_04;
+    out_voices[index + 1] = bus_latch_;
   }
+  // Coefficients feed audio before this frame's ramp writeback.
+  advanceRamps();
 }
 
 template void TVFEmulator::processFrame<24>(const int32_t*, int32_t*);

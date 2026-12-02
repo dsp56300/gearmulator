@@ -1,0 +1,186 @@
+<rml>
+	<head>
+		<link type="text/template" href="tus_colorpicker.rml"/>
+		<link type="text/template" href="tus_patchmanager.rml"/>
+		<link type="text/rcss" href="tus_default.rcss"/>
+		<link type="text/rcss" href="tus_juceskin.rcss"/>
+		<link type="text/rcss" href="ol3sDefault.rcss"/>
+		<script src="ol3sLayout.lua"></script>
+		<script src="ol3sPages.lua"></script>
+	</head>
+
+	<body onload="ol3sInit()" debugger="0" id="Root" rootScale="0.5">
+
+		<!-- Full unit background (top panel + empty bottom area baked in). -->
+		<img class="bg" src="background.png"/>
+
+		<!-- ========== TOP PANEL ========== -->
+
+		<!-- LCD viewport. Bezel is part of background.png. -->
+		<div id="lcd" class="abs lcd" style="left: 402dp; top: 139dp; width: 460dp; height: 106dp;" lcdBackgroundColor="58753B" lcdTextColor="C7F212"/>
+
+		<!-- Overload L/R: only the lit overlay; off-state is in the background. -->
+		<img id="overloadL" class="abs ledOverload" src="overload_led_on.png" style="left: 219dp; top: 125dp;"/>
+		<img id="overloadR" class="abs ledOverload" src="overload_led_on.png" style="left: 219dp; top: 164dp;"/>
+
+		<!-- INPUT volume: the plugin-only InputVolume parameter (page 47), a
+		     device-side gain in front of the emulated A/D riding the F0 7D
+		     transport. 0..200 = gain 0.00..2.00, 100 = unity at 12 o'clock.
+		     The knob body is baked into the background; the filmstrip overlay
+		     covers it exactly. The binding resolves the part from the nearest
+		     data-model scope; the knob sits outside the editorPanel, so it
+		     carries its own. -->
+		<knob id="inputVolume" param="InputVolume" data-model="partCurrent" class="abs inputKnob" style="left: 82dp; top: 120dp;"/>
+
+		<!-- Top row: EXIT, WRITE (no LED). -->
+		<button id="btExit"  class="abs btPlain" style="left: 1237dp; top: 131dp;"/>
+		<button id="btWrite" class="abs btPlain" style="left: 1355dp; top: 131dp;"/>
+
+		<!-- Bottom row: PARAM <, PARAM >, UTILITY (LED), CONTROL 1 (LED). -->
+		<button id="btParamLeft"  class="abs btPlain" style="left:  1003dp; top: 280dp;"/>
+		<button id="btParamRight" class="abs btPlain" style="left: 1115dp; top: 280dp;"/>
+		<!-- UTILITY / CONTROL 1 LEDs are driven by the firmware's front-panel LED
+		     bits (P4DR), not a local toggle: the button sends a momentary press
+		     and the device reports the LED state back. -->
+		<button id="btUtility"    class="abs btLed"   style="left: 1237dp; top: 280dp;"/>
+		<button id="btControl1"   class="abs btLed"   style="left: 1354dp; top: 280dp;"/>
+
+		<!-- Encoder: static body, lit LED overlay and one transparent region over
+		     the knob: drag or scroll turns it, a click pushes it (Ol3sEditor).
+		     The LED is the EFFECT indicator of the knob's push function — the
+		     panel legend reads NUMBER/VALUE / EFFECT (PUSH) — so it gets its own
+		     region that presses the same switch. -->
+		<img class="abs encoderBody" src="encoder.png" style="left: 1059dp; top: 96dp;"/>
+		<img id="encoderLed" class="abs ledEncoder" src="enc_led_on.png" style="left: 1179dp; top: 86dp;"/>
+		<div id="encoder" class="abs encClick" style="left: 1059dp; top: 96dp;"/>
+		<button id="btEncPushLed" class="abs encClickLed" style="left: 1179dp; top: 86dp;"/>
+
+		<!-- ========== LOWER PARAMETER EDITOR / PATCH BROWSER ==========
+		     The EDITOR / BROWSER tabs (blank stubs baked into the background)
+		     switch between the parameter editor (tabpage 0, default) and the
+		     patch browser (tabpage 1). -->
+
+		<button id="btTabEditor"  tabbutton="0" tabgroup="ol3sLower" class="abs tab tabEditor"  style="left: 47dp;  top: 316dp;"/>
+		<button id="btTabBrowser" tabbutton="1" tabgroup="ol3sLower" class="abs tab tabBrowser" style="left: 278dp; top: 316dp;"/>
+
+		<!-- Both pages sit straight on the brushed metal of background.png, no
+		     panel of their own. -->
+		<div class="abs lowerPanel browserPanel" tabpage="1" tabgroup="ol3sLower">
+			<template src="patchmanager"/>
+		</div>
+
+		<div class="abs lowerPanel editorPanel" tabpage="0" tabgroup="ol3sLower" data-model="partCurrent">
+			<div class="editorToolbar">
+				<div class="toolbarRow">
+					<div class="toolbarLabel">ALGORITHM</div>
+					<combo id="algorithm" class="toolbarCombo" param="Algorithm"></combo>
+					<div class="toolbarLabel masterLabel">MASTER LEVEL</div>
+					<input class="toolbarSlider juceSlider juceSliderH" type="range" param="MasterLevel"/>
+					<div class="toolbarValue">{{MasterLevel_text}}</div>
+					<!-- the control assigns are the same for every algorithm, so
+					     their tab stays here rather than among the sections -->
+					<div id="assignTab" class="sectionTab assignTab" onclick="ol3sSelectTab('assign')"><div class="sectionLabel">Control Assign</div></div>
+				</div>
+				<!-- One tab per section of the algorithm, filled by ol3sPages.lua -->
+				<div id="sectionTabs" class="sectionTabs"></div>
+			</div>
+			<!-- Shows the selected tab: its page (ol3sPages.lua builds the whole
+			     algorithm and shows one section) or the assign matrix. -->
+			<div id="editorContent" class="editorContent">
+				<div id="parameterGrid" class="parameterGrid"></div>
+
+				<!-- CONTROL ASSIGN: the same Target / Source / Min / Max / Mode set
+				     four times, so it is a matrix with one row per assign. Target,
+				     Min / Max and Mode carry no param: their entries, range and text
+				     depend on the algorithm, the target and the source, so Ol3sEditor
+				     fills them from the ROM and writes the AssignN* parameters. -->
+				<div id="assignPage" class="assignMatrix hidden">
+					<div class="assignRow assignHeader">
+						<div class="assignName"></div>
+						<div class="assignHeading assignColWide">TARGET</div>
+						<div class="assignHeading assignColWide">SOURCE</div>
+						<div class="assignHeading assignColRangeHead">MIN</div>
+						<div class="assignHeading assignColRangeHead">MAX</div>
+						<div class="assignHeading assignColMode">MODE</div>
+					</div>
+					<div id="assignRow1" class="assignRow">
+						<div class="assignName">ASSIGN 1</div>
+						<combo id="assignTarget1" class="assignCombo assignColWide"></combo>
+						<combo class="assignCombo assignColWide assignDim" param="Assign1Source"></combo>
+						<div class="assignColRange assignDim">
+							<input id="assignMin1" class="assignSlider juceSlider juceSliderH" type="range" min="0" max="127" step="1"/>
+							<div id="assignMinValue1" class="assignValue"></div>
+						</div>
+						<div class="assignColRange assignDim">
+							<input id="assignMax1" class="assignSlider juceSlider juceSliderH" type="range" min="0" max="127" step="1"/>
+							<div id="assignMaxValue1" class="assignValue"></div>
+						</div>
+						<combo id="assignMode1" class="assignCombo assignColMode assignDim"></combo>
+					</div>
+					<div id="assignRow2" class="assignRow">
+						<div class="assignName">ASSIGN 2</div>
+						<combo id="assignTarget2" class="assignCombo assignColWide"></combo>
+						<combo class="assignCombo assignColWide assignDim" param="Assign2Source"></combo>
+						<div class="assignColRange assignDim">
+							<input id="assignMin2" class="assignSlider juceSlider juceSliderH" type="range" min="0" max="127" step="1"/>
+							<div id="assignMinValue2" class="assignValue"></div>
+						</div>
+						<div class="assignColRange assignDim">
+							<input id="assignMax2" class="assignSlider juceSlider juceSliderH" type="range" min="0" max="127" step="1"/>
+							<div id="assignMaxValue2" class="assignValue"></div>
+						</div>
+						<combo id="assignMode2" class="assignCombo assignColMode assignDim"></combo>
+					</div>
+					<div id="assignRow3" class="assignRow">
+						<div class="assignName">ASSIGN 3</div>
+						<combo id="assignTarget3" class="assignCombo assignColWide"></combo>
+						<combo class="assignCombo assignColWide assignDim" param="Assign3Source"></combo>
+						<div class="assignColRange assignDim">
+							<input id="assignMin3" class="assignSlider juceSlider juceSliderH" type="range" min="0" max="127" step="1"/>
+							<div id="assignMinValue3" class="assignValue"></div>
+						</div>
+						<div class="assignColRange assignDim">
+							<input id="assignMax3" class="assignSlider juceSlider juceSliderH" type="range" min="0" max="127" step="1"/>
+							<div id="assignMaxValue3" class="assignValue"></div>
+						</div>
+						<combo id="assignMode3" class="assignCombo assignColMode assignDim"></combo>
+					</div>
+					<div id="assignRow4" class="assignRow">
+						<div class="assignName">ASSIGN 4</div>
+						<combo id="assignTarget4" class="assignCombo assignColWide"></combo>
+						<combo class="assignCombo assignColWide assignDim" param="Assign4Source"></combo>
+						<div class="assignColRange assignDim">
+							<input id="assignMin4" class="assignSlider juceSlider juceSliderH" type="range" min="0" max="127" step="1"/>
+							<div id="assignMinValue4" class="assignValue"></div>
+						</div>
+						<div class="assignColRange assignDim">
+							<input id="assignMax4" class="assignSlider juceSlider juceSliderH" type="range" min="0" max="127" step="1"/>
+							<div id="assignMaxValue4" class="assignValue"></div>
+						</div>
+						<combo id="assignMode4" class="assignCombo assignColMode assignDim"></combo>
+					</div>
+				</div>
+			</div>
+		</div>
+
+		<!-- ========== BOTTOM BAR: version / rom / donate / company ========== -->
+
+		<!-- Two flowing groups, so a longer version or ROM name pushes the rest
+		     along instead of running into it. -->
+		<div class="abs bottomBar">
+			<div class="bottomGroup">
+				<div class="bottomLabel">VERSION:</div>
+				<div data-model="plugin" class="bottomLabel bottomValue">{{versionString}}</div>
+				<div class="bottomLabel">|</div>
+				<div class="bottomLabel">ROM LOADED:</div>
+				<div id="romName" class="bottomLabel bottomValue"></div>
+			</div>
+			<div class="bottomGroup">
+				<div class="bottomLabel">Donate: <span id="donateLink" class="donateUrl" url="https://paypal.me/dsp56300">https://paypal.me/dsp56300</span></div>
+				<div class="bottomLabel">|</div>
+				<div class="bottomLabel">THE USUAL SUSPECTS</div>
+			</div>
+		</div>
+
+	</body>
+</rml>

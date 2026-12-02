@@ -1,0 +1,1119 @@
+/* The Triplex skins (srvTrancy, sdeTrancy, sdxTrancy) share this file: the strip's buttons and value
+   readouts, folding, the effect pages' controls and the EQ graph. Colours are the unit's: amber on dark
+   for values, like its display, and the headline's burnt orange for what can be clicked. */
+
+/* ---- rack strip -------------------------------------------------------------------------------- */
+
+/* the value of a strip knob, under the scale the art prints there */
+.stripValue
+{
+	top: 228dp;
+	width: 112dp;
+	height: 30dp;
+	line-height: 30dp;
+	font-size: 21dp;
+	text-align: center;
+	color: #f4c63a;
+	background-color: #1c170d;
+	border: 1dp #000;
+	border-radius: 4dp;
+	pointer-events: none;
+}
+
+/* PROGRAM: a drag or the wheel steps through the factory presets (sxxEditor.cpp), not while the patch is edited.
+   The asterisk says that, in the display's own face */
+#lcdSmall
+{
+	cursor: ns-resize;
+	drag: drag;
+}
+
+#lcdSmall.programLocked
+{
+	cursor: default;
+}
+
+.programModified
+{
+	display: none;
+	left: 1058dp;
+	top: 120dp;
+	font-family: HD44780;
+	font-size: 16dp;
+	color: #f4c63a;
+	pointer-events: none;
+}
+
+.programModified.shown
+{
+	display: block;
+}
+
+/* A double click on the display renames the patch (SxxLcd::renamePatch). The editor's parent is an overlay that
+   SxxLcd lays over the display's first line, where the firmware shows the name, sized to its characters. It takes
+   its face from there: HD44780, the dot matrix the display is drawn in, in the display's hues */
+.lcdPatchName
+{
+	font-family: HD44780;
+	color: #ffd451;
+}
+
+.lcdPatchName input.text
+{
+	box-sizing: border-box;
+	padding: 0dp;
+	border-width: 0dp;
+	color: #ffd451;
+	background-color: #1e170c;
+	caret-color: #ffd451;
+}
+
+/* selected, the display inverted */
+.lcdPatchName input.text selection
+{
+	color: #1e170c;
+	background-color: #f4c63a;
+}
+
+/* SAVE is the unit's MEMORY key relabelled from the art master, its LED lit while it is pressed */
+@spritesheet button_save
+{
+	button_save_off: 0px 0px 104px 76.5px;
+	button_save_on:  0px 76.5px 104px 76.5px;
+	src: btn_save.png;
+}
+
+.btSave
+{
+	width: 104dp;
+	height: 76dp;
+	decorator: image(button_save_off fill);
+}
+
+.btSave:active
+{
+	decorator: image(button_save_on fill);
+}
+
+/* ---- folding (triplex.lua) --------------------------------------------------------------------- */
+
+/* only the rack strip and the two page tabs, neither of which shows as open */
+body.folded
+{
+	height: 334dp;
+}
+
+body.folded .button_param:checked
+{
+	decorator: image(button_param_default fill);
+}
+
+body.folded .button_browser:checked
+{
+	decorator: image(button_browser_default fill);
+}
+
+/* as specific as the rules above and after them, so the open tab lights up under the pointer too */
+body.folded .button_param:hover { decorator: image(button_param_hover fill); }
+body.folded .button_browser:hover { decorator: image(button_browser_hover fill); }
+
+/* ---- bottom bar ------------------------------------------------------------------------------ */
+
+/* on the bar the art leaves empty, in the colours its text had */
+.bottomBar
+{
+	left: 126dp;
+	top: 1055dp;
+	width: 1484dp;
+	height: 30dp;
+	display: flex;
+	flex-direction: row;
+	justify-content: space-between;
+}
+
+.bottomGroup
+{
+	display: flex;
+	flex-direction: row;
+	gap: 10dp;
+}
+
+.bottomLabel
+{
+	height: 30dp;
+	line-height: 30dp;
+	font-size: 20dp;
+	font-weight: bold;
+	color: #fff;
+	white-space: nowrap;
+}
+
+.bottomValue
+{
+	font-weight: normal;
+	color: #ddd;
+}
+
+.donateUrl
+{
+	color: #c97a42ff;
+	text-decoration: underline;
+	cursor: pointer;
+}
+
+.donateUrl:hover
+{
+	color: #ff9a5cff;
+}
+
+/* ---- effect pages ------------------------------------------------------------------------------ */
+
+/* Nine tabs are the most an algorithm shows; they give a little width rather than wrap */
+.layoutTabButtons
+{
+	position: absolute;
+	display: flex;
+	left: 0dp;
+	top: 13dp;
+	width: 1480dp;
+	height: 39dp;
+	gap: 1dp;
+}
+
+.btTab
+{
+	flex: 0 1 181dp;
+	min-width: 120dp;
+	height: 39dp;
+}
+
+.effectArea
+{
+	left: 5dp;
+	top: 74dp;
+	width: 1464dp;
+	height: 640dp;
+}
+
+.effectPage
+{
+	left: 0dp;
+	top: 0dp;
+	width: 1464dp;
+	height: 640dp;
+}
+
+.knobGrid
+{
+	display: flex;
+	flex-wrap: wrap;
+	align-content: flex-start;
+	gap: 14dp 10dp;
+	width: 1464dp;
+}
+
+/* Every control is one cell: its name, the control, its value. Three rows fill a page */
+.knobItem
+{
+	width: 128dp;
+	height: 190dp;
+	flex: 0 0 auto;
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+}
+
+.knobItem.juceConditionDisabled
+{
+	display: none;
+}
+
+.knobItem.knobDimmed
+{
+	opacity: 0.35;
+}
+
+/* A control that has no effect in this mode, the D-330's tempo controls (gen_skins.py, tempo_attrs): dimmed, and it
+   takes no drag, click or wheel */
+.knobItem.knobDisabled .knobTitle,
+.knobItem.knobDisabled .knobFace,
+.knobItem.knobDisabled .comboFace,
+.knobItem.knobDisabled .segFace,
+.knobItem.knobDisabled .knobValue
+{
+	opacity: 0.35;
+}
+
+.knobItem.knobDisabled .knobFace,
+.knobItem.knobDisabled .comboFace,
+.knobItem.knobDisabled .segFace
+{
+	pointer-events: none;
+}
+
+/* A time that can follow the host's tempo: the note picks the division, shown under it (TempoSyncUi). The note is
+   CandyVerb's */
+.knobFace button.tempo-note
+{
+	position: absolute;
+	right: 4dp;
+	top: 2dp;
+	width: 20dp;
+	height: 22dp;
+	padding: 2dp;
+	border-width: 0dp;
+	background-color: transparent;
+	decorator: none;
+}
+
+.tempo-note svg
+{
+	width: 16dp;
+	height: 18dp;
+	pointer-events: none;
+}
+
+.tempo-note:hover
+{
+	opacity: 0.65;
+}
+
+.knobFace .tempo-label
+{
+	position: absolute;
+	left: 0dp;
+	right: 0dp;
+	bottom: 0dp;
+	font-size: 13dp;
+	text-align: center;
+	color: #e9dca5;
+	pointer-events: none;
+}
+
+/* under a note: the tempo it follows, "No Tempo", or "free" */
+.knobValue.noteTempo
+{
+	min-width: 120dp;
+	font-size: 17dp;
+	color: #c9b98f;
+}
+
+/* Two lines, whether the name needs them or not, so the controls of a row line up. The name sits at the
+   bottom, on top of its control */
+.knobTitle
+{
+	position: relative;
+	width: 128dp;
+	height: 50dp;
+	flex: 0 0 auto;
+	pointer-events: none;
+}
+
+.knobTitleText
+{
+	position: absolute;
+	left: 0dp;
+	bottom: 3dp;
+	width: 128dp;
+	font-size: 21dp;
+	line-height: 23dp;
+	color: #fff;
+	text-align: center;
+}
+
+.knobFace
+{
+	position: relative;
+	width: 128dp;
+	height: 106dp;
+	flex: 0 0 auto;
+}
+
+/* the tick ring, rotary_back.png scaled to the cell (155 x 191 px art), its ticks start at the top of the face;
+   the knob sits on its centre */
+.knobBack
+{
+	position: absolute;
+	left: 0dp;
+	top: -21dp;
+	width: 128dp;
+	height: 158dp;
+	decorator: image(rotary_back.png fill);
+	pointer-events: none;
+}
+
+.knobBtn
+{
+	position: absolute;
+	left: 25dp;
+	top: 8dp;
+	width: 78dp;
+	height: 78dp;
+	frames: 128;
+	spriteprefix: rotary_;
+}
+
+.knobValue
+{
+	height: 30dp;
+	line-height: 30dp;
+	min-width: 100dp;
+	padding: 0dp 6dp;
+	font-size: 21dp;
+	color: #f4c63a;
+	background-color: #1c170d;
+	border: 1dp #000;
+	border-radius: 4dp;
+	text-align: center;
+	white-space: nowrap;
+	overflow: hidden;
+	pointer-events: none;
+}
+
+/* A setting of two to four choices shows them all, the one that is set lit */
+.segFace
+{
+	width: 120dp;
+	height: 106dp;
+	display: flex;
+	flex-direction: column;
+	justify-content: center;
+	gap: 4dp;
+}
+
+.segBtn
+{
+	height: 30dp;
+	line-height: 28dp;
+	font-size: 19dp;
+	text-align: center;
+	white-space: nowrap;
+	color: #c97a42ff;
+	background-color: #161616ff;
+	border: 1dp #c97a42ff;
+	border-radius: 4dp;
+}
+
+.seg4 .segBtn
+{
+	height: 23dp;
+	line-height: 21dp;
+	font-size: 17dp;
+}
+
+.segBtn:hover
+{
+	color: #ff9a5cff;
+	border-color: #ff9a5cff;
+}
+
+.segBtn:checked
+{
+	color: #1a1108ff;
+	background-color: #c97a42ff;
+}
+
+.segBtn:checked:hover
+{
+	background-color: #ff9a5cff;
+}
+
+/* a longer list of names is a menu */
+.comboFace
+{
+	width: 120dp;
+	height: 106dp;
+	display: flex;
+	flex-direction: column;
+	justify-content: center;
+}
+
+.cellCombo
+{
+	box-sizing: border-box;
+	width: 120dp;
+	height: 40dp;
+	line-height: 38dp;
+	font-size: 21dp;
+	text-align: center;
+	color: #f4c63a;
+	background-color: #1c170d;
+	border: 1dp #c97a42ff;
+	border-radius: 4dp;
+}
+
+.cellCombo:hover
+{
+	border-color: #ff9a5cff;
+}
+
+/* a controller's source and target, one cell */
+.routeItem
+{
+	padding-top: 2dp;
+}
+
+.routeLabel
+{
+	width: 120dp;
+	height: 26dp;
+	line-height: 26dp;
+	font-size: 19dp;
+	color: #bbb;
+	pointer-events: none;
+}
+
+.routeItem .cellCombo
+{
+	margin-bottom: 14dp;
+}
+
+/* a controller: source and target side by side, its mode, the range it moves the target in */
+.ctrlRow
+{
+	display: flex;
+	gap: 10dp;
+	margin-bottom: 8dp;
+}
+
+.ctrlField
+{
+	width: 128dp;
+}
+
+.ctrlField .cellCombo
+{
+	width: 128dp;
+}
+
+.ctrlMode
+{
+	align-items: center;
+}
+
+.ctrlMode .routeLabel
+{
+	width: 70dp;
+}
+
+.ctrlMode .segBtn
+{
+	width: 92dp;
+}
+
+.rangeCtl
+{
+	width: 282dp;
+}
+
+.rangeCanvas
+{
+	drag: drag;
+	display: block;
+	width: 282dp;
+	height: 40dp;
+	cursor: pointer;
+}
+
+.rangeValues
+{
+	display: flex;
+	justify-content: space-between;
+	margin-top: 6dp;
+}
+
+.rangeValue
+{
+	height: 30dp;
+	line-height: 30dp;
+	padding: 0dp 8dp;
+	font-size: 20dp;
+	color: #f4c63a;
+	background-color: #1c170d;
+	border: 1dp #000;
+	border-radius: 4dp;
+	pointer-events: none;
+}
+
+/* An EDIT page: the algorithm's sections side by side, in the order the signal runs through them
+   (layouts.py). A section is a column of up to three rows of cells; a spacer keeps a row's cells in their columns
+   when an algorithm of the family has no control for a slot */
+.editFamily
+{
+	display: flex;
+	justify-content: center;
+	gap: 10dp;
+	width: 1464dp;
+}
+
+.editFamily.juceConditionDisabled,
+.sec.juceConditionDisabled
+{
+	display: none;
+}
+
+.sec
+{
+	box-sizing: border-box;
+	flex: 0 0 auto;
+	padding: 4dp 8dp 8dp 8dp;
+	background-color: #ffffff08;
+	border: 1dp #ffffff1a;
+	border-radius: 6dp;
+}
+
+.secTitle
+{
+	height: 28dp;
+	line-height: 28dp;
+	font-size: 22dp;
+	color: #c97a42ff;
+	white-space: nowrap;
+	pointer-events: none;
+}
+
+.secBody
+{
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8dp 6dp;
+}
+
+.knobSpacer
+{
+	pointer-events: none;
+}
+
+/* An envelope (triplex.lua) across its section, the small cells of its values under it */
+.envGraph
+{
+	position: relative;
+	height: 248dp;
+	flex: 0 0 auto;
+	border: 1dp #000;
+	border-radius: 6dp;
+}
+
+.envCanvas
+{
+	position: absolute;
+	left: 0dp;
+	top: 0dp;
+	width: 100%;
+	height: 100%;
+	drag: drag;
+}
+
+.envScale
+{
+	position: absolute;
+	right: 10dp;
+	top: 8dp;
+	font-size: 18dp;
+	color: #ffffff66;
+	pointer-events: none;
+}
+
+.envTip
+{
+	display: none;
+	position: absolute;
+	height: 34dp;
+	line-height: 34dp;
+	padding: 0dp 12dp;
+	font-size: 22dp;
+	white-space: nowrap;
+	color: #f4c63a;
+	background-color: #1c170dee;
+	border: 1dp #000;
+	border-radius: 4dp;
+	transform: translate(-50%, -100%);
+	pointer-events: none;
+}
+
+/* An LFO (triplex.lua) across its section, as high as a row of cells */
+.lfoGraph
+{
+	position: relative;
+	height: 190dp;
+	flex: 0 0 auto;
+	border: 1dp #000;
+	border-radius: 6dp;
+}
+
+.lfoCanvas
+{
+	position: absolute;
+	left: 0dp;
+	top: 0dp;
+	width: 100%;
+	height: 100%;
+	drag: drag;
+	cursor: ew-resize;
+}
+
+.lfoCanvas.juceConditionDisabled
+{
+	display: none;
+}
+
+.lfoScale
+{
+	position: absolute;
+	right: 10dp;
+	top: 6dp;
+	font-size: 18dp;
+	color: #ffffff66;
+	pointer-events: none;
+}
+
+.lfoTip
+{
+	display: none;
+	position: absolute;
+	left: 10dp;
+	top: 6dp;
+	height: 30dp;
+	line-height: 30dp;
+	padding: 0dp 10dp;
+	font-size: 20dp;
+	white-space: nowrap;
+	color: #f4c63a;
+	background-color: #1c170dee;
+	border: 1dp #000;
+	border-radius: 4dp;
+	pointer-events: none;
+}
+
+/* The damping and gate graphs (triplex.lua) across their section, as high as a row of cells */
+.graphBox
+{
+	position: relative;
+	height: 190dp;
+	flex: 0 0 auto;
+	border: 1dp #000;
+	border-radius: 6dp;
+}
+
+.graphBox.juceConditionDisabled
+{
+	display: none;
+}
+
+.graphBox canvas
+{
+	position: absolute;
+	left: 0dp;
+	top: 0dp;
+	width: 100%;
+	height: 100%;
+	drag: drag;
+}
+
+.graphScale
+{
+	position: absolute;
+	right: 10dp;
+	top: 6dp;
+	font-size: 18dp;
+	color: #ffffff66;
+	pointer-events: none;
+}
+
+.graphTip
+{
+	display: none;
+	position: absolute;
+	left: 10dp;
+	top: 6dp;
+	height: 28dp;
+	line-height: 28dp;
+	padding: 0dp 8dp;
+	font-size: 19dp;
+	white-space: nowrap;
+	color: #f4c63a;
+	background-color: #1c170dee;
+	border: 1dp #000;
+	border-radius: 4dp;
+	pointer-events: none;
+}
+
+.gateGraph .graphTip
+{
+	left: 62dp;
+}
+
+/* One tap's controls at a time (triplex.lua): the graph above picks it, or its numbered buttons */
+.inspector
+{
+	display: flex;
+	flex: 0 0 auto;
+}
+
+.inspTap
+{
+	display: flex;
+	gap: 8dp 6dp;
+}
+
+.inspTap.inspHidden
+{
+	display: none;
+}
+
+.inspPills
+{
+	position: absolute;
+	right: 8dp;
+	top: 6dp;
+	display: flex;
+	gap: 4dp;
+}
+
+/* with the numbered buttons in the corner, the scale goes under them */
+.dlyGraph.withPills .dlyScale,
+.graphBox.withPills .graphScale
+{
+	top: 38dp;
+}
+
+.inspPill
+{
+	width: 28dp;
+	height: 26dp;
+	line-height: 26dp;
+	font-size: 17dp;
+	text-align: center;
+	color: #f4c63a;
+	background-color: #0c0a07d0;
+	border: 1dp #f4c63a60;
+	border-radius: 4dp;
+	cursor: pointer;
+}
+
+.inspPill:hover
+{
+	border-color: #f4c63a;
+}
+
+.inspPill.selected
+{
+	color: #1a1108;
+	background-color: #d0834a;
+	border-color: #d0834a;
+}
+
+/* The delay taps (triplex.lua) across their section, as high as a row of cells */
+.dlyGraph
+{
+	position: relative;
+	height: 190dp;
+	flex: 0 0 auto;
+	border: 1dp #000;
+	border-radius: 6dp;
+}
+
+.dlyGraph.juceConditionDisabled
+{
+	display: none;
+}
+
+.dlyCanvas
+{
+	position: absolute;
+	left: 0dp;
+	top: 0dp;
+	width: 100%;
+	height: 100%;
+	drag: drag;
+}
+
+.dlyScale
+{
+	position: absolute;
+	right: 10dp;
+	top: 6dp;
+	font-size: 18dp;
+	color: #ffffff66;
+	pointer-events: none;
+}
+
+.dlyTip
+{
+	display: none;
+	position: absolute;
+	left: 10dp;
+	top: 6dp;
+	height: 28dp;
+	line-height: 28dp;
+	padding: 0dp 8dp;
+	font-size: 19dp;
+	white-space: nowrap;
+	color: #f4c63a;
+	background-color: #1c170dee;
+	border: 1dp #000;
+	border-radius: 4dp;
+	pointer-events: none;
+}
+
+/* The 3D positions (triplex.lua): as high as a row of cells; in a strip, square beside the cells */
+.spaceGraph
+{
+	position: relative;
+	height: 190dp;
+	flex: 0 0 auto;
+	border: 1dp #000;
+	border-radius: 6dp;
+}
+
+.spaceGraph.juceConditionDisabled
+{
+	display: none;
+}
+
+.spaceCanvas
+{
+	position: absolute;
+	left: 0dp;
+	top: 0dp;
+	width: 100%;
+	height: 100%;
+	drag: drag;
+}
+
+.spaceTip
+{
+	display: none;
+	position: absolute;
+	left: 8dp;
+	top: 6dp;
+	height: 28dp;
+	line-height: 28dp;
+	padding: 0dp 8dp;
+	font-size: 19dp;
+	white-space: nowrap;
+	color: #f4c63a;
+	background-color: #1c170dee;
+	border: 1dp #000;
+	border-radius: 4dp;
+	pointer-events: none;
+}
+
+.stripRow
+{
+	display: flex;
+	align-items: flex-end;
+	justify-content: space-between;
+	flex: 0 0 auto;
+}
+
+.compactRow
+{
+	display: flex;
+	justify-content: space-between;
+	flex: 0 0 auto;
+}
+
+/* the ring, knob and texts of a cell at 76 / 128 of their size */
+.knobItem.knobCompact
+{
+	width: 76dp;
+	height: 118dp;
+}
+
+.knobCompact .knobTitle,
+.knobCompact .knobTitleText
+{
+	width: 76dp;
+}
+
+.knobCompact .knobTitle
+{
+	height: 26dp;
+}
+
+.knobCompact .knobTitleText
+{
+	bottom: 2dp;
+	font-size: 18dp;
+	line-height: 20dp;
+}
+
+.knobCompact .knobFace
+{
+	width: 76dp;
+	height: 63dp;
+}
+
+.knobCompact .knobBack
+{
+	top: -12dp;
+	width: 76dp;
+	height: 94dp;
+}
+
+.knobCompact .knobBtn
+{
+	left: 15dp;
+	top: 5dp;
+	width: 46dp;
+	height: 46dp;
+}
+
+.knobCompact .knobValue
+{
+	height: 26dp;
+	line-height: 26dp;
+	min-width: 72dp;
+	padding: 0dp 2dp;
+	font-size: 17dp;
+}
+
+/* controls that belong together, the controllers or the A and B delays for example */
+.grpRow
+{
+	display: flex;
+	flex-wrap: wrap;
+	align-content: flex-start;
+	gap: 12dp;
+	width: 1464dp;
+}
+
+.grp
+{
+	box-sizing: border-box;
+	padding: 4dp 10dp 10dp 10dp;
+	background-color: #ffffff08;
+	border: 1dp #ffffff1a;
+	border-radius: 6dp;
+}
+
+.grp.juceConditionDisabled
+{
+	display: none;
+}
+
+.grpTitle
+{
+	height: 28dp;
+	line-height: 28dp;
+	font-size: 22dp;
+	color: #c97a42ff;
+	pointer-events: none;
+}
+
+.grpBody
+{
+	display: flex;
+	flex-wrap: wrap;
+	gap: 14dp 10dp;
+}
+
+/* ---- EQ ---------------------------------------------------------------------------------------- */
+
+.eqPage
+{
+	display: flex;
+	gap: 16dp;
+	width: 1464dp;
+	height: 640dp;
+}
+
+.eqGraph
+{
+	position: relative;
+	flex: 1 1 auto;
+	height: 604dp;
+	margin-top: 8dp;
+	border: 1dp #000;
+	border-radius: 6dp;
+}
+
+.eqCanvas
+{
+	drag: drag;
+	position: absolute;
+	left: 0dp;
+	top: 0dp;
+	width: 100%;
+	height: 100%;
+}
+
+.eqLabels
+{
+	position: absolute;
+	left: 0dp;
+	top: 0dp;
+	width: 100%;
+	height: 100%;
+	pointer-events: none;
+}
+
+.eqDb, .eqHz
+{
+	position: absolute;
+	font-size: 19dp;
+	color: #ffffff66;
+}
+
+.eqDb { right: 10dp; transform: translateY(-50%); }
+.eqHz { bottom: 8dp; transform: translateX(-50%); }
+
+.eqTip
+{
+	display: none;
+	position: absolute;
+	height: 34dp;
+	line-height: 34dp;
+	padding: 0dp 12dp;
+	font-size: 22dp;
+	white-space: nowrap;
+	color: #f4c63a;
+	background-color: #1c170dee;
+	border: 1dp #000;
+	border-radius: 4dp;
+	transform: translate(-50%, -100%);
+	pointer-events: none;
+}
+
+.eqTip.below
+{
+	transform: translate(-50%, 0%);
+}
+
+.eqBand
+{
+	width: 128dp;
+	flex: 0 0 auto;
+	display: flex;
+	flex-direction: column;
+	gap: 4dp;
+}
+
+.eqBandTitle
+{
+	height: 36dp;
+	line-height: 34dp;
+	font-size: 25dp;
+	text-align: center;
+	border-bottom: 2dp;
+	pointer-events: none;
+}
+
+.eqBandLow .eqBandTitle  { color: #e8913f; border-color: #e8913f; }
+.eqBandMid .eqBandTitle  { color: #f4c63a; border-color: #f4c63a; }
+.eqBandHigh .eqBandTitle { color: #6fb6dd; border-color: #6fb6dd; }
+.eqBand .eqBandTitle.hl  { color: #fff; }
+
+/* ---- algorithm diagram, browser ---------------------------------------------------------------- */
+
+.algoImage
+{
+	pointer-events: none;
+}
+
+/* the browser at a size that reads at the plugin's scale */
+#container-patchmanager
+{
+	font-size: 30dp;
+}

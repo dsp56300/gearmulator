@@ -91,6 +91,7 @@ namespace pluginLib::patchDB
 		constexpr char g_patchManagerTagColors[] = "PmTC";
 		constexpr char g_patchManagerTags[] = "PmTs";
 		constexpr char g_patchManagerPatchModifications[] = "PMds";
+		constexpr char g_patchManagerRomVersion[] = "PmRv";
 
 		constexpr char g_patchModification[] = "PMod";
 		constexpr char g_datasource[] = "DatS";

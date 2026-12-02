@@ -49,6 +49,11 @@ target_include_directories(rmlui_core PUBLIC
 # network bridge
 add_subdirectory(ptypes EXCLUDE_FROM_ALL)
 
+# JD-990 / JD-800 patch conversion for Jade's patch import
+if(${CMAKE_PROJECT_NAME}_SYNTH_JADE)
+	add_subdirectory(jdtools)
+endif()
+
 # Host audio and MIDI for the test consoles and the player library. Excluded from ALL, they are built only for a
 # target that links them; a WebAssembly build has no host to talk to
 if(NOT EMSCRIPTEN)

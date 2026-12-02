@@ -263,8 +263,52 @@ namespace juceRmlUi
 		updateDrawableSize();
 	}
 
+	void MetalContext::showCanvasImage(const juce::Image& _image, const juce::Rectangle<int>& _bounds)
+	{
+		jassert([NSThread isMainThread]);
+		auto* parent = MTL_LAYER;
+		if (!parent) return;
+
+		const juce::Image::BitmapData pixels(_image, juce::Image::BitmapData::readOnly);
+		NSData* bytes = [NSData dataWithBytes:pixels.data length:pixels.lineStride * pixels.height];
+		auto provider = CGDataProviderCreateWithCFData((CFDataRef)bytes);
+		auto colorSpace = CGColorSpaceCreateDeviceRGB();
+		auto image = CGImageCreate(pixels.width, pixels.height, 8, 32, pixels.lineStride, colorSpace,
+			kCGBitmapByteOrder32Little | kCGImageAlphaPremultipliedFirst, provider, nullptr, false, kCGRenderingIntentDefault);
+		CGDataProviderRelease(provider);
+		CGColorSpaceRelease(colorSpace);
+
+		[CATransaction begin];
+		[CATransaction setDisableActions:YES];
+		auto* layer = (CALayer*)m_canvasLayer;
+		if (!layer)
+		{
+			layer = [CALayer layer];
+			[parent addSublayer:layer];
+			m_canvasLayer = layer;
+		}
+		const auto scale = parent.contentsScale;
+		// The backing layer uses the view’s coordinate system. Metal readback starts at the top.
+		const auto y = [(NSView*)m_metalView isFlipped] ? _bounds.getY() : getViewportHeight() - _bounds.getBottom();
+		layer.frame = CGRectMake(_bounds.getX() / scale, y / scale, _bounds.getWidth() / scale, _bounds.getHeight() / scale);
+		layer.contents = (id)image;
+		[CATransaction commit];
+		CGImageRelease(image);
+	}
+
+	void MetalContext::hideCanvasImage()
+	{
+		if (!m_canvasLayer) return;
+		[CATransaction begin];
+		[CATransaction setDisableActions:YES];
+		[(CALayer*)m_canvasLayer removeFromSuperlayer];
+		m_canvasLayer = nullptr;
+		[CATransaction commit];
+	}
+
 	void MetalContext::destroyMetalLayer()
 	{
+		hideCanvasImage();
 		if (m_viewAttachment)
 		{
 			auto* attachment = static_cast<juce::ReferenceCountedObject*>(m_viewAttachment);

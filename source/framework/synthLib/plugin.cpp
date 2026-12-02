@@ -3,6 +3,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <chrono>
 
 #include "baseLib/os.h"
 
@@ -10,6 +11,32 @@ using namespace synthLib;
 
 namespace synthLib
 {
+	namespace
+	{
+		int64_t steadyMilliseconds()
+		{
+			return std::chrono::duration_cast<std::chrono::milliseconds>(
+				std::chrono::steady_clock::now().time_since_epoch()).count();
+		}
+
+		struct AudioCallbackActivity
+		{
+			std::atomic<int64_t>& timestamp;
+			std::atomic<uint32_t>& active;
+			AudioCallbackActivity(std::atomic<int64_t>& _timestamp, std::atomic<uint32_t>& _active)
+				: timestamp(_timestamp), active(_active)
+			{
+				active.fetch_add(1, std::memory_order_acq_rel);
+				timestamp.store(steadyMilliseconds(), std::memory_order_release);
+			}
+			~AudioCallbackActivity()
+			{
+				timestamp.store(steadyMilliseconds(), std::memory_order_release);
+				active.fetch_sub(1, std::memory_order_acq_rel);
+			}
+		};
+	}
+
 	constexpr uint8_t g_stateVersion = 1;
 
 	Plugin::Plugin(Device* _device, CallbackDeviceInvalid _callbackDeviceInvalid)
@@ -84,8 +111,9 @@ namespace synthLib
 	}
 
 	void Plugin::process(const TAudioInputs& _inputs, const TAudioOutputs& _outputs, size_t _count, const float _bpm,
-		const double _ppqPos, const bool _isPlaying, const bool _hasPpqPosition, const HostLoop& _loop)
+		const double _ppqPos, const bool _isPlaying, const bool _hasPpqPosition, const HostLoop& _loop, const bool _nonRealtime)
 	{
+		AudioCallbackActivity activity(m_lastAudioCallback, m_activeAudioCallbacks);
 		baseLib::setFlushDenormalsToZero();
 
 		TAudioInputs inputs(_inputs);
@@ -98,6 +126,9 @@ namespace synthLib
 			outputs[i] = _outputs[i] ? _outputs[i] : getDummyBuffer(_count);
 
 		std::lock_guard lock(m_lock);
+
+		m_device->setNonRealtime(_nonRealtime);
+		m_lastAudioBlockSize = _count;
 
 		if(!m_device->isValid())
 		{
@@ -120,7 +151,11 @@ namespace synthLib
 		if(deviceRate > 0 && deviceRate != m_deviceSamplerate)
 			m_pendingDeviceSamplerate.store(deviceRate, std::memory_order_relaxed);
 
+		m_clockJumps.clear();
+
 		const auto discontinuity = updateTransport(_bpm, _ppqPos, _isPlaying, _hasPpqPosition, _count);
+		if (discontinuity == TransportDiscontinuity::Seek)
+			m_clockJumps.push_back({0, _ppqPos});
 		if (discontinuity != TransportDiscontinuity::None)
 		{
 			SMidiEvent marker(MidiEventSource::Internal);
@@ -158,6 +193,56 @@ namespace synthLib
 		m_midiIn.clear();
 	}
 
+	size_t Plugin::serviceIdle(std::vector<SMidiEvent>& _midiOut, const std::function<bool()>& _canService)
+	{
+		using Clock = std::chrono::steady_clock;
+		const auto deadline = Clock::now() + std::chrono::milliseconds(2);
+		baseLib::setFlushDenormalsToZero();
+		std::array<float, 64> silence{}, discard{};
+		TAudioInputs inputs{};
+		TAudioOutputs outputs{};
+		inputs.fill(silence.data());
+		outputs.fill(discard.data());
+		size_t processed = 0, budget = 0;
+		std::vector<SMidiEvent> sliceMidi, sliceMidiIn;
+		sliceMidiIn.reserve(16);
+		while (Clock::now() < deadline)
+		{
+			std::unique_lock lock(m_lock, std::try_to_lock);
+			// A callback announces itself before taking this lock, and the grace
+			// interval starts on completion. Large host blocks need a longer gap.
+			if (!lock.owns_lock() || m_activeAudioCallbacks.load(std::memory_order_acquire) != 0
+				|| (_canService && !_canService()) || !m_device || !m_device->isValid())
+				break;
+			const auto blockSize = std::max<size_t>(m_blockSize, m_lastAudioBlockSize);
+			const auto blockMs = m_hostSamplerate > 0 ? 1000.0 * blockSize / m_hostSamplerate : 0.0;
+			const auto graceMs = std::max<int64_t>(100, int64_t(std::ceil(3 * blockMs)));
+			if (steadyMilliseconds() - m_lastAudioCallback.load(std::memory_order_acquire) < graceMs)
+				break;
+			if (!budget)
+				budget = std::min<size_t>(2048, std::max<size_t>(1, size_t(m_device->getSamplerate() / 100)));
+			if (processed >= budget)
+				break;
+			const auto samples = std::min<size_t>(silence.size(), budget - processed);
+			if (m_midiIn.size() < 16)
+				processMidiInEvents(16 - m_midiIn.size());
+			const auto eventCount = std::min<size_t>(16, m_midiIn.size());
+			sliceMidiIn.clear();
+			for (size_t i = 0; i < eventCount; ++i)
+			{
+				sliceMidiIn.push_back(std::move(m_midiIn[i]));
+				sliceMidiIn.back().offset = 0;
+			}
+			m_midiIn.erase(m_midiIn.begin(), m_midiIn.begin() + eventCount);
+			// No host transport or outer resampler history is advanced. Device MIDI (LCD,
+			// parameter replies) goes back to the controller on the message thread.
+			m_device->process(inputs, outputs, samples, sliceMidiIn, sliceMidi);
+			_midiOut.insert(_midiOut.end(), sliceMidi.begin(), sliceMidi.end());
+			processed += samples;
+		}
+		return processed;
+	}
+
 	void Plugin::getMidiOut(std::vector<SMidiEvent>& _midiOut)
 	{
 		// setState() clears it on the host's thread
@@ -182,6 +267,8 @@ namespace synthLib
 
 		std::vector<uint8_t> deviceState;
 		getState(deviceState, StateTypeGlobal);
+
+		_device->setResetOnTransport(m_device->getResetOnTransport());
 
 		delete m_device;
 
@@ -302,7 +389,7 @@ namespace synthLib
 	void Plugin::processMidiClock(const float _bpm, const double _ppqPos, const bool _isPlaying, const size_t _sampleCount)
 	{
 		if (m_midiClockEnabled)
-			m_midiClock.process(_bpm, _ppqPos, _isPlaying, _sampleCount);
+			m_midiClock.process(_bpm, _ppqPos, _isPlaying, _sampleCount, m_clockJumps);
 	}
 
 	float* Plugin::getDummyBuffer(size_t _minimumSize)
@@ -366,9 +453,9 @@ namespace synthLib
 		m_latencyInputToOutput.store(blocks + round(m_deviceLatencyInputToOutput + out + in), std::memory_order_relaxed);
 	}
 
-	void Plugin::processMidiInEvents()
+	void Plugin::processMidiInEvents(size_t _maxEvents)
 	{
-		while (!m_midiInRingBuffer.empty())
+		while (_maxEvents-- && !m_midiInRingBuffer.empty())
 		{
 			const auto ev = m_midiInRingBuffer.pop_front();
 
@@ -449,15 +536,23 @@ namespace synthLib
 			else if (_isPlaying && _hasPpqPosition && m_lastHasPpqPosition &&
 				_bpm > 0.0f && m_lastBpm > 0.0f && m_hostSamplerate > 0.0f)
 			{
-				const auto advanced = m_lastPpqPos +
-					static_cast<double>(m_lastSampleCount) * static_cast<double>(m_lastBpm) /
+				const auto expected = static_cast<double>(m_lastSampleCount) * static_cast<double>(m_lastBpm) /
 					(60.0 * static_cast<double>(m_hostSamplerate));
+
+				// The position does not have to move as fast as the tempo says. A tracker stretches its timeline
+				// instead: OpenMPT plays a pattern delay or swing by moving it slower or faster, down to standing
+				// still. So a jump is a move back, by more than 5 ms at 120 BPM for float jitter, or a move
+				// forward that no stretch of the block explains. That catches seeks, loop wraps and bounce
+				// restarts. A forward seek by less than a quarter note passes, the host's notes carry on there
+				const auto isJumpFrom = [&](const double _from)
+				{
+					const auto moved = _ppqPos - _from;
+					return moved < -0.01 || moved > 2.0 * expected + 0.25;
+				};
+
 				// A wrap already placed in the last block is not a jump. Should the host not have taken it after
 				// all, a second marker would only cut the notes again, so a straight run passes as well.
-				const auto wrapped = advanced - m_loopWrapPpq;
-				// About 5 ms at 120 BPM: wide enough for host float/tempo jitter,
-				// narrow enough to catch seeks, loop wraps and bounce restarts.
-				if (std::fabs(_ppqPos - wrapped) > 0.01 && std::fabs(_ppqPos - advanced) > 0.01)
+				if (isJumpFrom(m_lastPpqPos) && isJumpFrom(m_lastPpqPos - m_loopWrapPpq))
 					result = TransportDiscontinuity::Seek;
 			}
 		}
@@ -523,6 +618,7 @@ namespace synthLib
 			transport.offset = offset;
 			stampTransportGeneration(transport);
 			m_midiIn.insert(markerIt + 1, transport);
+			m_clockJumps.push_back({static_cast<uint32_t>(offset), transport.transport.ppqPos});
 
 			m_loopWrapPpq += length;
 		}

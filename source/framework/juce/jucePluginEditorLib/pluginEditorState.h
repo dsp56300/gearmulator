@@ -117,6 +117,10 @@ namespace jucePluginEditorLib
 	protected:
 		virtual Editor* createEditor(const Skin& _skin) = 0;
 
+		// The config keys that remember the skin get this suffix. For a build that offers other skins than its
+		// sibling: both builds share one config file
+		void setSkinConfigSuffix(std::string _suffix) { m_skinConfigSuffix = std::move(_suffix); }
+
 		Processor& m_processor;
 
 	private:
@@ -131,6 +135,7 @@ namespace jucePluginEditorLib
 		Skin m_currentSkin;
 		float m_rootScale = 1.0f;
 		std::vector<Skin> m_includedSkins;
+		std::string m_skinConfigSuffix;
 		std::vector<uint8_t> m_instanceConfig;
 		WindowSize m_freeWindowSize;
 		std::string m_skinFolderName;

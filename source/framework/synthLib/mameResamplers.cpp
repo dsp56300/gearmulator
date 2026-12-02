@@ -222,6 +222,9 @@ namespace synthLib
         }
         set_filter(hlen - 1, static_cast<float>(a));
 
+        // The filter is centred on tap hlen - 1, and taps one source sample apart are m_phases entries apart.
+        m_latency = static_cast<double>(hlen - 1) / m_phases;
+
         for (uint32_t i = 0; i != m_phases; ++i)
         {
             float s = 0.0f;
@@ -379,6 +382,13 @@ namespace synthLib
         , m_ft(ft)
         , m_step(static_cast<uint32_t>(uint64_t(fs) * 0x1000000ull / ft / m_sourceDivide))
     {
+    }
+
+    // apply() reads its four block averages from four blocks back and interpolates between the second and
+    // the third. A block of m_sourceDivide samples is centred (m_sourceDivide - 1) / 2 into it.
+    double MameResamplerLofi::latency() const
+    {
+        return 3.0 * m_sourceDivide - (m_sourceDivide - 1) / 2.0;
     }
 
     uint32_t MameResamplerLofi::historySize() const

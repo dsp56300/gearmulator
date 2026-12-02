@@ -30,13 +30,17 @@ else()
 endif()
 message(STATUS "Custom-chip JIT through wasmJit: ${CHIPS_JIT_WASM}")
 
+# The TVF is the 88emu MV-30's filter and, with the EP, the JD-990's voice chain
+if(${CMAKE_PROJECT_NAME}_SYNTH_88EMU OR ${CMAKE_PROJECT_NAME}_SYNTH_JADE)
+	add_subdirectory(custom_chips/tvf)
+endif()
+
 if(${CMAKE_PROJECT_NAME}_SYNTH_88EMU)
 	add_subdirectory(custom_chips/lsp)
 	add_subdirectory(custom_chips/xp)
 	add_subdirectory(custom_chips/gp)
 	add_subdirectory(custom_chips/lp)
 	add_subdirectory(custom_chips/rcc)
-	add_subdirectory(custom_chips/tvf)
 	add_subdirectory(custom_chips/hg62e33b08f)
 	add_subdirectory(custom_chips/la32)
 	add_subdirectory(custom_chips/mt32reverb)
@@ -47,4 +51,27 @@ endif()
 if(${CMAKE_PROJECT_NAME}_SYNTH_JE8086)
 	add_subdirectory(custom_chips/esp)
 	add_subdirectory(je8086)
+endif()
+
+if(${CMAKE_PROJECT_NAME}_SYNTH_SXX330)
+	add_subdirectory(sxx330)
+endif()
+
+if(${CMAKE_PROJECT_NAME}_SYNTH_OL3S)
+	add_subdirectory(ol3s)
+endif()
+
+# DigiSpace shares the converter model of the CandyVerb library
+if(${CMAKE_PROJECT_NAME}_SYNTH_CANDYVERB OR ${CMAKE_PROJECT_NAME}_SYNTH_DIGISPACE)
+	add_subdirectory(custom_chips/mb87126_002)
+	add_subdirectory(candyverb)
+endif()
+
+if(${CMAKE_PROJECT_NAME}_SYNTH_DIGISPACE)
+	add_subdirectory(digispace)
+endif()
+
+if(${CMAKE_PROJECT_NAME}_SYNTH_JADE)
+	add_subdirectory(custom_chips/ep)
+	add_subdirectory(jade)
 endif()

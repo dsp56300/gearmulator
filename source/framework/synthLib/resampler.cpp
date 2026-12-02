@@ -23,6 +23,13 @@ synthLib::Resampler::~Resampler()
 	destroyResamplers();
 }
 
+double synthLib::Resampler::getLatency() const
+{
+	if (getSamplerateIn() == getSamplerateOut() || m_mameResamplerOut.empty() || !m_mameResamplerOut[0])
+		return 0.0;
+	return m_mameResamplerOut[0]->latency();
+}
+
 void synthLib::Resampler::clearHistory()
 {
 	for(auto* resampler : m_resamplerOut)

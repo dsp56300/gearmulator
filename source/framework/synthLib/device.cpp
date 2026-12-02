@@ -62,11 +62,114 @@ namespace synthLib
 		process(in, out, _numSamples, midi, midi);
 	}
 
+	void Device::runSilent(const size_t _samples, const TAudioOutputs& _outputs)
+	{
+		// in blocks, the outputs moving along; a null output stays null
+		constexpr size_t kBlock = 256;
+		m_silence.assign(kBlock, 0.0f);
+		const TAudioInputs inputs = {m_silence.data(), m_silence.data(), nullptr, nullptr};
+
+		for (size_t done = 0; done < _samples; done += kBlock)
+		{
+			TAudioOutputs outputs{};
+			for (size_t c = 0; c < outputs.size(); ++c)
+				outputs[c] = _outputs[c] ? _outputs[c] + done : nullptr;
+			processAudio(inputs, outputs, std::min(kBlock, _samples - done));
+		}
+	}
+
+	void Device::resetForPlay(const TAudioOutputs& _outputs)
+	{
+		m_fadeLength = static_cast<size_t>(static_cast<double>(kResetFadeMs) * getSamplerate() / 1000.0);
+		m_fadePos = 0;
+		m_renderedFade = isNonRealtime();
+		if (!m_renderedFade)
+		{
+			// Measure the jump caused by the reset with one silent frame. The first sample of new input
+			// then comes through at its own level, even when it starts with a transient.
+			resetOnTransport();
+			float silence = 0.0f;
+			TAudioInputs inputs{};
+			inputs.fill(&silence);
+			TAudioOutputs outputs{};
+			for (size_t c = 0; c < outputs.size(); ++c)
+				outputs[c] = _outputs[c] ? &m_fadeOffset[c] : nullptr;
+			processAudio(inputs, outputs, 1);
+			for (size_t c = 0; c < outputs.size(); ++c)
+				m_fadeOffset[c] = outputs[c] ? m_lastOutput[c] - m_fadeOffset[c] : 0.0f;
+			return;
+		}
+
+		// Offline rendering can capture the outgoing tail and settle the firmware before playback.
+		m_fade.assign(m_fadeLength * m_fadeOutputs.size(), 0.0f);
+		TAudioOutputs fade{};
+		for (size_t c = 0; c < fade.size(); ++c)
+		{
+			m_fadeOutputs[c] = _outputs[c] != nullptr;
+			fade[c] = m_fadeOutputs[c] ? m_fade.data() + c * m_fadeLength : nullptr;
+		}
+		runSilent(m_fadeLength, fade);
+
+		resetOnTransport();
+
+		// what the clear left in the working memory dies away on its own, in silence, at full speed
+		const auto settle = static_cast<size_t>(static_cast<double>(getResetOnTransportSettleMs()) * getSamplerate() / 1000.0);
+		m_settle.assign(256, 0.0f);
+		TAudioOutputs scratch{};
+		for (size_t c = 0; c < scratch.size(); ++c)
+			scratch[c] = _outputs[c] ? m_settle.data() : nullptr;
+		for (size_t done = 0; done < settle; done += m_settle.size())
+			runSilent(std::min(m_settle.size(), settle - done), scratch);
+
+		resetOnTransportSettled();
+	}
+
+	void Device::mixResetFade(const TAudioOutputs& _outputs, const size_t _size)
+	{
+		const auto count = std::min(_size, m_fadeLength - m_fadePos);
+		for (size_t c = 0; c < _outputs.size(); ++c)
+		{
+			if (!_outputs[c] || (m_renderedFade && !m_fadeOutputs[c]))
+				continue;
+			for (size_t i = 0; i < count; ++i)
+			{
+				const auto pos = m_fadePos + i;
+				const auto gain = 0.5f + 0.5f * std::cos(3.14159265f * static_cast<float>(pos) / static_cast<float>(m_fadeLength));
+				const float tail = m_renderedFade ? m_fade[c * m_fadeLength + pos] : m_fadeOffset[c];
+				_outputs[c][i] += gain * tail;
+			}
+		}
+		m_fadePos += count;
+	}
+
 	void Device::process(const TAudioInputs& _inputs, const TAudioOutputs& _outputs, const size_t _size, const std::vector<SMidiEvent>& _midiIn, std::vector<SMidiEvent>& _midiOut)
 	{
 		_midiOut.clear();
 
-		for (const auto& ev : arpeggiate(_midiIn, _size))
+		const auto& midiIn = arpeggiate(_midiIn, _size);
+
+		// Playback starts with this block: a discontinuity marker on its first sample, and behind it the host's
+		// transport playing while it did not before. Stop, a seek and a loop wrap leave the tails ringing
+		bool start = false;
+		bool marker = false;
+		for (const auto& ev : midiIn)
+		{
+			if (ev.type == MidiEventType::TransportDiscontinuity)
+			{
+				marker = true;
+			}
+			else if (ev.type == MidiEventType::HostTransport)
+			{
+				start = start || (marker && !m_hostPlaying && ev.transport.isPlaying);
+				m_hostPlaying = ev.transport.isPlaying;
+				marker = false;
+			}
+		}
+
+		if (start && getResetOnTransport() && canResetOnTransport())
+			resetForPlay(_outputs);
+
+		for (const auto& ev : midiIn)
 		{
 			if (ev.type == MidiEventType::TransportDiscontinuity)
 			{
@@ -100,6 +203,15 @@ namespace synthLib
 		}
 
 		processAudio(_inputs, _outputs, _size);
+
+		if (m_fadePos < m_fadeLength)
+			mixResetFade(_outputs, _size);
+
+		if (_size && canResetOnTransport())
+		{
+			for (size_t c = 0; c < _outputs.size(); ++c)
+				m_lastOutput[c] = _outputs[c] ? _outputs[c][_size - 1] : 0.0f;
+		}
 
 		readMidiOut(_midiOut);
 
@@ -208,6 +320,8 @@ namespace synthLib
 
 	bool Device::isSamplerateSupported(const float& _samplerate) const
 	{
+		if(followsHostSamplerate())
+			return _samplerate > 0.0f;
 		std::vector<float> srs;
 		getSupportedSamplerates(srs);
 		for (const auto& sr : srs)
@@ -225,6 +339,8 @@ namespace synthLib
 
 	float Device::getDeviceSamplerate(const float _preferredDeviceSamplerate, const float _hostSamplerate) const
 	{
+		if(followsHostSamplerate() && _hostSamplerate > 0.0f)
+			return _hostSamplerate;
 		if(_preferredDeviceSamplerate > 0.0f && isSamplerateSupported(_preferredDeviceSamplerate))
 			return _preferredDeviceSamplerate;
 		return getDeviceSamplerateForHostSamplerate(_hostSamplerate);

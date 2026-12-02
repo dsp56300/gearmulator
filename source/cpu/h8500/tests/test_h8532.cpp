@@ -177,10 +177,27 @@ void test_adc_channels() {
   CHECK(b.m.bus().read8(0xFFE8) & Adc::kAdf);
 }
 
+// Rewriting ADCSR to the other scan group while a scan is running (one firmware
+// alternates AN0-3 / AN4-7 and then switches to an interrupt-driven scan of AN0-3)
+// must still complete the new group and raise ADF without any register access.
+void test_adc_scan_group_switch() {
+  Board532 b;
+  b.start();
+  bool sawLowGroup = false;
+  b.m.adc().set_sampler([&sawLowGroup](const unsigned ch) -> u16 { if (ch < 4) sawLowGroup = true; return 0x200; });
+  b.m.bus().write8(0xFFE8, Adc::kAdst | Adc::kScan | 7);  // scan AN4-7
+  b.m.run(300);                                            // AN5 in flight
+  b.m.bus().write8(0xFFE8, Adc::kAdst | Adc::kScan | 3);  // ADF written 0: scan AN0-3
+  sawLowGroup = false;
+  b.m.run(2000);                                           // no ADC register access
+  CHECK(sawLowGroup);
+}
+
 }  // namespace
 
 int main() {
   test_adc_channels();
+  test_adc_scan_group_switch();
   test_chip_config();
   test_register_map();
   test_system_registers();

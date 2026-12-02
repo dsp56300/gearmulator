@@ -13,6 +13,15 @@ namespace synthLib
 
 namespace pluginLib
 {
+	struct MidiNotifierNote
+	{
+		uint8_t note = 0;
+		uint8_t velocity = 0;		// zero for a note off, including a note on that means one
+		uint8_t channel = 0;		// 1-16, as a musician counts them
+		bool on = false;
+		bool fromEditor = false;
+	};
+
 	// Surfaces live note events to anyone who wants to draw them - a keyboard in a skin, an activity
 	// indicator. Notes arrive on the audio thread and are handed on via the message thread, so a
 	// listener never has to think about which thread it is on.
@@ -31,13 +40,7 @@ namespace pluginLib
 		MidiNotifier(const MidiNotifier&) = delete;
 		MidiNotifier& operator=(const MidiNotifier&) = delete;
 
-		struct Note
-		{
-			uint8_t note = 0;
-			uint8_t velocity = 0;		// zero for a note off, including a note on that means one
-			uint8_t channel = 0;		// 1-16, as a musician counts them
-			bool on = false;
-		};
+		using Note = MidiNotifierNote;
 
 		baseLib::Event<Note> evNote;
 

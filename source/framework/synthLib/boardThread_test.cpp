@@ -64,6 +64,8 @@ namespace
 
 		std::vector<Applied> applied;
 		bool concurrent() const { return m_concurrent; }
+		uint64_t rendered() const { return m_sample; }
+		bool rendering() const { return m_inside; }
 
 	private:
 		const uint32_t m_spin;
@@ -317,6 +319,28 @@ int main()
 			std::_Exit(2);
 		}
 	});
+
+	std::printf("waitIdle: the board is left alone once it returns\n");
+	{
+		// a slow board and a latency the worker takes a while to render ahead
+		FakeBoard board(20000);
+		synthLib::BoardThread<FakeBoard> thread(board, "idle");
+		std::vector<synthLib::SMidiEvent> midiIn, midiOut;
+		constexpr uint32_t N = 128, L = 1000;
+
+		(void)thread.process(N, L, midiIn, midiOut);
+		thread.waitIdle();
+		const auto rendered = board.rendered();
+		const bool quiet = !board.rendering();
+		std::this_thread::sleep_for(std::chrono::milliseconds(20));
+		check(rendered == N + L && quiet && board.rendered() == rendered, "waitIdle: everything requested is rendered and nothing more happens");
+
+		const auto* frames = thread.process(N, L, midiIn, midiOut);
+		bool next = true;
+		for(uint32_t i = 0; i < N; ++i)
+			next = next && frames[i].first == static_cast<int32_t>(N + i);
+		check(next && !board.concurrent(), "waitIdle: processing carries on where it left off");
+	}
 
 	std::printf("fixed latency\n");
 	for(const uint32_t l : {0u, 1u, 100u, 128u, 1000u, 16384u})

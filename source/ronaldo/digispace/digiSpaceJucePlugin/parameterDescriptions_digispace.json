@@ -1,0 +1,143 @@
+{
+	"parameterdescriptiondefaults": {
+		"isPublic": true,
+		"isBipolar": false,
+		"name": "",
+		"class": "",
+		"min": 0,
+		"max": 127,
+		"isBool": false,
+		"isDiscrete": false,
+		"page": 0,
+		"step": 0
+	},
+	"parameterdescriptions": [
+		{
+			"index": 0,
+			"name": "Mode",
+			"displayName": "Mode",
+			"min": 0,
+			"max": 4,
+			"default": 0,
+			"toText": "mode",
+			"isDiscrete": true
+		},
+		{
+			"index": 1,
+			"name": "Warmth",
+			"displayName": "Warmth",
+			"min": 0,
+			"max": 1023,
+			"default": 205,
+			"toText": {
+				"formatter": "knob"
+			},
+			"isDiscrete": false
+		},
+		{
+			"index": 2,
+			"name": "EchoLevel",
+			"displayName": "Echo Level",
+			"min": 0,
+			"max": 1023,
+			"default": 359,
+			"toText": {
+				"formatter": "knob"
+			},
+			"isDiscrete": false
+		},
+		{
+			"index": 3,
+			"name": "RepeatRate",
+			"displayName": "Repeat Rate",
+			"min": 0,
+			"max": 1023,
+			"default": 338,
+			"toText": {
+				"formatter": "knob"
+			},
+			"isDiscrete": false
+		},
+		{
+			"index": 4,
+			"name": "Intensity",
+			"displayName": "Intensity",
+			"min": 0,
+			"max": 1023,
+			"default": 400,
+			"toText": {
+				"formatter": "knob"
+			},
+			"isDiscrete": false
+		},
+		{
+			"index": 5,
+			"name": "Reverb",
+			"displayName": "Reverb",
+			"min": 0,
+			"max": 1023,
+			"default": 195,
+			"toText": {
+				"formatter": "knob"
+			},
+			"isDiscrete": false
+		},
+		{
+			"index": 6,
+			"name": "InputLevel",
+			"displayName": "Input Level",
+			"min": 0,
+			"max": 100,
+			"default": 34,
+			"toText": {
+				"format": "%d%%"
+			},
+			"isDiscrete": false
+		},
+		{
+			"index": 7,
+			"name": "Balance",
+			"displayName": "Balance",
+			"min": 0,
+			"max": 100,
+			"default": 50,
+			"toText": {
+				"format": "%d%%"
+			},
+			"isDiscrete": false
+		}
+	],
+	"regions": [
+		{
+			"id": "echo",
+			"name": "Echo",
+			"parameters": [
+				"Mode",
+				"Warmth",
+				"EchoLevel",
+				"RepeatRate",
+				"Intensity",
+				"Reverb"
+			]
+		},
+		{
+			"id": "analog",
+			"name": "Analog",
+			"parameters": [
+				"InputLevel",
+				"Balance"
+			]
+		}
+	],
+	"valuelists": {
+		"mode": [
+			"SECHO-1",
+			"SECHO-2",
+			"SECHO-3",
+			"RECHO-1",
+			"RECHO-2"
+		]
+	},
+	"midipackets": {},
+	"controllerMap": []
+}

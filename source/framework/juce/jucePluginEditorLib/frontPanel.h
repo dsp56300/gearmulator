@@ -38,6 +38,9 @@ namespace jucePluginEditorLib
 			std::function<void(const std::vector<uint8_t>&)> lcdSink;
 			std::function<void(const std::array<uint8_t, synthLib::fp::g_cgRamSize>&)> cgRamSink;
 
+			// the character LCD's cursor: column, row (-1 when off the visible cells), display on, underline, blinking
+			std::function<void(int32_t, int32_t, bool, bool, bool)> lcdCursorSink;
+
 			// a graphic LCD, see synthLib::fp::Type::LcdBitmap: width, height, pixels
 			std::function<void(uint32_t, uint32_t, const std::vector<uint8_t>&)> lcdBitmapSink;
 
@@ -66,6 +69,7 @@ namespace jucePluginEditorLib
 		baseLib::EventListener<uint32_t, uint32_t, std::vector<uint8_t>> m_onLcdText;
 		baseLib::EventListener<std::array<uint8_t, synthLib::fp::g_cgRamSize>> m_onLcdCgRam;
 		baseLib::EventListener<uint32_t, uint32_t, std::vector<uint8_t>> m_onLcdBitmap;
+		baseLib::EventListener<int32_t, int32_t, uint8_t> m_onLcdCursor;
 		baseLib::EventListener<std::vector<bool>> m_onLedMask;
 	};
 }

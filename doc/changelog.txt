@@ -2,6 +2,140 @@ Release Notes
 
 2.2.29:
 
+Framework:
+
+- [Imp] Effect plugins accept a mono input too, played as dual mono into their
+        stereo input, so that Logic offers them on mono tracks (Mono -> Stereo).
+
+- [Imp] Effect plugins that can reset start every playback from silence: the
+        reverb and delay tails of what played before fade out quickly when
+        playback starts. Stop, a seek and a loop leave the tails ringing. On
+        by default, per instance, in the DSP & Audio settings.
+
+- [Fix] At some zoom levels a row of controls moved down and got cut off.
+
+- [Fix] When the host started playback exactly on a beat, the first MIDI clock
+        came one beat late, so what a device syncs to the clock started a
+        beat behind the host.
+
+- [Fix] The MIDI clock ran on when the host jumped while playing, at a seek
+        or a loop wrap, so arpeggiators, delays and LFOs synced to it stayed
+        on the old position. It now starts again from where the host is.
+
+- [Fix] Notes were cut off in hosts that play a pattern delay or swing by
+        moving the song position slower or faster than the tempo, such as
+        OpenMPT: the plugin took that for a jump in the song.
+
+JE8086:
+
+- [Fix] A pitch bend could stay off after the host had started playback or
+        jumped: when the bend moved quickly, its last value, often the
+        return to centre, was dropped, and the note played flat or sharp.
+        The same applied to the mod wheel and other controllers.
+
+Jade:
+
+- [New] First public release
+
+- [Fix] Opening the editor while a track played held its notes back for up to
+        two seconds.
+
+- [Imp] In rhythm mode the editor covers its patch pages, whose edits only
+        reached the patch, unheard until patch mode. A rhythm set is edited
+        on the front panel.
+
+- [Fix] A saved patch that uses waves of a data card or an expansion board
+        lost the card it needs when its user bank was loaded again, so it
+        played with whatever card was fitted, and the next save of the bank
+        dropped it from the file.
+
+- [Imp] Dragging an envelope point moves it from where it was grabbed, it no
+        longer jumps to the mouse pointer first.
+
+- [Imp] Palette: a row copied from LFO 1 can be pasted onto LFO 2 and the
+        other way round, the same for CTRL 1 and CTRL 2.
+
+- [Imp] Tones edited together (shift-click on a tone tab) no longer put a link
+        icon on every control of the tone pages, the palette and COMMON. The
+        tone tabs already show which tones follow the edit.
+
+- [Imp] Jade FX has its own skin: the effects and the patch browser, without
+        the front panel, the tone editor and the master tune. Its menu no
+        longer offers the expansion boards, data cards and demo songs. The
+        skin chosen in Jade FX no longer changes the skin of Jade.
+
+- [Fix] Jade FX played the dry signal 10 dB too loud with Dry/A : B at 50 or
+        below. It now passes at unity there with the effects off and the
+        patch EQ flat.
+
+- [Imp] Jade FX: an Input knob next to Dry/A : B sets the level of the audio
+        input into the effects, -24 to +24 dB. It is saved with the plugin
+        instance, not with the patch.
+
+CandyVerb:
+
+- [New] First public release
+
+- [Imp] All 99 factory memories are available as programs. Memories 30 to 99
+        are not in the firmware ROM; the unit shipped with them in its
+        memory, and they come from Roland's factory settings chart.
+
+- [Fix] Nonlinear times from 10 s and delay times from 1 s were rounded
+        where the unit truncates them, so a value could read one step higher
+        than on the unit (89 s instead of 88 s).
+
+DigiSpace:
+
+- [New] First public release
+
+- [Fix] A project could sound different after reopening it than when it was
+        saved, although the knobs showed the same settings. SECHO-3 kept the
+        reverb of the mode before it, so REVERB at 0 there changed its sound,
+        a SECHO mode kept part of the echo of a RECHO mode played before it,
+        and moving REVERB together with REPEAT RATE or INTENSITY could leave
+        the reverb as it was. A setting now always sounds the same, however
+        it was reached.
+
+- [Fix] Seconds after a mode change the sound could fall back to the first
+        memory of the mode, briefly passing through the modes played before,
+        while the knobs still showed their settings. Two mode changes in
+        quick succession could also end in the first of the two.
+
+- [Imp] REVERB follows its knob at once instead of in steps.
+
+OL-3S:
+
+- [New] First public release
+
+Triplex-R-330/Triplex-D-330/Triplex-X-330:
+
+- [New] First public release
+
+- [Fix] Buttons showed the unit's shortened display names, such as STERO and
+        NORML, instead of the whole words.
+
+- [Imp] Delay and pre delay times and the chorus and LFO rates can follow the
+        host's tempo, as on CandyVerb: the note next to the knob picks a
+        division, and turning the knob lets the time run free again. The
+        choice is saved with the project. On the Triplex-D-330, the taps
+        with a note of the unit's own keep following its Tempo Source.
+
+Triplex-D-330:
+
+- [Fix] A delay time kept showing its old value after a Delay as Note set
+        it, or a Tempo Source made it follow the tempo, and a patch saved
+        then stored the old time. The editor now shows what the unit changes
+        on its own: these times, and on MIDI the tempo of the clock.
+
+- [Fix] Delay as Note was dimmed with No Tempo, where picking a note still
+        sets the delay time, and Tempo was dimmed except on MANUAL. Only what
+        has no effect is disabled now, and it takes no input: a delay time
+        while its note follows a Tempo Source, and Tempo on MIDI.
+
+- [Imp] A note shows "—" when it is not in force because its delay time was
+        turned by hand, and the tempo it follows is shown under it. "—" is
+        not offered: picking a note puts it back in force.
+
 Plugin Manager:
 
 - [Fix] On a computer with a lot of plugins, the Plugin Manager could freeze
@@ -470,6 +604,24 @@ Plugin Manager:
         last time it started, red when it found none or there is no file where
         it looks. The tooltip says where to put one.
 
+Jade:
+
+- [Fix] Preserve waveform selections when opening or rebuilding the editor,
+        including after restoring a DAW project. Initializing the waveform
+        menus could reset all four tones to the first waveform and change
+        the sound.
+
+- [Fix] Match patch and tone reset defaults to the initial patch, including
+        +100 pitch key follow, envelope times, velocity curves, modulation
+        routing and effects settings.
+
+- [Fix] After reordering the effects, an effect's on/off switch could turn
+        another effect on or off. Each effect also keeps its on/off state
+        when it is dragged to another position.
+
+- [Imp] Dragging on a waveform menu steps through the waveforms like a knob.
+        A click still opens the menu.
+
 88emuPlayer:
 
 - [New] Devices: Added support for the SC-880.
@@ -523,6 +675,80 @@ Plugin Manager:
         taps wrongly and sounded quite different from the hardware, and every
         mode rounded slightly differently (thanks to NukeYKT).
 
+DigiSpace:
+
+- [Fix] The knobs only had one position per displayed value, but each value
+        of the unit covers about ten knob positions, and the sound follows
+        all of them. INTENSITY 99 was always the lowest of its positions, so
+        the echo tail faded out much sooner than on the unit with the knob
+        turned to the end. ECHO LEVEL, REPEAT RATE, INTENSITY and REVERB now
+        reach every setting of the unit, and tempo sync and the factory
+        memories use them, too. The knobs still show 0 to 99, and projects
+        saved with earlier versions keep their settings.
+
+Triplex-R-330/Triplex-D-330/Triplex-X-330:
+
+- [New] BUG-10434 A new editor. It folds down to the front panel of the unit:
+        a click on the open PARAMETERS or BROWSER tab hides the editing area,
+        and each instance remembers that in the host project. Of the unit's
+        keys only SAVE and BYPASS are left. Each algorithm has one EDIT page,
+        its controls in the order the signal runs through them, each showing
+        its value. Most of them are drawn as graphs that can be dragged: the
+        EQ, the envelopes, the LFOs, the delay taps, the 3D positions, the
+        damping, the gate, the reverb room, the ducking, the pitch shifter
+        voices, the chorus bands and voices and the rotary. A controller's
+        Min and Max are one range control.
+
+- [Imp] The display: PROGRAM counts the factory presets from 001 and steps
+        through them on a drag or the wheel, an asterisk marks an edited
+        program. A drag or the wheel over the second line edits the
+        program's main parameter, a double click renames the program.
+
+- [Imp] Reworked front plate art: darker, with rack-ear slots and a grain
+        texture.
+
+- [Imp] Improved accuracy of the DSP chip emulation.
+
+- [Fix] The parameters show their values with the texts and units of the
+        unit's display, and reach the ranges the unit takes. For example, on
+        the X-330 Pol-1 to Pol-8 showed INV for both settings, on the R-330
+        the Chorus Pre Delay stopped at 4.0 ms while it showed 40 ms, and on
+        the D-330 the Precision Delay did not reach its longest delay times.
+        Control targets reach BYPASS and show the names of their parameters.
+
+- [Fix] D-330: the Reverse Delays had no Feedback Level for their delay
+        taps, R-330: the Delay Chorus had no Pre Delay and Density for its
+        echoes, although the units use them.
+
+- [Fix] Changing an envelope time or level of a Non-linear algorithm was
+        not heard until the program was loaded again.
+
+- [Fix] R-330: a program from SysEx or host automation that uses an
+        algorithm without a factory preset showed no algorithm name.
+
+- [Fix] The display did not follow program changes while the host sent no
+        audio.
+
+- [Fix] BYPASS was not saved with the project: a project saved bypassed
+        loaded with the effect on.
+
+- [Fix] An edit made right before the project was saved, or while the host
+        did not process the plugin, could be missing when it was loaded.
+
+- [Fix] Two parameters changed at the same time, by two knobs or by host
+        automation, could lose the change of one of them.
+
+- [Fix] D-330: a Pre Delay changed on a Mono Non-linear algorithm was lost
+        when the project was loaded again.
+
+OL-3S:
+
+- [Imp] Improved the appearance and the usability of the default skin.
+
+- [Imp] Improved accuracy of the DSP chip emulation.
+
+- [Fix] Fixed possible clicks when sweeping through patches.
+
 2.2.27:
 
 Framework:
@@ -574,6 +800,105 @@ Plugin Manager:
 - [Imp] EMU-251 The button that updates the Plugin Manager itself says that it is
         the Plugin Manager, and says when what is on offer is a newer build of the
         same version.
+
+OL-3S:
+
+- [Imp] Apply supported effect parameter edits through the original firmware's
+        individual-parameter handler on SE-70 firmware 1.01 and 1.03, avoiding
+        the full-patch reload and its mute. Keep the firmware display, saved
+        patches and DAW state in sync, including edits saved before the next
+        audio callback. Preset changes and unsupported fields retain the native
+        SysEx path.
+
+- [Imp] Reduce CPU overhead during live parameter edits and bound consecutive
+        automation edit runs.
+
+- [Imp] Disable floating parameter tooltips.
+
+- [Imp] Run the analog input and output paths at the host sample rate. The
+        dry signal keeps its high frequencies while the DSP retains each
+        algorithm's original 32 or 48 kHz clock. Converter latency is now
+        64 samples at 44.1/48 kHz and 96 at 96 kHz, and stays the same when
+        switching algorithms. User-selected extra latency still applies.
+
+- [Fix] Keep the emulated front panel responsive when the host stops sending
+        audio callbacks. While the editor is open, short idle updates service
+        the device. Updates are disabled during offline rendering, wait longer
+        between large audio blocks, and limit queued edits per slice. Audio
+        processing takes priority once the current slice finishes.
+
+- [Fix] High CPU usage at small audio buffer sizes: the plugin was scanning
+        the firmware ROM on every audio callback instead of validating it
+        once when it was loaded.
+
+CandyVerb:
+
+- [New] Sync delay, pre-delay, gate time and chorus rate to the host tempo.
+        Right-click the knob or click its note icon to choose a straight,
+        dotted or triplet division. The selection appears below the knob
+        and is saved with the preset; moving the knob returns to free timing.
+        Values use the nearest hardware setting.
+
+- [Imp] Lower CPU usage.
+
+- [Fix] The dry signal lost its treble even with BALANCE fully on the dry side:
+        -1.4 dB at 10 kHz, -6.5 dB at 14 kHz and nothing above 16 kHz, because
+        all audio was processed at 32 kHz. The plugin now runs at the sample
+        rate of the host, so the dry signal is not resampled at all and stays
+        flat up to 20 kHz. The effect signal keeps more of its treble, too.
+
+- [Imp] The latency went down from about 10 ms to 32 samples, 0.7 ms at
+        44.1 kHz. The Resampler setting no longer applies to this plugin
+        and is not shown anymore.
+
+DigiSpace:
+
+- [New] Sync SECHO repeat rate to the host tempo. Right-click the knob or
+        click its note icon to choose a straight, dotted or triplet division.
+        The selection appears below the knob and is saved with the preset;
+        moving the knob returns to free timing. Values use the nearest
+        hardware setting, and WARMTH still adds tape wow.
+
+- [New] Expose all 25 factory memories in the host program list, with knob
+        positions matched to the ROM coefficients and delay taps as closely
+        as their discrete ranges allow. INPUT and DRY/WET stay unchanged.
+
+- [Imp] Lower CPU usage.
+
+- [Fix] The dry signal lost its treble even with BALANCE fully on the dry side:
+        -1.4 dB at 10 kHz, -6.5 dB at 14 kHz and nothing above 16 kHz, because
+        all audio was processed at 32 kHz. The plugin now runs at the sample
+        rate of the host, so the dry signal is not resampled at all and stays
+        flat up to 20 kHz. The effect signal keeps more of its treble, too.
+
+- [Imp] The latency went down from about 10 ms to 32 samples, 0.7 ms at
+        44.1 kHz. The Resampler setting no longer applies to this plugin
+        and is not shown anymore.
+
+Jade:
+
+- [New] Introduced the new patch editor.
+
+- [New] Jade FX, an effect plugin that runs any audio through the effects of
+        the JD-990. The stereo input plays as two voices panned hard left and
+        right, so it goes through the effects of the current patch exactly as
+        a tone set to MIX would; select patches to change the effects. The
+        dry signal passes at unity gain, with a latency of 2 samples. Jade FX
+        does not respond to MIDI from the host.
+
+- [Fix] Waveform names are now shown for waves from a PCM card or an SR-JV80
+        expansion too, not only for the internal ones. The names are read
+        from the wave ROMs, which also corrects a few misspelled internal
+        names.
+
+- [Fix] Edits made on the emulated front panel did not reach the editor and
+        the host while other MIDI kept arriving, for example the host's MIDI
+        clock, notes being played, or SysEx for another device on the same
+        port. Only MIDI that changes the patch holds them back now.
+
+- [Fix] An edit on the emulated front panel right before a patch load or an
+        edit in the editor could put the values from before that load or edit
+        back into the editor and the host, while the synth played the new ones.
 
 2.2.26:
 
@@ -1115,6 +1440,28 @@ JE8086:
         CM-32P. Writing to the disk, the metronome, the tape sync and the
         analog output stage are not emulated yet.
 
+Jade:
+
+- [Fix] BUG-10307 A dense stream of controller data, a continuous CC11 lane for
+        example, delayed every note played alongside it, by seconds in the worst
+        case, and the delay kept growing for as long as the stream ran. The MIDI
+        input runs at the same 31.25 kbaud as the hardware and dropped nothing,
+        so a host sending faster than the wire simply queued. Continuous
+        controllers now reach the instrument at most 250 times a second per
+        channel and controller, the latest value winning, which is what a
+        hardware controller sends anyway.
+
+- [Fix] Notes kept sounding when the host stopped or jumped to another position
+        while they were held, also with the sustain pedal down. The JD-990
+        ignores the All Sound Off message that was sent for it, the hold pedal
+        is now lifted and All Notes Off sent instead.
+
+- [Fix] BUG-10450 The patch counts next to each browser entry and the "Search..."
+        hints in the browser's search fields were invisible. Both are styled
+        italic, and the skin's font has upright faces only, so they were laid out
+        with no font at all - which also filled the log with "No font face
+        defined" warnings.
+
 Plugin Manager:
 
 - [New] A program that installs and updates the plugins for you, so that keeping
@@ -1206,6 +1553,75 @@ Plugin Manager:
         and choose Hide. Right-click anywhere in the list to bring back everything
         that is hidden. How many are is written next to the number of plugins, so a
         short list never looks like a list with something missing from it.
+
+Triplex-R-330/Triplex-D-330/Triplex-X-330:
+
+- [Fix] BUG-10389 Switching to a preset that uses a different effect algorithm could
+        leave the parameter page empty, because the tab that was open does not exist
+        for the new algorithm. The first tab that is available is selected now.
+
+- [Fix] BUG-10389 The preset browser grouped the factory presets by the wrong
+        algorithm names. The names themselves were corrected in 2.2.19, but the old
+        ones stayed in the cached preset database, which is now rescanned.
+
+- [Fix] BUG-10405 BUG-10422 Turning some knobs quickly, Reverb Time or Room Size for
+        example, made the unit show "SysEx Over Flow", freeze for a moment and
+        lose the edits. The plugin now waits for the unit to finish each change
+        before it sends the next one, and only the latest value of a knob that is
+        still moving is sent.
+
+- [Fix] BUG-10407 Switching a CTRL source away from OFF in the editor did nothing
+        the first time, only a second change reached the unit.
+
+- [Imp] BUG-10396 A SAVE button next to PARAMETERS and BROWSER stores the current
+        program in the patch manager: into a new or an existing user bank, or over
+        the user program that is loaded.
+
+- [Fix] BUG-10421 Turning a delay time knob of the Triplex-D-330 fully down, or Delay
+        Time B of the Triplex-R-330 fully up, left the unit at the last value it had
+        accepted: the knobs reached beyond what the unit takes. They now end at
+        0.7 ms and 370 ms, the unit's own limits.
+
+- [Fix] Loading a project did not restore the programs stored in the unit's own
+        user memory. The plugin kept the ones it had, and saving the project
+        again stored those instead.
+
+Triplex-R-330/Triplex-D-330:
+
+- [Imp] BUG-10397 BUG-10398 A new ALGORITHM tab shows the signal flow of the
+        current algorithm, each block labelled with the knobs that control it.
+
+Triplex-R-330:
+
+- [Fix] BUG-10429 The 3D Effects knobs did nothing, while a Width knob on the
+        3D Early Ref page changed 3D Effects. The unit has no Width parameter;
+        the 3D Effects knobs now control 3D Effects.
+
+Triplex-D-330:
+
+- [Fix] BUG-10404 The note values of the tempo-synced delay taps were shown one
+        step off, 1/16 as "Tri 1/8" and so on, and the longest two both as 1/4.
+
+- [Imp] BUG-10407 The editor no longer shows the CTRL Min and Max settings. The
+        unit accepts them only from its own panel, changes made in the editor
+        never took effect.
+
+CandyVerb:
+
+- [New] Initial release
+
+DigiSpace:
+
+- [New] Initial release
+
+OL-3S:
+
+- [Fix] Loading a project could leave the factory patch in place instead of the
+        saved one. The saved patch reached the unit while it was still starting
+        up, and it ignored it.
+
+- [Imp] The plugin starts on the play screen, ready to process audio, instead of
+        showing the unit's start-up screens for three seconds first.
 
 2.2.25:
 
@@ -1711,6 +2127,67 @@ Framework:
 
 - [Imp] Added icon for the app.
 
+Triplex-X-330:
+
+- [Fix] The BYPASS button did nothing - the effect stayed in the signal path
+        and its lamp never lit. The unit answers this button by flipping two
+        complementary relay lines, and it reads the port back to decide which
+        way to flip; the emulation always answered that read with "all ones",
+        so it flipped the same way every time and each write threw away the
+        state before it. The port now reads back what was written to it.
+
+Triplex-R-330:
+
+- [Imp] The editor now has controls for the two sound parameters that could
+        only be reached on the unit's edit pages: Width of the 3D Early
+        Reflection algorithms, on the 3D Early Ref tab, and Effect Output
+        Level, on the Ctrl Assign tab.
+
+Triplex-D-330:
+
+- [Imp] EMU-107 Delay times can follow the host tempo. The unit has this built in:
+        set Tempo Source (TpSrc) to MIDI and choose the delay taps as note
+        values (1/16 to 1/4, dotted and triplet). The plugin now sends the
+        host's MIDI clock to the unit.
+
+- [Imp] Settings that the current Tempo Source makes irrelevant are dimmed:
+        the millisecond delay times while a tempo is in use, the note values
+        while none is, and the manual Tempo unless Tempo Source is MANU.
+
+Triplex-R-330/Triplex-D-330/Triplex-X-330:
+
+- [Fix] The units' control processor ran about 13% too fast. Its firmware
+        timers were therefore off by the same amount, which made the
+        Triplex-D-330 read MIDI clock too slowly and set its delays about 13%
+        too long.
+
+- [Fix] EMU-105 In hosts that compensate for plugin latency, the output of all three
+        units ran ahead of the rest of the mix by one host audio block - between
+        10 and 50 ms depending on the buffer size. The plugins announced a block of
+        extra latency to the host but never held their output back by it. They now
+        do, and the latency of the unit's own signal path is reported as well.
+
+- [Imp] The extra latency setting now defaults to zero blocks. The units run
+        directly in the host's audio callback, so the extra block only delayed
+        the output without making playback any more stable. A value chosen
+        in the settings before is kept.
+
+- [Fix] A patch that used a setting the editor cannot show - the SDE-330
+        writes its tempo-synced delay taps in a form that carries a flag
+        alongside the note value - was rewritten when the patch was saved,
+        silently changing the sound. Such a setting is now carried through
+        untouched instead of being forced into the nearest value the editor
+        can display.
+
+Jade:
+
+- [Imp] SR-JV expansion patches now have category tags in the patch browser,
+        using the card's categories or the XV-3080 tables for older boards.
+        Categories are matched by patch name across the different card banks.
+
+- [Imp] Added category tags for all 256 factory patches in the Internal,
+        Preset A, Preset B and Demo banks, using the same categories as SR-JV
+        expansions. Thanks to PythonBlue for the factory patch category table.
 
 2.2.18:
 
@@ -1718,6 +2195,20 @@ Framework:
 
 - [New] First internal release.
 
+OL-3S:
+
+- [Imp] Use MAME HQ resampling by default.
+
+- [Fix] Follow each algorithm's 32 kHz or 48 kHz sample rate, detected from
+        the CSP program's serial audio output writes.
+
+Jade:
+
+- [Fix] The patch browser search caret remains visible at reduced GUI scales,
+        including 75% with the JadeBeely skin on macOS.
+
+- [Fix] Clicking an LCD parameter for the first time on a screen no longer
+        causes an audio stutter while discovering the clickable fields.
 
 2.2.17:
 
@@ -1833,6 +2324,43 @@ Xenia:
         Dropping a Multi or Arrangement onto a Part Button prompts for
         confirmation since it replaces more than one part.
 
+OL-3S:
+
+- [New] First internal release.
+
+Triplex-R-330/Triplex-D-330/Triplex-X-330:
+
+- [Fix] Loading a patch could produce a mangled name on the display and a
+        garbled effect. The firmware's factory patch table was read from a
+        fixed address that only holds for some firmware revisions, so on any
+        other revision every patch in the browser was random memory. The
+        table is now located by its own layout and works on all revisions.
+
+- [Fix] Starting, stopping or relocating the host transport made the unit
+        load a different program. Pressing play was enough to trigger it,
+        with no program change anywhere in the project. A stray byte was
+        sent to the firmware on every transport change, which completed it
+        as the program change the plugin uses to load the current patch.
+
+Triplex-X-330:
+
+- [Fix] Every loaded patch came back with its name shifted one character to
+        the right and the rest of the display filled with garbage. Patches
+        were written one byte past the start of the program the firmware
+        then read back.
+
+Jade:
+
+- [Fix] The dark rows along the bottom of the display bled onto its top edge,
+        most visibly at larger window sizes. The display texture is sampled
+        with a repeating wrap mode, so filtering at the very edge wrapped
+        around to the opposite side. It now carries a one pixel border for the
+        filter to land on.
+
+- [Imp] The display texture is a quarter of its previous width and height,
+        cutting its video memory use to a sixteenth without changing how the
+        dot grid is drawn.
+
 2.2.16:
 
 Framework:
@@ -1856,6 +2384,79 @@ OsTIrus:
         active. Both rows now follow the parameter, and the AM button
         switches to Analog 1 Pole while the CM button switches back to
         Low Pass.
+
+Triplex-R-330/Triplex-D-330/Triplex-X-330:
+
+- [New] Turning a control now shows its value right below it. The plugins
+        use the same parameter readout the other synths have, but the skins
+        never declared it, so a knob gave no numeric feedback at all - the
+        value could only be read off the unit's own display, and only for
+        whatever parameter the firmware happened to be showing.
+
+- [Fix] The patch browser grouped presets under the SRV-330's reverb
+        algorithms on all three units, so every SDE-330 and SDX-330 patch was
+        filed under a reverb name it has nothing to do with. The names now
+        come from the device's own parameter list.
+
+- [Fix] A patch dump taken from real hardware was silently discarded on
+        import unless it happened to have been read from the very first
+        program slot.
+
+- [Fix] Importing a patch file produced one usable patch followed by three
+        unnamed fragments. A program is transmitted as four messages and each
+        of them was taken for a patch of its own; they are now put back
+        together. This also affected the plugin's own saved user banks.
+
+Jade:
+
+- [New] BUG-10255 Double-clicking a tone row solos that tone. Double-clicking
+        it again restores the tone enable configuration from before soloing,
+        including after auditioning another tone.
+
+- [New] BUG-10292 Palette parameters and tone values can be selected directly.
+        Wheel or vertical drag gestures over the parameter-name lane scroll
+        the parameter list and stop cleanly at its first and last rows.
+
+- [Fix] The H8/500 core has been rewritten for performance and accuracy.
+
+- [Fix] The LCD keeps an even pixel grid at any window size. It used to be
+        redrawn at whatever resolution the window happened to give it, which
+        is almost never a whole multiple of the panel's 320x80 dots, so the
+        dots came out unevenly sized. It is now drawn once at a fixed
+        multiple of the panel resolution and scaled by the graphics card.
+
+- [Fix] Envelopes and the tone delay ran at roughly half speed once the
+        emulation had received patch or parameter data over MIDI. The
+        v1.05 firmware has a bug in its "Now Receiving" status display
+        that writes to the wrong memory page, landing on the sound task's
+        timer reload and slowing it down by about 2.1x. The write is now
+        redirected to where the firmware intended it to go.
+
+- [Fix] BUG-10253 Front-panel patch edits now update the plugin parameters
+        live instead of only after the edit debounce has elapsed, so hosts
+        can immediately pick up and automate the changes.
+
+- [Fix] BUG-10260 LCD parameter dragging now maps the parameter's complete
+        value range to one of three vertical travel distances, retaining
+        precision for short lists while keeping wide ranges quick to edit.
+        Acceleration for drag-to-edit has been removed.
+
+- [Fix] BUG-10280 The insertion caret in the Jade patch manager's search
+        fields is inset from the input outline without enlarging the text.
+
+- [Fix] BUG-10282 Double-click reset now restores the bundled initialized-patch
+        value, works from Palette view, and reaches values wider than 127 steps.
+
+- [Fix] BUG-10291 Clicking the patch name on Patch/Common/General now opens a
+        single in-place text editor and no longer activates the individual
+        character fields underneath it.
+
+- [Fix] BUG-10307 Jade no longer accumulates MIDI latency under
+        dense traffic. Their rate-limited MIDI input now uses running
+        status, discards stale queued channel messages after transport jumps,
+        and ignores unsupported MIDI tuning sysex before it consumes serial
+        bandwidth. Post-sysex pauses also elapse while the input is idle
+        instead of unexpectedly delaying later messages.
 
 2.2.15:
 
@@ -1896,6 +2497,89 @@ Framework:
         more than others. This lowers CPU usage and allows running more
         instances at once.
 
+Triplex-R-330:
+
+- [New] A digital reverb, emulated down to its NEC V55 microcontroller and
+        both of its CSP effect processors, running the original firmware.
+
+Triplex-D-330:
+
+- [New] A dimensional space delay. It shares the Triplex-R-330's hardware
+        emulation and runs its own firmware. All 19 algorithms are editable
+        from the front panel and from a parameter page that follows the
+        selected algorithm.
+
+Triplex-X-330:
+
+- [New] A dimensional expander. It shares the Triplex-R-330's hardware
+        emulation and runs its own firmware. All 16 algorithms are editable
+        from the front panel and from a parameter page that follows the
+        selected algorithm.
+
+2.2.13:
+
+Jade:
+
+- [Fix] macOS: the plugins failed to load on macOS 13 Ventura and earlier,
+        reporting a missing std::pmr symbol. The system C++ library only
+        provides those from macOS 14 onwards, and the 2.2.12 build picked
+        them up from a newer SDK.
+
+2.2.12:
+
+Jade:
+
+- [Fix] In some specific waveforms, like the Loop ones, the EP chip produced
+        distortion and DC offset due to incorrect saturation limit in the DPCM
+        decode math.
+- [Fix] Updated the jadeBeely skin.
+- [Fix] Increased the size of the Patch Manager scrollbars and text in jadeBeely.
+- [Fix] In some expansion patch import, the waveform number field was being
+        decoded incorrecly (especially in the Vintage Synth card).
+- [Fix] Clicks to the tone select buttons were sometimes being lost due to
+        incorrect handling.
+- [Fix] Renaming the patch name from the patch browser was not correctly being
+        sent to the emulator, causing data loss.
+- [Fix] Improved precision/acceleration in the parameter edit drag interaction.
+- [Fix] Disabled patch change interaction when performing a mouse drag in the
+        main view to increaase stability.
+- [Fix] Added correct required expansion metadata to patches from expansion 
+        cards to make custom patch saving easier.
+- [New] Added experimental analog audio out emulation support in the settings.
+- [New] Added experimental rhythm mode support.
+
+2.2.11:
+
+Jade:
+
+- [Fix] Clicking a tone row while the play screen was up did nothing at
+        random. The tone select was sent on a fixed timer that could fire
+        before the page switch had completed, and a select processed on
+        the play screen is dropped for muted tones. It is now sent once
+        the firmware reports the play screen is gone.
+- [Fix] Firmware images other than the validated OS version 1.05 are
+        rejected instead of booting and then misbehaving in ways that
+        look like emulation bugs. When several dumps are present in the
+        ROM folder the validated one is picked regardless of file naming.
+- [Fix] TVF: the low pass and band pass state registers were swapped in
+        the voice register file, the shift into the multiplier was wrong, and
+        the register read port now latches on select as it does on hardware.
+- [Fix] The LCD was stretched slightly non-square in the jadeBeely skin.
+
+2.2.10:
+
+Jade:
+
+- [New] Initial Alpha Build.
+- [New] Added final jadeBeely skin.
+- [New] Hovering a soft key label on the LCD now highlights the matching
+        F1..F6 front panel button for better affordance.
+- [New] Added support for right click on the LCD to press the EXIT button.
+- [Fix] Wave ROM chips are identified by content hash rather than by
+        filename, so a renamed dump still lands in the right slot and a
+        truncated or corrupt one is rejected up front instead of being
+        de-scrambled into garbage PCM.
+
 2.2.9:
 
 Framework:
@@ -1922,6 +2606,10 @@ Framework:
         drawing context (fillStyle, strokeStyle, lineWidth, fillRect,
         strokeRect, beginPath, moveTo, lineTo, rect, arc, ellipse, fill,
         stroke). Skin scripts can draw custom graphics on a canvas.
+
+Jade:
+
+- [New] Initial Build
 
 2.2.7:
 

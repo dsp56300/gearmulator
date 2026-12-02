@@ -88,6 +88,7 @@ namespace jucePluginEditorLib
 	{
 	public:
 		baseLib::Event<Editor*, Rml::Event&> onOpenMenu;
+		baseLib::Event<> onSettingsOpened;
 		baseLib::Event<> onSettingsClosed;
 
 		Editor(Processor& _processor, Skin _skin);
@@ -99,6 +100,10 @@ namespace jucePluginEditorLib
 		Editor& operator = (Editor&&) = delete;
 		
 		virtual void create();
+		virtual bool supportsParameterTooltips() const { return true; }
+		// false: a linked parameter shows no link icon on its control, for a product whose links are its own
+		// mechanism with its own display
+		virtual bool supportsParameterLinkIcons() const { return true; }
 
 		virtual void initSkinConverterOptions(rmlPlugin::skinConverter::SkinConverterOptions& _options);
 		virtual void initPluginDataModel(PluginDataModel& _model);
@@ -218,6 +223,9 @@ namespace jucePluginEditorLib
 		static std::string getAbsoluteSkinFolder(const Processor& _processor, const std::string& _skinFolder);
 
 		void showSettings(bool _show);
+		// The dense settings layout (tus_settings_compact.rml): the same pages, sized from the window instead of the
+		// skin, for editors too small for the default one.
+		virtual bool useCompactSettings() const { return false; }
 		bool settingsOpened() const { return m_settings != nullptr; }
 
 	protected:

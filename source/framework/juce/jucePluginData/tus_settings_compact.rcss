@@ -1,0 +1,182 @@
+/* Dense settings layout (template "settings_compact"), after the 88emuPlayer's settings window: a narrow
+   sidebar, small section labels instead of banner headlines, tight rows. Every rule is scoped to
+   .settings-compact so it outranks tus_settings.rcss without touching the default layout.
+
+   The pages size everything in em; here the em comes from the window height (vh), not from the skin's
+   rootScale, so the panel fits a small FX window and a large synth window alike. */
+
+.settings-compact {
+	font-size: 4.4vh;
+}
+
+.settings-compact .settings-root {
+	width: 96%;
+	height: 90%;
+}
+
+/* sidebar */
+
+.settings-compact .settings-categories {
+	width: 8.5em;
+	gap: 0.25em;
+	align-items: stretch;
+	padding: 0.7em 0.5em 0.7em 0.5em;
+	background-color: #0006;
+	border-right: 1dp #fff2;
+}
+
+.settings-compact .settings-sidebar-header {
+	display: flex;
+	flex-direction: row;
+	align-items: center;
+	justify-content: space-between;
+	padding: 0 0.1em 0.5em 0.3em;
+}
+
+.settings-compact .settings-headline {
+	font-size: 1.25em;
+	font-weight: bold;
+}
+
+.settings-compact .settings-close-button {
+	width: 1.5em;
+	height: 1.5em;
+	padding: 0;
+	margin: 0;
+	font-size: 0.85em;
+	line-height: 1.5em;
+	text-align: center;
+	align-self: center;
+	border-radius: 0.25em;
+}
+
+.settings-compact .settings-category-button {
+	width: auto;
+	height: 1.8em;
+	padding: 0 0.6em;
+	font-size: 1em;
+	line-height: 1.8em;
+	text-align: left;
+	border-radius: 0.25em;
+	border: 1dp transparent;
+	background-color: transparent;
+	box-shadow: none;
+	color: #b8c0c5;
+}
+
+.settings-compact .settings-category-button:hover {
+	background-color: #fff1;
+	color: #fff;
+}
+
+.settings-compact .settings-category-button:checked {
+	background-color: #fff2;
+	border: 1dp #fff4;
+	color: #fff;
+}
+
+.settings-compact .settings-advanced-toggle {
+	font-size: 0.8em;
+	padding-left: 0.3em;
+	color: #aeb8be;
+}
+
+/* pages */
+
+.settings-compact .settings-pagecontainer {
+	padding: 0.6em 0.9em 0.6em 0.9em;
+}
+
+.settings-compact .settings-page h1 {
+	margin: 0.9em 0 0.35em 0;
+	padding: 0 0 0.15em 0;
+	font-size: 0.85em;
+	font-weight: bold;
+	text-align: left;
+	color: #aeb8be;
+	background-color: transparent;
+	border-radius: 0;
+	border-bottom: 1dp #fff3;
+}
+
+.settings-compact .settings-page h1:first-child {
+	margin-top: 0;
+}
+
+.settings-compact .settings-page h2,
+.settings-compact .settings-page h3 {
+	padding: 0.4em 0 0.2em 0;
+	font-size: 0.8em;
+	text-align: left;
+	color: #aeb8be;
+}
+
+.settings-compact settingsspacer1 {
+	height: 0.35em;
+}
+
+.settings-compact .settings-table {
+	column-gap: 0.6em;
+}
+
+.settings-compact .settings-tr {
+	padding-top: 0.05em;
+	padding-bottom: 0.05em;
+}
+
+.settings-compact .settings-checkboxwithlabel {
+	gap: 0.4em;
+}
+
+.settings-compact .settings-checkbox {
+	width: 0.9em;
+	min-width: 0.9em;
+	height: 0.9em;
+	border: 1dp #aaa;
+	border-radius: 0.15em;
+}
+
+.settings-compact .settings-hlayout {
+	gap: 0.5em;
+	flex-wrap: wrap;
+}
+
+.settings-compact .settings-page .button {
+	height: 1.6em;
+	padding: 0 0.7em;
+	font-size: 0.9em;
+	line-height: 1.6em;
+	border: 1dp #fff3;
+	border-radius: 0.25em;
+	box-shadow: none;
+}
+
+.settings-compact .settings-combo {
+	width: 12em;
+	height: 1.4em;
+	border: 1dp #aaa;
+	border-radius: 0.25em;
+}
+
+.settings-compact .settings-combo combotext {
+	line-height: 1.4em;
+}
+
+.settings-compact .settings-slider-h {
+	height: 1em;
+	border-radius: 0.5em;
+}
+
+.settings-compact .settings-slider-h sliderbar {
+	width: 1em;
+	height: 1em;
+	border-radius: 0.5em;
+}
+
+.settings-compact .settings-skin-tr {
+	height: 1.7em;
+}
+
+.settings-compact .settings-skin-tr td {
+	padding-left: 0.6em;
+}

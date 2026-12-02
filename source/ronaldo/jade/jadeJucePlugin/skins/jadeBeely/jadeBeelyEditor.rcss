@@ -1,0 +1,2192 @@
+/* jadeBeely editor tab.
+ *
+ * Layout after the "Editor v2" design handoff (1288x540 design px, here x4.19
+ * in dp), drawn with the Beely art: panels, insets, value boxes and combos are
+ * nine-patch slices of the original editor artwork (make_editor_art.py), tabs
+ * and chips use the sub-tab art without its labels, segmented controls the
+ * large buttons, switches the ON buttons, knobs the 128-frame atlases. One
+ * sprite pixel is one dp, which keeps the corners at their designed size.
+ *
+ * Structure is flexbox throughout, so moving a control is moving its element
+ * in jadeBeelyEditor.rml; sizes that are not content-driven live here.
+ *
+ * The art is darkened with image-color (panels, value boxes, graph boxes,
+ * inactive buttons) for more contrast with the controls than the original
+ * editor pages had.
+ *
+ * Colours: text #cfcfcf, muted #7d7d7d, accent green #7ccf4f / light #a3ea74,
+ * orange #e3923a, wave/patch number orange #d98a2b, LCD #84a315 on #1d2a01. */
+
+/* ===== nine-patch slices ===== */
+
+@spritesheet beely_ed_panel
+{
+	beely_ed_panel_outer: 0px 0px 1117px 870px;
+	beely_ed_panel_inner: 28px 72px 1061px 782px;
+	src: beely_ed_panel.png;
+}
+
+@spritesheet beely_ed_inset
+{
+	beely_ed_inset_outer: 0px 0px 888px 295px;
+	beely_ed_inset_inner: 16px 16px 856px 263px;
+	src: beely_ed_inset.png;
+}
+
+@spritesheet beely_ed_field
+{
+	beely_ed_field_outer: 0px 0px 128px 58px;
+	beely_ed_field_inner: 20px 18px 88px 22px;
+	src: beely_ed_field.png;
+}
+
+@spritesheet beely_ed_combo
+{
+	beely_ed_combo_outer: 0px 0px 280px 58px;
+	beely_ed_combo_inner: 20px 18px 196px 22px;
+	src: beely_ed_combo.png;
+}
+
+/* sub-tab art without labels: normal, selected green, selected orange, hover, down */
+@spritesheet beely_ed_tab
+{
+	beely_ed_tab_normal:       0px 0px   350px 90px;
+	beely_ed_tab_normal_in:    26px 22px  298px 46px;
+	beely_ed_tab_green:        0px 90px  350px 90px;
+	beely_ed_tab_green_in:     26px 112px 298px 46px;
+	beely_ed_tab_orange:       0px 180px 350px 90px;
+	beely_ed_tab_orange_in:    26px 202px 298px 46px;
+	beely_ed_tab_hover:        0px 270px 350px 90px;
+	beely_ed_tab_hover_in:     26px 292px 298px 46px;
+	beely_ed_tab_down:         0px 360px 350px 90px;
+	beely_ed_tab_down_in:      26px 382px 298px 46px;
+	src: beely_ed_tab.png;
+}
+
+/* ===== button art ===== */
+
+/* the panel's LED key sunk into a panel cutout (make_editor_art.py) */
+@spritesheet beely_ed_sw
+{
+	beely_ed_sw_off: 0px 0px   192px 142px;
+	beely_ed_sw_on:  0px 142px 192px 142px;
+	src: beely_ed_sw.png;
+}
+
+/* the ON / OFF chips, for switches on bright bars (make_editor_art.py); the face is
+ * (8, 3)-(180, 75) of each frame, a shadow below it */
+@spritesheet beely_ed_onoff
+{
+	beely_ed_onoff_off: 0px 0px  188px 92px;
+	beely_ed_onoff_on:  0px 92px 188px 92px;
+	src: beely_ed_onoff.png;
+}
+
+@spritesheet beely_btn_large_green
+{
+	beely_btn_large_green_off:    0px 0px   283px 60px;
+	beely_btn_large_green_off_in: 14px 14px 255px 32px;
+	beely_btn_large_green_on:     0px 60px  283px 60px;
+	beely_btn_large_green_on_in:  14px 74px 255px 32px;
+	src: beely_btn_large_green.png;
+}
+
+/* ===== window ===== */
+
+/* The editor and browser tabs make the window taller than the main tab:
+ * beelyEditor.lua sets .tallMode on the body while one of them is shown, and the
+ * window follows the body's size at the same GUI scale. 1351x586 at 100%.
+ * beely_background_editor.png is drawn 80dp shorter (make_editor_art.py,
+ * EDITOR_HEIGHT): .edFill continues its body and .edFoot moves its bottom bar
+ * down. */
+body.tallMode
+{
+	height: 2344dp;
+}
+
+body.tallMode .bottomLabel
+{
+	top: 2264dp;
+}
+
+.edRoot
+{
+	position: absolute;
+	left: 0dp;
+	top: 0dp;
+	width: 5404dp;
+	height: 2344dp;
+	font-family: Jura;
+	color: #cfcfcf;
+}
+
+.edBackground
+{
+	position: absolute;
+	left: 0dp;
+	top: 0dp;
+	width: 5404dp;
+	height: 2264dp;
+}
+
+.edFill
+{
+	position: absolute;
+	left: 0dp;
+	top: 2166dp;
+	width: 5404dp;
+	height: 80dp;
+	background-color: #0a0a0a;
+}
+
+.edFoot
+{
+	position: absolute;
+	left: 0dp;
+	top: 2246dp;
+	width: 5404dp;
+	height: 98dp;
+	overflow: hidden;
+}
+
+/* in flow, not absolute: overflow only clips the content it lays out */
+.edFoot img
+{
+	position: relative;
+	display: block;
+	top: -2166dp;
+	width: 5404dp;
+	height: 2264dp;
+}
+
+/* The tab bar, over the background's trench. It starts where the nav tabs end:
+ * their art carries the background's shadow gradient above that, so a bar
+ * reaching higher shows each tab as a lighter box. Its top continues the tone the
+ * tabs and the gradient end on (#1e1e1e) and darkens from there. Renderers
+ * without gradients (GL2, software) draw the background colour alone. */
+.edBar
+{
+	position: absolute;
+	left: 0dp;
+	top: 173dp;
+	width: 5404dp;
+	height: 123dp;
+	background-color: #161616;
+	decorator: linear-gradient(180deg, #1e1e1e, #161616 60dp);
+}
+
+.modePage
+{
+	position: absolute;
+	left: 0dp;
+	top: 0dp;
+	width: 5404dp;
+	height: 2344dp;
+}
+
+.edBody
+{
+	position: absolute;
+	left: 34dp;
+	top: 318dp;
+	width: 5336dp;
+	height: 1914dp;
+	display: flex;
+}
+
+/* ===== editor bar: mode switch, view tabs, context note ===== */
+
+.modeSeg
+{
+	position: absolute;
+	left: 50dp;
+	top: 190dp;
+	height: 72dp;
+	display: none;
+	flex-direction: row;
+	gap: 6dp;
+	z-index: 1;
+}
+
+.mtab
+{
+	display: block;
+	height: 72dp;
+	padding: 0dp 44dp;
+	decorator: ninepatch(beely_btn_large_green_off, beely_btn_large_green_off_in);
+}
+
+.mtab:checked
+{
+	decorator: ninepatch(beely_btn_large_green_on, beely_btn_large_green_on_in);
+}
+
+.mtab .bl
+{
+	line-height: 72dp;
+	color: #a8a8a8;
+	font-weight: 700;
+	font-size: 40dp;
+	letter-spacing: 5dp;
+}
+
+.mtab:hover .bl   { color: #e0e0e0; }
+.mtab:checked .bl { color: #ffffff; }
+
+/* text tabs: the shown one sits on a lighter, round-topped block and is
+ * underlined */
+.viewBar
+{
+	position: absolute;
+	left: 34dp;
+	top: 172dp;
+	height: 124dp;
+	display: flex;
+	flex-direction: row;
+	gap: 4dp;
+}
+
+.vtab
+{
+	display: block;
+	height: 124dp;
+	padding: 0dp 76dp;
+	text-align: center;
+	border-radius: 14dp 14dp 0dp 0dp;
+}
+
+.vtab:checked {
+	background-color: #232323;
+	cursor: default;
+}
+
+.vtab .bl
+{
+	display: inline-block;
+	margin-top: 30dp;
+	line-height: 56dp;
+	padding-bottom: 6dp;
+	color: #8a8a8a;
+	font-weight: 700;
+	font-size: 44dp;
+	letter-spacing: 8dp;
+	border-bottom: 5dp transparent;
+}
+
+.vtab:hover .bl  { color: #c8c8c8; }
+
+.vtab:checked .bl {
+	color: #f0f0f0;
+	border-bottom-color: #e8e8e8;
+}
+
+/* ===== generic layout ===== */
+
+.row
+{
+	display: flex;
+	flex-direction: row;
+	align-items: center;
+	gap: 20dp;
+}
+
+.col
+{
+	display: flex;
+	flex-direction: column;
+	gap: 14dp;
+}
+
+.spread { justify-content: space-between; }
+
+/* GENERAL: the voice priority / ctrl src / octave rows, set off from the knobs */
+.genFirst { margin-top: 40dp; }
+.around { justify-content: space-around; }
+.grow   { flex: 1 1 auto; }
+
+/* KEY FX: portamento on one grid - the switch in the label column under MODE
+ * and TYPE, its label where their buttons start */
+.kfCol       { gap: 16dp; }
+.kfRow       { align-items: center; gap: 20dp; height: 64dp; }
+.kfl         { flex: 0 0 auto; width: 130dp; }
+/* centred over the MODE / TYPE text, which ends 12dp before the column does */
+.kfSw        { display: flex; flex-direction: row; align-items: center; justify-content: center; width: 118dp; padding-right: 12dp; }
+
+.hr
+{
+	flex: 0 0 auto;
+	height: 3dp;
+	background-color: #353535;
+}
+
+/* KEY FX: room between portamento, the ruler and solo */
+.pKeyFx .hr { margin: 26dp 0dp; }
+
+.vr
+{
+	flex: 0 0 auto;
+	width: 3dp;
+	align-self: stretch;
+	margin: 16dp 0dp;
+	background-color: #353535;
+}
+
+.bl
+{
+	pointer-events: none;
+	white-space: nowrap;
+}
+
+/* ===== panels ===== */
+
+.pnl
+{
+	position: relative;
+	display: flex;
+	flex-direction: column;
+	min-width: 0dp;
+	min-height: 0dp;
+	decorator: ninepatch(beely_ed_panel_outer, beely_ed_panel_inner);
+	image-color: #8c8c8c;
+}
+
+/* the tone pairs select what the panels beside them edit: a green-grey tint
+ * sets them apart */
+.pnl.pairPanel        { image-color: #6f8a62; }
+.pairPanel .ph .pt    { color: #d6f0c4; }
+
+.ph
+{
+	flex: 0 0 auto;
+	height: 64dp;
+	display: flex;
+	flex-direction: row;
+	align-items: center;
+	gap: 20dp;
+	padding: 0dp 24dp 0dp 36dp;
+}
+
+.pt
+{
+	color: #ffffff;
+	font-weight: 700;
+	font-size: 42dp;
+	letter-spacing: 5dp;
+	white-space: nowrap;
+}
+
+.phr
+{
+	margin-left: auto;
+	display: flex;
+	flex-direction: row;
+	align-items: center;
+	gap: 16dp;
+}
+
+.pb
+{
+	flex: 1 1 auto;
+	display: flex;
+	flex-direction: column;
+	gap: 22dp;
+	padding: 26dp 30dp 26dp 30dp;
+	min-height: 0dp;
+}
+
+/* muted text on a header bar */
+.ph .lb,
+.ph .hint,
+.ph .slot,
+.ph .swl
+{
+	color: #a8a8a8;
+}
+
+.hint
+{
+	color: #8a8a8a;
+	font-weight: 700;
+	font-size: 34dp;
+	letter-spacing: 3dp;
+	white-space: nowrap;
+}
+
+/* ===== labels ===== */
+
+.lb
+{
+	color: #9a9a9a;
+	font-weight: 700;
+	font-size: 38dp;
+	letter-spacing: 3dp;
+	white-space: nowrap;
+}
+
+.lb.sec
+{
+	color: #bdbdbd;
+	font-weight: 700;
+	font-size: 40dp;
+	letter-spacing: 5dp;
+}
+
+/* ===== knobs ===== */
+
+.k
+{
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	flex: 0 0 auto;
+	min-width: 190dp;
+}
+
+.kn
+{
+	display: block;
+	flex: 0 0 auto;
+	frames: 128;
+	cursor: pointer;
+}
+
+.s109 { width: 109dp; height: 109dp; }
+.s117 { width: 117dp; height: 117dp; }
+.s126 { width: 126dp; height: 126dp; }
+.s134 { width: 134dp; height: 134dp; }
+.s143 { width: 143dp; height: 143dp; }
+.s151 { width: 151dp; height: 151dp; }
+.s168 { width: 168dp; height: 168dp; }
+.s185 { width: 185dp; height: 185dp; }
+
+.kUniGreen   { spriteprefix: beely_knob_unipolar_green_;  decorator: image(beely_knob_unipolar_green_000 fill); }
+.kBiGreen    { spriteprefix: beely_knob_bipolar_green_;   decorator: image(beely_knob_bipolar_green_064 fill); }
+.kUniOrange  { spriteprefix: beely_knob_unipolar_orange_; decorator: image(beely_knob_unipolar_orange_000 fill); }
+.kBiOrange   { spriteprefix: beely_knob_bipolar_orange_;  decorator: image(beely_knob_bipolar_orange_064 fill); }
+/* WG / pitch: blue, so WG, TVF and TVA each have their own colour */
+.kUniBlue    { spriteprefix: beely_knob_unipolar_blue_;   decorator: image(beely_knob_unipolar_blue_000 fill); }
+.kBiBlue     { spriteprefix: beely_knob_bipolar_blue_;    decorator: image(beely_knob_bipolar_blue_064 fill); }
+
+.kl
+{
+	margin-top: 2dp;
+	line-height: 40dp;
+	color: #a8a8a8;
+	font-weight: 700;
+	font-size: 37dp;
+	letter-spacing: 3dp;
+	text-transform: uppercase;
+	white-space: nowrap;
+	pointer-events: none;
+}
+
+.kv
+{
+	line-height: 46dp;
+	color: #ececec;
+	font-weight: 700;
+	font-size: 44dp;
+	white-space: nowrap;
+	pointer-events: none;
+}
+
+/* compact knob, value to the right */
+.kr
+{
+	display: flex;
+	flex-direction: row;
+	align-items: center;
+	gap: 12dp;
+}
+
+.kr .kv
+{
+	font-size: 42dp;
+}
+
+/* a knob over the numeric part of a parameter (parammax), next to buttons for
+ * its named values: pan RND / ALT-L / ALT-R, LFO delay REL.
+ * beelyOpt.lua dims the knob while a named value is set */
+.kOpt
+{
+	display: flex;
+	flex-direction: row;
+	align-items: flex-start;
+	flex: 0 0 auto;
+	gap: 10dp;
+}
+
+.kOpts
+{
+	display: flex;
+	flex-direction: column;
+	justify-content: center;
+	flex: 0 0 auto;
+	gap: 6dp;
+}
+
+.kOpts.oRow { flex-direction: row; }
+.o185 { min-height: 185dp; }
+.o126 { min-height: 126dp; }
+
+.kOpts .sb       { flex: 0 0 auto; height: 68dp; min-width: 68dp; padding: 0dp 18dp; }
+.kOpts .sb .bl   { line-height: 68dp; font-size: 44dp; }
+
+.kOpt.optOn .kn  { opacity: 0.35; }
+
+/* the knob keeps only its label's width, the buttons take the rest (the LFO
+ * rows have no room for the usual .k minimum) */
+.kOpt .k         { min-width: 140dp; }
+
+/* ===== segmented control ===== */
+
+.seg
+{
+	display: flex;
+	flex-direction: row;
+	gap: 4dp;
+}
+
+.sb
+{
+	display: block;
+	flex: 1 1 0dp;
+	height: 68dp;
+	min-width: 60dp;
+	text-align: center;
+	decorator: ninepatch(beely_btn_large_green_off, beely_btn_large_green_off_in);
+	image-color: #6e6e6e;
+}
+
+.sb:checked,
+.sb.on
+{
+	decorator: ninepatch(beely_btn_large_green_on, beely_btn_large_green_on_in);
+	image-color: #ffffff;
+}
+
+.sb .bl
+{
+	line-height: 68dp;
+	color: #b4b4b4;
+	font-weight: 700;
+	font-size: 44dp;
+	letter-spacing: 2dp;
+}
+
+.sb:hover .bl               { color: #d8d8d8; }
+.sb:checked .bl, .sb.on .bl { color: #ffffff; }
+
+.sb:disabled
+{
+	opacity: 0.4;
+	cursor: default;
+}
+
+.segTiny .sb       { height: 52dp; min-width: 52dp; flex: 0 0 auto; padding: 0dp 12dp; }
+.segTiny .sb .bl   { line-height: 52dp; font-size: 38dp; }
+.segFlex           { flex: 1 1 auto; }
+.segWide           { flex: 0 0 auto; }
+.segWide .sb       { height: 72dp; }
+.segWide .sb .bl   { line-height: 72dp; font-size: 42dp; letter-spacing: 4dp; }
+
+.segGrid4
+{
+	flex: 1 1 auto;
+	flex-wrap: wrap;
+}
+
+.segGrid4 .sb { flex: 1 1 22%; height: 62dp; }
+.segGrid4 .sb .bl { line-height: 62dp; font-size: 40dp; }
+
+/* ===== switch: the ON button art, no text ===== */
+
+.swr
+{
+	display: flex;
+	flex-direction: row;
+	align-items: center;
+	gap: 16dp;
+}
+
+.sw
+{
+	display: block;
+	flex: 0 0 auto;
+	/* the key is 92x64dp; the cutout around it hangs into the margin, so rows lay
+	 * out as for the key alone */
+	width: 109dp;
+	height: 81dp;
+	margin: -8dp;
+	decorator: image(beely_ed_sw_off fill);
+	cursor: pointer;
+}
+
+.sw:checked,
+.sw.toneOn,
+.sw.on
+{
+	decorator: image(beely_ed_sw_on fill);
+}
+
+.sw:active { image-color: #c8c8c8; }
+
+/* on the bright header bars and tone cards an ON / OFF chip; its shadow hangs into
+ * the margin, so the 120x50dp face is what lays out */
+.ph .sw,
+.sw.cardOn
+{
+	width: 172dp;
+	height: 84dp;
+	margin: -8dp -8dp -16dp -8dp;
+	decorator: image(beely_ed_onoff_off fill);
+}
+
+.ph .sw:checked,
+.ph .sw.on,
+.sw.cardOn.toneOn
+{
+	decorator: image(beely_ed_onoff_on fill);
+}
+
+.swl
+{
+	color: #b4b4b4;
+	font-weight: 700;
+	font-size: 37dp;
+	letter-spacing: 3dp;
+	white-space: nowrap;
+	pointer-events: none;
+}
+
+/* ===== value boxes ===== */
+
+.fld
+{
+	position: relative;
+	display: block;
+	flex: 0 0 auto;
+	height: 68dp;
+	min-width: 140dp;
+	cursor: pointer;
+	decorator: ninepatch(beely_ed_field_outer, beely_ed_field_inner);
+	image-color: #626262;
+}
+
+/* absolute, or it shrinks to its text inside <knob> and sits left */
+.fv
+{
+	position: absolute;
+	left: 0dp;
+	top: 0dp;
+	width: 100%;
+	height: 100%;
+	line-height: 68dp;
+	text-align: center;
+	color: #e6e6e6;
+	font-weight: 700;
+	font-size: 44dp;
+	white-space: nowrap;
+	overflow: hidden;
+	pointer-events: none;
+}
+
+.fld:hover .fv { color: #ffffff; }
+.fldWide       { width: 260dp; }
+.fldSmall      { width: 130dp; min-width: 130dp; }
+
+/* ===== combo ===== */
+
+combo
+{
+	display: block;
+	cursor: pointer;
+}
+
+combotext
+{
+	display: block;
+	overflow: hidden;
+	white-space: nowrap;
+	pointer-events: none;
+}
+
+.cmb
+{
+	flex: 0 0 auto;
+	height: 68dp;
+	min-width: 160dp;
+	decorator: ninepatch(beely_ed_combo_outer, beely_ed_combo_inner);
+	image-color: #6a6a6a;
+}
+
+/* a block, so a long value is cut before the arrow instead of running under it */
+.cmb combotext
+{
+	display: block;
+	overflow: hidden;
+	white-space: nowrap;
+	margin: 0dp 62dp 0dp 22dp;
+	line-height: 68dp;
+	color: #e6e6e6;
+	font-weight: 700;
+	font-size: 42dp;
+}
+
+.cmb:hover combotext { color: #ffffff; }
+
+/* ===== graphs (beelyEnv.lua paints the canvases) ===== */
+
+.graph
+{
+	position: relative;
+	display: block;
+	flex: 1 1 auto;
+	min-height: 160dp;
+	decorator: ninepatch(beely_ed_inset_outer, beely_ed_inset_inner);
+	image-color: #4a4a4a;
+}
+
+/* the pointer only over what reacts: beelyEnv.lua sets it on the nodes and the
+ * key range lanes */
+.gcv
+{
+	position: absolute;
+	left: 8dp;
+	top: 8dp;
+	right: 8dp;
+	bottom: 8dp;
+	cursor: default;
+}
+
+.gtip
+{
+	display: none;
+	position: absolute;
+	right: 22dp;
+	top: 14dp;
+	padding: 2dp 14dp;
+	background-color: #0a0b0ad8;
+	border-radius: 8dp;
+	color: #e0e0e0;
+	font-weight: 600;
+	font-size: 34dp;
+	pointer-events: none;
+}
+
+/* the value boxes under an envelope */
+.efs
+{
+	display: flex;
+	flex-direction: row;
+	gap: 10dp;
+	flex: 0 0 auto;
+}
+
+.ef
+{
+	flex: 1 1 0dp;
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 4dp;
+	min-width: 0dp;
+}
+
+.efl
+{
+	color: #9a9a9a;
+	font-weight: 700;
+	font-size: 34dp;
+	pointer-events: none;
+}
+
+.ef .fld
+{
+	width: 100%;
+	min-width: 0dp;
+}
+
+/* ===== PATCH > TONE ===== */
+
+.viewTone
+{
+	display: flex;
+	flex-direction: row;
+	gap: 25dp;
+	width: 100%;
+	height: 100%;
+}
+
+.colPairs
+{
+	width: 890dp;
+	flex: 0 0 auto;
+	gap: 25dp;
+}
+
+.pairPanel
+{
+	flex: 1 1 0dp;
+}
+
+.pairPanel .pb
+{
+	gap: 16dp;
+}
+
+/* tone card: selects the tone page (tab button of the "tone" group) */
+.card
+{
+	display: flex;
+	flex-direction: column;
+	justify-content: center;
+	gap: 12dp;
+	flex: 0 0 auto;
+	height: 200dp;
+	padding: 0dp 30dp;
+	decorator: ninepatch(beely_ed_tab_normal, beely_ed_tab_normal_in);
+}
+
+.card:hover   { decorator: ninepatch(beely_ed_tab_hover, beely_ed_tab_hover_in); }
+.card:checked { decorator: ninepatch(beely_ed_tab_green, beely_ed_tab_green_in); }
+
+/* shift-click: a secondary tone follows the edits of the selected one
+ * (ToneMultiEdit sets .toneSecondary) */
+.card.toneSecondary { decorator: ninepatch(beely_ed_tab_orange, beely_ed_tab_orange_in); }
+
+/* a tone that is switched off (ToneEnable sets .toneOff) */
+.card.toneOff .cr1,
+.card.toneOff .cr2
+{
+	opacity: 0.45;
+}
+
+.cr1, .cr2
+{
+	display: flex;
+	flex-direction: row;
+	align-items: center;
+	gap: 24dp;
+	pointer-events: none;
+}
+
+.cl
+{
+	width: 60dp;
+	color: #8a8a8a;
+	font-weight: 700;
+	font-size: 80dp;
+	line-height: 84dp;
+}
+
+.card:checked .cl { color: #a3ea74; }
+
+.cw
+{
+	flex: 1 1 auto;
+	display: flex;
+	flex-direction: column;
+	min-width: 0dp;
+}
+
+.cwi
+{
+	color: #d98a2b;
+	font-weight: 700;
+	font-size: 37dp;
+	letter-spacing: 3dp;
+	white-space: nowrap;
+}
+
+.cwn
+{
+	color: #d8d8d8;
+	font-weight: 600;
+	font-size: 46dp;
+	white-space: nowrap;
+	overflow: hidden;
+}
+
+/* the ON button inside a card takes clicks; ToneEnable keeps them from
+ * selecting the card */
+.cardOn
+{
+	pointer-events: auto;
+}
+
+.ckr
+{
+	width: 230dp;
+	color: #8f8f8f;
+	font-weight: 700;
+	font-size: 36dp;
+	white-space: nowrap;
+}
+
+.cbar
+{
+	position: relative;
+	flex: 1 1 auto;
+	height: 12dp;
+	background-color: #262628;
+	border-radius: 6dp;
+}
+
+.cfill
+{
+	position: absolute;
+	top: 0dp;
+	bottom: 0dp;
+	background-color: #7ccf4f;
+	border-radius: 6dp;
+}
+
+.csync
+{
+	width: 200dp;
+	height: 50dp;
+}
+
+.csl, .csm
+{
+	display: none;
+	height: 46dp;
+	line-height: 46dp;
+	text-align: center;
+	font-weight: 700;
+	font-size: 32dp;
+	letter-spacing: 2dp;
+	border-radius: 6dp;
+}
+
+.csync.slv .csl
+{
+	display: block;
+	color: #0e1a08;
+	background-color: #7ccf4f;
+}
+
+.csync.mst .csm
+{
+	display: block;
+	color: #a3ea74;
+	border: 3dp #4c7a34;
+}
+
+/* sync runs in Solo mode only: the master is the patch's Solo Sync Master, the
+ * tones with Sync Slave on follow it. Dimmed while it cannot work, the chip's
+ * tip says why */
+.csync.solooff { opacity: 0.4; }
+
+/* a dimmed chip takes the pointer for its tip (the card row around it does not) */
+.csync.solooff.slv,
+.csync.solooff.mst
+{
+	pointer-events: auto;
+}
+
+.structRow
+{
+	justify-content: space-between;
+	margin-top: 36dp;
+}
+
+/* the structure and velocity curve numbers */
+.segStruct .sb,
+.segVelo .sb
+{
+	flex: 0 0 auto;
+	width: 72dp;
+	min-width: 72dp;
+	height: 64dp;
+}
+
+.segStruct .sb .bl,
+.segVelo .sb .bl
+{
+	line-height: 64dp;
+	font-size: 44dp;
+}
+
+.stImg
+{
+	flex: 0 0 auto;
+	width: 100%;
+	height: 201dp;
+	image-color: #c8c8c8;
+	pointer-events: none;
+}
+
+.stAB.t1 { decorator: image(beely_struct_ab1.png contain); }
+.stAB.t2 { decorator: image(beely_struct_ab2.png contain); }
+.stAB.t3 { decorator: image(beely_struct_ab3.png contain); }
+.stAB.t4 { decorator: image(beely_struct_ab4.png contain); }
+.stAB.t5 { decorator: image(beely_struct_ab5.png contain); }
+.stAB.t6 { decorator: image(beely_struct_ab6.png contain); }
+.stCD.t1 { decorator: image(beely_struct_cd1.png contain); }
+.stCD.t2 { decorator: image(beely_struct_cd2.png contain); }
+.stCD.t3 { decorator: image(beely_struct_cd3.png contain); }
+.stCD.t4 { decorator: image(beely_struct_cd4.png contain); }
+.stCD.t5 { decorator: image(beely_struct_cd5.png contain); }
+.stCD.t6 { decorator: image(beely_struct_cd6.png contain); }
+
+/* The tone pages are nested navigation: they show the selected card's tone.
+ * They sit in a frame of the selection colour, bridged to the selected card
+ * (.toneLink, one per page, so only the shown page's bridge is visible). */
+.toneFrame
+{
+	flex: 1 1 auto;
+	display: flex;
+	min-width: 0dp;
+	padding: 14dp;
+	background-color: #0a0d08;
+	border: 4dp #4c7a34;
+	border-radius: 22dp;
+}
+
+.tonePages
+{
+	position: relative;
+	flex: 1 1 auto;
+	min-width: 0dp;
+}
+
+/* from the card's right edge (inside its panel's 30dp padding) to the frame's
+ * border: left = -(padding + border + column gap + panel padding); tops follow the cards:
+ * pair panels split the body height, a card is 200dp below a 90dp header +
+ * padding, 16dp apart; minus the frame's border + padding (18dp) */
+.toneLink
+{
+	position: absolute;
+	left: -73dp;
+	width: 59dp;
+	height: 150dp;
+	background-color: #4c7a34;
+	pointer-events: none;
+}
+
+.toneLink0 { top: 97dp; }
+.toneLink1 { top: 313dp; }
+.toneLink2 { top: 1067dp; }
+.toneLink3 { top: 1283dp; }
+
+.tonePage
+{
+	position: absolute;
+	left: 0dp;
+	top: 0dp;
+	width: 100%;
+	height: 100%;
+	display: flex;
+	flex-direction: row;
+	gap: 25dp;
+}
+
+.colTone
+{
+	flex: 1 1 0dp;
+}
+
+.wgSrc .segSrc .sb { flex: 0 0 auto; width: 116dp; }
+.wgSrc             { gap: 8dp; }
+.cmbWave           { flex: 1 1 auto; min-width: 0dp; }
+.cmbFull           { width: 100%; box-sizing: border-box; }
+.swRow             { gap: 50dp; }
+.fxmRow            { align-items: flex-start; }
+.fxmCol            { flex: 1 1 auto; gap: 8dp; }
+/* WG / TVF / TVA: three bands of the same height in every column, so the
+ * three envelopes line up */
+.tTop
+{
+	flex: 0 0 auto;
+	height: 420dp;
+	justify-content: space-between;
+}
+
+.tTopCentre { justify-content: center; }
+
+.tEnv
+{
+	flex: 1 1 auto;
+	min-height: 0dp;
+	gap: 14dp;
+}
+
+.tBot
+{
+	flex: 0 0 auto;
+	height: 300dp;
+	justify-content: center;
+}
+
+.biasBand    { flex-direction: row; align-items: stretch; gap: 24dp; }
+.biasCol     { flex: 0 0 auto; justify-content: center; gap: 16dp; }
+.segBias .sb { flex: 0 0 auto; width: 216dp; }
+.biasGraph   { flex: 1 1 auto; min-height: 0dp; }
+.envGraph    { min-height: 200dp; }
+.respGraph   { min-height: 0dp; }
+.biasRow           { gap: 16dp; }
+
+.colLfo
+{
+	width: 1350dp;
+	flex: 0 0 auto;
+	gap: 25dp;
+}
+
+.lfoPanel
+{
+	flex: 0 0 auto;
+}
+
+.lfoTop
+{
+	align-items: stretch;
+}
+
+/* wide enough for the cycles of a fast rate (the time axis is fixed) */
+.lfoGraph
+{
+	flex: 0 0 auto;
+	width: 620dp;
+	height: 136dp;
+	min-height: 0dp;
+}
+
+.ctrlPanel
+{
+	flex: 1 1 auto;
+}
+
+.ctrlPages
+{
+	position: relative;
+	flex: 1 1 auto;
+}
+
+.ctrlPage
+{
+	position: absolute;
+	left: 0dp;
+	top: 0dp;
+	width: 100%;
+	height: 100%;
+	display: flex;
+	flex-direction: column;
+	justify-content: space-around;
+}
+
+/* the source is per patch (COMMON > TONE CTRL SRC): shown as a dropdown that
+ * cannot be opened, its tip says where to change it */
+.cmbRo .cmb      { pointer-events: none; image-color: #4a4a4a; }
+.cmbRo combotext { color: #c9822f; }
+
+.cmbDest
+{
+	width: 330dp;
+}
+
+/* bipolar depth bar: drag sideways, the fill grows from the centre */
+.dbar
+{
+	position: relative;
+	display: block;
+	flex: 1 1 auto;
+	height: 40dp;
+	drag: none;
+	cursor: pointer;
+	background-color: #0a0a0a;
+	border: 3dp #2c2c2e;
+	border-radius: 6dp;
+}
+
+.dbz
+{
+	position: absolute;
+	left: 50%;
+	top: 0dp;
+	bottom: 0dp;
+	width: 3dp;
+	background-color: #3a3a3c;
+	pointer-events: none;
+}
+
+.dbf
+{
+	position: absolute;
+	top: 5dp;
+	bottom: 5dp;
+	background-color: #7ccf4f;
+	pointer-events: none;
+}
+
+.dbv
+{
+	width: 120dp;
+	text-align: right;
+	color: #d6d6d6;
+	font-weight: 700;
+	font-size: 44dp;
+}
+
+.ctrlFoot
+{
+	flex: 0 0 auto;
+}
+
+/* ===== PATCH > COMMON ===== */
+
+.viewCommon
+{
+	display: flex;
+	flex-direction: column;
+	gap: 25dp;
+	width: 100%;
+	height: 100%;
+}
+
+.commonTop
+{
+	flex: 0 0 auto;
+	height: 822dp;
+	align-items: stretch;
+	gap: 25dp;
+}
+
+/* as tall as the key range needs; the page's backdrop shows below */
+.commonBottom
+{
+	flex: 0 0 auto;
+	align-items: stretch;
+	gap: 25dp;
+}
+
+.pGeneral  { flex: 0 0 auto; width: 1592dp; }
+.pKeyFx    { flex: 0 0 auto; width: 1131dp; }
+.pEq       { flex: 1 1 auto; }
+.pKeyRange { flex: 1 1 auto; }
+.pVelo     { flex: 0 0 auto; width: 2180dp; }
+
+.lcdName
+{
+	flex: 0 0 auto;
+	height: 112dp;
+	display: flex;
+	flex-direction: row;
+	align-items: center;
+	padding: 0dp 40dp;
+	background-color: #84a315;
+	border: 8dp #000000;
+	border-radius: 12dp;
+}
+
+.lcdText
+{
+	color: #1d2a01;
+	font-weight: 700;
+	font-size: 64dp;
+	letter-spacing: 4dp;
+	white-space: nowrap;
+}
+
+/* the patch name as a text field on the LCD: click and type, Enter or leaving
+ * it renames the patch, Escape puts the name back (JadeEditor) */
+input.text.lcdField
+{
+	flex: 1 1 auto;
+	color: #000000;
+	min-width: 0dp;
+	height: 80dp;
+	line-height: 80dp;
+	padding: 0dp;
+	background: transparent;
+	border-width: 0dp;
+	cursor: text;
+	caret-color: #000000;
+}
+
+input.text.lcdField selection
+{
+	color: #84a315;
+	background-color: #1d2a01;
+}
+
+.lcdTag
+{
+	flex: 0 0 auto;
+	margin-left: auto;
+	white-space: nowrap;
+	color: #1d2a01;
+	font-weight: 700;
+	font-size: 36dp;
+	letter-spacing: 5dp;
+}
+
+.gl     { width: 420dp; }
+.segVp  { width: 640dp; }
+.cmbSrc { width: 420dp; }
+.gl ~ .cmbSrc { width: 330dp; }
+/* which of a tone's two control matrix pages (CTRL 1 / CTRL 2) a source drives */
+.srcNum { color: #8a8a8a; font-weight: 700; font-size: 34dp; letter-spacing: 2dp; white-space: nowrap; }
+
+.soloRow { gap: 40dp; }
+.soloLbl { width: 150dp; }
+.swCol   { align-items: center; gap: 6dp; }
+.cmbSync { width: 300dp; }
+
+.eqBody
+{
+	flex: 1 1 auto;
+	align-items: stretch;
+	gap: 34dp;
+}
+
+.eqGraph
+{
+	flex: 1 1 auto;
+}
+
+.eqBand
+{
+	align-items: center;
+	gap: 20dp;
+}
+
+.segEq .sb       { flex: 0 0 auto; width: 120dp; min-width: 0dp; }
+.segEq .sb .bl   { font-size: 42dp; }
+
+/* graph scale labels, over the canvas (same insets), positioned in % of it */
+.gLabels
+{
+	position: absolute;
+	left: 8dp;
+	top: 8dp;
+	right: 8dp;
+	bottom: 8dp;
+	pointer-events: none;
+}
+
+.gdb, .gfq
+{
+	position: absolute;
+	color: #ffffff5c;
+	font-weight: 700;
+	font-size: 32dp;
+	white-space: nowrap;
+}
+
+.gdb { right: 12dp; transform: translateY(-50%); }
+.gfq { bottom: 6dp; transform: translateX(-50%); }
+
+/* the EQ readout floats above (or below) the node under the pointer */
+.eqTip
+{
+	right: auto;
+	white-space: nowrap;
+	transform: translate(-50%, -100%);
+}
+
+.eqTip.below { transform: translate(-50%, 0%); }
+
+/* each band's column title in the band's colour (EQ_COL in beelyEnv.lua) */
+#eqBandL { color: #e3923aa8; }
+#eqBandM { color: #7ccf4fa8; }
+#eqBandH { color: #5fb3e6a8; }
+#eqBandL.hl { color: #f5ab5c; }
+#eqBandM.hl { color: #a3ea74; }
+#eqBandH.hl { color: #8ccdf2; }
+
+/* key range: fields on the left, keyboard and range bars on a canvas */
+.krBody
+{
+	flex: 1 1 auto;
+	align-items: stretch;
+	gap: 24dp;
+}
+
+.krLeft
+{
+	flex: 0 0 auto;
+	width: 620dp;
+	gap: 0dp;
+}
+
+.krHead
+{
+	height: 171dp;
+	flex: 0 0 auto;
+}
+
+.krRow
+{
+	flex: 0 0 auto;
+	height: 96dp;
+	gap: 16dp;
+}
+
+.krRow .fld
+{
+	width: 180dp;
+}
+
+.rl
+{
+	width: 56dp;
+	color: #a3ea74;
+	font-weight: 700;
+	font-size: 52dp;
+}
+
+.dash
+{
+	color: #5e5e60;
+	font-size: 38dp;
+}
+
+.krRight
+{
+	position: relative;
+	flex: 1 1 auto;
+}
+
+.octs
+{
+	position: relative;
+	height: 46dp;
+}
+
+.oct
+{
+	position: absolute;
+	top: 0dp;
+	color: #8f8f8f;
+	font-weight: 700;
+	font-size: 36dp;
+}
+
+.krCanvas
+{
+	position: absolute;
+	left: 0dp;
+	right: 0dp;
+	top: 46dp;
+	bottom: 0dp;
+	cursor: default;
+}
+
+.vrRow
+{
+	flex: 0 0 auto;
+	height: 96dp;
+	gap: 22dp;
+}
+
+/* rows level with the key range's: the same head above them, no gap between */
+.vrBody { gap: 0dp; }
+.vrHead { flex: 0 0 auto; height: 171dp; }
+
+.segVr .sb       { flex: 0 0 auto; width: 140dp; }
+.segVr .sb .bl   { font-size: 42dp; }
+
+.vrLane
+{
+	position: relative;
+	flex: 1 1 auto;
+	height: 76dp;
+	background-color: #0a0a0b;
+	border-radius: 8dp;
+}
+
+/* ===== PATCH > PALETTE ===== */
+
+.viewPalette
+{
+	display: flex;
+	flex-direction: column;
+	gap: 22dp;
+	width: 100%;
+	height: 100%;
+}
+
+.palTop
+{
+	flex: 0 0 auto;
+	height: 84dp;
+	gap: 14dp;
+	padding-left: 30dp;   /* JUMP TO lines up with the section titles (.palName) */
+}
+
+.chip
+{
+	display: block;
+	flex: 0 0 auto;
+	height: 76dp;
+	padding: 0dp 36dp;
+	decorator: ninepatch(beely_ed_tab_normal, beely_ed_tab_normal_in);
+}
+
+.chip:hover  { decorator: ninepatch(beely_ed_tab_hover, beely_ed_tab_hover_in); }
+.chip:active { decorator: ninepatch(beely_ed_tab_down, beely_ed_tab_down_in); }
+.chip.on     { decorator: ninepatch(beely_ed_tab_green, beely_ed_tab_green_in); }
+
+.chip .bl
+{
+	line-height: 76dp;
+	color: #b8b8b8;
+	font-weight: 700;
+	font-size: 38dp;
+	letter-spacing: 4dp;
+}
+
+.chip.on .bl { color: #a3ea74; }
+
+.chipTone
+{
+	padding: 0dp 28dp;
+}
+
+.palScroll
+{
+	flex: 1 1 auto;
+	display: block;
+	overflow-y: auto;
+	padding-right: 30dp;
+}
+
+.palScroll scrollbarvertical
+{
+	width: 30dp;
+}
+
+.palScroll scrollbarvertical slidertrack
+{
+	background-color: #ffffff10;
+	border-radius: 15dp;
+}
+
+.palScroll scrollbarvertical sliderbar
+{
+	min-height: 100dp;
+	background-color: #5a5a5a;
+	border-radius: 15dp;
+}
+
+.palSec
+{
+	display: block;
+	margin-bottom: 25dp;
+	padding-bottom: 16dp;
+}
+
+.palHdr
+{
+	height: 64dp;
+	display: flex;
+	flex-direction: row;
+	align-items: center;
+	margin-bottom: 8dp;
+}
+
+.palName
+{
+	flex: 0 0 auto;
+	width: 220dp;
+	padding-left: 30dp;
+	color: #ffffff;
+	font-weight: 600;
+	font-size: 44dp;
+	letter-spacing: 2dp;
+	white-space: nowrap;
+}
+
+.palName.palNameEnv { width: 571dp; }
+
+/* palette columns: a dropdown (280dp plus its 28dp frame) leaves 50dp to the
+ * next column's control */
+.palCol
+{
+	flex: 0 0 auto;
+	width: 360dp;
+	color: #d0d0d0;
+	font-weight: 700;
+	font-size: 40dp;
+	letter-spacing: 2dp;
+	white-space: nowrap;
+	overflow: hidden;
+}
+
+.palRow
+{
+	display: flex;
+	flex-direction: row;
+	align-items: center;
+	height: 126dp;
+	margin: 0dp 10dp;
+	border-bottom: 2dp #1d1d1d;
+}
+
+.palRow.sel  { background-color: #1a2214; }
+.palRow.hide { display: none; }
+
+.palLtr
+{
+	display: block;
+	flex: 0 0 auto;
+	width: 240dp;
+	height: 110dp;
+	text-align: center;
+}
+
+.palLtr .bl
+{
+	line-height: 110dp;
+	color: #8a8a8a;
+	font-weight: 700;
+	font-size: 54dp;
+}
+
+.palLtr:hover .bl,
+.palRow.sel .palLtr .bl
+{
+	color: #a3ea74;
+}
+
+.palThumb
+{
+	position: relative;
+	flex: 0 0 auto;
+	width: 318dp;
+	height: 96dp;
+	margin-right: 33dp;
+	decorator: ninepatch(beely_ed_inset_outer, beely_ed_inset_inner);
+	image-color: #4a4a4a;
+}
+
+.palCell
+{
+	flex: 0 0 auto;
+	width: 360dp;
+	display: flex;
+	flex-direction: row;
+	align-items: center;
+}
+
+.cmbPal { width: 280dp; min-width: 0dp; }
+.palCell.palWide, .palCol.palWide { width: 555dp; }
+.palWide .cmbPal { width: 450dp; }
+.palCell.palOpt3, .palCol.palOpt3 { width: 860dp; }
+.palCell.kOpt    { align-items: center; gap: 16dp; }
+.palCell.kOpt .kv { width: 135dp; }
+.fldPal { width: 160dp; }
+
+/* ===== PATCH > EFFECTS ===== */
+
+.viewFx
+{
+	display: flex;
+	flex-direction: column;
+	gap: 25dp;
+	width: 100%;
+	height: 100%;
+}
+
+.fxTop
+{
+	flex: 0 0 auto;
+	height: 400dp;
+	align-items: stretch;
+	gap: 25dp;
+}
+
+.pRouting { flex: 1 1 auto; }
+.pFxCtrl  { flex: 0 0 auto; width: 1383dp; }
+
+/* parts of the EFFECTS view only the FX skin shows, see jadeBeelyFx.rcss */
+.fxOnly { display: none; }
+
+.pRouting .pb { flex-direction: row; align-items: center; }
+
+.rtRow
+{
+	height: 109dp;
+	gap: 20dp;
+}
+
+.rtLbl
+{
+	width: 260dp;
+	color: #8a8a8a;
+	font-weight: 700;
+	letter-spacing: 5dp;
+}
+
+/* its blocks are absolute, so the chain is sized to its four slots */
+.rtChain
+{
+	position: relative;
+	flex: 0 0 auto;
+	width: 2330dp;
+	height: 109dp;
+}
+
+/* blocks are placed by beelyFx.lua from the sequence parameter */
+.rtBlock
+{
+	position: absolute;
+	top: 0dp;
+	left: 0dp;
+	width: 470dp;
+	height: 109dp;
+	display: flex;
+	flex-direction: row;
+	align-items: center;
+	gap: 18dp;
+	padding: 0dp 22dp;
+	cursor: move;
+	decorator: ninepatch(beely_ed_field_outer, beely_ed_field_inner);
+	image-color: #7a7a7a;
+}
+
+.rtBlock.off      { opacity: 0.5; }
+/* the switch keeps clear of the arrow after the block */
+.rtBlock .swr     { margin-right: 26dp; }
+.rtBlock.dragging { z-index: 10; }
+
+/* while a block is dragged the others slide to where the drop would put them */
+.rtBlock          { transition: left 0.14s cubic-out; }
+.rtBlock.dragging { transition: none; }
+
+/* the slot the dragged block would land in */
+.rtGhost
+{
+	display: none;
+	position: absolute;
+	top: 0dp;
+	width: 470dp;
+	height: 109dp;
+	border: 4dp #7ccf4f80;
+	border-radius: 12dp;
+	background-color: #7ccf4f12;
+	pointer-events: none;
+}
+
+.rtGhost.on { display: block; }
+
+.rtGrip
+{
+	color: #5e5e60;
+	font-weight: 700;
+	font-size: 40dp;
+	pointer-events: none;
+}
+
+.rtName
+{
+	flex: 1 1 auto;
+	color: #e0e0e0;
+	font-weight: 700;
+	font-size: 40dp;
+	letter-spacing: 4dp;
+	pointer-events: none;
+}
+
+.rtArrow
+{
+	position: absolute;
+	top: 0dp;
+	line-height: 109dp;
+	color: #6f6f71;
+	font-weight: 700;
+	font-size: 40dp;
+	pointer-events: none;
+}
+
+.rtArrow0 { left: 490dp; }
+.rtArrow1 { left: 1050dp; }
+.rtArrow2 { left: 1610dp; }
+
+.fxCtlRow
+{
+	flex: 0 0 auto;
+	height: 110dp;
+	gap: 16dp;
+}
+
+.pFxCtrl .pb { justify-content: center; }
+.cmbFxSrc    { width: 290dp; }
+.cmbFxDst    { flex: 1 1 auto; min-width: 0dp; }
+/* the depth's value keeps its width, so dragging the knob does not resize the
+ * dropdowns beside it */
+.fxCtlRow .kr .kv { width: 100dp; }
+
+.fxRow
+{
+	flex: 1 1 0dp;
+	align-items: stretch;
+	gap: 25dp;
+}
+
+.fxDist     { flex: 1.3 1 0dp; }
+.fxPhaser   { flex: 1.9 1 0dp; }
+.fxSpectrum { flex: 2.4 1 0dp; }
+.fxEnhancer { flex: 1 1 0dp; }
+.fxChorus   { flex: 1.9 1 0dp; }
+.fxDelay    { flex: 2.6 1 0dp; }
+.fxReverb   { flex: 2.0 1 0dp; }
+
+.fxPanel .ph   { padding-left: 24dp; }
+.fxPanel.off .pb,
+.fxPanel.off .pt
+{
+	opacity: 0.5;
+}
+
+.slot
+{
+	color: #5e5e60;
+	font-weight: 700;
+	font-size: 34dp;
+	letter-spacing: 3dp;
+}
+
+.fxKnobs
+{
+	justify-content: space-around;
+	flex-wrap: wrap;
+	gap: 24dp;
+	flex: 1 1 auto;
+}
+
+.fxCol
+{
+	flex: 1 1 auto;
+	gap: 26dp;
+}
+
+/* an effect's TYPE as a labelled dropdown */
+.fxTypeRow   { flex: 0 0 auto; align-items: center; gap: 20dp; }
+.cmbFxType   { flex: 1 1 auto; min-width: 0dp; }
+
+/* the graph on top of an effect panel takes the room the controls leave */
+.fxGraph            { flex: 1 1 auto; min-height: 140dp; }
+.fxPanel .fxKnobs   { flex: 0 0 auto; }
+
+/* the spectrum's plot: backdrop and grid behind its sliders, the response over
+ * them (beelyFxGraphs.lua); the sliders are slim bars on it */
+.fxSpectrum .vsl  { background-color: transparent; border-width: 0dp; width: 90dp; drag: none; cursor: pointer; }
+.fxSpectrum .vslz { display: none; }
+.fxSpectrum .vslf { left: 37dp; right: 37dp; border-radius: 3dp; background-color: #7ccf4f90; }
+
+.bands  { position: relative; }
+.specCv
+{
+	position: absolute;
+	left: 0dp;
+	top: 0dp;
+	right: 0dp;
+	bottom: 0dp;
+	pointer-events: none;
+}
+
+.specBody
+{
+	flex: 1 1 auto;
+	align-items: stretch;
+	gap: 30dp;
+}
+
+.bands
+{
+	flex: 1 1 auto;
+	display: flex;
+	flex-direction: row;
+	gap: 20dp;
+}
+
+.band
+{
+	flex: 1 1 0dp;
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 8dp;
+}
+
+.band .kv { font-size: 36dp; }
+
+/* vertical bipolar slider: drag up/down, the fill grows from the centre */
+.vsl
+{
+	position: relative;
+	display: block;
+	flex: 1 1 auto;
+	width: 40dp;
+	cursor: pointer;
+	background-color: #070707;
+	border: 3dp #2a2a2c;
+	border-radius: 8dp;
+}
+
+.vslz
+{
+	position: absolute;
+	left: -14dp;
+	right: -14dp;
+	top: 50%;
+	height: 3dp;
+	background-color: #3a3a3c;
+	pointer-events: none;
+}
+
+.vslf
+{
+	position: absolute;
+	left: 5dp;
+	right: 5dp;
+	background-color: #7ccf4f;
+	pointer-events: none;
+}
+
+.segHdr .sb     { flex: 0 0 auto; height: 50dp; width: 186dp; }
+.segHdr .sb .bl { line-height: 50dp; font-size: 36dp; }
+
+.dlyBody
+{
+	flex: 1 1 auto;
+	align-items: stretch;
+	gap: 30dp;
+}
+
+.tapGraph
+{
+	flex: 1 1 auto;
+}
+
+.tapLeg
+{
+	position: absolute;
+	left: 26dp;
+	top: 18dp;
+	font-weight: 700;
+	font-size: 32dp;
+	white-space: nowrap;
+	pointer-events: none;
+}
+
+.tlL, .tlC, .tlR { margin-right: 18dp; }
+.tlL { color: #e3923a; }
+.tlC { color: #7ccf4f; }
+.tlR { color: #5fb3e6; }
+
+.dlyKnobs
+{
+	justify-content: center;
+	gap: 60dp;
+}
+
+/* a delay tap: the knob covers the times, the note button at its top right
+ * picks a note length (JadeEditor's menu); the knob dims while one is set */
+.tapK    { position: relative; }
+.tapK .k { min-width: 190dp; }
+
+.noteBtn
+{
+	position: absolute;
+	top: -58dp;
+	right: 0dp;
+	width: 56dp;
+	height: 64dp;
+	padding: 6dp 10dp;
+	cursor: pointer;
+}
+
+.noteBtn svg       { display: block; width: 36dp; height: 50dp; pointer-events: none; }
+.noteBtn .noteOn   { display: none; }
+.noteBtn.on .noteOn  { display: block; }
+.noteBtn.on .noteOff { display: none; }
+.noteBtn:hover     { opacity: 0.75; }
+
+/* parameter value readout while a control is touched (FocusedParameter) */
+#FocusedParameterTooltip
+{
+	position: absolute;
+	z-index: 100;
+	height: 64dp;
+	line-height: 64dp;
+	padding: 0dp 16dp;
+	text-align: center;
+	white-space: nowrap;
+	color: #ffffff;
+	font-weight: 600;
+	font-size: 40dp;
+	background-color: #101010e6;
+	border: 2dp #6a6a6a;
+	border-radius: 12dp;
+}
+
+/* ---- modulation display (beelyMod.lua) ----------------------------------------
+   A knob that a modulation source reaches is wrapped in .kw: its range is drawn on
+   the dark track between the value arc and the cap, one colour per source, and a
+   dot per source in the gap at the bottom of the knob's sweep (both drawn by the
+   canvas). Hovering the dots shows #modTip, clicking one goes to the source. */
+
+.kw
+{
+	position: relative;
+	display: block;
+	flex: 0 0 auto;
+}
+
+.modRing
+{
+	position: absolute;
+	left: 0dp;
+	top: 0dp;
+	width: 100%;
+	height: 100%;
+	pointer-events: none;
+}
+
+/* the hit strip over the dots the ring canvas draws */
+.modTags
+{
+	position: absolute;
+	display: block;
+	left: 0dp;
+	right: 0dp;
+	bottom: -6dp;
+	height: 34dp;
+	cursor: pointer;
+}
+
+.mdE  { background-color: #e4e4e4; }
+.mdL1 { background-color: #45c3df; }
+.mdL2 { background-color: #5b86f2; }
+.mdC1 { background-color: #db6fd2; }
+.mdC2 { background-color: #ad8cf7; }
+
+.modTip
+{
+	display: none;
+	position: absolute;
+	padding: 16dp 24dp;
+	background-color: #0b0c0bf0;
+	border: 3dp #3c3c3c;
+	border-radius: 12dp;
+	pointer-events: none;
+	z-index: 10;
+	transform: translateX(-50%);
+}
+
+.modTip.on { display: block; }
+
+/* an element's "tip" attribute, shown by beelyTip.lua */
+.hoverTip
+{
+	display: none;
+	position: absolute;
+	max-width: 1100dp;
+	padding: 16dp 24dp;
+	background-color: #0b0c0bf0;
+	border: 3dp #3c3c3c;
+	border-radius: 12dp;
+	color: #dcdcdc;
+	font-weight: 700;
+	font-size: 36dp;
+	line-height: 48dp;
+	pointer-events: none;
+	z-index: 10;
+	transform: translateX(-50%);
+}
+
+.hoverTip.on { display: block; }
+.hoverTip.above { transform: translate(-50%, -100%); }
+.hoverTip.imgOnly { width: 280dp; }
+
+/* an abbreviated label spells itself out (its "tip"): it takes the pointer,
+ * labels otherwise do not */
+.kl.tipped, .lb.tipped, .swl.tipped, .palCol.tipped { pointer-events: auto; }
+
+.tipImg
+{
+	display: block;
+	width: 280dp;
+	height: 200dp;
+	margin: 4dp auto;
+}
+
+.mtHead
+{
+	display: block;
+	margin-bottom: 8dp;
+	color: #a8a8a8;
+	font-weight: 700;
+	font-size: 34dp;
+	letter-spacing: 3dp;
+	white-space: nowrap;
+}
+
+.mtRow
+{
+	display: flex;
+	flex-direction: row;
+	align-items: center;
+	line-height: 48dp;
+	color: #ececec;
+	font-weight: 700;
+	font-size: 38dp;
+	white-space: nowrap;
+}
+
+.mdot
+{
+	display: block;
+	width: 20dp;
+	height: 20dp;
+	margin-right: 16dp;
+	border-radius: 10dp;
+}
+
+.mtSrc { display: block; width: 300dp; }
+.mtVal { display: block; color: #ffffff; }
+
+/* the controls of the source whose dot is hovered */
+.modSrcE .kl,  .modSrcE .dbv  { color: #ffffff; }
+.modSrcL1 .kl, .modSrcL1 .dbv { color: #45c3df; }
+.modSrcL2 .kl, .modSrcL2 .dbv { color: #5b86f2; }
+.modSrcC1 .kl, .modSrcC1 .dbv { color: #db6fd2; }
+.modSrcC2 .kl, .modSrcC2 .dbv { color: #ad8cf7; }
+
+/* Rhythm mode (Editor::setPatchControlsEnabled sets "rhythmMode" on the
+ * document): every PATCH view edits the temp patch, which a rhythm setup does
+ * not play. The cover spans the view tabs and the views, dims them and takes
+ * the pointer, so nothing under it can be edited, controls that set their own
+ * pointer-events included. */
+.rhythmCover
+{
+	display: none;
+	position: absolute;
+	left: 34dp;
+	top: 172dp;
+	width: 5336dp;
+	height: 2060dp;	/* view tabs down to the bottom of .edBody */
+	flex-direction: column;
+	align-items: center;
+	justify-content: center;
+	background-color: #0b0c0bd9;
+	border-radius: 12dp;
+	pointer-events: auto;
+	z-index: 200;
+}
+
+.rhythmMode .rhythmCover { display: flex; }
+
+.rhythmHint
+{
+	color: #dcdcdc;
+	font-weight: 700;
+	font-size: 72dp;
+	line-height: 104dp;
+	text-align: center;
+}

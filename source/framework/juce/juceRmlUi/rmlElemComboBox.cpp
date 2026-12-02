@@ -217,7 +217,41 @@ namespace juceRmlUi
 
 		const auto groupSize = static_cast<size_t>(std::max(0, GetAttribute<int>("group-size", 0)));
 
-		if (groupSize > 0 && shown.size() > groupSize)
+		const auto delimiter = GetAttribute<Rml::String>("group-prefix", "");
+		if (!delimiter.empty())
+		{
+			std::string previous;
+			std::shared_ptr<Menu> group;
+			bool selected = false;
+			auto flush = [&]{
+				if (group) m_menu->addSubMenu(previous, group, selected);
+				group.reset();
+				selected = false;
+			};
+			for (const auto* entry : shown)
+			{
+				const auto pos = entry->text.find(delimiter);
+				if (pos == std::string::npos)
+				{
+					flush();
+					addEntry(*m_menu, *entry);
+					continue;
+				}
+				const auto name = entry->text.substr(0,pos);
+				if (!group || name != previous)
+				{
+					flush();
+					group = std::make_shared<Menu>();
+					group->setItemsPerColumn(16);
+					previous = name;
+				}
+				group->addEntry(entry->text.substr(pos+delimiter.size()), entry->value == currentValue,
+					[this,v=entry->value]{ setValue(static_cast<float>(v)); });
+				selected |= entry->value == currentValue;
+			}
+			flush();
+		}
+		else if (groupSize > 0 && shown.size() > groupSize)
 		{
 			const auto firstWord = [](const std::string& _text) { return _text.substr(0, _text.find(' ')); };
 

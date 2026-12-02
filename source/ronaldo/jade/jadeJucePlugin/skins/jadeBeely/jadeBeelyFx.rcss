@@ -1,0 +1,34 @@
+/* jadeBeely FX - the Jade FX skin (jadeBeelyFx.rml). Everything but the EFFECTS
+ * and BROWSER nav tabs comes from jadeBeely.rcss and the editor's stylesheets. */
+
+@spritesheet beely_tab_effects
+{
+	beely_tab_effects_active:   0px 0px   440px 154px;
+	beely_tab_effects_inactive: 0px 154px 440px 154px;
+	beely_tab_effects_hover:    0px 308px 440px 154px;
+	beely_tab_effects_down:     0px 462px 440px 154px;
+	src: beely_tab_effects.png;
+}
+
+.navTabEffects          { decorator: image(beely_tab_effects_inactive fill); }
+.navTabEffects:hover    { decorator: image(beely_tab_effects_hover fill); }
+.navTabEffects:active   { decorator: image(beely_tab_effects_down fill); }
+.navTabEffects:checked  { decorator: image(beely_tab_effects_active fill); }
+
+/* BROWSER sits in the second slot here: the same art on that slot's gradient (make_fx_art.py) */
+@spritesheet beely_tab_browser_fx
+{
+	beely_tab_browser_fx_active:   0px 0px   440px 154px;
+	beely_tab_browser_fx_inactive: 0px 154px 440px 154px;
+	beely_tab_browser_fx_hover:    0px 308px 440px 154px;
+	beely_tab_browser_fx_down:     0px 462px 440px 154px;
+	src: beely_tab_browser_fx.png;
+}
+
+.navTabBrowser          { decorator: image(beely_tab_browser_fx_inactive fill); }
+.navTabBrowser:hover    { decorator: image(beely_tab_browser_fx_hover fill); }
+.navTabBrowser:active   { decorator: image(beely_tab_browser_fx_down fill); }
+.navTabBrowser:checked  { decorator: image(beely_tab_browser_fx_active fill); }
+
+/* the input level knob of the EFFECTS view (an id, so it wins whichever stylesheet loads last) */
+#effectsTab .fxOnly { display: flex; }

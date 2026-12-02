@@ -205,6 +205,54 @@ void test_code_invalidation() {
   CHECK_EQ(s.cpu().reg8(0x20), 2);
 }
 
+void test_store_into_own_code_line() {
+  // A store into the line its own instruction was decoded from blanks that cell while the handler
+  // runs; the instruction must still finish with its own length and operands (one firmware keeps
+  // a flag byte between its routines and writes it with STB 0,0A04 from 0A3E).
+  System s(Variant::I8x9x);
+  const u16 pc = s.cpu().regs().pc;
+  s.code({0xC7, 0x01, u8(pc + 0x10), u8((pc + 0x10) >> 8), 0x00,  // STB 0,pc+10h
+          0xB1, 0x01, 0x20});                                      // LDB 20,#1
+  s.mem()[pc + 0x10] = 0x55;
+  s.cpu().step();
+  CHECK_EQ(s.mem()[pc + 0x10], 0x00);
+  CHECK_EQ(s.cpu().regs().pc, u16(pc + 5));
+  s.cpu().set_reg8(0x22, 0x00);
+  s.cpu().set_reg16(0x24, u16(pc + 0x12));
+  s.cpu().step();
+  CHECK_EQ(s.cpu().reg8(0x20), 1);
+  // Indirect with auto-increment: the pointer register still advances.
+  s.code(u16(pc + 8), {0xC6, 0x25, 0x22});  // STB 22,[24]+
+  s.cpu().step();
+  CHECK_EQ(s.cpu().regs().pc, u16(pc + 11));
+  CHECK_EQ(s.cpu().reg16(0x24), u16(pc + 0x13));
+}
+
+void test_carry_zero_research_mode() {
+  // One firmware's multiply overflow test examines the zero high word after a
+  // nonzero low word. Compare both models without changing the default.
+  for (bool sticky : {true, false}) {
+    System s;
+    s.cpu().set_sticky_carry_zero(sticky);
+    s.cpu().set_reg16(0x20, 0);
+    s.cpu().set_psw(0);
+    s.code({0xA5, 0, 0, 0x20});  // ADDC 20,#0
+    s.cpu().step();
+    CHECK_EQ(bool(s.cpu().regs().psw & kZ), !sticky);
+    s.cpu().regs().pc = kResetPc;
+    s.code({0xB9, 0, 0x20});  // SUBCB 20,#0, no borrow
+    s.cpu().set_psw(kC);
+    s.cpu().step();
+    CHECK_EQ(bool(s.cpu().regs().psw & kZ), !sticky);
+    s.cpu().regs().pc = kResetPc;
+    s.code({0xA5, 1, 0, 0x20});
+    s.cpu().set_psw(kZ);
+    s.cpu().step();
+    CHECK_EQ(s.cpu().reg16(0x20), 1);
+    CHECK((s.cpu().regs().psw & kZ) == 0);
+  }
+}
+
 }  // namespace
 
 int main() {
@@ -218,5 +266,7 @@ int main() {
   test_signed_math_shift_and_block_move();
   test_kb_auxiliary_psw_and_illegal_opcode();
   test_code_invalidation();
+  test_store_into_own_code_line();
+  test_carry_zero_research_mode();
   return test::finish("mcs96 cpu");
 }

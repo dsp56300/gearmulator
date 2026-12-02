@@ -1,6 +1,7 @@
 #pragma once
 
 #include <atomic>
+#include <memory>
 #include <mutex>
 #include <variant>
 
@@ -14,6 +15,7 @@ namespace juce
 namespace juceRmlUi
 {
 	class DataProvider;
+	struct CanvasFrame;
 
 	class RendererProxy : public Rml::RenderInterface
 	{
@@ -92,6 +94,9 @@ namespace juceRmlUi
 		bool hasRenderFunctions();
 
 		void finishFrame();
+		CanvasFrame& enableCanvasFrame();
+		CanvasFrame* canvasFrame() const { return m_canvasFrame.get(); }
+		bool discardRepeatedDraws(bool _discard);
 
 		void setRenderer(RenderInterface* _renderer, const RendererConfig& _config);
 
@@ -161,6 +166,7 @@ namespace juceRmlUi
 			return vertices;
 		}
 
+		std::unique_ptr<CanvasFrame> m_canvasFrame;
 		DataProvider& m_dataProvider;
 
 		uint32_t m_maxTextureSize = 4096;

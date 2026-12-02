@@ -68,5 +68,19 @@ int main()
 	thinner.flush(0x8);
 	check(g_sent.size() == 15 && sent(13, M_CONTROLCHANGE, 74, 1) && sent(14, M_CONTROLCHANGE, 74, 2));
 
+	// a held value goes out with the transport generation and port it came with, or the rate limiter drops it as
+	// stale once the host transport has moved, and a pitch bend back to centre never arrives
+	{
+		auto first = midi(M_PITCHBEND | 2, 0x79, 0x3d);
+		auto last = midi(M_PITCHBEND | 2, 0x00, 0x40);
+		first.transportGeneration = last.transportGeneration = 3;
+		first.port = last.port = 1;
+		thinner.write(first, 500);
+		thinner.write(last, 504);
+		thinner.flush(510);
+		check(g_sent.size() == 17 && sent(16, M_PITCHBEND | 2, 0x00, 0x40) &&
+			g_sent[16].transportGeneration == 3 && g_sent[16].port == 1 && g_sent[16].source == MidiEventSource::Host);
+	}
+
 	return 0;
 }

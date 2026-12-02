@@ -55,34 +55,53 @@
 			<label id="labelGain">+6 dB</label>
 		</div>
 		<settingsspacer1/>
-		<h1>Resampler</h1>
-		<settingsspacer1/>
-		<table class="settings-table" style="padding-top: 0.5em; padding-bottom: 2em;">
-			<tr class="settings-tr">
-				<td class="settings-td">
-					<div id="btResamplerLegacy" class="settings-checkboxwithlabel">
-						<button id="button" class="settings-checkbox"/>
-						<label>Legacy</label>
-					</div>
-				</td>
-			</tr>
-			<tr class="settings-tr">
-				<td class="settings-td">
-					<div id="btResamplerHq" class="settings-checkboxwithlabel">
-						<button id="button" class="settings-checkbox"/>
-						<label>Mame High Quality</label>
-					</div>
-				</td>
-			</tr>
-			<tr class="settings-tr">
-				<td class="settings-td">
-					<div id="btResamplerLofi" class="settings-checkboxwithlabel">
-						<button id="button" class="settings-checkbox"/>
-						<label>Mame Lo-Fi</label>
-					</div>
-				</td>
-			</tr>
-		</table>
+		<div id="containerResampler">
+			<h1>Resampler</h1>
+			<settingsspacer1/>
+			<table class="settings-table" style="padding-top: 0.5em; padding-bottom: 2em;">
+				<tr class="settings-tr">
+					<td class="settings-td">
+						<div id="btResamplerLegacy" class="settings-checkboxwithlabel">
+							<button id="button" class="settings-checkbox"/>
+							<label>Legacy</label>
+						</div>
+					</td>
+				</tr>
+				<tr class="settings-tr">
+					<td class="settings-td">
+						<div id="btResamplerHq" class="settings-checkboxwithlabel">
+							<button id="button" class="settings-checkbox"/>
+							<label>Mame High Quality</label>
+						</div>
+					</td>
+				</tr>
+				<tr class="settings-tr">
+					<td class="settings-td">
+						<div id="btResamplerLofi" class="settings-checkboxwithlabel">
+							<button id="button" class="settings-checkbox"/>
+							<label>Mame Lo-Fi</label>
+						</div>
+					</td>
+				</tr>
+			</table>
+		</div>
+		<div id="containerResetOnTransport">
+			<h1>Transport</h1>
+			<settingsspacer1/>
+			<table class="settings-table" style="padding-top: 0.5em; padding-bottom: 2em;">
+				<tr class="settings-tr">
+					<td class="settings-td">
+						<div id="btResetOnTransport" class="settings-checkboxwithlabel">
+							<button id="button" class="settings-checkbox"/>
+							<label>Reset when playback starts (cuts reverb and delay tails)</label>
+						</div>
+					</td>
+				</tr>
+			</table>
+		</div>
+		<!-- device-specific audio options sit with the other audio options, above
+		     the advanced DSP clock block -->
+		<div id="containerDeviceSpecific"/>
 		<div id="containerDspClock" class="settings-advanced">
 			<h1>DSP Clock</h1>
 			<settingsspacer1/>
@@ -97,7 +116,6 @@
 				</tr>
 			</table>
 		</div>
-		<div id="containerDeviceSpecific"/>
 	</div>
 </body>
 </template>

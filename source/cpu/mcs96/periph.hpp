@@ -80,6 +80,10 @@ class Peripherals final : public SfrBlock {
   u8 port_input(unsigned port) const { return port < 3 ? port_input_[port] : u8(0xFF); }
   u8 port_output(unsigned port) const { return port < 3 ? port_latch_[port] : u8(0xFF); }
   void set_port_output_hook(unsigned port, ByteHook h) { if (port < 3) port_out_[port] = std::move(h); }
+  // Quasi-bidirectional pins read back as pin AND latch. A board whose drivers overpower the latch (flip-flops
+  // on P1 that the firmware polls with ANDB/ORB, writing 0 to the latch) marks those pins here: they read the
+  // input whatever the latch holds.
+  void set_port_driven_mask(unsigned port, u8 mask) { if (port < 3) port_driven_[port] = mask; }
 
   void set_analog_input(unsigned channel, u16 value);
   u16 analog_input(unsigned channel) const { return channel < 8 ? analog_[channel] : 0; }
@@ -94,6 +98,8 @@ class Peripherals final : public SfrBlock {
   bool serial_tx_active() const { return serial_tx_active_; }
   // SP_CON's REN: on the KB a frame that arrives while it is clear is lost (see receive_serial()).
   bool serial_receive_enabled() const { return (serial_control_ & 0x08) != 0; }
+  // A received byte SBUF still holds: the next frame would overrun it.
+  bool serial_receive_full() const { return serial_rx_full_; }
   bool serial_tx_line() const { return serial_tx_line_; }
   bool watchdog_enabled() const { return watchdog_enabled_; }
   void set_serial_tx_line_hook(LineHook h) { serial_tx_line_hook_ = std::move(h); }
@@ -190,6 +196,7 @@ class Peripherals final : public SfrBlock {
 
   // ports
   std::array<u8, 3> port_input_{}, port_latch_{};
+  std::array<u8, 3> port_driven_{};
   std::array<ByteHook, 3> port_out_{};
 
   // A/D

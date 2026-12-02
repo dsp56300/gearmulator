@@ -233,27 +233,11 @@ namespace juceRmlUi
 		if (elementHeight <= 0.0f)
 			return false;
 
-		auto firstEntry = static_cast<size_t>(scrollTop / elementHeight);
-		auto lastEntry = static_cast<size_t>(std::ceil((scrollTop + size.y) / elementHeight));
-
-		const auto availableEntryCount = lastEntry - firstEntry + 1;
-
-		if (availableEntryCount >= m_list.size())
-		{
-			SetScrollTop(0.0f);
-			firstEntry = 0;
-			lastEntry = m_list.size() - 1;
-		}
-		else
-		{
-			if (lastEntry >= m_list.size())
-			{
-				auto diff = lastEntry;
-				lastEntry = m_list.size() - 1;
-				diff -= lastEntry;
-				firstEntry -= diff;
-			}
-		}
+		// The last row may be instantiated while still partially below the viewport.
+		// Clamp the virtual row range and let RmlUi retain the actual scroll position.
+		const auto finalIndex = m_list.size() - 1;
+		const auto firstEntry = std::min(static_cast<size_t>(scrollTop / elementHeight), finalIndex);
+		const auto lastEntry = std::min(static_cast<size_t>(std::ceil((scrollTop + size.y) / elementHeight)), finalIndex);
 
 		updateActiveEntries(firstEntry, lastEntry, false);
 

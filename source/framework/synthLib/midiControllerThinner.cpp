@@ -31,7 +31,9 @@ namespace synthLib
 				m_held.push_back(static_cast<uint16_t>(stream));
 			s.listed = true;
 			s.held = true;
+			s.transportGeneration = _ev.transportGeneration;
 			s.source = _ev.source;
+			s.port = _ev.port;
 			s.status = _ev.a;
 			s.data1 = _ev.b;
 			s.data2 = _ev.c;
@@ -92,7 +94,10 @@ namespace synthLib
 				}
 				s.held = false;
 				s.lastSent = _now;
-				m_send(SMidiEvent(s.source, s.status, s.data1, s.data2));
+				SMidiEvent ev(s.source, s.status, s.data1, s.data2);
+				ev.transportGeneration = s.transportGeneration;
+				ev.port = s.port;
+				m_send(ev);
 			}
 
 			s.listed = false;

@@ -1,0 +1,342 @@
+#include "JadeProcessor.h"
+
+#include "JadeController.h"
+#include "JadePatchManager.h"
+#include "JadePluginEditorState.h"
+
+// ReSharper disable once CppUnusedIncludeDirective
+#include "BinaryData.h"
+
+#include "jadeLib/device.h"
+#include "jadeLib/jadeSysex.h"
+#include "jadeLib/jadetypes.h"
+#include "jadeLib/romloader.h"
+#include "jadeLib/srjvCard.h"
+#include "jadeLib/srjvCategories.h"
+
+#include "jucePluginEditorLib/pluginEntry.h"
+
+#include "jucePluginLib/processorPropertiesInit.h"
+
+#include "baseLib/binarystream.h"
+
+#include "synthLib/deviceException.h"
+
+namespace jadeJucePlugin
+{
+	AudioPluginAudioProcessor::AudioPluginAudioProcessor() :
+		Processor(BusesProperties()
+#if !JucePlugin_IsSynth
+			.withInput("Input", juce::AudioChannelSet::stereo(), true)
+#endif
+			.withOutput("Out", juce::AudioChannelSet::stereo(), true)
+			, {}, pluginLib::initProcessorProperties())
+	{
+		m_firmware = jadeLib::RomLoader::findROM();
+
+		// Removable expansions next to the ROMs (name-only scan): SR-JV80 boards
+		// and PCM-slot data cards (SO-PCM1 / SO-JD80).
+		for (auto& f : jadeLib::RomLoader::findExpansionFiles())
+		{
+			if (f.kind == jadeLib::ExpansionRom::Kind::SrJv)
+				m_srjvCards.push_back(std::move(f));
+			else
+				m_pcmCards.push_back(std::move(f));
+		}
+
+		// The fitted cards are per-instance project state (the EXPN chunk), so
+		// nothing is restored here: a fresh instance fits the first board and
+		// card it found, and loading a project overrides that.
+		m_analogEmulation = getConfig().getBoolValue("analogEmulation", false);
+
+		// Jade's editor shows every value next to its control, so the parameter
+		// value tooltips start disabled. Only the default: a choice made in the
+		// settings is kept.
+		if (!getConfig().containsKey("disableTooltips"))
+			getConfig().setValue("disableTooltips", true);
+
+		setPatchManager(new PatchManager(*this));
+	}
+
+	jucePluginEditorLib::PluginEditorState* AudioPluginAudioProcessor::createEditorState()
+	{
+		return new PluginEditorState(*this);
+	}
+
+	synthLib::Device* AudioPluginAudioProcessor::newDevice(const synthLib::DeviceCreateParams& _params)
+	{
+		// The device is only valid with the firmware AND the 3 wave ROMs; a
+		// valid firmware (getRemoteDeviceParams checked it) but invalid device
+		// therefore means the wave ROMs are missing.
+		auto* d = new jadeLib::Device(_params);
+		if (!d->isValid())
+		{
+			delete d;
+			throw synthLib::DeviceException(synthLib::DeviceError::FirmwareMissing,
+				"The three wave ROMs are required, but were not found.");
+		}
+		d->setAnalogEmulation(m_analogEmulation);
+		return d;
+	}
+
+	void AudioPluginAudioProcessor::setAnalogEmulation(const bool _enabled)
+	{
+		std::lock_guard lock(m_deviceMutex);
+
+		if (m_analogEmulation == _enabled)
+			return;
+
+		m_analogEmulation = _enabled;
+
+		getConfig().setValue("analogEmulation", _enabled);
+		getConfig().saveIfNeeded();
+
+		// Live switch - the filters are the last stage of the audio chain, so
+		// nothing has to reboot. A remote (bridged) device is not a jadeLib one;
+		// there the flag travels with the next device creation instead.
+		if (auto* d = dynamic_cast<jadeLib::Device*>(m_device.get()))
+			d->setAnalogEmulation(_enabled);
+	}
+
+	void AudioPluginAudioProcessor::getRemoteDeviceParams(synthLib::DeviceCreateParams& _params) const
+	{
+		Processor::getRemoteDeviceParams(_params);
+
+		const auto& rom = getSelectedRom();
+
+		if (!rom.isValid())
+			throw synthLib::DeviceException(synthLib::DeviceError::FirmwareMissing,
+				"A firmware ROM (a single 512k .bin file) is required, but was not found.");
+
+		const auto& data = rom.getData();
+		_params.romData.assign(data.begin(), data.end());
+		_params.romName = rom.getName();
+
+		// Fitted expansions, one slot each: SR-JV board in the low half, PCM
+		// data card in the high half (kNoCard = slot left empty).
+		_params.customData = (m_selectedSrjvCard & 0xffff) | ((m_selectedPcmCard & 0x7fff) << 16);
+
+		// Jade FX: the input plays through the patch's effects, see jadeLib::Jade::setAudioInputEnabled
+#if !JucePlugin_IsSynth
+		_params.customData |= jadeLib::g_deviceFlagAudioInput;
+#endif
+	}
+
+	pluginLib::Controller* AudioPluginAudioProcessor::createController()
+	{
+		return new Controller(*this);
+	}
+
+	std::vector<std::string> AudioPluginAudioProcessor::findNewFirmwareImages()
+	{
+		{
+			// read again once the wave ROMs are there, the device finds them itself
+			std::lock_guard lock(m_waveNamesMutex);
+			if (m_intWaveNames && m_intWaveNames->empty())
+				m_intWaveNames.reset();
+		}
+
+		// the patch manager follows evFirmwareChanged, which the reboot after this invokes
+		std::lock_guard lock(m_firmwareMutex);
+		if (!m_firmware.isValid())
+			m_firmware = jadeLib::RomLoader::findROM();
+		return {};
+	}
+
+	const jadeLib::Rom& AudioPluginAudioProcessor::getSelectedRom() const
+	{
+		static const jadeLib::Rom empty;
+		std::lock_guard lock(m_firmwareMutex);
+		return m_firmware.isValid() ? m_firmware : empty;
+	}
+
+
+	bool AudioPluginAudioProcessor::selectPcmCard(const uint32_t _index)
+	{
+		std::lock_guard lock(m_deviceMutex);
+
+		if (_index == m_selectedPcmCard || (_index >= m_pcmCards.size() && _index != kNoCard))
+			return false;
+
+		m_selectedPcmCard = _index;
+
+		setDeviceType(getDeviceType(), true);	// refit the slot: recreate the device
+		return true;
+	}
+
+	bool AudioPluginAudioProcessor::selectSrjvCard(const uint32_t _index)
+	{
+		std::lock_guard lock(m_deviceMutex);
+
+		if (_index == m_selectedSrjvCard || (_index >= m_srjvCards.size() && _index != kNoCard))
+			return false;
+
+		m_selectedSrjvCard = _index;
+
+		// Recreate the device with the new board fitted. The plugin transfers
+		// the state mirror across the swap, so the session survives; the boot
+		// (headless factory reset) runs inside the device constructor.
+		setDeviceType(getDeviceType(), true);
+		return true;
+	}
+
+	AudioPluginAudioProcessor::WaveNames AudioPluginAudioProcessor::getWaveNames(const uint8_t _source) const
+	{
+		std::lock_guard lock(m_waveNamesMutex);
+
+		if (_source == 0)
+		{
+			// The device holds its own copy, possibly on a remote bridge: read the
+			// chips here, once. They are hash-checked, so the set never changes.
+			if (!m_intWaveNames)
+			{
+				m_intWaveNames = std::make_shared<const std::vector<std::string>>(
+					jadeLib::RomLoader::readWaveNames(jadeLib::RomLoader::findWaveRom()));
+			}
+			return m_intWaveNames;
+		}
+
+		if (_source > 2)
+			return {};
+
+		const auto slot = _source - 1u;
+		const auto& cards = slot == 0 ? m_pcmCards : m_srjvCards;
+		const uint32_t card = slot == 0 ? m_selectedPcmCard : m_selectedSrjvCard;
+
+		if (card >= cards.size())
+			return {};
+
+		if (!m_cardWaveNames[slot] || m_cardWaveNamesCard[slot] != card)
+		{
+			m_cardWaveNames[slot] = std::make_shared<const std::vector<std::string>>(
+				jadeLib::RomLoader::readWaveNames(cards[card]));
+			m_cardWaveNamesCard[slot] = card;
+		}
+		return m_cardWaveNames[slot];
+	}
+
+	bool AudioPluginAudioProcessor::loadCardPatches(const std::vector<jadeLib::ExpansionFile>& _cards, const uint32_t _index,
+		const bool _jv80Bank, const jadeLib::srjv::CardSlot _slot, std::vector<synthLib::SysexBuffer>& _results,
+		std::vector<uint8_t>* _categories) const
+	{
+		if (_index >= _cards.size())
+			return false;
+
+		const auto rom = jadeLib::RomLoader::loadExpansion(_cards[_index]);
+		if (!rom.isValid())
+			return false;
+
+		const auto info = jadeLib::srjv::getCardInfo(rom.getData());
+		if (!info.isValid())
+			return false;
+
+		const auto count = _jv80Bank ? info.secondaryPatchCount() : info.patchCount();
+		if (!count)
+			return false;
+
+		const auto& firmware = getSelectedRom();
+		const auto categories = _categories ? jadeLib::srjv::readPatchCategories(rom.getData(), info)
+			: jadeLib::srjv::PatchCategories{};
+		if (_categories)
+			_categories->resize(_results.size(), 0);
+		_results.reserve(_results.size() + count);
+		for (uint32_t i = 0; i < count; ++i)
+		{
+			auto dump = _jv80Bank ? jadeLib::srjv::decodePatchJv80(rom.getData(), info, i, firmware, _slot)
+			                      : jadeLib::srjv::decodePatch(rom.getData(), info, i, firmware, _slot);
+			if (dump.empty())
+				return false;
+			if (_categories)
+				_categories->push_back(jadeLib::srjv::patchCategory(categories, jadeLib::sysex::patchName(dump)));
+			_results.emplace_back(std::move(dump));
+		}
+		return true;
+	}
+
+	namespace
+	{
+		uint32_t indexOfCardName(const std::vector<jadeLib::ExpansionFile>& _cards, const std::string& _name)
+		{
+			for (uint32_t i = 0; i < static_cast<uint32_t>(_cards.size()); ++i)
+				if (_cards[i].name == _name)
+					return i;
+			return AudioPluginAudioProcessor::kNoCard;
+		}
+		std::string nameOfSelection(const std::vector<jadeLib::ExpansionFile>& _cards, const uint32_t _sel)
+		{
+			return _sel == AudioPluginAudioProcessor::kNoCard || _sel >= _cards.size() ? std::string("none") : _cards[_sel].name;
+		}
+	}
+
+	std::string AudioPluginAudioProcessor::getSelectedSrjvCardName() const { return nameOfSelection(m_srjvCards, m_selectedSrjvCard); }
+	std::string AudioPluginAudioProcessor::getSelectedPcmCardName()  const { return nameOfSelection(m_pcmCards,  m_selectedPcmCard); }
+
+	bool AudioPluginAudioProcessor::selectSrjvCardByName(const std::string& _name)
+	{
+		if (_name == "none")
+			return selectSrjvCard(kNoCard);
+		const auto i = indexOfCardName(m_srjvCards, _name);
+		return i != kNoCard && selectSrjvCard(i);	// unknown card: leave the slot untouched
+	}
+
+	bool AudioPluginAudioProcessor::selectPcmCardByName(const std::string& _name)
+	{
+		if (_name == "none")
+			return selectPcmCard(kNoCard);
+		const auto i = indexOfCardName(m_pcmCards, _name);
+		return i != kNoCard && selectPcmCard(i);
+	}
+
+	// DAW state: append after the base chunks so the patch (MIDI chunk) restores
+	// first; refitting a card here reboots the device, and the plugin carries the
+	// just-restored patch mirror across that reboot, so order is safe.
+	//
+	// Only the fitted cards and the analog switch live here — the play mode and
+	// every temp record travel inside the device state blob instead.
+	void AudioPluginAudioProcessor::saveChunkData(baseLib::BinaryStream& _s)
+	{
+		jucePluginEditorLib::Processor::saveChunkData(_s);
+
+		// One scope per chunk: ChunkWriter back-patches its length on destruction,
+		// so two live at once would nest the second inside the first.
+		{
+			baseLib::ChunkWriter cw(_s, "EXPN", 1);
+			_s.write(getSelectedSrjvCardName());
+			_s.write(getSelectedPcmCardName());
+		}
+	}
+
+	void AudioPluginAudioProcessor::loadChunkData(baseLib::ChunkReader& _cr)
+	{
+		jucePluginEditorLib::Processor::loadChunkData(_cr);
+
+		// Some hosts chase/replay MIDI program changes right after loading a
+		// project; an activation obeyed inside this window would replace the
+		// just-restored temp record with a stored preset. See isRestoreSettling.
+		m_restoreSettleUntil = juce::Time::getMillisecondCounter() + RestoreSettleMs;
+
+		_cr.add("EXPN", 1, [this](baseLib::BinaryStream& _bs, uint32_t)
+		{
+			selectSrjvCardByName(_bs.readString());
+			selectPcmCardByName(_bs.readString());
+		});
+	}
+
+	bool AudioPluginAudioProcessor::isRestoreSettling() const
+	{
+		return juce::Time::getMillisecondCounter() < m_restoreSettleUntil;
+	}
+
+	bool AudioPluginAudioProcessor::loadSrjvCardPatches(const uint32_t _index, const bool _jv80Bank,
+		std::vector<synthLib::SysexBuffer>& _results, std::vector<uint8_t>* _categories) const
+	{
+		return loadCardPatches(m_srjvCards, _index, _jv80Bank, jadeLib::srjv::CardSlot::Expansion, _results, _categories);
+	}
+
+	bool AudioPluginAudioProcessor::loadPcmCardPatches(const uint32_t _index, std::vector<synthLib::SysexBuffer>& _results) const
+	{
+		return loadCardPatches(m_pcmCards, _index, false, jadeLib::srjv::CardSlot::PcmCard, _results);
+	}
+}
+
+TUS_PLUGIN_ENTRY(jadeJucePlugin::AudioPluginAudioProcessor)

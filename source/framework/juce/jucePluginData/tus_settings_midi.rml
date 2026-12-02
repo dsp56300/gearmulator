@@ -4,6 +4,7 @@
 </head>
 <body>
 	<div class="settings-page">
+		<div id="sectionMidiPorts">
 		<h1>Physical MIDI Ports</h1>
 		<table class="settings-table" style="padding-top: 0.5em; padding-bottom: 2em;">
 			<tr class="settings-tr">
@@ -23,6 +24,7 @@
 				</td>
 			</tr>
 		</table>
+		</div>
 
 		<h1>Panic</h1>
 
@@ -36,6 +38,7 @@
 		
 		<settingsspacer1/>
 	
+		<div id="sectionMidiMatrix">
 		<h1>MIDI Routing Matrix</h1>
 		<settingsspacer1/>
 		<div class="settings-hlayout">
@@ -86,6 +89,7 @@
 					<td><button id="cell" class="settings-checkbox"/></td>
 				</tr>
 			</table>
+		</div>
 		</div>
 	</div>
 </body>

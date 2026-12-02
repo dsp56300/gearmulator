@@ -2,7 +2,7 @@
 
 // Which JIT back end the custom-chip emulations get on the host they are compiled for.
 //
-// The XP DSP, the LSP and the MT-32 reverb each pair an interpreter - the bit-exact reference -
+// The CSP, the XP DSP, the LSP and the MT-32 reverb each pair an interpreter - the bit-exact reference -
 // with code generators for the hosts we ship on. Every other host (a 32-bit x86 or ARM, RISC-V,
 // WebAssembly, ...) still has to build and run, on the interpreter alone. The decision is made
 // here, once, so that the chips agree and a new back end is added in one place:

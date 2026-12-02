@@ -1,0 +1,76 @@
+<rml>
+	<head>
+		<link type="text/template" href="tus_colorpicker.rml"/>
+		<link type="text/template" href="tus_patchmanager.rml"/>
+		<link type="text/template" href="jadeBeelyEffects.rml"/>
+		<link type="text/rcss" href="tus_default.rcss"/>
+		<link type="text/rcss" href="tus_juceskin.rcss"/>
+		<link type="text/rcss" href="jadeBeely.rcss"/>
+		<link type="text/rcss" href="jadeBeelyFx.rcss"/>
+		<script src="beelyEnv.lua"></script>
+		<script src="beelyFx.lua"></script>
+		<script src="beelyFxGraphs.lua"></script>
+		<script src="beelyOpt.lua"></script>
+		<script src="beelyTip.lua"></script>
+	</head>
+
+	<!-- Jade FX: the audio input plays through the effects of the current patch,
+	     notes from the host are not played. So this skin has the EFFECTS view of
+	     the editor (jadeBeelyEffects.rml) and the patch browser, no front panel
+	     and no tone editing. Same art and scale as jadeBeely: the window is as
+	     tall as jadeBeely's editor, beely_background_fx.png is its background
+	     without the TUNE box (make_fx_art.py). -->
+	<body debugger="0" id="Root" rootScale="0.25" class="tallMode">
+
+		<img class="edBackground" src="beely_background_fx.png"/>
+		<div class="edFill"/>
+		<div class="edFoot"><img src="beely_background_fx.png"/></div>
+
+		<!-- ===== EFFECTS TAB ===== -->
+		<div id="effectsTab" class="abs" tabgroup="main" tabpage="0">
+			<div class="edRoot" data-model="part0">
+				<div class="edBody">
+					<template src="jadeBeelyEffects"/>
+				</div>
+				<!-- why a control is read-only or disabled (beelyTip.lua) -->
+				<div id="hoverTip" class="hoverTip"/>
+			</div>
+		</div>
+
+		<!-- ===== BROWSER TAB ===== -->
+		<div id="browserTab" class="abs" tabgroup="main" tabpage="1">
+			<div class="edBar"/>
+			<div id="browserBackground" class="background_panel"/>
+			<div class="browserPanel">
+				<template src="patchmanager"/>
+			</div>
+		</div>
+
+		<!-- ===== NAV BAR: tab buttons + patch name + menus ===== -->
+		<button tabbutton="0" tabgroup="main" class="btn navTab navTabEffects" style="left: 140dp;"/>
+		<button tabbutton="1" tabgroup="main" class="btn navTab navTabBrowser" style="left: 588dp;"/>
+
+		<!-- current patch name (name box artwork is baked into the background) -->
+		<div id="patchName" class="navName"></div>
+		<button id="btWrite" class="btn navChip" style="left: 2936dp; width: 208dp;"/>
+		<button id="btPrev"  class="btn navChip chipPrev" style="left: 3128dp;"/>
+		<button id="btNext"  class="btn navChip chipNext" style="left: 3236dp;"/>
+
+		<!-- EFFECTS dropdown (the system effect switches) + hamburger menu:
+		     invisible hit areas over the baked button artwork -->
+		<div class="effectsText">EFFECTS</div>
+		<button id="btFxMenu" class="navHit" style="left: 4928dp; top: 28dp; width: 288dp; height: 84dp;"/>
+		<button id="btMenu"   class="navHit" style="left: 5260dp; top: 0dp;  width: 144dp; height: 144dp;"/>
+
+		<!-- ===== BOTTOM BAR: version / rom / donate ===== -->
+		<div class="bottomLabel" style="left: 132dp; width: 280dp;">VERSION:</div>
+		<div data-model="plugin" class="bottomLabel bottomValue" style="left: 388dp; width: 800dp;">{{versionString}}</div>
+		<div class="bottomLabel" style="left: 668dp; width: 400dp;">ROM LOADED:</div>
+		<div id="romName" class="bottomLabel bottomValue" style="left: 1024dp; width: 1600dp;"></div>
+		<div class="bottomLabel bottomRight" style="left: 2898dp; width: 2400dp;">Donate: <span id="donateLink" class="donateUrl" url="https://paypal.me/dsp56300">https://paypal.me/dsp56300</span>&nbsp;&nbsp;|&nbsp;&nbsp;THE USUAL SUSPECTS&nbsp;&nbsp;|&nbsp;&nbsp;OPEN SOURCE PROJECT</div>
+
+		<!-- parameter value while a control is touched (FocusedParameter) -->
+		<div id="FocusedParameterTooltip"/>
+
+	</body>
+</rml>

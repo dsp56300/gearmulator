@@ -6,6 +6,7 @@
 #include "juceRmlComponentConfig.h"
 #include "rmlDataProvider.h"
 #include "rmlHelper.h"
+#include "rmlCanvasFrame.h"
 #include "rmlInterfaces.h"
 #include "rmlNativeWindow.h"
 #include "rmlPopupWindow.h"
@@ -508,6 +509,35 @@ namespace juceRmlUi
 		m_renderDone = true;
 	}
 
+	bool RmlComponent::presentCachedCanvas(CanvasFrame& f)
+	{
+		const auto size = getRenderSize();
+		if (size != f.viewport)
+		{
+			f.invalidate();
+			f.viewport = size;
+		}
+		if (!juce::Rectangle<int>(size.x, size.y).contains(f.bounds) || m_synchronousFrame ||
+			m_screenshotState != ScreenshotState::NoScreenshot || !f.texture)
+			f.eligible = false;
+
+		const auto image = f.images.find(f.texture);
+		const bool canPresent = f.presented == f.texture || image != f.images.end();
+		const bool same = m_renderProxy->discardRepeatedDraws(canPresent);
+		if (same && canPresent)
+		{
+			if (f.presented != f.texture)
+				m_metalContext->showCanvasImage(image->second, f.bounds);
+			f.presented = f.texture;
+			return true;
+		}
+
+		m_metalContext->hideCanvasImage();
+		f.capture = same ? f.texture : 0;
+		f.presented = 0;
+		return false;
+	}
+
 	void RmlComponent::renderMetal(MetalContext& _context)
 	{
 		// Skip frame if there's nothing to render — keeps the last presented
@@ -558,9 +588,23 @@ namespace juceRmlUi
 			else
 				m_screenshotState = ScreenshotState::NoScreenshot;	// capture failed, do not block future requests
 		}
+		else if (auto* f = m_renderProxy->canvasFrame(); f && f->capture)
+		{
+			const auto bounds = f->bounds;
+			juce::Image image(juce::Image::ARGB, bounds.getWidth(), bounds.getHeight(), false);
+			const juce::Image::BitmapData data(image, juce::Image::BitmapData::writeOnly);
+			if (metal->EndFrame(data.data, data.width, data.height, data.lineStride, bounds.getX(), bounds.getY()))
+			{
+				if (f->images.size() >= 4) f->images.clear();
+				f->images[f->capture] = image;
+				f->presented = f->capture;
+			}
+			f->capture = 0;
+		}
 		else
 		{
 			metal->EndFrame();
+			if (auto* f = m_renderProxy->canvasFrame()) f->presented = f->texture;
 		}
 	}
 
@@ -599,6 +643,14 @@ namespace juceRmlUi
 	void RmlComponent::visibilityChanged()
 	{
 		Component::visibilityChanged();
+#ifdef RMLUI_METAL_RENDERER
+		if (m_renderProxy && m_metalContext)
+		{
+			RmlInterfaces::ScopedAccess access(*this);
+			if (auto* frame = m_renderProxy->canvasFrame()) frame->invalidate();
+			m_metalContext->hideCanvasImage();
+		}
+#endif
 
 		// we skip rendering while off screen, redraw as soon as possible instead of waiting for the next scheduled frame
 		if (isVisible())
@@ -1200,9 +1252,14 @@ namespace juceRmlUi
 
 			if (visible && !holdFrame)
 			{
+				auto* canvasFrame = m_renderProxy->canvasFrame();
+				if (canvasFrame) canvasFrame->begin();
 				m_rmlContext->Render();
-
-				m_renderProxy->finishFrame();
+#ifdef RMLUI_METAL_RENDERER
+				if (canvasFrame && m_renderType == Renderer::Metal)
+					holdFrame = presentCachedCanvas(*canvasFrame);
+#endif
+				if (!holdFrame) m_renderProxy->finishFrame();
 			}
 
 			evPostUpdate(this);
@@ -1311,10 +1368,37 @@ namespace juceRmlUi
 		Rml::ReleaseTextures(m_coreInstance);
 	}
 
-	void RmlComponent::enqueueUpdate()
+	CanvasFrame* RmlComponent::getMetalCanvasFrame() const
 	{
-		// One is not enough, because RmlUi might do property changes that in turn require another update. We do three to be sure.
-		m_pendingUpdates = 3;
+#ifdef RMLUI_METAL_RENDERER
+		if (m_renderType == Renderer::Metal) return &m_renderProxy->enableCanvasFrame();
+#endif
+		return nullptr;
+	}
+
+	bool RmlComponent::presentCanvasPhase(const uintptr_t _texture)
+	{
+#ifdef RMLUI_METAL_RENDERER
+		if (!_texture || !juce::MessageManager::getInstance()->isThisTheMessageThread()) return false;
+		RmlInterfaces::ScopedAccess access(*this);
+		if (m_screenshotState != ScreenshotState::NoScreenshot || m_renderType != Renderer::Metal ||
+			m_pendingUpdates || !m_renderDone || m_updating || !isOnScreen()) return false;
+		auto* f = m_renderProxy->canvasFrame();
+		if (!f || !f->presented || f->previous.empty()) return false;
+		auto it = f->images.find(_texture);
+		if (it == f->images.end()) return false;
+		if (f->presented != _texture) m_metalContext->showCanvasImage(it->second, f->previousBounds);
+		f->presented = _texture;
+		return true;
+#else
+		return false;
+#endif
+	}
+
+	void RmlComponent::enqueueUpdate(const uint32_t _followUpFrames)
+	{
+		// Layout and style changes can need follow-up frames. A canvas texture change only needs its first frame.
+		m_pendingUpdates = std::max(m_pendingUpdates, _followUpFrames);
 
 		const auto t = m_rmlInterfaces.getSystemInterface().GetElapsedTime();
 		auto minTime = t;

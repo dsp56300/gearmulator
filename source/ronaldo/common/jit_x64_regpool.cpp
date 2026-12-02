@@ -230,6 +230,27 @@ namespace rLib
 			m_unusedTemps.push_back(i);
 	}
 
+	void RegPoolX64::evictAllNonTemp()
+	{
+		// Iterate, evicting non-temp non-locked entries. Each eviction calls
+		// ~PooledReg() which flushes if dirty, returns the register name to
+		// m_unusedRegs, and recycles the PooledReg storage to m_pooledRegPool.
+		for (auto it = m_usedRegs.begin(); it != m_usedRegs.end(); )
+		{
+			auto& reg = it->second;
+			if (reg->isTemp() || reg->isLocked())
+			{
+				++it;
+				continue;
+			}
+
+			m_unusedRegs.push_back(*reg);
+			reg->~PooledReg();
+			m_pooledRegPool.push_back(std::move(it->second));
+			it = m_usedRegs.erase(it);
+		}
+	}
+
 	void RegPoolX64::checkUninit(const asmjit::x86::Gpq& reg) const
 	{
 		const auto label = m_asm.newLabel();

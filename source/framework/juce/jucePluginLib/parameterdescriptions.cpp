@@ -339,7 +339,18 @@ namespace pluginLib
 			}
 			else
 			{
-				const auto valueList = std::string(toTextVar.toString().toUTF8());
+				auto valueList = std::string(toTextVar.toString().toUTF8());
+
+				if(valueList.empty())
+				{
+					// Auto-generate a numeric valuelist for the parameter range
+					valueList = "unsigned" + std::to_string(minValue) + "to" + std::to_string(maxValue);
+
+					if(m_valueLists.find(valueList) == m_valueLists.end())
+					{
+						m_valueLists.emplace(valueList, synthesizeValueList(minValue, maxValue, "%d", 1.0, 0.0));
+					}
+				}
 
 				const auto it = m_valueLists.find(valueList);
 				if (it == m_valueLists.end())
@@ -348,7 +359,7 @@ namespace pluginLib
 					continue;
 				}
 
-				if ((maxValue - minValue + 1) > static_cast<int>(it->second.texts.size()))
+				if (!it->second.synthesized.count && (maxValue - minValue + 1) > static_cast<int>(it->second.texts.size()))
 				{
 					errors << name << ": value list " << valueList << " contains only " << it->second.texts.size() << " entries but parameter range is " << minValue << "-" << maxValue << std::endl;
 				}

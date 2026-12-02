@@ -145,6 +145,29 @@ namespace
 		expect(limited, {M_CONTROLCHANGE, MC_EXPRESSION, 7, 0xf0, 0x01, 0x02, 0xf7});
 	}
 
+	void testSysexPauseThreshold()
+	{
+		for (const size_t length : {50, 51, 60, 99, 100, 101})
+		{
+			size_t bytes = 0;
+			MidiRateLimiter limiter([&](uint8_t) { ++bytes; });
+			limiter.setSamplerate(1000);
+			limiter.setRateLimit(1000);
+			limiter.setSysexPause(0.021f);
+			limiter.setSysexPauseLengthThreshold(100);
+			SMidiEvent event(MidiEventSource::Host);
+			event.sysex.resize(length);
+			event.sysex.front() = 0xf0;
+			event.sysex.back() = 0xf7;
+			limiter.write(std::move(event));
+			limiter.write(sysex({0xf0, 1, 0xf7}));
+			for (size_t i = 0; i <= length; ++i)
+				limiter.processSample();
+			if (bytes != length + (length <= 100 ? 1 : 0))
+				std::abort();
+		}
+	}
+
 	void testSysexPauseExpiresWhileIdle()
 	{
 		std::vector<uint8_t> bytes;
@@ -179,6 +202,44 @@ namespace
 		limiter.processSample();
 
 		expect(bytes, {0xf0, 0x01, 0xf7});
+	}
+
+	void testSysexReadyCallback()
+	{
+		std::vector<uint8_t> bytes;
+		bool ready = false;
+		MidiRateLimiter limiter([&](const uint8_t _byte) { bytes.push_back(_byte); });
+		limiter.setSamplerate(1000.0f);
+		limiter.setRateLimit(1000.0f);
+		limiter.setSysexReadyCallback([&] { return ready; });
+
+		limiter.write(sysex({0xf0, 0x01, 0xf7}));
+		limiter.write(midi(0, M_CONTROLCHANGE, MC_EXPRESSION, 7));
+		for (int i = 0; i < 10; ++i)
+			limiter.processSample();
+		expect(bytes, {M_CONTROLCHANGE, MC_EXPRESSION, 7});
+
+		ready = true;
+		for (int i = 0; i < 10; ++i)
+			limiter.processSample();
+		expect(bytes, {M_CONTROLCHANGE, MC_EXPRESSION, 7, 0xf0, 0x01, 0xf7});
+
+		// ...also when event order is preserved and the SysEx waits in the realtime queue
+		std::vector<uint8_t> ordered;
+		ready = false;
+		MidiRateLimiter orderedLimiter([&](const uint8_t _byte) { ordered.push_back(_byte); });
+		orderedLimiter.setPreserveEventOrder(true);
+		orderedLimiter.setSamplerate(1000.0f);
+		orderedLimiter.setRateLimit(1000.0f);
+		orderedLimiter.setSysexReadyCallback([&] { return ready; });
+		orderedLimiter.write(sysex({0xf0, 0x02, 0xf7}));
+		for (int i = 0; i < 10; ++i)
+			orderedLimiter.processSample();
+		expect(ordered, {});
+		ready = true;
+		for (int i = 0; i < 10; ++i)
+			orderedLimiter.processSample();
+		expect(ordered, {0xf0, 0x02, 0xf7});
 	}
 
 	void testFileSysexCancellation()
@@ -244,6 +305,44 @@ namespace
 
 } // namespace
 
+	// idle(_matches) looks at matching messages only: a stream of others behind or ahead of one does not keep it
+	// false, and it is false until the matching one has gone out completely
+	void testIdleForMatchingMessages()
+	{
+		std::vector<uint8_t> bytes;
+		MidiRateLimiter limiter([&](const uint8_t _byte) { bytes.push_back(_byte); });
+		limiter.setSamplerate(44100.0f);
+		limiter.setDefaultRateLimit();
+
+		const auto isProgramChange = [](const SMidiEvent& _e) { return _e.sysex.empty() && (_e.a & 0xf0) == M_PROGRAMCHANGE; };
+
+		for (int i = 0; i < 20; ++i)
+			limiter.write(midi(0, M_TIMINGCLOCK));
+		if (!limiter.idle(isProgramChange) || limiter.idle())
+			std::abort();
+
+		limiter.write(midi(0, M_PROGRAMCHANGE, 5));
+		limiter.write(midi(0, M_TIMINGCLOCK));
+		if (limiter.idle(isProgramChange))
+			std::abort();
+
+		// until the program change has gone out: the clocks ahead of it, then its two bytes
+		size_t samples = 0;
+		while (!limiter.idle(isProgramChange) && samples < 44100)
+		{
+			limiter.processSample();
+			++samples;
+		}
+		if (samples >= 44100 || bytes.size() < 22)
+			std::abort();
+		expect(std::vector<uint8_t>(bytes.begin() + 20, bytes.begin() + 22), {M_PROGRAMCHANGE, 5});
+
+		for (int i = 0; i < 20; ++i)
+			limiter.write(midi(0, M_TIMINGCLOCK));
+		if (!limiter.idle(isProgramChange) || limiter.idle())
+			std::abort();
+	}
+
 int main()
 {
 	baseLib::disableErrorDialogs();
@@ -256,6 +355,9 @@ int main()
 	testSecondDiscontinuityStillSilences();
 	testRealtimeOvertakesSysex();
 	testSysexPauseExpiresWhileIdle();
+	testSysexPauseThreshold();
 	testSysexFilter();
+	testSysexReadyCallback();
+	testIdleForMatchingMessages();
 	return 0;
 }

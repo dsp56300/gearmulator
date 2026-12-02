@@ -147,6 +147,16 @@ namespace synthLib
 			s.push_back(_mask & 0x7f);
 			end(s);
 		}
+
+		void sendLcdCursor(std::vector<SMidiEvent>& _dst, const int32_t _column, const int32_t _row, const bool _displayOn, const bool _cursorOn, const bool _blinking)
+		{
+			const bool visible = _column >= 0 && _row >= 0 && _column < 0x7f && _row < 0x7f;
+			auto& s = begin(_dst, Type::LcdCursor);
+			s.push_back(visible ? static_cast<uint8_t>(_column) : 0x7f);
+			s.push_back(visible ? static_cast<uint8_t>(_row) : 0x7f);
+			s.push_back(static_cast<uint8_t>((_displayOn ? LcdCursorDisplayOn : 0) | (_cursorOn ? LcdCursorOn : 0) | (_blinking ? LcdCursorBlinking : 0)));
+			end(s);
+		}
 	}
 
 	bool FrontPanelTransport::receive(const SysexBuffer& _sysex)
@@ -195,6 +205,14 @@ namespace synthLib
 				std::vector<uint8_t> pixels;
 				fp::unpack7(pixels, p + 8, count);
 				evLcdBitmap.retain(width, height, std::move(pixels));
+			}
+			return true;
+		case fp::Type::LcdCursor:
+			if(size == 3)
+			{
+				const int32_t column = p[0] == 0x7f ? -1 : p[0];
+				const int32_t row = p[1] == 0x7f ? -1 : p[1];
+				evLcdCursor.retain(column, row, static_cast<uint8_t>(p[2] & 0x07));
 			}
 			return true;
 		case fp::Type::LedMask:

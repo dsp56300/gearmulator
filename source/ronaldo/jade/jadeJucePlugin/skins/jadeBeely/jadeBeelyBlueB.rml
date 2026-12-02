@@ -1,0 +1,125 @@
+<rml>
+	<head>
+		<link type="text/template" href="tus_colorpicker.rml"/>
+		<link type="text/template" href="tus_patchmanager.rml"/>
+		<link type="text/template" href="jadeBeelyEffects.rml"/>
+		<link type="text/template" href="jadeBeelyEditor.rml"/>
+		<link type="text/rcss" href="tus_default.rcss"/>
+		<link type="text/rcss" href="tus_juceskin.rcss"/>
+		<link type="text/rcss" href="jadeBeely.rcss"/>
+		<script src="beelyEditor.lua"></script>
+		<script src="beelyEnv.lua"></script>
+		<script src="beelyFx.lua"></script>
+		<script src="beelyFxGraphs.lua"></script>
+		<script src="beelyMod.lua"></script>
+		<script src="beelyOpt.lua"></script>
+		<script src="beelyBar.lua"></script>
+		<script src="beelyTip.lua"></script>
+	</head>
+
+	<!-- Figma-designed three-tab skin ("Alpha v2" page of the JADE Figma document).
+	     Artwork exported at 4x from the 1351x475 design frame, so rootScale 0.25
+	     and all dp coordinates below are 4x the design-space pixel positions. -->
+		<body debugger="0" id="Root" rootScale="0.25">
+
+		<img id="mainBackground" class="background" src="beely_background_main_blueB.png"/>
+
+		<!-- ===== MAIN TAB ===== -->
+		<div class="abs" tabgroup="main" tabpage="0">
+
+			<!-- Graphical LCD (SED1335 320x80), mounted on the green screen area
+			     of the background art. Colors picked from the design mock. -->
+			<div id="lcd" class="lcd" lcdBackgroundColor="000D62" lcdTextColor="039cf9"/>
+
+			<!-- Soft keys under the LCD -->
+			<button id="btF1"   class="btn key" style="left: 264dp;  top: 1509dp;"><span class="lbl">F1</span></button>
+			<button id="btF2"   class="btn key" style="left: 750dp;  top: 1509dp;"><span class="lbl">F2</span></button>
+			<button id="btF3"   class="btn key" style="left: 1239dp; top: 1509dp;"><span class="lbl">F3</span></button>
+			<button id="btF4"   class="btn key" style="left: 1726dp; top: 1509dp;"><span class="lbl">F4</span></button>
+			<button id="btF5"   class="btn key" style="left: 2214dp; top: 1509dp;"><span class="lbl">F5</span></button>
+			<button id="btF6"   class="btn key" style="left: 2708dp; top: 1509dp;"><span class="lbl">F6</span></button>
+
+			<!-- INC/DEC row, cursor pad below it, EXIT at the bottom -->
+			<button id="btDec" class="btn key" style="left: 3362dp; top: 468dp;"><span class="lbl">DEC -</span></button>
+			<button id="btInc" class="btn key" style="left: 3915dp; top: 468dp;"><span class="lbl">INC +</span></button>
+
+			<button id="btCursorUp"    class="btn key curUp"    style="left: 3646dp; top: 682dp;"/>
+			<button id="btCursorLeft"  class="btn key curLeft"  style="left: 3362dp; top: 890dp;"/>
+			<button id="btCursorRight" class="btn key curRight" style="left: 3915dp; top: 890dp;"/>
+			<button id="btCursorDown"  class="btn key curDown"  style="left: 3646dp; top: 1108dp;"/>
+
+			<button id="btExit" class="btn key" style="left: 3652dp; top: 1390dp;"><span class="lbl">EXIT</span></button>
+
+			<!-- Play Modes -->
+			<button id="btPatchMode" class="btn modeButton" style="left: 4448dp; top: 468dp;"><span class="lbl">PATCH</span></button>
+			<button id="btRhythmMode" class="btn modeButton" style="left: 4860dp; top: 468dp;"><span class="lbl">RHYTHM</span></button>
+
+			<!-- TONES panel: one row per patch tone. Clicking a row selects the
+			     tone for editing (tone select, lamp -> :checked); the chip on the
+			     right toggles it on/off (tone switch, lamp -> :checked). The chips
+			     are SIBLINGS of the rows, not children, so a chip click doesn't
+			     bubble into a row select. -->
+			<button id="btToneSelectA" class="btn toneRow" style="top: 828dp;"><span id="toneIntA" class="toneInt"/><span id="toneNameA" class="toneName">TONE A</span></button>
+			<button id="btToneSelectB" class="btn toneRow" style="top: 1017dp;"><span id="toneIntB" class="toneInt"/><span id="toneNameB" class="toneName">TONE B</span></button>
+			<button id="btToneSelectC" class="btn toneRow" style="top: 1206dp;"><span id="toneIntC" class="toneInt"/><span id="toneNameC" class="toneName">TONE C</span></button>
+			<button id="btToneSelectD" class="btn toneRow" style="top: 1395dp;"><span id="toneIntD" class="toneInt"/><span id="toneNameD" class="toneName">TONE D</span></button>
+
+			<button id="btToneSwitchA" class="btn toneChip" style="top: 828dp;"><div class="toneChipArt"/><span class="toneChipLabel">ON</span></button>
+			<button id="btToneSwitchB" class="btn toneChip" style="top: 1017dp;"><div class="toneChipArt"/><span class="toneChipLabel">ON</span></button>
+			<button id="btToneSwitchC" class="btn toneChip" style="top: 1206dp;"><div class="toneChipArt"/><span class="toneChipLabel">ON</span></button>
+			<button id="btToneSwitchD" class="btn toneChip" style="top: 1395dp;"><div class="toneChipArt"/><span class="toneChipLabel">ON</span></button>
+
+		</div>
+
+		<!-- ===== EDITOR TAB (jadeBeelyEditor.rml) =====
+		     beelyEditor.lua makes the window taller while this page is shown -->
+		<div id="editorTab" class="abs" tabgroup="main" tabpage="1">
+			<template src="jadeBeelyEditor"/>
+		</div>
+
+		<!-- ===== BROWSER TAB =====
+		     as tall as the editor tab (beelyEditor.lua): the main background down to
+		     its bottom bar, plain backdrop, then that bottom bar at the new bottom -->
+		<div id="browserTab" class="abs" tabgroup="main" tabpage="2">
+			<div class="tallFill"/>
+			<div class="tallBar"><img src="beely_background_main_blueB.png"/></div>
+			<div id="browserBackground" class="background_panel"/>
+
+			<div class="browserPanel">
+				<template src="patchmanager"/>
+			</div>
+		</div>
+
+		<!-- ===== NAV BAR (shared): tab buttons + patch name + tune + menus =====
+		     The tab artwork carries its own label text, active/inactive per state. -->
+		<button tabbutton="0" tabgroup="main" class="btn navTab navTabMain"    style="left: 140dp;"/>
+		<button tabbutton="1" tabgroup="main" class="btn navTab navTabEditor"  style="left: 588dp;"/>
+		<button tabbutton="2" tabgroup="main" class="btn navTab navTabBrowser" style="left: 1036dp;"/>
+
+		<!-- current patch name (name box artwork is baked into the background) -->
+		<div id="patchName" class="navName"></div>
+		<button id="btWrite" class="btn navChip" style="left: 2936dp; width: 208dp;"/>
+		<button id="btPrev"  class="btn navChip chipPrev" style="left: 3128dp;"/>
+		<button id="btNext"  class="btn navChip chipNext" style="left: 3236dp;"/>
+
+		<!-- master tune: drag up/down (box artwork baked into the background) -->
+		<div id="tuneValue" class="navTune">440.0</div>
+
+		<!-- EFFECTS dropdown + hamburger menu: invisible hit areas over the baked
+		     button artwork -->
+		<div class="effectsText">EFFECTS</div>
+		<button id="btFxMenu" class="navHit" style="left: 4928dp; top: 28dp; width: 288dp; height: 84dp;"/>
+		<button id="btMenu"   class="navHit" style="left: 5260dp; top: 0dp;  width: 144dp; height: 144dp;"/>
+
+		<!-- ===== BOTTOM BAR: version / rom / donate ===== -->
+		<div class="bottomLabel" style="left: 132dp; width: 280dp;">VERSION:</div>
+		<div data-model="plugin" class="bottomLabel bottomValue" style="left: 388dp; width: 800dp;">{{versionString}}</div>
+		<div class="bottomLabel" style="left: 668dp; width: 400dp;">ROM LOADED:</div>
+		<div id="romName" class="bottomLabel bottomValue" style="left: 1024dp; width: 1600dp;"></div>
+		<div class="bottomLabel bottomRight" style="left: 2898dp; width: 2400dp;">Donate: <span id="donateLink" class="donateUrl" url="https://paypal.me/dsp56300">https://paypal.me/dsp56300</span>&nbsp;&nbsp;|&nbsp;&nbsp;THE USUAL SUSPECTS&nbsp;&nbsp;|&nbsp;&nbsp;OPEN SOURCE PROJECT</div>
+
+		<!-- parameter value while a control is touched (FocusedParameter) -->
+		<div id="FocusedParameterTooltip"/>
+
+	</body>
+</rml>

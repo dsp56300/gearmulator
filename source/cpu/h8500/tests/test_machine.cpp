@@ -146,6 +146,80 @@ void test_event_slicing() {
   }
 }
 
+void test_run_until() {
+  Board b;
+  b.poke(0x0100, {0x00, 0x00, 0x00, 0x00, 0x20, 0xFA});
+  b.start(0x0100);
+  CHECK_EQ(b.m.run_until(1000, 0x0104), 8u);
+  CHECK_EQ(b.m.cpu().regs().pc, 0x0104);
+  CHECK_EQ(b.m.cpu().instructions_executed(), 4u);
+  CHECK_EQ(b.m.run_until(1000, 0x0104), 0u);
+  CHECK_EQ(b.m.cpu().regs().pc, 0x0104);
+  // Removing the stop restores the real instruction, including a cold cell.
+  b.m.run(1);
+  CHECK_EQ(b.m.cpu().regs().pc, 0x0100);
+  b.m.cpu().invalidate_all();
+  CHECK_EQ(b.m.run_until(1000, 0x0104), 8u);
+  b.m.run(1);
+  CHECK_EQ(b.m.run_until(3, 0x0104), 4u); // Normal budget stops first.
+  CHECK_EQ(b.m.cpu().regs().pc, 0x0102);
+
+  // A write callback can invalidate the armed cell while CPU::run is active.
+  struct Invalidator : Device {
+    Cpu& cpu;
+    explicit Invalidator(Cpu& c) : cpu(c) {}
+    u8 read8(u32) override { return 0; }
+    void write8(u32, u8) override { cpu.invalidate_range(0x0120, 1); }
+  } invalidator(b.m.cpu());
+  b.m.bus().map_device(0xFE80, 0x80, &invalidator, BusClass::W8_S3);
+  b.poke(0x0100, {0x15, 0xFE, 0x80, 0x90, 0x00});
+  for (u32 i = 0x0104; i <= 0x0120; ++i) b.m.bus().mem()[i] = 0;
+  b.start(0x0100);
+  b.m.run_until(100, 0x0120);
+  CHECK_EQ(b.m.cpu().regs().pc, 0x0120);
+  b.m.run(1);
+  CHECK_EQ(b.m.cpu().regs().pc, 0x0121);
+
+  Board paged(ChipModel::H8_510, 3);
+  paged.m.bus().map_ram(0x010000, 0x10000, BusClass::W8_S3);
+  paged.poke(0x010100, {0x00, 0x00, 0x00});
+  paged.m.cpu().regs().cp = 1;
+  paged.m.cpu().regs().pc = 0x0100;
+  paged.m.run_until(100, 0x010102);
+  CHECK_EQ(paged.m.cpu().regs().cp, 1u);
+  CHECK_EQ(paged.m.cpu().regs().pc, 0x0102);
+  paged.m.run(1);
+  CHECK_EQ(paged.m.cpu().regs().pc, 0x0103);
+
+  // Compare against instruction stepping with a scheduled IRQ, and invalidate
+  // the entire instruction cache from a peripheral callback while the trap is armed.
+  Board stepped, batched;
+  IrqSource a(&stepped.m.cpu()), c(&batched.m.cpu());
+  for (auto* board : {&stepped, &batched}) {
+    board->m.bus().map_device(0xFE80, 0x80, board == &stepped ? &a : &c, BusClass::W8_S3);
+    board->poke16(0x0040, 0x0500);
+    board->poke(0x0100, {0x00, 0x20, 0xFD});
+    board->poke(0x0500, {0x15, 0xFE, 0x80, 0x90, 0x00, 0x0A});
+    board->start(0x0100);
+    board->m.cpu().regs().sr &= u16(~Cpu::kMaskBits);
+    board->m.sched().schedule(1001, &IrqSource::fire, board == &stepped ? &a : &c);
+    board->m.sched().schedule(100, [](void* ctx, u64, u64) {
+      static_cast<Cpu*>(ctx)->invalidate_all();
+    }, &board->m.cpu());
+  }
+  while (stepped.m.cpu().regs().pc != 0x0504) stepped.m.run(1);
+  batched.m.run_until(2000, 0x0504);
+  CHECK_EQ(stepped.m.now(), batched.m.now());
+  CHECK_EQ(stepped.m.cpu().regs().pc, batched.m.cpu().regs().pc);
+  CHECK_EQ(stepped.m.cpu().regs().r[7], batched.m.cpu().regs().r[7]);
+  CHECK_EQ(stepped.m.cpu().instructions_executed(), batched.m.cpu().instructions_executed());
+  CHECK_EQ(a.accepted_at, c.accepted_at);
+  stepped.m.run(100);
+  batched.m.run(100);
+  CHECK_EQ(stepped.m.now(), batched.m.now());
+  CHECK_EQ(stepped.m.cpu().regs().pc, batched.m.cpu().regs().pc);
+}
+
 }  // namespace
 
 int main() {
@@ -153,5 +227,6 @@ int main() {
   test_mmio_device();
   test_timed_interrupt();
   test_event_slicing();
+  test_run_until();
   return test::finish("test_machine");
 }

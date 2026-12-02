@@ -1,5 +1,6 @@
 #pragma once
 
+#include <atomic>
 #include <cstdint>
 #include <cstddef>
 #include <string>
@@ -53,6 +54,9 @@ namespace synthLib
 			_dst.push_back(getSamplerate());
 		}
 		virtual float getSamplerate() const = 0;
+		// The device runs at whatever rate the host runs at, so the plugin never resamples its stream and the
+		// resampler setting does not apply. setSamplerate() receives the host rate.
+		virtual bool followsHostSamplerate() const { return false; }
 		// Rates selected by firmware during processing, rather than by the host.
 		// Declare these so the plugin can prepare conversion filters in advance.
 		// Every rate this device can switch to *while running*, i.e. because its own firmware
@@ -109,6 +113,18 @@ namespace synthLib
 
 		auto& getMidiTranslator() { return m_midiTranslator; }
 
+		// Set by the processing thread before a block. Only an offline render may run the firmware ahead.
+		void setNonRealtime(bool _offline) { m_nonRealtime = _offline; }
+		bool isNonRealtime() const { return m_nonRealtime; }
+
+		// Reset on play: when the host starts playback a device that can do it clears what its effects still hold
+		// of what played before, the reverb and delay tails, so that every play starts from silence. What it put out
+		// until then fades out over the first 20 ms. Stop, a seek and a loop wrap leave the tails ringing. The plugin turns it on and off, see setResetOnTransport(), and only
+		// offers it for a device that says it can
+		virtual bool canResetOnTransport() const { return false; }
+		void setResetOnTransport(const bool _enabled) { m_resetOnTransport.store(_enabled, std::memory_order_relaxed); }
+		bool getResetOnTransport() const { return m_resetOnTransport.load(std::memory_order_relaxed); }
+
 		// DSPBridge server entry points. The server runs devices created by plugin libraries, and on Windows each of
 		// them has a heap of its own, so neither side may grow or free memory that the other side allocated. The server
 		// only passes data to read, and what these return lives in the device and stays valid until the next call of the
@@ -144,7 +160,22 @@ namespace synthLib
 		virtual void processArpeggiators(std::vector<SMidiEvent>& /*_midi*/, std::vector<SMidiEvent>& /*_out*/,
 			uint32_t /*_sampleCount*/) {}
 
+		// The reset itself, see canResetOnTransport(). process() calls it before the block in which playback starts,
+		// on the audio thread with the plugin's lock held: it has to be quick. Clear delay memory only, a DSP's
+		// working memory holds the state its program set up
+		virtual void resetOnTransport() {}
+
+		// Silent settling time for an offline render. A live reset clears delay memory and resumes immediately.
+		virtual uint32_t getResetOnTransportSettleMs() const { return 0; }
+
+		// The settle is done, the play's first block comes next: the state the device starts every play from, for a
+		// device that keeps it
+		virtual void resetOnTransportSettled() {}
+
 		void dummyProcess(uint32_t _numSamples);
+		void runSilent(size_t _samples, const TAudioOutputs& _outputs);
+		void resetForPlay(const TAudioOutputs& _outputs);
+		void mixResetFade(const TAudioOutputs& _outputs, size_t _size);
 
 		// For firmware that schedules incoming MIDI by sample: makes the offset of an event in the current block an
 		// absolute position, the samples processed before this block plus the extra latency
@@ -178,6 +209,20 @@ namespace synthLib
 		std::vector<SMidiEvent> m_midiIn;
 		std::vector<SMidiEvent> m_arpMidi;
 		std::vector<SMidiEvent> m_arpOut;
+
+		std::atomic<bool> m_resetOnTransport{false};
+		bool m_nonRealtime = false;
+		bool m_renderedFade = false;
+		std::array<float, std::tuple_size_v<TAudioOutputs>> m_lastOutput{}, m_fadeOffset{};
+		bool m_hostPlaying = false;	// as the last HostTransport event said
+		// Fade the reset discontinuity (live) or the outgoing tail (offline) over the first kResetFadeMs.
+		static constexpr uint32_t kResetFadeMs = 20;
+		std::vector<float> m_silence;
+		std::vector<float> m_settle;
+		std::vector<float> m_fade;
+		std::array<bool, std::tuple_size_v<TAudioOutputs>> m_fadeOutputs{};
+		size_t m_fadeLength = 0;
+		size_t m_fadePos = 0;
 
 		uint32_t m_extraLatency = 0;
 		uint32_t m_numSamplesProcessed = 0;

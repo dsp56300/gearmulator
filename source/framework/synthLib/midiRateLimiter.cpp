@@ -150,7 +150,11 @@ namespace synthLib
 			do
 			{
 				while (!m_pendingBytes.empty())
+				{
+					if (m_pendingBytes.front() == 0xf0 && !sysexReady())
+						return;
 					sendByte();
+				}
 				if(m_remainingResetPause > 0.0f)
 					return;
 			}
@@ -171,7 +175,7 @@ namespace synthLib
 		// if the next byte is a sysex start, we might need to pause first
 		auto b = m_pendingBytes.front();
 
-		if (b == 0xf0 && m_remainingSysexPause > 0.0f)
+		if (b == 0xf0 && (m_remainingSysexPause > 0.0f || !sysexReady()))
 			return;
 
 		m_remainingBytes += m_bytesPerSecond * m_samplerateInv;
@@ -187,9 +191,9 @@ namespace synthLib
 	// for. Returns false when there was nothing to start.
 	bool MidiRateLimiter::popNextEvent()
 	{
-		auto* queue = !m_pendingRealtime.empty() ? &m_pendingRealtime
-		            : !m_pendingSysex.empty()    ? &m_pendingSysex
-		                                         : nullptr;
+		auto* queue = !m_pendingRealtime.empty()              ? &m_pendingRealtime
+		            : !m_pendingSysex.empty() && sysexReady() ? &m_pendingSysex
+		                                                      : nullptr;
 		if (!queue)
 			return false;
 
@@ -209,7 +213,6 @@ namespace synthLib
 		if (!event.sysex.empty())
 		{
 			m_pendingBytes.insert(m_pendingBytes.end(), event.sysex.begin(), event.sysex.end());
-			m_currentSysexLength = static_cast<uint32_t>(event.sysex.size());
 		}
 		else
 		{
@@ -233,6 +236,16 @@ namespace synthLib
 	void MidiRateLimiter::setSysexPauseLengthThreshold(uint32_t _size)
 	{
 		m_sysexPauseLengthThreshold = _size;
+	}
+
+	void MidiRateLimiter::setStartupDelay(const float _seconds)
+	{
+		m_remainingResetPause = std::max(0.0f, _seconds);
+	}
+
+	void MidiRateLimiter::setSysexMinimumGap(const float _seconds)
+	{
+		m_sysexMinGap = _seconds;
 	}
 
 	void MidiRateLimiter::sendByte()
@@ -262,6 +275,7 @@ namespace synthLib
 				m_sendingSysex = false;
 				if (m_currentSysexLength > m_sysexPauseLengthThreshold)
 					m_remainingSysexPause = m_sysexPause;
+				m_remainingSysexPause = std::max(m_remainingSysexPause, m_sysexMinGap);
 				m_currentSysexLength = 0;
 			}
 		}

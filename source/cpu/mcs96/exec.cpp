@@ -13,6 +13,10 @@ struct ExecImpl {
   using DataSpace = timing::DataSpace;
 
   static const Cell* seq(const Cell* ip) { return ip + ip->len; }
+  // A handler that writes memory may write the code line it was decoded from, which blanks its own
+  // cell (and the ones after it) while it runs. Those handlers work from a copy taken before the
+  // write: `self` for the operands and lengths, `ip + self.len` for the next cell.
+  static const Cell* seq(const Cell* ip, const Cell& self) { return ip + self.len; }
   static u16 pc_next(const Cpu& c, const Cell* ip) { return u16(c.pc_of(ip) + ip->len); }
   static const Cell* rel(Cpu& c, const Cell* ip, s16 disp) { return c.cell_at(u16(pc_next(c, ip) + disp)); }
   static bool flag(const Cpu& c, u16 f) { return (c.regs_.psw & f) != 0; }
@@ -42,12 +46,11 @@ struct ExecImpl {
     const u32 sum = left + right + carry;
     const u32 result = sum & mask;
     const bool overflow = ((~(left ^ right) & (left ^ result)) & msb) != 0;
-    // ADDC and SUBC set Z from this word's result, like ADD and SUB. The Intel manual documents
-    // a sticky Z that they can only clear, but measured on a real 8097 board the coefficients
-    // its stock firmware sends over a serial link match the per-word Z in 158 of 158 cases,
-    // while the sticky Z gets 21 of them wrong.
-    u16 psw = u16(c.regs_.psw & ~(kN | kC | kV | kZ));
-    if (result == 0) psw |= kZ;
+    // The 8097 sets Z from the current word. The optional sticky-Z mode implements the manual's multiword rule.
+    const bool sticky = with_carry && c.sticky_carry_zero_;
+    u16 psw = u16(c.regs_.psw & ~(sticky ? (kN | kC | kV) : (kN | kC | kV | kZ)));
+    if (!sticky && result == 0) psw |= kZ;
+    else if (sticky && result != 0) psw &= u16(~kZ);
     if (((result & msb) != 0) != overflow) psw |= kN;
     if (overflow) psw |= kV | kVt;
     if (sum & carry_bit) psw |= kC;
@@ -61,8 +64,10 @@ struct ExecImpl {
     const u32 difference = left - right - borrow;
     const u32 result = difference & mask;
     const bool overflow = (((left ^ right) & (left ^ result)) & msb) != 0;
-    u16 psw = u16(c.regs_.psw & ~(kN | kC | kV | kZ));  // Z per word, see add()
-    if (result == 0) psw |= kZ;
+    const bool sticky = with_carry && c.sticky_carry_zero_;  // Z per word unless sticky, see add()
+    u16 psw = u16(c.regs_.psw & ~(sticky ? (kN | kC | kV) : (kN | kC | kV | kZ)));
+    if (!sticky && result == 0) psw |= kZ;
+    else if (sticky && result != 0) psw &= u16(~kZ);
     if (((result & msb) != 0) != overflow) psw |= kN;
     if (overflow) psw |= kV | kVt;
     if ((difference & carry_bit) == 0) psw |= kC;
@@ -129,6 +134,7 @@ struct ExecImpl {
 
   template <AluKind K, AddressMode M, bool Byte, bool Three, bool Prefixed>
   static const Cell* h_alu(Cpu& c, const Cell* ip) {
+    c.cur_ip_ = ip;
     constexpr bool byteSource = Byte || K == AluKind::Ldbze || K == AluKind::Ldbse;
     const u16 address = operand_address<M>(c, ip);
     const u32 source = operand_read<M, byteSource>(c, ip, address);
@@ -233,6 +239,7 @@ struct ExecImpl {
 
   template <Op O, AddressMode M, Variant V>
   static const Cell* h(Cpu& c, const Cell* ip) {
+    c.cur_ip_ = ip;
     Cpu::Regs& R = c.regs_;
     [[maybe_unused]] constexpr bool kb = V == Variant::I80C196KB;
 
@@ -366,10 +373,11 @@ struct ExecImpl {
     } else if constexpr (O == Op::Sjmp || O == Op::Ljmp) {
       EMU_END(c, rel(c, ip, s16(ip->imm)), ip->cyc);
     } else if constexpr (O == Op::Scall || O == Op::Lcall) {
+      const Cell self = *ip;
       const u16 ret = pc_next(c, ip);
       c.push16(ret);
       const bool ext = Cpu::external(c.sp());
-      EMU_END(c, c.cell_at(u16(ret + s16(ip->imm))), ext ? ip->cyc2 : ip->cyc);
+      EMU_END(c, c.cell_at(u16(ret + s16(self.imm))), ext ? self.cyc2 : self.cyc);
     } else if constexpr (O == Op::Jbc || O == Op::Jbs) {
       const bool set = (c.reg8(ip->a) & (1u << ip->b)) != 0;
       const bool taken = O == Op::Jbs ? set : !set;
@@ -414,16 +422,18 @@ struct ExecImpl {
       if (ip->x) c.set_reg8(ip->b, c.reg8(ip->a)); else c.set_reg16(ip->b, c.reg16(ip->a));
       EMU_END(c, seq(ip), ip->cyc);
     } else if constexpr (O == Op::St) {
-      const bool byte = ip->x != 0;
-      const u16 address = operand_address<M>(c, ip);
-      if (byte) c.write8(address, c.reg8(ip->b)); else c.write16(address, c.reg16(ip->b));
-      if (byte) operand_finish<M, true>(c, ip, address); else operand_finish<M, false>(c, ip, address);
-      EMU_END(c, seq(ip), operand_states<M>(ip, address));
+      const Cell self = *ip;
+      const bool byte = self.x != 0;
+      const u16 address = operand_address<M>(c, &self);
+      if (byte) c.write8(address, c.reg8(self.b)); else c.write16(address, c.reg16(self.b));
+      if (byte) operand_finish<M, true>(c, &self, address); else operand_finish<M, false>(c, &self, address);
+      EMU_END(c, seq(ip, self), operand_states<M>(&self, address));
     } else if constexpr (O == Op::Bmov) {
-      u32 count = c.reg16(ip->a);
+      const Cell self = *ip;
+      u32 count = c.reg16(self.a);
       if (count == 0) count = 0x10000;
-      u16 source = c.reg16(ip->b);
-      u16 destination = c.reg16(u8(ip->b + 2));
+      u16 source = c.reg16(self.b);
+      u16 destination = c.reg16(u8(self.b + 2));
       unsigned states = 6;
       while (count-- != 0) {
         c.write16(destination, c.read16(source));
@@ -431,9 +441,9 @@ struct ExecImpl {
         source = u16(source + 2);
         destination = u16(destination + 2);
       }
-      c.set_reg16(ip->b, source);
-      c.set_reg16(u8(ip->b + 2), destination);
-      EMU_END(c, seq(ip), states);
+      c.set_reg16(self.b, source);
+      c.set_reg16(u8(self.b + 2), destination);
+      EMU_END(c, seq(ip, self), states);
     } else if constexpr (O == Op::Cmpl) {
       const u32 right = c.reg16(ip->a) | (u32(c.reg16(u8(ip->a + 2))) << 16);
       const u32 left = c.reg16(ip->b) | (u32(c.reg16(u8(ip->b + 2))) << 16);
@@ -441,24 +451,27 @@ struct ExecImpl {
       EMU_END(c, seq(ip), ip->cyc);
 
     } else if constexpr (O == Op::PushDirect) {
+      const Cell self = *ip;
       const u16 old_sp = c.sp();
       c.set_sp(u16(old_sp - 2));
       // The NMOS part pushes the pre-decrement SP when SP itself is pushed.
-      const u16 value = (V == Variant::I8x9x && (ip->a & 0xFE) == kSpRegister) ? old_sp : c.reg16(ip->a);
+      const u16 value = (V == Variant::I8x9x && (self.a & 0xFE) == kSpRegister) ? old_sp : c.reg16(self.a);
       c.write16(c.sp(), value);
-      EMU_END(c, seq(ip), Cpu::external(c.sp()) ? ip->cyc2 : ip->cyc);
+      EMU_END(c, seq(ip, self), Cpu::external(c.sp()) ? self.cyc2 : self.cyc);
     } else if constexpr (O == Op::PushImm) {
+      const Cell self = *ip;
       c.set_sp(u16(c.sp() - 2));
-      c.write16(c.sp(), ip->imm);
-      EMU_END(c, seq(ip), Cpu::external(c.sp()) ? ip->cyc2 : ip->cyc);
+      c.write16(c.sp(), self.imm);
+      EMU_END(c, seq(ip, self), Cpu::external(c.sp()) ? self.cyc2 : self.cyc);
     } else if constexpr (O == Op::PushMem) {
-      u16 address = operand_address<M>(c, ip);
+      const Cell self = *ip;
+      u16 address = operand_address<M>(c, &self);
       c.set_sp(u16(c.sp() - 2));
       // The KB reads through the already decremented SP when SP is the pointer.
-      if constexpr (kb) if ((ip->a & 0xFE) == kSpRegister) address = u16(address - 2);
+      if constexpr (kb) if ((self.a & 0xFE) == kSpRegister) address = u16(address - 2);
       const u16 value = c.read16(address);
       c.write16(c.sp(), value);
-      operand_finish<M, false>(c, ip, address);
+      operand_finish<M, false>(c, &self, address);
       const bool ext_stack = Cpu::external(c.sp()), ext_operand = Cpu::external(address);
       unsigned states;
       if constexpr (V == Variant::I8x9x) states = (M == AddressMode::IndirectAutoIncrement || M == AddressMode::IndexedLong) ? 12 : 11;
@@ -467,7 +480,7 @@ struct ExecImpl {
         states = (indirect ? (M == AddressMode::IndirectAutoIncrement ? 10u : 9u) : (M == AddressMode::IndexedLong ? 11u : 10u)) +
                  (ext_stack ? 2u : 0u) + (ext_operand ? 3u : 0u);
       }
-      EMU_END(c, seq(ip), states);
+      EMU_END(c, seq(ip, self), states);
     } else if constexpr (O == Op::PopDirect) {
       const u16 old_sp = c.sp();
       const bool ext = Cpu::external(old_sp);
@@ -476,15 +489,16 @@ struct ExecImpl {
       c.set_reg16(ip->a, value);
       EMU_END(c, seq(ip), ext ? ip->cyc2 : ip->cyc);
     } else if constexpr (O == Op::PopMem) {
-      u16 address = operand_address<M>(c, ip);
+      const Cell self = *ip;
+      u16 address = operand_address<M>(c, &self);
       const u16 old_sp = c.sp();
       const bool ext_stack = Cpu::external(old_sp);
       c.set_sp(u16(old_sp + 2));
       const u16 value = c.read16(old_sp);
-      if constexpr (kb) if ((ip->a & 0xFE) == kSpRegister) address = u16(address + 2);
+      if constexpr (kb) if ((self.a & 0xFE) == kSpRegister) address = u16(address + 2);
       const bool ext_operand = Cpu::external(address);
       c.write16(address, value);
-      operand_finish<M, false>(c, ip, address);
+      operand_finish<M, false>(c, &self, address);
       unsigned states;
       if constexpr (V == Variant::I8x9x) states = 14 + (ext_operand ? 5 : 0);
       else {
@@ -492,27 +506,29 @@ struct ExecImpl {
         states = (indirect ? (M == AddressMode::IndirectAutoIncrement ? 11u : 10u) : (M == AddressMode::IndexedLong ? 12u : 11u)) +
                  (ext_stack ? 3u : 0u) + (ext_operand ? 2u : 0u);
       }
-      EMU_END(c, seq(ip), states);
+      EMU_END(c, seq(ip, self), states);
 
     } else if constexpr (O == Op::Pushf) {
+      const Cell self = *ip;
       c.push16(R.psw);
       const bool ext = Cpu::external(c.sp());
       c.set_psw(0);
       c.hold_off();
-      EMU_END(c, seq(ip), ext ? ip->cyc2 : ip->cyc);
+      EMU_END(c, seq(ip, self), ext ? self.cyc2 : self.cyc);
     } else if constexpr (O == Op::Popf) {
       const bool ext = Cpu::external(c.sp());
       c.set_psw(c.pop16());
       c.hold_off();
       EMU_END(c, seq(ip), ext ? ip->cyc2 : ip->cyc);
     } else if constexpr (O == Op::Pusha) {
+      const Cell self = *ip;
       const bool ext = Cpu::external(c.sp());
       c.push16(R.psw);
       c.set_psw(0);
       c.push16(c.sfr_ ? c.sfr_->aux_psw() : 0);
       if (c.sfr_) c.sfr_->set_aux_psw(0);
       c.hold_off();
-      EMU_END(c, seq(ip), ext ? ip->cyc2 : ip->cyc);
+      EMU_END(c, seq(ip, self), ext ? self.cyc2 : self.cyc);
     } else if constexpr (O == Op::Popa) {
       const bool ext = Cpu::external(c.sp());
       const u16 aux = c.pop16();

@@ -64,7 +64,9 @@ namespace pluginLib::patchDB
 
 		void getTags(TagType _type, std::set<Tag>& _tags);
 		bool modifyTags(const std::vector<PatchPtr>& _patches, const TypedTags& _tags);
-		bool renamePatch(const PatchPtr& _patch, const std::string& _name);
+		// Virtual so a device can follow up on a rename, e.g. push the new name to
+		// the hardware when the renamed patch is the one currently loaded.
+		virtual bool renamePatch(const PatchPtr& _patch, const std::string& _name);
 		bool replacePatch(const PatchPtr& _existing, const PatchPtr& _new);
 
 		SearchHandle search(SearchRequest&& _request);
@@ -110,6 +112,14 @@ namespace pluginLib::patchDB
 
 		// a product with ROM data sources returns their patches
 		virtual bool loadRomData(DataList& _results, uint32_t _bank, uint32_t _program) { return false; }
+
+		// Version stamp of everything loadRomData produces. The cache stores ROM
+		// data sources WITH their decoded patches; without this, a decoder fix
+		// keeps serving the old conversions from cache forever. Bump the value a
+		// plugin returns whenever its ROM-decoded output changes - on mismatch
+		// only SourceType::Rom entries are dropped from the restored cache (and
+		// rescanned), user data and tags survive.
+		virtual uint32_t getRomDataVersion() const { return 0; }
 		virtual bool loadFile(DataList& _results, const std::string& _file);
 		virtual bool loadLocalStorage(DataList& _results, const DataSource& _ds);
 		virtual bool loadFolder(const DataSourceNodePtr& _folder);
@@ -126,6 +136,9 @@ namespace pluginLib::patchDB
 		virtual void processDirty(const Dirty& _dirty) = 0;
 
 	protected:
+		DataList getMidiMessages(const DataSourceNodePtr& _source) const;
+		DataList getMidiMessages(const PatchPtr& _patch) const;
+
 		virtual void onLoadFinished() {}
 
 		virtual void startLoaderThread(const juce::File& _migrateFromDir = {});
@@ -137,7 +150,8 @@ namespace pluginLib::patchDB
 	private:
 		void addDataSource(const DataSourceNodePtr& _ds);
 
-		bool addPatches(const std::vector<PatchPtr>& _patches);
+		bool appendMidiMessages(DataList& _messages, const PatchPtr& _patch) const;
+		void indexPatches(const std::vector<PatchPtr>& _patches); // caller holds m_patchesMutex
 		bool removePatch(const PatchPtr& _patch);
 
 		bool internalAddTag(TagType _type, const Tag& _tag);
@@ -151,8 +165,6 @@ namespace pluginLib::patchDB
 
 		void preservePatchModifications(const PatchPtr& _patch);
 		void preservePatchModifications(const std::vector<PatchPtr>& _patches);
-
-		bool createConsecutiveProgramNumbers(const DataSourceNodePtr& _ds) const;
 
 		Color getTagColorInternal(TagType _type, const Tag& _tag) const;
 
@@ -215,6 +227,9 @@ namespace pluginLib::patchDB
 		// state
 		bool m_loading = true;
 		bool m_cacheDirty = false;
+		// getRomDataVersion() captured in startLoaderThread(), while the derived
+		// class is alive; ~DB() cannot dispatch the virtual any more.
+		uint32_t m_romDataVersion = 0;
 
 		// MIDI bank assignments waiting for their datasource, by datasource and its ROM: from the JSON, and those of ROM
 		// banks that went away, the banks of another ROM for example. Applied when the datasource is added

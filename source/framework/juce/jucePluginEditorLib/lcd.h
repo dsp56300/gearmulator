@@ -79,6 +79,9 @@ namespace jucePluginEditorLib
 
 		Rml::Element* getElement() const;
 
+		// The cell of character _x/_y as fractions of the display's width and height, to lay something over it
+		juce::Rectangle<float> getCharArea(uint32_t _x, uint32_t _y) const;
+
 	protected:
 		// Left click or context menu on the display. The default shows the
 		// subclass's getOverrideText() for a few seconds; override to put the

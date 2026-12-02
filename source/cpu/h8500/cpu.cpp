@@ -55,7 +55,13 @@ void Cpu::reset_cells(unsigned page, u32 first, u32 count) {
   blank.fn = &detail::cell_fill;
   blank.x = 1;
   const u32 end = std::min<u32>(first + count, kCellsPerPage);
-  for (u32 i = first; i < end; ++i) cells[i] = blank;
+  for (u32 i = first; i < end; ++i) {
+    if (cells + i == stop_cell_) {
+      stop_saved_ = blank; // Preserve an armed stop across code-cache invalidation.
+    } else {
+      cells[i] = blank;
+    }
+  }
 }
 
 void Cpu::invalidate_all() {
@@ -269,6 +275,29 @@ u64 Cpu::poll() {
   const u64 used = u64(-s64(true_budget()));
   total_states_ += used;
   return used;
+}
+
+const Cell* Cpu::stop_cell(Cpu& cpu, const Cell* ip) {
+  cpu.stop_hit_ = true;
+  cpu.cut_slice(cpu.total_states());
+  return ip;
+}
+
+u64 Cpu::run_until(u64 states, u32 address) {
+  const unsigned page = max_mode_ ? ((address >> 16) & 255) : 0;
+  Cell* cells = pages_[page].get();
+  if (!cells) cells = alloc_page(page);
+  stop_cell_ = cells + (address & 0xffff);
+  stop_saved_ = *stop_cell_;
+  stop_cell_->fn = &Cpu::stop_cell;
+  stop_hit_ = false;
+  // Restore the cache entry even if a board callback throws. No nested run is
+  // permitted, just as for run()/step(): the CPU already owns a running slice.
+  struct Restore {
+    Cpu& cpu;
+    ~Restore() { *cpu.stop_cell_ = cpu.stop_saved_; cpu.stop_cell_ = nullptr; }
+  } restore{*this};
+  return run(states);
 }
 
 u64 Cpu::run(u64 states) {

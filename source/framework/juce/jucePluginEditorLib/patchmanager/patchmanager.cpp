@@ -18,10 +18,11 @@
 
 namespace jucePluginEditorLib::patchManager
 {
-	PatchManager::PatchManager(Processor& _processor, const std::initializer_list<GroupType>& _groupTypes/* = DefaultGroupTypes*/)
+	PatchManager::PatchManager(Processor& _processor, const std::initializer_list<GroupType>& _groupTypes/* = DefaultGroupTypes*/, const LayoutType _defaultLayout/* = LayoutType::List*/)
 	: pluginLib::patchManager::PatchManager(juce::File(_processor.getPatchManagerDataFolder(false)))
 	, m_processor(_processor)
 	, m_groupTypes(_groupTypes)
+	, m_defaultLayout(_defaultLayout)
 	{
 		setTagTypeName(pluginLib::patchDB::TagType::Category, "Category");
 		setTagTypeName(pluginLib::patchDB::TagType::Tag, "Tag");
@@ -44,7 +45,7 @@ namespace jucePluginEditorLib::patchManager
 
 		m_editor = &_editor;
 
-		m_ui = std::make_unique<patchManagerRml::PatchManagerUiRml>(_editor, *this, *_editor.getRmlComponent(), _root, *_editor.getPatchManagerDataModel(), m_groupTypes);
+		m_ui = std::make_unique<patchManagerRml::PatchManagerUiRml>(_editor, *this, *_editor.getRmlComponent(), _root, *_editor.getPatchManagerDataModel(), m_groupTypes, m_defaultLayout);
 
 		for (const auto& [type, name] : m_tagGroups)
 			m_ui->createTag(toGroupType(type), name);
@@ -118,7 +119,8 @@ namespace jucePluginEditorLib::patchManager
 		return std::min(m_processor.getController().getPartCount(), static_cast<uint8_t>(getState().getPartCount()));
 	}
 
-	uint32_t PatchManager::createSaveMenuEntries(juceRmlUi::Menu& _menu, uint32_t _part, const std::string& _name/* = "patch"*/, uint64_t _userData/* = 0*/)
+	uint32_t PatchManager::createSaveMenuEntries(juceRmlUi::Menu& _menu, uint32_t _part, const std::string& _name/* = "patch"*/, uint64_t _userData,
+		const std::function<bool(const pluginLib::patchDB::Patch&)>& _canOverwrite)
 	{
 		const auto& state = getState();
 		const auto key = state.getPatch(_part);
@@ -134,7 +136,7 @@ namespace jucePluginEditorLib::patchManager
 			{
 				if(const auto p = ds->getPatch(key))
 				{
-					if(*p == key)
+					if(*p == key && (!_canOverwrite || _canOverwrite(*p)))
 					{
 						++countAdded;
 						_menu.addEntry("Overwrite '" + p->getName() + "' in user bank '" + ds->name + "' with " + _name, true, false, [this, p, _part, _userData]
@@ -390,6 +392,40 @@ namespace jucePluginEditorLib::patchManager
 	bool PatchManager::activatePatchFromClipboard()
 	{
 		return activatePatchFromString(juce::SystemClipboard::getTextFromClipboard().toStdString());
+	}
+
+	bool PatchManager::hasMidiOutput() const
+	{
+		return getProcessor().getMidiPorts().isMidiOutValid();
+	}
+
+	bool PatchManager::sendMidiMessages(const pluginLib::patchDB::DataList& _messages) const
+	{
+		std::vector<juce::MidiMessage> batch;
+		batch.reserve(_messages.size());
+		for (const auto& data : _messages)
+			batch.emplace_back(data.data(), static_cast<int>(data.size()), 0.0);
+
+		return getProcessor().getMidiPorts().sendSysexTransfer(std::move(batch), [](size_t sent, size_t total)
+		{
+			if (sent == total)
+				return;
+			juce::MessageManager::callAsync([sent, total]
+			{
+				genericUI::MessageBox::showOk(genericUI::MessageBox::Icon::Warning, "Patch Manager",
+					"The MIDI output closed after sending " + std::to_string(sent) + " of " + std::to_string(total) + " messages.");
+			});
+		});
+	}
+
+	bool PatchManager::sendPatchToMidiOutput(const pluginLib::patchDB::PatchPtr& _patch) const
+	{
+		return sendMidiMessages(getMidiMessages(_patch));
+	}
+
+	bool PatchManager::sendDataSourceToMidiOutput(const pluginLib::patchDB::DataSourceNodePtr& _dataSource) const
+	{
+		return sendMidiMessages(getMidiMessages(_dataSource));
 	}
 
 	std::string PatchManager::toString(const pluginLib::patchDB::PatchPtr& _patch, const pluginLib::FileType& _fileType, const pluginLib::ExportType _exportType) const

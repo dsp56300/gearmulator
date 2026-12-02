@@ -6,6 +6,11 @@ set(products
 	gearmulator_SYNTH_NODALRED2X
 	gearmulator_SYNTH_JE8086
 	gearmulator_SYNTH_88EMU
+	gearmulator_SYNTH_SXX330
+	gearmulator_SYNTH_OL3S
+	gearmulator_SYNTH_CANDYVERB
+	gearmulator_SYNTH_DIGISPACE
+	gearmulator_SYNTH_JADE
 	gearmulator_COMPONENT_DSPBRIDGE
 	gearmulator_BUILD_INSTALLER
 )

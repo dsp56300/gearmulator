@@ -68,12 +68,12 @@ namespace jucePluginEditorLib
 			return;
 
 		m_text = _text;
-
-		repaint();
+		m_canvas->repaint(_text);
 	}
 
 	void Lcd::setCgRam(const std::array<uint8_t, 64>& _data)
 	{
+		bool changed = false;
 		for (uint8_t i=0; i<static_cast<uint8_t>(m_cgData.size()); ++i)
 		{
 			std::array<uint8_t, 8> c{};
@@ -83,15 +83,26 @@ namespace jucePluginEditorLib
 			{
 				m_cgData[i] = c;
 				m_characterPaths[i] = createPath(i);
+				changed = true;
 			}
 		}
 
-		repaint();
+		if (changed)
+			repaint();
 	}
 
 	Rml::Element* Lcd::getElement() const
 	{
 		return m_canvas;
+	}
+
+	juce::Rectangle<float> Lcd::getCharArea(const uint32_t _x, const uint32_t _y) const
+	{
+		const auto w = static_cast<float>(m_numCharsX) * m_config.charSizeW + m_config.charSpacingW * (static_cast<float>(m_numCharsX) - 1);
+		const auto h = static_cast<float>(m_numCharsY) * m_config.charSizeH + m_config.charSpacingH * (static_cast<float>(m_numCharsY) - 1);
+
+		return {static_cast<float>(_x) * m_config.charStrideW / w, static_cast<float>(_y) * m_config.charStrideH / h,
+			m_config.charSizeW / w, m_config.charSizeH / h};
 	}
 
 	void Lcd::setSize(const uint32_t _width, const uint32_t _height)

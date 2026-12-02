@@ -118,6 +118,14 @@ namespace
 		const auto expectedOffset = static_cast<uint32_t>(std::floor(std::floor(17 * oldRate / _host) * newRate / oldRate));
 		require(received == 201 && lastOffset == expectedOffset, "pending MIDI offset did not follow the new rate");
 
+		resampler.setDeviceSamplerate(oldRate);
+		resampler.process(ins, outs, midi, midiOut, 0, render);
+		resampler.clearMidi();
+		resampler.setDeviceSamplerate(newRate);
+		for (int i = 0; i < 8; ++i)
+			resampler.process(ins, outs, {}, midiOut, 256, render);
+		require(received == 201, "cleared MIDI survived a state restore or cached rate switch");
+
 		// setHostSamplerate() does not rescale queued events, unlike setDeviceSamplerate(). So an
 		// event staged while the rates differed keeps its device-scaled offset once the host rate
 		// equalises them, and lands in the equal-rate fast path with an offset past the block end.

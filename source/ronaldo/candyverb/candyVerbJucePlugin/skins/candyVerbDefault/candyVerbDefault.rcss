@@ -1,0 +1,243 @@
+body
+{
+	width: 1000dp;
+	height: 480dp;
+	background-color: #1b1c1e;
+	decorator: image(candyverb_bg.png fill);
+	font-family: Roboto;
+}
+
+.panel { position: absolute; left: 0dp; top: 0dp; width: 1000dp; height: 480dp; }
+
+/* Lit states, drawn over the background and never in the way of the mouse */
+.state { position: absolute; pointer-events: none; }
+.meter { opacity: 0; }
+
+.dk
+{
+	position: absolute;
+	frames: 32;
+}
+.knobo { spriteprefix: candyverbo_; decorator: image(candyverbo_000 contain); }
+.knoby { spriteprefix: candyverby_; decorator: image(candyverby_000 contain); }
+.knobg { spriteprefix: candyverbg_; decorator: image(candyverbg_000 contain); }
+.knobb { spriteprefix: candyverbb_; decorator: image(candyverbb_000 contain); }
+.dk.dim { opacity: 0.35; }
+
+.readout
+{
+	position: absolute;
+	width: 100dp;
+	line-height: 12dp;
+	text-align: center;
+	font-size: 10dp;
+	letter-spacing: -0.30dp;
+	color: #8ff5d8;
+	white-space: nowrap;
+	pointer-events: none;
+}
+.readout.dim { opacity: 0.35; }
+
+/* Select windows: VFD text with its glow */
+.vfd
+{
+	position: absolute;
+	line-height: 12dp;
+	font-family: TUS VFD14;
+	font-weight: bold;
+	font-style: italic;
+	font-size: 12dp;
+	letter-spacing: -0.36dp;
+	text-transform: uppercase;
+	color: #8dffe0;
+	filter: drop-shadow(#8dffe04e 0dp 0dp 1dp) drop-shadow(#8dffe06b 0dp 0dp 2dp) drop-shadow(#8dffe0f7 0dp 0dp 4dp) drop-shadow(#8dffe033 0dp 0dp 8dp);
+	white-space: nowrap;
+	pointer-events: none;
+}
+.panel .vfd.off { color: #2c6e5c; filter: none; }
+
+/* A dropdown covers its window and its button; the button lights while it is hovered and darkens while pressed */
+.panel combo.drop
+{
+	position: absolute;
+	items-per-column: 12;
+	padding: 0dp;
+	border-width: 0dp;
+	background-color: transparent;
+	decorator: none;
+}
+.panel combo.drop combotext { display: none; }
+.bhover, .bpress { opacity: 0; }
+.panel combo.drop:hover + img.bhover { opacity: 1; }
+.panel combo.drop:hover:active + img.bhover { opacity: 0; }
+.panel combo.drop:active + img.bhover + img.bpress { opacity: 1; }
+
+.version
+{
+	position: absolute;
+	left: 819.5dp;
+	top: 43.48dp;
+	width: 150.8dp;
+	line-height: 15.6dp;
+	text-align: right;
+	font-size: 13dp;
+	font-weight: bold;
+	color: #9a613e;
+	white-space: nowrap;
+	pointer-events: none;
+}
+
+@spritesheet candyverb_orange
+{
+	candyverbo_000: 0px 0px 128px 128px;
+	candyverbo_001: 0px 128px 128px 128px;
+	candyverbo_002: 0px 256px 128px 128px;
+	candyverbo_003: 0px 384px 128px 128px;
+	candyverbo_004: 0px 512px 128px 128px;
+	candyverbo_005: 0px 640px 128px 128px;
+	candyverbo_006: 0px 768px 128px 128px;
+	candyverbo_007: 0px 896px 128px 128px;
+	candyverbo_008: 0px 1024px 128px 128px;
+	candyverbo_009: 0px 1152px 128px 128px;
+	candyverbo_010: 0px 1280px 128px 128px;
+	candyverbo_011: 0px 1408px 128px 128px;
+	candyverbo_012: 0px 1536px 128px 128px;
+	candyverbo_013: 0px 1664px 128px 128px;
+	candyverbo_014: 0px 1792px 128px 128px;
+	candyverbo_015: 0px 1920px 128px 128px;
+	candyverbo_016: 0px 2048px 128px 128px;
+	candyverbo_017: 0px 2176px 128px 128px;
+	candyverbo_018: 0px 2304px 128px 128px;
+	candyverbo_019: 0px 2432px 128px 128px;
+	candyverbo_020: 0px 2560px 128px 128px;
+	candyverbo_021: 0px 2688px 128px 128px;
+	candyverbo_022: 0px 2816px 128px 128px;
+	candyverbo_023: 0px 2944px 128px 128px;
+	candyverbo_024: 0px 3072px 128px 128px;
+	candyverbo_025: 0px 3200px 128px 128px;
+	candyverbo_026: 0px 3328px 128px 128px;
+	candyverbo_027: 0px 3456px 128px 128px;
+	candyverbo_028: 0px 3584px 128px 128px;
+	candyverbo_029: 0px 3712px 128px 128px;
+	candyverbo_030: 0px 3840px 128px 128px;
+	candyverbo_031: 0px 3968px 128px 128px;
+	src: candyverb_orange.png;
+}
+
+@spritesheet candyverb_yellow
+{
+	candyverby_000: 0px 0px 128px 128px;
+	candyverby_001: 0px 128px 128px 128px;
+	candyverby_002: 0px 256px 128px 128px;
+	candyverby_003: 0px 384px 128px 128px;
+	candyverby_004: 0px 512px 128px 128px;
+	candyverby_005: 0px 640px 128px 128px;
+	candyverby_006: 0px 768px 128px 128px;
+	candyverby_007: 0px 896px 128px 128px;
+	candyverby_008: 0px 1024px 128px 128px;
+	candyverby_009: 0px 1152px 128px 128px;
+	candyverby_010: 0px 1280px 128px 128px;
+	candyverby_011: 0px 1408px 128px 128px;
+	candyverby_012: 0px 1536px 128px 128px;
+	candyverby_013: 0px 1664px 128px 128px;
+	candyverby_014: 0px 1792px 128px 128px;
+	candyverby_015: 0px 1920px 128px 128px;
+	candyverby_016: 0px 2048px 128px 128px;
+	candyverby_017: 0px 2176px 128px 128px;
+	candyverby_018: 0px 2304px 128px 128px;
+	candyverby_019: 0px 2432px 128px 128px;
+	candyverby_020: 0px 2560px 128px 128px;
+	candyverby_021: 0px 2688px 128px 128px;
+	candyverby_022: 0px 2816px 128px 128px;
+	candyverby_023: 0px 2944px 128px 128px;
+	candyverby_024: 0px 3072px 128px 128px;
+	candyverby_025: 0px 3200px 128px 128px;
+	candyverby_026: 0px 3328px 128px 128px;
+	candyverby_027: 0px 3456px 128px 128px;
+	candyverby_028: 0px 3584px 128px 128px;
+	candyverby_029: 0px 3712px 128px 128px;
+	candyverby_030: 0px 3840px 128px 128px;
+	candyverby_031: 0px 3968px 128px 128px;
+	src: candyverb_yellow.png;
+}
+
+@spritesheet candyverb_green
+{
+	candyverbg_000: 0px 0px 128px 128px;
+	candyverbg_001: 0px 128px 128px 128px;
+	candyverbg_002: 0px 256px 128px 128px;
+	candyverbg_003: 0px 384px 128px 128px;
+	candyverbg_004: 0px 512px 128px 128px;
+	candyverbg_005: 0px 640px 128px 128px;
+	candyverbg_006: 0px 768px 128px 128px;
+	candyverbg_007: 0px 896px 128px 128px;
+	candyverbg_008: 0px 1024px 128px 128px;
+	candyverbg_009: 0px 1152px 128px 128px;
+	candyverbg_010: 0px 1280px 128px 128px;
+	candyverbg_011: 0px 1408px 128px 128px;
+	candyverbg_012: 0px 1536px 128px 128px;
+	candyverbg_013: 0px 1664px 128px 128px;
+	candyverbg_014: 0px 1792px 128px 128px;
+	candyverbg_015: 0px 1920px 128px 128px;
+	candyverbg_016: 0px 2048px 128px 128px;
+	candyverbg_017: 0px 2176px 128px 128px;
+	candyverbg_018: 0px 2304px 128px 128px;
+	candyverbg_019: 0px 2432px 128px 128px;
+	candyverbg_020: 0px 2560px 128px 128px;
+	candyverbg_021: 0px 2688px 128px 128px;
+	candyverbg_022: 0px 2816px 128px 128px;
+	candyverbg_023: 0px 2944px 128px 128px;
+	candyverbg_024: 0px 3072px 128px 128px;
+	candyverbg_025: 0px 3200px 128px 128px;
+	candyverbg_026: 0px 3328px 128px 128px;
+	candyverbg_027: 0px 3456px 128px 128px;
+	candyverbg_028: 0px 3584px 128px 128px;
+	candyverbg_029: 0px 3712px 128px 128px;
+	candyverbg_030: 0px 3840px 128px 128px;
+	candyverbg_031: 0px 3968px 128px 128px;
+	src: candyverb_green.png;
+}
+
+@spritesheet candyverb_blue
+{
+	candyverbb_000: 0px 0px 128px 128px;
+	candyverbb_001: 0px 128px 128px 128px;
+	candyverbb_002: 0px 256px 128px 128px;
+	candyverbb_003: 0px 384px 128px 128px;
+	candyverbb_004: 0px 512px 128px 128px;
+	candyverbb_005: 0px 640px 128px 128px;
+	candyverbb_006: 0px 768px 128px 128px;
+	candyverbb_007: 0px 896px 128px 128px;
+	candyverbb_008: 0px 1024px 128px 128px;
+	candyverbb_009: 0px 1152px 128px 128px;
+	candyverbb_010: 0px 1280px 128px 128px;
+	candyverbb_011: 0px 1408px 128px 128px;
+	candyverbb_012: 0px 1536px 128px 128px;
+	candyverbb_013: 0px 1664px 128px 128px;
+	candyverbb_014: 0px 1792px 128px 128px;
+	candyverbb_015: 0px 1920px 128px 128px;
+	candyverbb_016: 0px 2048px 128px 128px;
+	candyverbb_017: 0px 2176px 128px 128px;
+	candyverbb_018: 0px 2304px 128px 128px;
+	candyverbb_019: 0px 2432px 128px 128px;
+	candyverbb_020: 0px 2560px 128px 128px;
+	candyverbb_021: 0px 2688px 128px 128px;
+	candyverbb_022: 0px 2816px 128px 128px;
+	candyverbb_023: 0px 2944px 128px 128px;
+	candyverbb_024: 0px 3072px 128px 128px;
+	candyverbb_025: 0px 3200px 128px 128px;
+	candyverbb_026: 0px 3328px 128px 128px;
+	candyverbb_027: 0px 3456px 128px 128px;
+	candyverbb_028: 0px 3584px 128px 128px;
+	candyverbb_029: 0px 3712px 128px 128px;
+	candyverbb_030: 0px 3840px 128px 128px;
+	candyverbb_031: 0px 3968px 128px 128px;
+	src: candyverb_blue.png;
+}
+
+/* Tempo choices are beside the control; the active division appears below it. */
+.panel button.tempo-note { position: absolute; width: 20dp; height: 22dp; padding: 2dp; border-width: 0dp; background-color: transparent; decorator: none; }
+.tempo-note svg { width: 16dp; height: 18dp; pointer-events: none; }
+.tempo-note:hover { opacity: 0.65; }
+.tempo-note.dim { opacity: 0.35; }
+.tempo-label { position: absolute; width: 100dp; font-size: 11dp; text-align: center; color: #e9dca5; pointer-events: none; }

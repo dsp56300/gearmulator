@@ -185,15 +185,19 @@ namespace jucePluginEditorLib
 		const auto linkAlpha = isLinkSource ? 1.0f : 0.5f;
 
 		toggleOverlay(Type::Lock, isLocked);
-		toggleOverlay(Type::Link, isLinkSource || isLinkTarget, linkAlpha);
+		toggleOverlay(Type::Link, (isLinkSource || isLinkTarget) && m_overlays.getEditor().supportsParameterLinkIcons(), linkAlpha);
 	}
 
 	void ParameterOverlay::ProcessEvent(Rml::Event& _event)
 	{
-		if (_event.GetId() == Rml::EventId::Show || _event.GetId() == Rml::EventId::Hide)
+		if (_event.GetId() == Rml::EventId::Show)
 		{
-			if (auto* doc = m_component->GetOwnerDocument())
-				doc->UpdateDocument();
+			m_overlays.refreshAfterLayout(m_component);
+			return;
+		}
+
+		if (_event.GetId() == Rml::EventId::Hide)
+		{
 			refresh();
 			return;
 		}

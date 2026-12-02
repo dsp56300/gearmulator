@@ -51,13 +51,17 @@ namespace synthLib
 		uint32_t getLatencyInputToOutput() const;
 
 		void process(const TAudioInputs& _inputs, const TAudioOutputs& _outputs, size_t _count, float _bpm, double _ppqPos,
-			bool _isPlaying, bool _hasPpqPosition, const HostLoop& _loop = {});
+			bool _isPlaying, bool _hasPpqPosition, const HostLoop& _loop = {}, bool _nonRealtime = false);
 		void getMidiOut(std::vector<SMidiEvent>& _midiOut);
+		// Opt-in editor servicing: at most 10 ms of device time, in 64-frame slices.
+		// The 2 ms deadline is checked between slices, not a hard real-time bound.
+		// _canService is rechecked under the device lock for each slice (e.g. offline mode).
+		size_t serviceIdle(std::vector<SMidiEvent>& _midiOut, const std::function<bool()>& _canService = {});
 
 		bool isValid() const;
+		Device* getDevice() const { return m_device; }
 
 		void setDevice(Device* _device);
-		Device* getDevice() const { return m_device; }
 
 		// The device's clock is set with the processing lock held, so that it never changes in the middle of process()
 		bool setDspClockPercent(uint32_t _percent);
@@ -95,7 +99,7 @@ namespace synthLib
 		// held, so publishing them here lets getLatency*() read without taking it - that read
 		// happens once per audio block.
 		void updateLatencies();
-		void processMidiInEvents();
+		void processMidiInEvents(size_t _maxEvents = size_t(-1));
 		void processMidiInEvent(const SMidiEvent& _ev);
 		TransportDiscontinuity updateTransport(float _bpm, double _ppqPos, bool _isPlaying, bool _hasPpqPosition,
 			size_t _sampleCount);
@@ -111,6 +115,9 @@ namespace synthLib
 
 		ResamplerInOut m_resampler;
 		mutable std::recursive_mutex m_lock;
+		std::atomic<int64_t> m_lastAudioCallback{0};
+		std::atomic<uint32_t> m_activeAudioCallbacks{0};
+		size_t m_lastAudioBlockSize = 0; // protected by m_lock
 		// addMidiEvent() takes m_lock while holding this one, so nothing may wait for this one while holding m_lock:
 		// whoever needs both takes them in one std::scoped_lock. Recursive because setDevice() does that and then
 		// calls setState(), which takes both again.
@@ -137,6 +144,8 @@ namespace synthLib
 
 		MidiClock m_midiClock;
 		bool m_midiClockEnabled = true;
+		// This block's seek and loop wraps, in order, for the MIDI clock to start over at. Cleared, never freed
+		std::vector<MidiClock::Jump> m_clockJumps;
 
 		uint32_t m_extraLatencyBlocks = 1;
 

@@ -3,6 +3,7 @@
 #include <algorithm>
 #include <cassert>
 
+#include "../filetype.h"
 #include "datasource.h"
 #include "patch.h"
 #include "patchmodifications.h"
@@ -62,6 +63,47 @@ namespace pluginLib::patchDB
 	DataSourceNodePtr DB::addDataSource(const DataSource& _ds, const DataSourceLoadedCallback& _callback)
 	{
 		return addDataSource(_ds, true, _callback);
+	}
+
+	// Snapshot complete hardware messages while the patches and their program numbers are stable.
+	DataList DB::getMidiMessages(const DataSourceNodePtr& _source) const
+	{
+		if (!_source)
+			return {};
+
+		std::shared_lock lock(m_patchesMutex);
+		std::vector<PatchPtr> sorted(_source->patches.begin(), _source->patches.end());
+		DataSource::sortByProgram(sorted);
+
+		DataList messages;
+		for (const auto& patch : sorted)
+		{
+			if (!appendMidiMessages(messages, patch))
+				return {};
+		}
+		return messages;
+	}
+
+	DataList DB::getMidiMessages(const PatchPtr& _patch) const
+	{
+		std::shared_lock lock(m_patchesMutex);
+		DataList messages;
+		if (!appendMidiMessages(messages, _patch))
+			return {};
+		return messages;
+	}
+
+	bool DB::appendMidiMessages(DataList& _messages, const PatchPtr& _patch) const
+	{
+		if (!_patch)
+			return false;
+		const auto data = applyModifications(_patch, FileType::Syx, ExportType::File);
+		const auto first = _messages.size();
+		synthLib::MidiToSysex::splitMultipleSysex(_messages, data);
+		size_t bytes = 0;
+		for (auto i = first; i < _messages.size(); ++i)
+			bytes += _messages[i].size();
+		return bytes && bytes == data.size();
 	}
 
 	bool DB::writePatchesToFile(const juce::File& _file, const std::vector<PatchPtr>& _patches)
@@ -202,6 +244,8 @@ namespace pluginLib::patchDB
 			{
 				std::unique_lock pl(m_patchesMutex);
 				preservePatchModifications(removedPatches);
+				for (const auto& source : removedDataSources)
+					source->patches.clear();
 			}
 
 			{
@@ -216,7 +260,6 @@ namespace pluginLib::patchDB
 			{
 				removedDataSource->setParent(nullptr);
 				removedDataSource->removeAllChildren();
-				removedDataSource->patches.clear();
 			}
 			removedDataSources.clear();
 
@@ -564,6 +607,7 @@ namespace pluginLib::patchDB
 					return;
 			}
 
+			std::unique_lock lock(m_patchesMutex);
 			// filter out all patches that are already part of _ds
 			std::vector<PatchPtr> patchesToAdd;
 			patchesToAdd.reserve(_patches.size());
@@ -598,9 +642,9 @@ namespace pluginLib::patchDB
 				newPatches.push_back(newPatch);
 			}
 
-			addPatches(newPatches);
-
-			createConsecutiveProgramNumbers(_ds);
+			indexPatches(newPatches);
+			_ds->createConsecutiveProgramNumbers();
+			lock.unlock();
 
 			if(_successCallback)
 			{
@@ -924,6 +968,8 @@ namespace pluginLib::patchDB
 
 	void DB::startLoaderThread(const juce::File& _migrateFromDir/* = {}*/)
 	{
+		m_romDataVersion = getRomDataVersion();
+
 		// queued before the start: jobs queued earlier must not all be done before this one is queued, uiProcess()
 		// would take that for the end of the load
 		runOnLoaderThread([this, _migrateFromDir]
@@ -1110,7 +1156,6 @@ namespace pluginLib::patchDB
 					{
 						patch->program = p;
 						patches.push_back(patch);
-						ds->patches.insert(patch);
 					}
 				}
 			}
@@ -1119,7 +1164,9 @@ namespace pluginLib::patchDB
 			{
 				addDsToList();
 				loadPatchModifications(ds, patches);
-				addPatches(patches);
+				std::unique_lock lock(m_patchesMutex);
+				ds->patches.insert(patches.begin(), patches.end());
+				indexPatches(patches);
 				// A source that had to be loaded is not in the cache yet (or was
 				// dropped from it): the cache needs rewriting at shutdown.
 				m_cacheDirty = true;
@@ -1140,13 +1187,8 @@ namespace pluginLib::patchDB
 		return _modifications.find(key);
 	}
 
-	bool DB::addPatches(const std::vector<PatchPtr>& _patches)
+	void DB::indexPatches(const std::vector<PatchPtr>& _patches)
 	{
-		if (_patches.empty())
-			return false;
-
-		std::unique_lock lock(m_patchesMutex);
-
 		for (const auto& patch : _patches)
 		{
 			// find modification and apply it to the patch
@@ -1172,8 +1214,6 @@ namespace pluginLib::patchDB
 
 		// add to ongoing searches
 		updateSearches(_patches);
-
-		return true;
 	}
 
 	bool DB::removePatch(const PatchPtr& _patch)
@@ -1471,12 +1511,6 @@ namespace pluginLib::patchDB
 	{
 		for (const auto& patch : _patches)
 			preservePatchModifications(patch);
-	}
-
-	bool DB::createConsecutiveProgramNumbers(const DataSourceNodePtr& _ds) const
-	{
-		std::unique_lock lockPatches(m_patchesMutex);
-		return _ds->createConsecutiveProgramNumbers();
 	}
 
 	Color DB::getTagColorInternal(const TagType _type, const Tag& _tag) const
@@ -2209,6 +2243,28 @@ namespace pluginLib::patchDB
 			else
 				return false;
 
+			// ROM data version stamp (see getRomDataVersion). Written after the
+			// chunks above; absent in older caches, which reads as 0. On
+			// mismatch drop the ROM data sources from the restored set - they
+			// re-register at startup and rescan with the current decoders.
+			uint32_t romDataVersion = 0;
+			if(!stream.endOfStream())
+			{
+				if(auto s = stream.tryReadChunk(chunks::g_patchManagerRomVersion, 1))
+					romDataVersion = s.read<uint32_t>();
+			}
+
+			if(romDataVersion != m_romDataVersion)
+			{
+				for(auto it = resultDataSources.begin(); it != resultDataSources.end();)
+				{
+					if(it->first.type == SourceType::Rom)
+						it = resultDataSources.erase(it);
+					else
+						++it;
+				}
+			}
+
 			m_dataSources = resultDataSources;
 			m_tags = resultTags;
 			m_tagColors = resultTagColors;
@@ -2385,6 +2441,13 @@ namespace pluginLib::patchDB
 					outStream.write(key.toString(true));
 					mods->write(outStream);
 				}
+			}
+
+			{
+				// write the ROM data version stamp (LAST - older readers stop
+				// before it, loadCache treats its absence as version 0)
+				baseLib::ChunkWriter cwRv(outStream, chunks::g_patchManagerRomVersion, 1);
+				outStream.write(m_romDataVersion);
 			}
 		}
 

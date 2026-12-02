@@ -160,7 +160,7 @@ def doCheckout()
 
 def getSynths()
 {
-    return "${env.synths}";
+    return params.Synths
 }
 
 def cmakeBuild()

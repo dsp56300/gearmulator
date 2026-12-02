@@ -1,0 +1,511 @@
+<template name="jadeBeelyEffects">
+	<head>
+		<link type="text/rcss" href="jadeBeelyKnobs.rcss"/>
+		<link type="text/rcss" href="jadeBeelyEditor.rcss"/>
+	</head>
+	<body>
+		<!-- The EFFECTS view: routing, FX CTRL and the seven effect panels of the
+		     JD-990 temp patch. The EFFECTS view of the editor (jadeBeelyEditor.rml)
+		     and the FX skin (jadeBeelyFx.rml) both show it, inside an element with
+		     data-model="part0". -->
+		<div class="viewFx">
+			<div class="row fxTop">
+				<div class="pnl pRouting">
+					<div class="ph">
+						<span class="pt">ROUTING</span>
+						<div class="phr">
+							<span id="rtHint" class="hint"/>
+						</div>
+					</div>
+					<div class="pb">
+						<div class="row ">
+							<div class="col grow">
+								<div class="row rtRow">
+									<span class="lb rtLbl">GROUP A</span>
+									<div id="rtChainA" class="rtChain rtChain4">
+										<div id="rtGhostA" class="rtGhost"/>
+										<div id="rtA0" class="rtBlock" fxblk="A0">
+											<span class="rtGrip">::</span>
+											<span class="rtName">DISTORTION</span>
+											<div class="swr ">
+												<button class="sw" fxsw="A0"/>
+											</div>
+										</div>
+										<div id="rtA1" class="rtBlock" fxblk="A1">
+											<span class="rtGrip">::</span>
+											<span class="rtName">PHASER</span>
+											<div class="swr ">
+												<button class="sw" fxsw="A1"/>
+											</div>
+										</div>
+										<div id="rtA2" class="rtBlock" fxblk="A2">
+											<span class="rtGrip">::</span>
+											<span class="rtName">SPECTRUM</span>
+											<div class="swr ">
+												<button class="sw" fxsw="A2"/>
+											</div>
+										</div>
+										<div id="rtA3" class="rtBlock" fxblk="A3">
+											<span class="rtGrip">::</span>
+											<span class="rtName">ENHANCER</span>
+											<div class="swr ">
+												<button class="sw" fxsw="A3"/>
+											</div>
+										</div>
+										<span class="rtArrow rtArrow0">›</span>
+										<span class="rtArrow rtArrow1">›</span>
+										<span class="rtArrow rtArrow2">›</span>
+									</div>
+								</div>
+								<div class="row rtRow">
+									<span class="lb rtLbl">GROUP B</span>
+									<div id="rtChainB" class="rtChain rtChain3">
+										<div id="rtGhostB" class="rtGhost"/>
+										<div id="rtB0" class="rtBlock" fxblk="B0">
+											<span class="rtGrip">::</span>
+											<span class="rtName">CHORUS</span>
+											<div class="swr ">
+												<button class="sw" fxsw="B0"/>
+											</div>
+										</div>
+										<div id="rtB1" class="rtBlock" fxblk="B1">
+											<span class="rtGrip">::</span>
+											<span class="rtName">DELAY</span>
+											<div class="swr ">
+												<button class="sw" fxsw="B1"/>
+											</div>
+										</div>
+										<div id="rtB2" class="rtBlock" fxblk="B2">
+											<span class="rtGrip">::</span>
+											<span class="rtName">REVERB</span>
+											<div class="swr ">
+												<button class="sw" fxsw="B2"/>
+											</div>
+										</div>
+										<span class="rtArrow rtArrow0">›</span>
+										<span class="rtArrow rtArrow1">›</span>
+									</div>
+								</div>
+							</div>
+							<div class="vr"/>
+							<!-- Jade FX only (jadeBeelyFx.rcss shows it): the level of the audio input, a plugin-only
+							     parameter the device saves in its state, so it belongs to the plugin instance, not to the patch -->
+							<div class="k fxOnly">
+								<knob class="kn s168 kBiGreen" param="FxInputGain"/>
+								<div class="kl tipped" tip="Input: the level of the audio input into the effects. 0 dB with Dry/A : B at 50 or below and the effects off passes the input unchanged.">Input</div>
+								<div class="kv">{{FxInputGain_text}}</div>
+							</div>
+							<div class="k ">
+								<knob class="kn s168 kUniGreen" param="PatchFxBalanceGroupB"/>
+								<div class="kl tipped" tip="Dry/FX A : FX B: the balance between group A (the dry sound through its effects) and group B.">Dry/A : B</div>
+								<div class="kv">{{PatchFxBalanceGroupB_text}}</div>
+							</div>
+						</div>
+					</div>
+				</div>
+				<div class="pnl pFxCtrl">
+					<div class="ph">
+						<span class="pt">FX CTRL</span>
+						<div class="phr"/>
+					</div>
+					<div class="pb">
+						<div class="row fxCtlRow">
+							<span class="rl">1</span>
+							<combo class="cmb cmbFxSrc" param="PatchFxCtrlSrc1">
+								<combotext/>
+							</combo>
+							<span class="dash">›</span>
+							<combo class="cmb cmbFxDst" param="PatchFxCtrlDest1">
+								<combotext/>
+							</combo>
+							<div class="kr ">
+								<knob class="kn s109 kBiGreen" param="PatchFxCtrlDepth1"/>
+								<div class="kv">{{PatchFxCtrlDepth1_text}}</div>
+							</div>
+						</div>
+						<div class="row fxCtlRow">
+							<span class="rl">2</span>
+							<combo class="cmb cmbFxSrc" param="PatchFxCtrlSrc2">
+								<combotext/>
+							</combo>
+							<span class="dash">›</span>
+							<combo class="cmb cmbFxDst" param="PatchFxCtrlDest2">
+								<combotext/>
+							</combo>
+							<div class="kr ">
+								<knob class="kn s109 kBiGreen" param="PatchFxCtrlDepth2"/>
+								<div class="kv">{{PatchFxCtrlDepth2_text}}</div>
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+			<div class="row fxRow">
+				<div class="pnl fxPanel fxDist" fxblk="A0">
+					<div class="ph">
+						<div class="swr ">
+							<button class="sw" fxsw="A0"/>
+						</div>
+						<span class="pt">DISTORTION</span>
+						<div class="phr">
+							<span class="slot" fxslot="A0">A1</span>
+						</div>
+					</div>
+					<div class="pb">
+						<div class="col fxCol">
+							<div class="graph fxGraph">
+								<canvas id="fxgDist" class="gcv"/>
+							</div>
+							<div class="row fxTypeRow">
+								<span class="lb">TYPE</span>
+								<combo class="cmb cmbFxType" param="PatchDistortionType">
+									<combotext/>
+								</combo>
+							</div>
+							<div class="row fxKnobs">
+								<div class="k ">
+									<knob class="kn s134 kUniGreen" param="PatchDistortionDrive"/>
+									<div class="kl">Drive</div>
+									<div class="kv">{{PatchDistortionDrive_text}}</div>
+								</div>
+								<div class="k ">
+									<knob class="kn s134 kUniGreen" param="PatchDistortionLevel"/>
+									<div class="kl">Level</div>
+									<div class="kv">{{PatchDistortionLevel_text}}</div>
+								</div>
+							</div>
+						</div>
+					</div>
+				</div>
+				<div class="pnl fxPanel fxPhaser" fxblk="A1">
+					<div class="ph">
+						<div class="swr ">
+							<button class="sw" fxsw="A1"/>
+						</div>
+						<span class="pt">PHASER</span>
+						<div class="phr">
+							<span class="slot" fxslot="A1">A2</span>
+						</div>
+					</div>
+					<div class="pb">
+						<div class="graph fxGraph">
+							<canvas id="fxgPhaser" class="gcv"/>
+						</div>
+						<div class="row fxKnobs">
+							<div class="k ">
+								<knob class="kn s134 kUniGreen" param="PatchPhaserManual"/>
+								<div class="kl">Manual</div>
+								<div class="kv">{{PatchPhaserManual_text}}</div>
+							</div>
+							<div class="k ">
+								<knob class="kn s134 kUniGreen" param="PatchPhaserRate"/>
+								<div class="kl">Rate</div>
+								<div class="kv">{{PatchPhaserRate_text}}</div>
+							</div>
+							<div class="k ">
+								<knob class="kn s134 kUniGreen" param="PatchPhaserDepth"/>
+								<div class="kl">Depth</div>
+								<div class="kv">{{PatchPhaserDepth_text}}</div>
+							</div>
+							<div class="k ">
+								<knob class="kn s134 kUniGreen" param="PatchPhaserResonance"/>
+								<div class="kl tipped" tip="Resonance: how strongly the phaser notches ring.">Reso</div>
+								<div class="kv">{{PatchPhaserResonance_text}}</div>
+							</div>
+							<div class="k ">
+								<knob class="kn s134 kUniGreen" param="PatchPhaserMix"/>
+								<div class="kl">Mix</div>
+								<div class="kv">{{PatchPhaserMix_text}}</div>
+							</div>
+						</div>
+					</div>
+				</div>
+				<div class="pnl fxPanel fxSpectrum" fxblk="A2">
+					<div class="ph">
+						<div class="swr ">
+							<button class="sw" fxsw="A2"/>
+						</div>
+						<span class="pt">SPECTRUM</span>
+						<div class="phr">
+							<span class="slot" fxslot="A2">A3</span>
+						</div>
+					</div>
+					<div class="pb">
+						<div class="row specBody">
+							<div class="bands">
+								<canvas id="fxgSpecBg" class="specCv"/>
+								<div class="band">
+									<span class="kv">{{PatchSpectrumBand1_text}}</span>
+									<knob class="vsl" param="PatchSpectrumBand1">
+										<div class="vslz"/>
+										<div class="vslf" data-style-top="(PatchSpectrumBand1_value &gt;= 15 ? (30 - PatchSpectrumBand1_value) * 100 / 30 : 50) + '%'" data-style-height="(PatchSpectrumBand1_value &gt;= 15 ? (PatchSpectrumBand1_value - 15) : (15 - PatchSpectrumBand1_value)) * 100 / 30 + '%'"/>
+									</knob>
+									<span class="kl">250</span>
+								</div>
+								<div class="band">
+									<span class="kv">{{PatchSpectrumBand2_text}}</span>
+									<knob class="vsl" param="PatchSpectrumBand2">
+										<div class="vslz"/>
+										<div class="vslf" data-style-top="(PatchSpectrumBand2_value &gt;= 15 ? (30 - PatchSpectrumBand2_value) * 100 / 30 : 50) + '%'" data-style-height="(PatchSpectrumBand2_value &gt;= 15 ? (PatchSpectrumBand2_value - 15) : (15 - PatchSpectrumBand2_value)) * 100 / 30 + '%'"/>
+									</knob>
+									<span class="kl">500</span>
+								</div>
+								<div class="band">
+									<span class="kv">{{PatchSpectrumBand3_text}}</span>
+									<knob class="vsl" param="PatchSpectrumBand3">
+										<div class="vslz"/>
+										<div class="vslf" data-style-top="(PatchSpectrumBand3_value &gt;= 15 ? (30 - PatchSpectrumBand3_value) * 100 / 30 : 50) + '%'" data-style-height="(PatchSpectrumBand3_value &gt;= 15 ? (PatchSpectrumBand3_value - 15) : (15 - PatchSpectrumBand3_value)) * 100 / 30 + '%'"/>
+									</knob>
+									<span class="kl">1k</span>
+								</div>
+								<div class="band">
+									<span class="kv">{{PatchSpectrumBand4_text}}</span>
+									<knob class="vsl" param="PatchSpectrumBand4">
+										<div class="vslz"/>
+										<div class="vslf" data-style-top="(PatchSpectrumBand4_value &gt;= 15 ? (30 - PatchSpectrumBand4_value) * 100 / 30 : 50) + '%'" data-style-height="(PatchSpectrumBand4_value &gt;= 15 ? (PatchSpectrumBand4_value - 15) : (15 - PatchSpectrumBand4_value)) * 100 / 30 + '%'"/>
+									</knob>
+									<span class="kl">2k</span>
+								</div>
+								<div class="band">
+									<span class="kv">{{PatchSpectrumBand5_text}}</span>
+									<knob class="vsl" param="PatchSpectrumBand5">
+										<div class="vslz"/>
+										<div class="vslf" data-style-top="(PatchSpectrumBand5_value &gt;= 15 ? (30 - PatchSpectrumBand5_value) * 100 / 30 : 50) + '%'" data-style-height="(PatchSpectrumBand5_value &gt;= 15 ? (PatchSpectrumBand5_value - 15) : (15 - PatchSpectrumBand5_value)) * 100 / 30 + '%'"/>
+									</knob>
+									<span class="kl">4k</span>
+								</div>
+								<div class="band">
+									<span class="kv">{{PatchSpectrumBand6_text}}</span>
+									<knob class="vsl" param="PatchSpectrumBand6">
+										<div class="vslz"/>
+										<div class="vslf" data-style-top="(PatchSpectrumBand6_value &gt;= 15 ? (30 - PatchSpectrumBand6_value) * 100 / 30 : 50) + '%'" data-style-height="(PatchSpectrumBand6_value &gt;= 15 ? (PatchSpectrumBand6_value - 15) : (15 - PatchSpectrumBand6_value)) * 100 / 30 + '%'"/>
+									</knob>
+									<span class="kl">8k</span>
+								</div>
+								<canvas id="fxgSpec" class="specCv"/>
+							</div>
+							<div class="k ">
+								<knob class="kn s134 kUniGreen" param="PatchSpectrumWidth"/>
+								<div class="kl">Bandwidth</div>
+								<div class="kv">{{PatchSpectrumWidth_text}}</div>
+							</div>
+						</div>
+					</div>
+				</div>
+				<div class="pnl fxPanel fxEnhancer" fxblk="A3">
+					<div class="ph">
+						<div class="swr ">
+							<button class="sw" fxsw="A3"/>
+						</div>
+						<span class="pt">ENHANCER</span>
+						<div class="phr">
+							<span class="slot" fxslot="A3">A4</span>
+						</div>
+					</div>
+					<div class="pb">
+						<div class="graph fxGraph">
+							<canvas id="fxgEnh" class="gcv"/>
+						</div>
+						<div class="row fxKnobs">
+							<div class="k ">
+								<knob class="kn s134 kUniGreen" param="PatchEnhancerSens"/>
+								<div class="kl tipped" tip="Sensitivity: how strongly the enhancer brightens the sound.">Sens</div>
+								<div class="kv">{{PatchEnhancerSens_text}}</div>
+							</div>
+							<div class="k ">
+								<knob class="kn s134 kUniGreen" param="PatchEnhancerMix"/>
+								<div class="kl">Mix</div>
+								<div class="kv">{{PatchEnhancerMix_text}}</div>
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+			<div class="row fxRow">
+				<div class="pnl fxPanel fxChorus" fxblk="B0">
+					<div class="ph">
+						<div class="swr ">
+							<button class="sw" fxsw="B0"/>
+						</div>
+						<span class="pt">CHORUS</span>
+						<div class="phr">
+							<span class="slot" fxslot="B0">B1</span>
+						</div>
+					</div>
+					<div class="pb">
+						<div class="graph fxGraph">
+							<canvas id="fxgChorus" class="gcv"/>
+						</div>
+						<div class="row fxKnobs">
+							<div class="k ">
+								<knob class="kn s134 kUniGreen" param="PatchChorusRate"/>
+								<div class="kl">Rate</div>
+								<div class="kv">{{PatchChorusRate_text}}</div>
+							</div>
+							<div class="k ">
+								<knob class="kn s134 kUniGreen" param="PatchChorusDepth"/>
+								<div class="kl">Depth</div>
+								<div class="kv">{{PatchChorusDepth_text}}</div>
+							</div>
+							<div class="k ">
+								<knob class="kn s134 kUniGreen" param="PatchChorusDelayTime"/>
+								<div class="kl">Delay</div>
+								<div class="kv">{{PatchChorusDelayTime_text}}</div>
+							</div>
+							<div class="k ">
+								<knob class="kn s134 kBiGreen" param="PatchChorusFeedback"/>
+								<div class="kl">Feedback</div>
+								<div class="kv">{{PatchChorusFeedback_text}}</div>
+							</div>
+							<div class="k ">
+								<knob class="kn s134 kUniGreen" param="PatchChorusLevel"/>
+								<div class="kl">Level</div>
+								<div class="kv">{{PatchChorusLevel_text}}</div>
+							</div>
+						</div>
+					</div>
+				</div>
+				<div class="pnl fxPanel fxDelay" fxblk="B1">
+					<div class="ph">
+						<div class="swr ">
+							<button class="sw" fxsw="B1"/>
+						</div>
+						<span class="pt">DELAY</span>
+						<div class="phr">
+							<div class="seg segHdr">
+								<button class="sb" isToggle="1" param="PatchDelayMode" valueOn="0">
+									<span class="bl">NORMAL</span>
+								</button>
+								<button class="sb" isToggle="1" param="PatchDelayMode" valueOn="1">
+									<span class="bl">MIDI</span>
+								</button>
+								<button class="sb" isToggle="1" param="PatchDelayMode" valueOn="2">
+									<span class="bl">MANUAL</span>
+								</button>
+							</div>
+							<span class="slot" fxslot="B1">B2</span>
+						</div>
+					</div>
+					<div class="pb">
+						<div class="row dlyBody">
+							<div class="graph tapGraph">
+								<canvas id="dlyTaps" class="gcv"/>
+								<span class="tapLeg"><span class="tlL">L</span><span class="tlC">C</span><span class="tlR">R</span></span>
+							</div>
+							<div class="col dlyKnobs">
+								<div class="row fxKnobs">
+									<div class="kOpt tapK">
+										<div class="k ">
+											<knob class="kn s117 kUniGreen" param="PatchDelayLTap" parammax="245" numinit="117"/>
+											<div class="kl tipped" tip="Left Tap: the delay time of the left echo.">L Tap</div>
+											<div class="kv">{{PatchDelayLTap_text}}</div>
+										</div>
+										<button class="noteBtn" note-param="PatchDelayLTap" data-class-on="PatchDelayLTap_value &gt;= 246" tip="Sync the tap to a note length">
+											<svg class="noteOff" src="beely_note.svg"/>
+											<svg class="noteOn" src="beely_note_on.svg"/>
+										</button>
+									</div>
+									<div class="k ">
+										<knob class="kn s117 kUniGreen" param="PatchDelayLLevel"/>
+										<div class="kl tipped" tip="Left Level: the volume of the left echo.">L Lvl</div>
+										<div class="kv">{{PatchDelayLLevel_text}}</div>
+									</div>
+									<div class="kOpt tapK">
+										<div class="k ">
+											<knob class="kn s117 kUniGreen" param="PatchDelayCTap" parammax="245" numinit="117"/>
+											<div class="kl tipped" tip="Center Tap: the delay time of the center echo, which also feeds back.">C Tap</div>
+											<div class="kv">{{PatchDelayCTap_text}}</div>
+										</div>
+										<button class="noteBtn" note-param="PatchDelayCTap" data-class-on="PatchDelayCTap_value &gt;= 246" tip="Sync the tap to a note length">
+											<svg class="noteOff" src="beely_note.svg"/>
+											<svg class="noteOn" src="beely_note_on.svg"/>
+										</button>
+									</div>
+									<div class="k ">
+										<knob class="kn s117 kUniGreen" param="PatchDelayCLevel"/>
+										<div class="kl tipped" tip="Center Level: the volume of the center echo.">C Lvl</div>
+										<div class="kv">{{PatchDelayCLevel_text}}</div>
+									</div>
+								</div>
+								<div class="row fxKnobs">
+									<div class="kOpt tapK">
+										<div class="k ">
+											<knob class="kn s117 kUniGreen" param="PatchDelayRTap" parammax="245" numinit="117"/>
+											<div class="kl tipped" tip="Right Tap: the delay time of the right echo.">R Tap</div>
+											<div class="kv">{{PatchDelayRTap_text}}</div>
+										</div>
+										<button class="noteBtn" note-param="PatchDelayRTap" data-class-on="PatchDelayRTap_value &gt;= 246" tip="Sync the tap to a note length">
+											<svg class="noteOff" src="beely_note.svg"/>
+											<svg class="noteOn" src="beely_note_on.svg"/>
+										</button>
+									</div>
+									<div class="k ">
+										<knob class="kn s117 kUniGreen" param="PatchDelayRLevel"/>
+										<div class="kl tipped" tip="Right Level: the volume of the right echo.">R Lvl</div>
+										<div class="kv">{{PatchDelayRLevel_text}}</div>
+									</div>
+									<div class="k ">
+										<knob class="kn s117 kBiGreen" param="PatchDelayFeedback"/>
+										<div class="kl">Feedback</div>
+										<div class="kv">{{PatchDelayFeedback_text}}</div>
+									</div>
+								</div>
+							</div>
+						</div>
+					</div>
+				</div>
+				<div class="pnl fxPanel fxReverb" fxblk="B2">
+					<div class="ph">
+						<div class="swr ">
+							<button class="sw" fxsw="B2"/>
+						</div>
+						<span class="pt">REVERB</span>
+						<div class="phr">
+							<span class="slot" fxslot="B2">B3</span>
+						</div>
+					</div>
+					<div class="pb">
+						<div class="col fxCol">
+							<div class="graph fxGraph">
+								<canvas id="fxgReverb" class="gcv"/>
+							</div>
+							<div class="row fxTypeRow">
+								<span class="lb">TYPE</span>
+								<combo class="cmb cmbFxType" param="PatchReverbType">
+									<combotext/>
+								</combo>
+							</div>
+							<div class="row fxKnobs">
+								<div class="k ">
+									<knob class="kn s134 kUniGreen" param="PatchReverbPreDelay"/>
+									<div class="kl">Pre Delay</div>
+									<div class="kv">{{PatchReverbPreDelay_text}}</div>
+								</div>
+								<div class="k ">
+									<knob class="kn s134 kUniGreen" param="PatchReverbEarlyRef"/>
+									<div class="kl tipped" tip="Early Reflection Level: the volume of the reverb's first reflections.">Early Ref</div>
+									<div class="kv">{{PatchReverbEarlyRef_text}}</div>
+								</div>
+								<div class="k ">
+									<knob class="kn s134 kUniGreen" param="PatchReverbHFDamp"/>
+									<div class="kl tipped" tip="HF Damp: above this frequency the reverb tail is damped. BYPASS leaves it undamped.">HF Damp</div>
+									<div class="kv">{{PatchReverbHFDamp_text}}</div>
+								</div>
+								<div class="k ">
+									<knob class="kn s134 kUniGreen" param="PatchReverbTime"/>
+									<div class="kl">Time</div>
+									<div class="kv">{{PatchReverbTime_text}}</div>
+								</div>
+								<div class="k ">
+									<knob class="kn s134 kUniGreen" param="PatchReverbLevel"/>
+									<div class="kl">Level</div>
+									<div class="kv">{{PatchReverbLevel_text}}</div>
+								</div>
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+		</div>
+	</body>
+</template>

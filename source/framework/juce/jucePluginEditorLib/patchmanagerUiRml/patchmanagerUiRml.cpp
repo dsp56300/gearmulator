@@ -15,7 +15,7 @@
 
 namespace jucePluginEditorLib::patchManagerRml
 {
-	PatchManagerUiRml::PatchManagerUiRml(Editor& _editor, patchManager::PatchManager& _db, juceRmlUi::RmlComponent& _comp, Rml::Element* _root, PatchManagerDataModel& _dataModel, const std::vector<patchManager::GroupType>& _groupTypes)
+	PatchManagerUiRml::PatchManagerUiRml(Editor& _editor, patchManager::PatchManager& _db, juceRmlUi::RmlComponent& _comp, Rml::Element* _root, PatchManagerDataModel& _dataModel, const std::vector<patchManager::GroupType>& _groupTypes, const patchManager::LayoutType _defaultLayout)
 		: PatchManagerUi(_editor, _db)
 		, m_rmlComponent(_comp)
 		, m_dataModel(_dataModel)
@@ -45,7 +45,8 @@ namespace jucePluginEditorLib::patchManagerRml
 
 		const auto& config = getEditor().getProcessor().getConfig();
 
-		if(config.getIntValue("pm_layout", static_cast<int>(LayoutType::List)) == static_cast<int>(LayoutType::Grid))
+		const auto defaultLayout = _defaultLayout == patchManager::LayoutType::Grid ? LayoutType::Grid : LayoutType::List;
+		if(config.getIntValue("pm_layout", static_cast<int>(defaultLayout)) == static_cast<int>(LayoutType::Grid))
 			setLayout(LayoutType::Grid);
 	}
 

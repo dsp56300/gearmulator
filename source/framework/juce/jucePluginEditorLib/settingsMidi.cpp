@@ -28,9 +28,22 @@ namespace jucePluginEditorLib
 
 	void SettingsMidi::createUi(Rml::Element* _root)
 	{
+		const auto& features = m_processor.getFeatures();
+
+		// sections of features the plugin leaves out
+		const auto removeSection = [_root](const char* _id)
+		{
+			if (auto* section = juceRmlUi::helper::findChild(_root, _id, false))
+				juceRmlUi::helper::removeFromParent(section);
+		};
+		if (!features.physicalMidiPorts)
+			removeSection("sectionMidiPorts");
+		if (!features.midiRoutingMatrix)
+			removeSection("sectionMidiMatrix");
+
 		// Port Selection
-		juceRmlUi::ElemComboBox* comboInput = dynamic_cast<juceRmlUi::ElemComboBox*>(juceRmlUi::helper::findChild(_root, "midiInput"));
-		juceRmlUi::ElemComboBox* comboOutput = dynamic_cast<juceRmlUi::ElemComboBox*>(juceRmlUi::helper::findChild(_root, "midiOutput"));
+		juceRmlUi::ElemComboBox* comboInput = dynamic_cast<juceRmlUi::ElemComboBox*>(juceRmlUi::helper::findChild(_root, "midiInput", false));
+		juceRmlUi::ElemComboBox* comboOutput = dynamic_cast<juceRmlUi::ElemComboBox*>(juceRmlUi::helper::findChild(_root, "midiOutput", false));
 
 		if (comboInput)
 			MidiPorts::initInputComboBox(m_processor, comboInput);
@@ -52,6 +65,9 @@ namespace jucePluginEditorLib
 		{
 			panicRebootDevice();
 		});
+
+		if (!features.midiRoutingMatrix)
+			return;
 
 		// Matrix Presets
 		m_presetList = juceRmlUi::helper::findChildT<juceRmlUi::ElemComboBox>(_root, "presetList");

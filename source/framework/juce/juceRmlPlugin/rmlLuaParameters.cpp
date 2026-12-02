@@ -107,7 +107,24 @@ namespace rmlPlugin
 		return 0;
 	}
 
-	// params.getInfo(name) -> table{min, max, name, displayName}
+	// params.valueToText(name, value) -> string, what the parameter shows for any of its values
+	static int luaParamsValueToText(lua_State* _L)
+	{
+		const char* name = luaL_checkstring(_L, 1);
+		const auto value = static_cast<int>(luaL_checkinteger(_L, 2));
+		auto& controller = getController(_L);
+
+		const auto idx = controller.getParameterIndexByName(name);
+		auto* param = idx == pluginLib::Controller::InvalidParameterIndex ? nullptr : controller.getParameter(idx, 0);
+		if (!param)
+			return luaL_error(_L, "Parameter '%s' not found", name);
+
+		const auto text = param->getDescription().valueList.valueToText(static_cast<uint32_t>(value));
+		lua_pushstring(_L, text.c_str());
+		return 1;
+	}
+
+	// params.getInfo(name) -> table{min, max, name, displayName, defaultValue, isBool, isDiscrete, isBipolar}
 	static int luaParamsGetInfo(lua_State* _L)
 	{
 		const char* name = luaL_checkstring(_L, 1);
@@ -136,6 +153,8 @@ namespace rmlPlugin
 		lua_setfield(_L, -2, "defaultValue");
 		lua_pushboolean(_L, desc.isBool);
 		lua_setfield(_L, -2, "isBool");
+		lua_pushboolean(_L, desc.isDiscrete);
+		lua_setfield(_L, -2, "isDiscrete");
 		lua_pushboolean(_L, desc.isBipolar);
 		lua_setfield(_L, -2, "isBipolar");
 
@@ -521,6 +540,7 @@ namespace rmlPlugin
 		static const luaL_Reg paramsFuncs[] = {
 			{"get", luaParamsGet},
 			{"getText", luaParamsGetText},
+			{"valueToText", luaParamsValueToText},
 			{"set", luaParamsSet},
 			{"getInfo", luaParamsGetInfo},
 			{"onChange", luaParamsOnChange},

@@ -33,6 +33,8 @@ namespace
 		"parameterdescriptions":
 		[
 			{"page":0, "index":0, "name":"Named", "min":0, "max":2, "toText":"names"},
+			{"page":0, "index":3, "name":"Numeric", "min":0, "max":7, "toText":""},
+			{"page":0, "index":4, "name":"Positive", "min":3, "max":7, "toText":""},
 			{"page":0, "index":1, "name":"Format", "min":-8, "max":8, "toText":{"format":"%+.1f dB", "scale":0.5}},
 			{"page":0, "index":2, "name":"Formatter", "min":0, "max":16383, "toText":{"formatter":"v", "centre":8192}}
 		],
@@ -83,6 +85,17 @@ void testParameterDescriptions()
 	const auto& named = find(descs, "Named").valueList;
 	TEST_ASSERT(named.valueToText(1) == "Mid");
 	TEST_ASSERT(named.textToValue("High") == 2);
+
+	for (const auto* name : {"Numeric", "Positive"})
+	{
+		const auto& description = find(descs, name);
+		for (int v = description.range.getStart(); v <= description.range.getEnd(); ++v)
+		{
+			const auto text = description.valueList.valueToText(v);
+			TEST_ASSERT(text == std::to_string(v));
+			TEST_ASSERT(description.valueList.textToValue(text) == static_cast<uint32_t>(v));
+		}
+	}
 
 	const auto& format = find(descs, "Format").valueList;
 	TEST_ASSERT(format.valueToText(4 + 8) == "+2.0 dB");
