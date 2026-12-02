@@ -310,6 +310,10 @@ namespace pluginManager
 		// What is left to do once a plugin is gone: its record, and the folder made for one program.
 		void forget(const std::string& _product, PluginFormat _format, const std::string& _dir);
 
+		// Where the formats are installed and the standard folders for them: what locateInstalled walks,
+		// and what a refresh walks again.
+		std::vector<std::string> installLocations() const;
+
 		static bool fetchAll(Catalog& _catalog, const CredentialStore& _credentials, std::string& _error);
 
 		// The catalog of an offline folder, and nothing else.

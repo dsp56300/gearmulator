@@ -12,7 +12,9 @@
 
 #include <algorithm>
 #include <map>
+#include <memory>
 #include <mutex>
+#include <set>
 
 #ifndef _WIN32
 #include <sys/stat.h>
@@ -37,59 +39,113 @@ namespace pluginManager
 				|| extension == ".lv2" || extension == ".component" || extension == ".app";
 		}
 
-		// Every folder under this one that could hold a plugin, itself first.
-		void collectFolders(const juce::File& _dir, std::vector<std::string>& _folders, const int _depth)
+		// A folder that could hold a plugin, with the names of what is in it - lowercased, which is how the
+		// file systems most plugins live on compare them.
+		struct Folder
 		{
-			_folders.push_back(_dir.getFullPathName().toStdString());
+			std::string path;
+			std::set<std::string> names;
+		};
+
+		using Folders = std::shared_ptr<const std::vector<Folder>>;
+
+		// Every folder under this one that could hold a plugin, itself first.
+		void collectFolders(const juce::File& _dir, std::vector<Folder>& _folders, const int _depth)
+		{
+			Folder folder;
+			folder.path = _dir.getFullPathName().toStdString();
+
+			const auto children = _dir.findChildFiles(juce::File::findFilesAndDirectories, false);
+
+			for (const auto& child : children)
+				folder.names.insert(child.getFileName().toLowerCase().toStdString());
+
+			_folders.push_back(std::move(folder));
 
 			// Nobody files plugins eight folders deep, and the two limits are what keeps a location
 			// somebody pointed at a whole drive from being walked to the bottom of it.
 			if (_depth >= 8 || _folders.size() >= 4096)
 				return;
 
-			for (const auto& child : _dir.findChildFiles(juce::File::findDirectories, false))
+			for (const auto& child : children)
 			{
-				if (!isBundle(child))
+				if (child.isDirectory() && !isBundle(child))
 					collectFolders(child, _folders, _depth + 1);
 			}
 		}
 
-		// The folders under a location, kept for a moment.
-		//
-		// The walk costs tens of milliseconds where there are many plugins, and the question behind it
-		// is asked once per product per format - hundreds of times in a row while the list is drawn.
-		//
-		// Only the LIST of folders is kept. Whether a plugin is in one of them is asked of the file
-		// system every time, so a list that has gone stale costs a look into a folder that is no longer
-		// there, or a second before one that has just appeared is noticed - never a wrong answer about
-		// what is installed.
-		std::vector<std::string> foldersUnder(const std::string& _dir)
+		Folders walk(const std::string& _dir)
 		{
-			static std::mutex mutex;
-			static std::map<std::string, std::pair<juce::int64, std::vector<std::string>>> cache;
+			auto folders = std::make_shared<std::vector<Folder>>();
 
-			constexpr juce::int64 keepFor = 1000;
+			const auto dir = juce::File(juce::String(_dir));
 
-			const auto now = juce::Time::getMillisecondCounterHiRes();
+			if (dir.isDirectory())
+				collectFolders(dir, *folders, 0);
+			else
+				folders->push_back({_dir, {}});	// asked about all the same, see locateInstalled
 
-			std::lock_guard lock(mutex);
+			return folders;
+		}
 
-			auto& entry = cache[_dir];
+		// The folders under each location, kept until the catalog is read again.
+		//
+		// The walk is what a machine with a lot of plugins pays for: seconds per location where the
+		// plugin folders hold hundreds of thousands of files, and the question behind it is asked many
+		// times per product and format while the list is drawn, and again whenever the window comes
+		// back. Kept for a second only, a walk longer than that was done again for every question, and
+		// the window froze for half an hour. A refresh walks them on its worker thread - see rewalk - so
+		// the message thread only walks a location it has not seen before.
+		//
+		// What was in each folder is kept too, so that a folder is only looked into again for a plugin
+		// that was in it, rather than thousands of folders once per question. Whether the plugin is still
+		// there is then asked of the file system, so a list that has gone stale never says something is
+		// installed that is not. What it can miss until the next refresh is a plugin copied by hand into
+		// a folder since - an install of this program's is written down, and found by that.
+		struct FolderCache
+		{
+			std::mutex mutex;
+			std::map<std::string, Folders> folders;
+		};
 
-			if (entry.second.empty() || static_cast<juce::int64>(now) - entry.first > keepFor)
+		FolderCache& folderCache()
+		{
+			static FolderCache cache;
+			return cache;
+		}
+
+		Folders foldersUnder(const std::string& _dir)
+		{
+			auto& cache = folderCache();
+
 			{
-				entry.first = static_cast<juce::int64>(now);
-				entry.second.clear();
+				std::lock_guard lock(cache.mutex);
 
-				const auto dir = juce::File(juce::String(_dir));
-
-				if (dir.isDirectory())
-					collectFolders(dir, entry.second, 0);
-				else
-					entry.second.push_back(_dir);	// asked about all the same, and answered by the file check
+				if (const auto it = cache.folders.find(_dir); it != cache.folders.end())
+					return it->second;
 			}
 
-			return entry.second;
+			auto folders = walk(_dir);
+
+			std::lock_guard lock(cache.mutex);
+			return cache.folders.insert_or_assign(_dir, std::move(folders)).first->second;
+		}
+
+		// A fresh walk of these locations, replacing everything known, done by a refresh on the thread
+		// it runs on. A location not among them is walked again when it is first asked about.
+		void rewalk(const std::vector<std::string>& _dirs)
+		{
+			std::map<std::string, Folders> fresh;
+
+			for (const auto& dir : _dirs)
+			{
+				if (!fresh.count(dir))
+					fresh[dir] = walk(dir);
+			}
+
+			auto& cache = folderCache();
+			std::lock_guard lock(cache.mutex);
+			cache.folders = std::move(fresh);
 		}
 
 		// Whether a file is clearly older than a build listed at _listed, "2026-10-13 09:37". That is read
@@ -151,8 +207,26 @@ namespace pluginManager
 		return credentials;
 	}
 
+	std::vector<std::string> PluginManager::installLocations() const
+	{
+		std::vector<std::string> dirs;
+
+		for (const auto format : InstallPaths::getFormats())
+		{
+			if (const auto& configured = m_installPaths.get(format); !configured.empty())
+				dirs.push_back(configured);
+
+			for (auto& dir : PlatformUtils::getSearchPaths(format))
+				dirs.push_back(std::move(dir));
+		}
+
+		return dirs;
+	}
+
 	bool PluginManager::refresh(std::string& _error)
 	{
+		rewalk(installLocations());
+
 		Catalog catalog;
 
 		const auto success = m_localFolder.empty()
@@ -177,8 +251,13 @@ namespace pluginManager
 		// The worker gets its own copy of the logins and builds a catalog of its own, so a login made
 		// while it runs cannot be read half written, and nothing here is touched until the answer is
 		// back on the message thread.
-		juce::Thread::launch([this, alive, generation, callback, credentials = credentialsForFetch(), folder = m_localFolder]
+		juce::Thread::launch([this, alive, generation, callback, credentials = credentialsForFetch(), folder = m_localFolder,
+		                      locations = installLocations()]
 		{
+			// What is installed is looked for in these, and walking them is the slow part on a machine
+			// with a lot of plugins: done here, the rows built from the answer find them walked.
+			rewalk(locations);
+
 			auto catalog = std::make_shared<Catalog>();
 			std::string error;
 
@@ -869,12 +948,35 @@ namespace pluginManager
 
 		// The folder an install would write to is the first one asked about, so a copy there is the
 		// copy this is about whatever else is lying around.
+		const auto name = juce::String(PlatformUtils::pluginFileName(_product, _format)).toLowerCase().toStdString();
+
+		// Where this program installed it, worked out once rather than per folder.
+		std::vector<juce::File> recorded;
+
+		for (const auto& entry : m_installedPlugins.getEntries())
+		{
+			if (entry.product == _product && entry.format == PlatformUtils::formatToString(_format))
+				recorded.push_back(juce::File(juce::String(entry.path)).getParentDirectory());
+		}
+
 		for (const auto& root : roots)
 		{
-			for (const auto& folder : foldersUnder(root))
+			for (const auto& folder : *foldersUnder(root))
 			{
-				if (!m_installedPlugins.installedFile(_product, _format, folder).empty())
-					return folder;
+				// Asked of the disk only where the plugin was when the folder was walked, or where this
+				// program installed it - see FolderCache. A location that was not there when it was walked
+				// has no names and is always asked.
+				if (!folder.names.empty() && !folder.names.count(name) &&
+					std::none_of(recorded.begin(), recorded.end(), [&folder](const juce::File& _dir)
+					{
+						return _dir.getFullPathName().toStdString() == folder.path;
+					}))
+				{
+					continue;
+				}
+
+				if (!m_installedPlugins.installedFile(_product, _format, folder.path).empty())
+					return folder.path;
 			}
 		}
 

@@ -4,6 +4,11 @@ Release Notes
 
 Plugin Manager:
 
+- [Fix] On a computer with a lot of plugins, the Plugin Manager could freeze
+        for many minutes when it started and every time its window was clicked
+        again. It looked through every plugin folder once per plugin and
+        format, and now does that once per refresh, in the background.
+
 - [Fix] macOS: updating an LV2 or an AU could stop with "holds files that are
         not part of the plugin", naming the debug symbols an earlier LV2 build
         brought or the .rsrc file of an earlier AU build. Those are no longer
