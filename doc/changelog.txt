@@ -14,6 +14,9 @@ Jade:
 
 - [Fix] Fixed regression with TVF and paired structures.
 
+- [Fix] macOS: an offline bounce slowed down to a fraction of its speed for
+        several seconds at a time, a few seconds into the bounce.
+
 - [Fix] Parameter automation and MIDI CC mapped with MIDI Learn changed the
         sound in coarse steps, as parameter changes were sent at most 30 times
         per second. They now go out at every change, as fast as the MIDI wire
@@ -35,6 +38,11 @@ Jade:
 
 - [Imp] A JD-800 patch with a low distortion drive sounds closer to the
         original, as the lowest drive values have less effect on the JD-990.
+
+JE8086:
+
+- [Fix] macOS: an offline bounce slowed down to a fraction of its speed for
+        several seconds at a time, a few seconds into the bounce.
 
 2.2.29:
 

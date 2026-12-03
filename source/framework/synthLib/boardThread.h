@@ -1,6 +1,7 @@
 #pragma once
 
 #include <algorithm>
+#include <chrono>
 #include <condition_variable>
 #include <cstddef>
 #include <cstdint>
@@ -136,6 +137,14 @@ namespace synthLib
 		static constexpr uint64_t RingMask = RingSize - 1;
 		static constexpr uint64_t ChunkSize = 256;
 
+		// macOS has a fail-safe against a runaway realtime thread: one that computes for about three seconds without
+		// ever waiting is put at the lowest priority, off the performance cores, for the next six to eight seconds. A
+		// host that asks for audio faster than real time, an offline bounce, always has the next block requested
+		// before the worker is done with the last one, so the worker never waits and rendered at a fifth of its speed
+		// while that lasted. A wait of any length starts the count anew: the worker takes the shortest one there is
+		// when it has not had to wait for this long. In real time it waits after every block and this never happens
+		static constexpr std::chrono::milliseconds MaxTimeWithoutWait{250};
+
 		using MidiEvent = std::pair<uint64_t, synthLib::SMidiEvent>;	// board sample, event
 
 		// Puts the MIDI and the audio input of a block of _count host samples at the board samples they are due at.
@@ -231,9 +240,21 @@ namespace synthLib
 
 			std::unique_lock lock(m_mutex);
 
+			using Clock = std::chrono::steady_clock;
+			auto lastWait = Clock::now();
+
+			// m_workerCv.wait(lock, _ready) that notes when the thread really had to wait, see MaxTimeWithoutWait
+			const auto wait = [&](const auto& _ready)
+			{
+				if (_ready())
+					return;
+				m_workerCv.wait(lock, _ready);
+				lastWait = Clock::now();
+			};
+
 			while (true)
 			{
-				m_workerCv.wait(lock, [this] { return m_exit || m_requested > m_done; });
+				wait([this] { return m_exit || m_requested > m_done; });
 
 				if (m_exit)
 					return;
@@ -243,7 +264,7 @@ namespace synthLib
 
 				while (m_processed < target)
 				{
-					m_workerCv.wait(lock, [this] { return m_exit || m_ringWrite - m_ringRead < RingSize; });
+					wait([this] { return m_exit || m_ringWrite - m_ringRead < RingSize; });
 
 					if (m_exit)
 						return;
@@ -254,6 +275,14 @@ namespace synthLib
 					lock.unlock();
 
 					workgroup.update();
+
+#ifdef __APPLE__
+					if (Clock::now() - lastWait > MaxTimeWithoutWait)
+					{
+						std::this_thread::sleep_for(std::chrono::microseconds(1));
+						lastWait = Clock::now();
+					}
+#endif
 
 					const auto first = std::min(n, RingSize - (write & RingMask));
 					render(&m_ring[write & RingMask], first);
