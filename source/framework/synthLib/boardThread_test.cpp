@@ -252,6 +252,42 @@ namespace
 		return res;
 	}
 
+	// Two boards side by side, as the units of a stack run: begin() on the second one, the first one with process()
+	// or, with _splitBoth, with begin() and finish() as well, then finish() on the second one
+	std::pair<Result, Result> runPair(const std::vector<Block>& _blocks, const bool _splitBoth, const uint32_t _spin = 0)
+	{
+		FakeBoard boardA(_spin), boardB(_spin);
+		Result a, b;
+		{
+			synthLib::BoardThread<FakeBoard> threadA(boardA, "testA");
+			synthLib::BoardThread<FakeBoard> threadB(boardB, "testB");
+			for(const auto& block : _blocks)
+			{
+				auto midiA = block.midi;
+				auto midiB = block.midi;
+				threadB.begin(block.count, block.latency, midiB);
+				const FakeBoard::SampleFrame* framesA;
+				if(_splitBoth)
+				{
+					threadA.begin(block.count, block.latency, midiA);
+					framesA = threadA.finish(block.count, a.midiOut);
+				}
+				else
+				{
+					framesA = threadA.process(block.count, block.latency, midiA, a.midiOut);
+				}
+				const auto* framesB = threadB.finish(block.count, b.midiOut);
+				a.audio.insert(a.audio.end(), framesA, framesA + block.count);
+				b.audio.insert(b.audio.end(), framesB, framesB + block.count);
+			}
+		}
+		a.applied = boardA.applied;
+		b.applied = boardB.applied;
+		a.concurrent = boardA.concurrent();
+		b.concurrent = boardB.concurrent();
+		return {std::move(a), std::move(b)};
+	}
+
 	bool sameMidiOut(const std::vector<synthLib::SMidiEvent>& _a, const std::vector<synthLib::SMidiEvent>& _b)
 	{
 		if(_a.size() != _b.size())
@@ -396,6 +432,30 @@ int main()
 		}
 		check(ok, "audio, MIDI in and MIDI out identical to the reference for 200 random scenarios");
 		check(!concurrent, "the board is never rendered by two threads at once");
+	}
+
+	std::printf("begin and finish: boards side by side\n");
+	{
+		bool ok = true;
+		for(uint32_t seed = 1; seed <= 60; ++seed)
+		{
+			const auto maxLatency = seed % 4 == 0 ? 16384u : 700u;
+			const auto maxBlock = seed % 5 == 0 ? 4096u : 300u;
+			const auto blocks = makeScenario(seed, 300, maxLatency, maxBlock);
+			const auto ref = runReference(blocks);
+			const auto [a, b] = runPair(blocks, seed % 2 == 0, seed % 3 == 0 ? 50 : 0);
+			if(!sameResult(ref, a) || !sameResult(ref, b))
+			{
+				std::printf("  mismatch, seed %u\n", seed);
+				ok = false;
+			}
+		}
+		check(ok, "both boards identical to the reference for 60 random scenarios");
+
+		std::vector<Block> large{{100000, 16384, {}}, {70000, 0, {}}, {50000, 5000, {}}, {5128, 0, {}}, {128, 0, {}}};
+		const auto ref = runReference(large);
+		const auto [a, b] = runPair(large, true);
+		check(sameResult(ref, a) && sameResult(ref, b), "blocks larger than the ring: no deadlock, identical to the reference");
 	}
 
 	std::printf("blocks larger than the ring\n");
