@@ -356,6 +356,7 @@ namespace jadeLib
 		uint32_t m_lcdThrottle   = 0;			// samples until the next LCD emit is allowed
 		uint32_t m_lastLedBitmap = 0xffffffff;	// last emitted LED bitmap (sentinel forces first)
 		std::vector<uint8_t> m_lcdMono;			// scratch for renderMono()
+		std::vector<uint8_t> m_lcdSentMono;		// the last frame emitted, see emitLcd
 
 		// The ISP co-processor (reaches SRAM/LCD/regs through this board's bus).
 		// Constructed with *this (it only binds the reference); reset in powerOn.

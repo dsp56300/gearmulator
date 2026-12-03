@@ -253,6 +253,15 @@ namespace jadeJucePlugin
 	namespace
 	{
 		constexpr const char* g_waveSources[] = {"INT", "CARD", "EXP"};
+
+		// SetInnerRML rebuilds the children and lays the whole document out again
+		// even for the text it already has, and the state refreshes with every
+		// parameter change, automation included: write only what differs.
+		void setInnerRml(Rml::Element* _e, const Rml::String& _rml)
+		{
+			if (_e->GetInnerRML() != _rml)
+				_e->SetInnerRML(_rml);
+		}
 	}
 
 	void Editor::setPatchControlsEnabled(const bool _enabled)
@@ -315,7 +324,7 @@ namespace jadeJucePlugin
 				const char* src = info.source < 3 ? g_waveSources[info.source] : "?";
 				(void)snprintf(buf, sizeof(buf), "%s %u", src, info.wave + 1u);
 				for (auto* e : m_toneInt[i])
-					e->SetInnerRML(buf);
+					setInnerRml(e, buf);
 			}
 
 			// Names from the wave ROM of the source: the internal chips, or the
@@ -326,7 +335,7 @@ namespace jadeJucePlugin
 			{
 				const auto& name = names && info.wave < names->size() ? (*names)[info.wave] : std::string();
 				for (auto* e : m_toneName[i])
-					e->SetInnerRML(Rml::StringUtilities::EncodeRml(name));
+					setInnerRml(e, Rml::StringUtilities::EncodeRml(name));
 			}
 
 			updateWaveCombos(i, info.source, names);
@@ -335,7 +344,7 @@ namespace jadeJucePlugin
 		updateWaveSourceButtons();
 
 		for (auto* e : m_patchNames)
-			e->SetInnerRML(Rml::StringUtilities::EncodeRml(m_controller.getPatchName()));
+			setInnerRml(e, Rml::StringUtilities::EncodeRml(m_controller.getPatchName()));
 
 		// the field follows the patch, but not while it is being typed in
 		if (m_patchNameField && !m_patchNameField->IsPseudoClassSet("focus"))
@@ -349,7 +358,7 @@ namespace jadeJucePlugin
 		{
 			char hz[16];
 			(void)snprintf(hz, sizeof(hz), "%.1f", static_cast<double>(Controller::masterTuneToHz(m_controller.getMasterTune())));
-			m_tuneValue->SetInnerRML(hz);
+			setInnerRml(m_tuneValue, hz);
 		}
 	}
 

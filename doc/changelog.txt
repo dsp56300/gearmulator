@@ -10,6 +10,15 @@ Jade:
 
 - [Fix] Fixed regression with TVF and paired structures.
 
+- [Fix] Parameter automation and MIDI CC mapped with MIDI Learn changed the
+        sound in coarse steps, as parameter changes were sent at most 30 times
+        per second. They now go out at every change, as fast as the MIDI wire
+        allows, and a fast sweep no longer falls behind.
+
+- [Fix] High CPU usage while automating parameters: the display was sent to
+        the editor and redrawn 30 times per second even when nothing on it
+        changed.
+
 - [Imp] Patch import updated to JDTools 0.20, which fixes the following when
         JD-800 patches are converted for the JD-990:
 

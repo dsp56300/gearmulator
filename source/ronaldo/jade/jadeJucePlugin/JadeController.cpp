@@ -31,8 +31,12 @@ namespace jadeJucePlugin
 		constexpr uint8_t g_paramPagePluginOnly  = 8;
 		constexpr uint8_t g_paramIndexFxInputGain = 0;	// the FX plugin's Input knob, see jadeLib::g_inputGainSteps
 
-		// Limit parameter writes to the rate the firmware MIDI RX ring can drain.
-		constexpr uint32_t g_paramRateHz = 30;
+		// Patch and performance parameters go out at every change: the board keeps
+		// one waiting value per address and feeds the firmware at wire rate (see
+		// Jade::addMidiEvent), so automation is as smooth as the wire allows and
+		// never backs up. System writes stay capped, the firmware is slow to apply
+		// some of them (Master Tune).
+		constexpr uint32_t g_systemParamRateHz = 30;
 
 		// Controllers alive, for the state notifications queued to the message thread
 		std::mutex& instancesMutex() { static std::mutex mutex; return mutex; }
@@ -95,7 +99,10 @@ namespace jadeJucePlugin
 		for (const auto& it : getExposedParameters())
 		{
 			for (const auto& p : it.second)
-				p->setRateLimitMilliseconds(1000 / g_paramRateHz);
+			{
+				if (p->getDescription().page == g_paramPageSystem)
+					p->setRateLimitMilliseconds(1000 / g_systemParamRateHz);
+			}
 		}
 
 		// Passive mode telemetry from the board's LED/status bitmap — see

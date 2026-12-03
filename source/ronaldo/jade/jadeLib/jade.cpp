@@ -653,6 +653,24 @@ namespace jadeLib
 			});
 		}
 
+		// Coalesce parameter streams the same way: host automation and MIDI Learn
+		// send a value per audio block, more than the wire carries (a one-byte DT1
+		// is 12 bytes, 3.8 ms at 31.25 kbaud). Queued, the stale values would play
+		// a sweep back late and in slow motion and hold up every note behind them.
+		// A DT1 that writes the same bytes as one still waiting (same address, same
+		// length) supersedes it: the waiting one goes, the new one queues at the end,
+		// after anything else that may write those bytes too. The queue then holds
+		// at most one value per address, and a sweep reaches the firmware as fast as
+		// the wire allows, with every value it has room for.
+		if (sysex::isDt1(_event.sysex) && _event.sysex.size() > 10)
+		{
+			const auto& dt1 = _event.sysex;
+			m_midiInRateLimiter.purgePendingSysex([&dt1](const synthLib::SMidiEvent& _e)
+			{
+				return _e.sysex.size() == dt1.size() && std::equal(dt1.begin(), dt1.begin() + 9, _e.sysex.begin());
+			});
+		}
+
 		// Everything else is real MIDI: the rate limiter drip-feeds the bytes
 		// into the SCI at wire rate, gated on the firmware's own RX-ring backlog
 		// (see renderSample) so bulk transfers can never overrun the firmware
@@ -1081,12 +1099,20 @@ namespace jadeLib
 		// touch VRAM every sample. The editor doesn't need more than screen rate.
 		constexpr uint32_t kLcdEmitIntervalSamples = 1470;	// 44.1 kHz / 30
 
-		m_lcd.renderMono(m_lcdMono);
-		SysexRemoteControl::sendSysexLcd(m_pendingRemoteOut,
-			static_cast<uint16_t>(m_lcd.width()), static_cast<uint16_t>(m_lcd.height()), m_lcdMono);
-
 		m_lcdDirty = false;
 		m_lcdThrottle = kLcdEmitIntervalSamples;
+
+		// The firmware repaints its screen for every parameter it receives, mostly
+		// with what is already there: during automation that is a stream of
+		// identical frames, each one decoded and redrawn by the editor. Only a
+		// picture that changed goes out, or a forced one (an editor that connects).
+		m_lcd.renderMono(m_lcdMono);
+		if (!_force && m_lcdMono == m_lcdSentMono)
+			return;
+		m_lcdSentMono = m_lcdMono;
+
+		SysexRemoteControl::sendSysexLcd(m_pendingRemoteOut,
+			static_cast<uint16_t>(m_lcd.width()), static_cast<uint16_t>(m_lcd.height()), m_lcdMono);
 	}
 
 	void Jade::emitLeds(const bool _force)
