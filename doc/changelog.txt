@@ -6,6 +6,10 @@ Release Notes
 
 - [New] Devices: Added support for the JV-2080 (GM mode only).
 
+Jade:
+
+- [Fix] Fixed regression with TVF and paired structures.
+
 2.2.29:
 
 Framework:

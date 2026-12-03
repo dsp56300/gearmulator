@@ -541,8 +541,9 @@ void TVFEmulator::processFrame(const int32_t* const in_voices,
                    active_A ? int32_t(out_A >> 6) : 0;
     if (uint32_t(struct_A) == 0 && keepSum(index))
       vA.result_04 = sat24(int64_t(vA.result_04) + previous_output);
+    const bool coupledCarry = audio_control_ == 0 ? index == 0 : keepSum(index);
     const int32_t carry = uint32_t(struct_A) != 0 ?
-                          (audio_control_ == 0 || keepSum(index) ? previous_output : 0) :
+                          (coupledCarry ? previous_output : 0) :
                           keepSum(index + 1) ? vA.result_04 : 0;
     vB.result_04 = sat24((active_B ? out_B >> 6 : 0) + carry);
     output_latch_ = vB.result_04;
