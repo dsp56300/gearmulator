@@ -96,7 +96,9 @@ enum
 	/* The SC-880. Its waves are the SC-88Pro's. */
 	EMU88_DEVICE_SC880 = 26,
 	/* The PRO-E arranger, needs the CM-32L's ROMs too. */
-	EMU88_DEVICE_PROE = 27
+	EMU88_DEVICE_PROE = 27,
+	/* The JV-2080, in GM mode only like the JV-1080 and XV-3080. Its waves are the JV-1080's. */
+	EMU88_DEVICE_NU20B = 28
 	/* Enumerate them in presentation order with emu88_get_device_count() / emu88_get_device_id(). */
 };
 

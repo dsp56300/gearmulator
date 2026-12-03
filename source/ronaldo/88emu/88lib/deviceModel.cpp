@@ -9,7 +9,7 @@ namespace emu88Lib
 	{
 		// Indexed by DeviceModel. The keys are part of the public interface (see DeviceProfile):
 		// never change one, even when the display name changes.
-		constexpr std::array<DeviceProfile, 28> g_profiles = {{
+		constexpr std::array<DeviceProfile, 29> g_profiles = {{
 			{"SC-88", "sc88", 2},
 			{"SC-88VL", "sc88vl", 2},
 			{"SC-88Pro", "sc88pro", 2},
@@ -38,6 +38,7 @@ namespace emu88Lib
 			{"SK-88Pro", "sk88pro", 2},
 			{"SC-880", "sc880", 2},
 			{"PRO-E", "proe", 1},
+			{"JV-2080 (GM mode)", "nu20b", 1},
 		}};
 	}
 

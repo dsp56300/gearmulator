@@ -1,5 +1,11 @@
 Release Notes
 
+2.2.30:
+
+88emuPlayer:
+
+- [New] Devices: Added support for the JV-2080 (GM mode only).
+
 2.2.29:
 
 Framework:

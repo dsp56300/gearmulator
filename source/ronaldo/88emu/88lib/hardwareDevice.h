@@ -28,6 +28,7 @@ namespace emu88Lib
 	class Cm64;
 	class Sc55Board;
 	class Nu10b;
+	class Nu20b;
 	class Miig5;
 	class Mv30;
 	class ProE;
@@ -168,6 +169,7 @@ namespace emu88Lib
 		std::unique_ptr<Cm64> m_cm64;
 		std::unique_ptr<Sc55Board> m_sc55;
 		std::unique_ptr<Nu10b> m_nu10b;
+		std::unique_ptr<Nu20b> m_nu20b;
 		std::unique_ptr<Miig5> m_miig5;
 		std::unique_ptr<Mv30> m_mv30;
 		std::unique_ptr<ProE> m_proe;

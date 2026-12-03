@@ -29,6 +29,7 @@ set(SOURCES
 	boards/miig5.cpp boards/miig5.h
 	boards/mv30.cpp boards/mv30.h boards/mv30types.h
 	boards/nu10b.cpp boards/nu10b.h
+	boards/nu20b.cpp boards/nu20b.h
 	boards/proe.cpp boards/proe.h
 	hardwareDevice.cpp hardwareDevice.h
 	rom/rom.cpp rom/rom.h
@@ -54,6 +55,10 @@ set_property(TARGET 88lib PROPERTY FOLDER "Ronaldo/88emu")
 
 # lspLib is header-only and compiled into the boards; it brings the JIT library of the host.
 target_link_libraries(88lib PUBLIC synthLib hardwareLib h8500 m6801 sh2 mcs96 xpLib lspLib gpLib lpLib rccLib tvfLib hg62e33b08fLib la32Lib mt32ReverbLib)
+# The JV-2080's CSP (custom_chips/csp) is header-only too; its x86-64 JIT takes its register pool from rLib.
+if(CHIPS_JIT_ASMJIT)
+	target_link_libraries(88lib PUBLIC rLib)
+endif()
 
 target_compile_definitions(88lib PRIVATE EMU88_VERSION_STRING="${CMAKE_PROJECT_VERSION}")
 
