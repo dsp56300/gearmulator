@@ -1,5 +1,5 @@
 // JDTools - Patch conversion utility for Roland JD-800 / JD-990
-// 2022 - 2024 by Johannes Schultz
+// 2022 - 2026 by Johannes Schultz
 // License: BSD 3-clause
 
 #pragma once
@@ -18,6 +18,7 @@ public:
 		SVZplugin,
 		SVZhardware,
 		SVD,
+		SDZ,
 	};
 
 	InputFile(std::istream &file);

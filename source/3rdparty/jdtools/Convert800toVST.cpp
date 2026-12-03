@@ -1,5 +1,5 @@
 // JDTools - Patch conversion utility for Roland JD-800 / JD-990
-// 2022 - 2024 by Johannes Schultz
+// 2022 - 2026 by Johannes Schultz
 // License: BSD 3-clause
 
 #include "JD-800.hpp"
@@ -8,6 +8,12 @@
 #include "Utils.hpp"
 
 #include <iostream>
+
+bool IsDistortionEnabled(const Patch800 &p800)
+{
+	const uint8_t BlockEnabledA[] = { p800.effect.groupAblockSwitch1, p800.effect.groupAblockSwitch2, p800.effect.groupAblockSwitch3, p800.effect.groupAblockSwitch4 };
+	return BlockEnabledA[DistortionPos[p800.effect.groupAsequence % 24u]];
+}
 
 template<typename T, size_t N>
 static T SignedTable(const T (&table)[N], int8_t offset)
@@ -171,6 +177,22 @@ static void ConvertTone800ToVST(const Tone800 &t800, const bool enabled, const b
 	tVST.tvaEnv.time4 = t800.tvaEnv.time4;
 
 	tVST.padding = 0;
+
+	// JD-800 bug (?): When the TVF LFO depth is negative, the LFO offset (+/-) is flipped.
+	// This differs from both the JD-990 as well as the JD-800 VST plugin.
+	// The most accurate fix for this is to change the LFO offset, but we can only do that
+	// if the LFO doesn't control either pitch or volume.
+	// Otherwise, we approximate the result by flipping the LFO depth instead, but this
+	// does not preserve the exact LFO shape.
+	ToneVST::LFO &lfo = (tVST.tvf.lfoSelect == 0) ? tVST.lfo1 : tVST.lfo2;
+	if (tVST.tvf.lfoDepth < 0 && lfo.offset != 1)
+	{
+		const int8_t pitchDepth = (tVST.tvf.lfoSelect == 0) ? tVST.wg.lfo1Sens : tVST.wg.lfo2Sens;
+		if (pitchDepth == 0 && (tVST.tva.lfoSelect != tVST.tvf.lfoSelect || tVST.tva.lfoDepth == 0))
+			lfo.offset ^= 2;
+		else
+			tVST.tvf.lfoDepth = -tVST.tvf.lfoDepth;
+	}
 }
 
 static void FillPrecomputedLFO(const ToneVST::LFO &tLFO, const uint8_t lfoIndex, const ToneVST &tVST, ToneVSTPrecomputed::LFO &lfo)
@@ -346,10 +368,6 @@ void ConvertPatch800ToVST(const Patch800 &p800, PatchVST &pVST)
 	pVST.effectsGroupA.unknown51_7F = 127;
 	pVST.effectsGroupA.unknown52.fill(0);
 
-	static constexpr uint8_t DistortionPos[] = { 0, 0, 0, 0, 0, 0, 1, 1, 3, 2, 2, 3, 2, 3, 1, 1, 3, 2, 3, 2, 2, 3, 1, 1 };
-	static constexpr uint8_t PhaserPos[] = { 1, 1, 3, 2, 2, 3, 0, 0, 0, 0, 0, 0, 1, 1, 3, 2, 2, 3, 1, 1, 3, 2, 2, 3 };
-	static constexpr uint8_t SpectrumPos[] = { 2, 3, 1, 1, 3, 2, 2, 3, 21, 1, 3, 2, 0, 0, 0, 0, 0, 0, 2, 3, 1, 1, 3, 2 };
-	static constexpr uint8_t EnhancerPos[] = { 3, 2, 2, 3, 1, 1, 3, 2, 2, 3, 1, 1, 3, 2, 2, 3, 1, 1, 0, 0, 0, 0, 0, 0 };
 	const uint8_t BlockEnabledA[] = { p800.effect.groupAblockSwitch1, p800.effect.groupAblockSwitch2, p800.effect.groupAblockSwitch3, p800.effect.groupAblockSwitch4 };
 
 	pVST.effectsGroupA.groupAsequence = p800.effect.groupAsequence;

@@ -1,5 +1,5 @@
 // JDTools - Patch conversion utility for Roland JD-800 / JD-990
-// 2022 - 2024 by Johannes Schultz
+// 2022 - 2026 by Johannes Schultz
 // License: BSD 3-clause
 
 #include "JD-800.hpp"
@@ -255,6 +255,8 @@ static void ConvertTone990To800(const uint8_t toneControlSource1, const uint8_t 
 	ConvertToneControl(toneControlSource2, t990.cs2.destination2, t990.cs2.depth2, aTouchBend800, t800);
 	ConvertToneControl(toneControlSource2, t990.cs2.destination3, t990.cs2.depth3, aTouchBend800, t800);
 	ConvertToneControl(toneControlSource2, t990.cs2.destination4, t990.cs2.depth4, aTouchBend800, t800);
+
+	FixupFilterLFOto800(t800);
 }
 
 static void FixupStructure990To800(const uint8_t structureType, Tone800 &tone1, Tone800 &tone2)
@@ -272,6 +274,25 @@ static void FixupStructure990To800(const uint8_t structureType, Tone800 &tone1, 
 		tone2.pitchEnv.level0 = 50;
 		tone2.pitchEnv.level1 = 50;
 		tone2.pitchEnv.level2 = 50;
+	}
+}
+
+void FixupFilterLFOto800(Tone800 &t800)
+{
+	// JD-800 bug (?): When the TVF LFO depth is negative, the LFO offset (+/-) is flipped.
+	// This differs from both the JD-990 as well as the JD-800 VST plugin.
+	// The most accurate fix for this is to change the LFO offset, but we can only do that
+	// if the LFO doesn't control either pitch or volume.
+	// Otherwise, we approximate the result by flipping the LFO depth instead, but this
+	// does not preserve the exact LFO shape.
+	Tone800::LFO &lfo = (t800.tvf.lfoSelect == 0) ? t800.lfo1 : t800.lfo2;
+	if (t800.tvf.lfoDepth < 50 && lfo.offset != 1)
+	{
+		const uint8_t pitchDepth = (t800.tvf.lfoSelect == 0) ? t800.wg.lfo1Sens : t800.wg.lfo2Sens;
+		if (pitchDepth == 50 && (t800.tva.lfoSelect != t800.tvf.lfoSelect || t800.tva.lfoDepth == 50))
+			lfo.offset ^= 2;
+		else
+			t800.tvf.lfoDepth = 100 - t800.tvf.lfoDepth;
 	}
 }
 
@@ -311,6 +332,8 @@ void ConvertPatch990To800(const Patch990 &p990, Patch800 &p800)
 	p800.common.portamentoTime = p990.keyEffects.portamentoTime;
 	p800.common.layerTone = p990.common.layerTone;
 	p800.common.activeTone = p990.common.activeTone;
+	if(p800.common.portamentoSW && !p800.common.soloSW)
+		std::cerr << "LOSSY CONVERSION! JD-990 patch has portamento enabled without solo mode" << std::endl;
 
 	if (p990.common.patchPan != 50)
 		std::cerr << "LOSSY CONVERSION! JD-990 patch has pan != 50: " << int(p990.common.patchPan) << std::endl;
@@ -356,6 +379,8 @@ void ConvertPatch990To800(const Patch990 &p990, Patch800 &p800)
 	p800.effect.distortionType = p990.effect.distortionType;
 	p800.effect.distortionDrive = p990.effect.distortionDrive;
 	p800.effect.distortionLevel = p990.effect.distortionLevel;
+	if (p800.effect.distortionDrive < 15 && IsDistortionEnabled(p800))
+		std::cerr << "WARNING! Verify that distortion effect drive sounds as intended!" << std::endl;
 
 	p800.effect.phaserManual = p990.effect.phaserManual;
 	p800.effect.phaserRate = p990.effect.phaserRate;

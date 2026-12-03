@@ -10,6 +10,19 @@ Jade:
 
 - [Fix] Fixed regression with TVF and paired structures.
 
+- [Imp] Patch import updated to JDTools 0.20, which fixes the following when
+        JD-800 patches are converted for the JD-990:
+
+- [Fix] A JD-800 patch with portamento on but solo off played with portamento:
+        the JD-990 applies portamento without solo mode, the JD-800 does not.
+
+- [Fix] A JD-800 SysEx patch with a negative filter LFO depth and an LFO offset
+        other than 0 moved the filter the wrong way: the JD-800 flips the
+        offset when the depth is negative, the JD-990 does not.
+
+- [Imp] A JD-800 patch with a low distortion drive sounds closer to the
+        original, as the lowest drive values have less effect on the JD-990.
+
 2.2.29:
 
 Framework:

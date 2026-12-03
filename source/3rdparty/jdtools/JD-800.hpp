@@ -1,5 +1,5 @@
 // JDTools - Patch conversion utility for Roland JD-800 / JD-990
-// 2022 - 2024 by Johannes Schultz
+// 2022 - 2026 by Johannes Schultz
 // License: BSD 3-clause
 
 #pragma once
@@ -273,3 +273,6 @@ struct SpecialSetup800
 	Common common;
 	std::array<Key, 61> keys;
 };
+
+void FixupFilterLFOto800(Tone800 &t800);
+bool IsDistortionEnabled(const Patch800 &p800);
