@@ -6,6 +6,7 @@
 #include "jadeLib/romloader.h"
 
 #include <functional>
+#include <string>
 #include "juceRmlUi/rmlMenu.h"
 
 #include "JadeEditor.h"
@@ -154,6 +155,24 @@ namespace jadeJucePlugin
 
 			addSlotMenu("PCM Data Card", proc.getPcmCards(), proc.getSelectedPcmCard(),
 				[&proc](const uint32_t _i) { proc.selectPcmCard(_i); });
+
+			// Stack: the hardware's way to more voices, several units that share
+			// the notes. Each one is a whole emulated unit on a CPU core of its
+			// own; picking an entry recreates the device with that many.
+			juceRmlUi::Menu stack;
+			const auto units = proc.getStackUnits();
+
+			stack.addEntry("Off (" + std::to_string(jadeLib::g_voicesPerUnit) + " voices)", units == 1,
+				[&proc] { proc.selectStackUnits(1); });
+			stack.addSeparator();
+
+			for (uint32_t u = 2; u <= jadeLib::g_stackMaxUnits; ++u)
+			{
+				stack.addEntry(std::to_string(u) + " Units (" + std::to_string(u * jadeLib::g_voicesPerUnit) + " voices)",
+					units == u, [&proc, u] { proc.selectStackUnits(u); });
+			}
+
+			_menu.addSubMenu("Stack Mode", std::move(stack));
 		}
 
 		_menu.addSeparator();

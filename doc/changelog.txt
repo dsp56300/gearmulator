@@ -8,6 +8,10 @@ Release Notes
 
 Jade:
 
+- [New] Stack Mode: up to 8 emulated units run side by side and share the
+        notes between them, as the hardware does with its Stack setting, for
+        up to 192 voices.
+
 - [Fix] Fixed regression with TVF and paired structures.
 
 - [Fix] Parameter automation and MIDI CC mapped with MIDI Learn changed the

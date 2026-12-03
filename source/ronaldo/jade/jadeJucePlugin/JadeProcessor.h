@@ -66,6 +66,14 @@ namespace jadeJucePlugin
 		// when the selection changes; returns true if it did.
 		bool selectSrjvCard(uint32_t _index);
 
+		// Stack: _units whole units (1 to jadeLib::g_stackMaxUnits) run side by
+		// side and share the notes, for that many times the voices and that
+		// many times the CPU load, see jadeLib::Device. 1 is a single unit.
+		// Per-instance state, saved with the project like the fitted cards;
+		// changing it reboots the device. Jade FX plays no notes and stays at 1.
+		uint32_t getStackUnits() const { return m_stackUnits; }
+		bool selectStackUnits(uint32_t _units);
+
 		// Decode all patches of board _index into temp-area DT1 dumps (native
 		// JD-990 bank if the board has one, converted JV-80 otherwise). Loads
 		// the image transiently; nothing stays in memory.
@@ -128,6 +136,17 @@ namespace jadeJucePlugin
 
 		std::vector<jadeLib::ExpansionFile> m_pcmCards;
 		std::atomic<uint32_t> m_selectedPcmCard{0};
+
+		std::atomic<uint32_t> m_stackUnits{1};
+
+		// A project restore reads the units (STCK) before the cards (EXPN) and
+		// fits everything at once, with one reboot: a project saved before
+		// there was a stack has no STCK and gets a single unit.
+		uint32_t m_loadedStackUnits = 1;
+
+		// Fit both slots and the stack at once. Reboots the device, once, if
+		// anything changed; returns true if it did.
+		bool fit(uint32_t _srjvCard, uint32_t _pcmCard, uint32_t _stackUnits);
 
 		std::atomic<bool> m_analogEmulation{false};
 

@@ -41,6 +41,54 @@ namespace jadeLib
 		class UiDriver;
 	}
 
+	// The ROMs of a board: the firmware and the PCM the EP addresses. Nothing
+	// writes to them, so the units of a stack share one set.
+	struct BoardRoms
+	{
+		// _firmware = 512 KiB H8/570 program ROM; _waveRom = de-scrambled 6 MiB
+		// internal PCM (EP banks 0-5). _expansions = optional removable wave
+		// expansions (PCM card -> bank 6, exp board -> bank 8); when present the
+		// board reports them on the firmware's presence port.
+		BoardRoms(const std::vector<uint8_t>& _firmware, const std::vector<uint8_t>& _waveRom,
+		          const std::vector<ExpansionRom>& _expansions = {});
+
+		static constexpr uint32_t FirmwareSize = 0x80000;	// 512 KiB
+
+		std::vector<uint8_t> firmware;	// CPU byte order, padded to FirmwareSize
+		std::vector<uint8_t> pcm;		// internal banks 0-5 + any expansion at its bank, a power-of-two span
+
+		// A valid removable wave expansion is fitted (drives the firmware presence
+		// ports P9/P11).
+		bool pcmCardPresent = false;
+		bool srJvPresent    = false;
+
+		// Both the firmware and the internal wave ROM are there
+		bool valid = false;
+	};
+
+	// The place of a board in a stack: several units that get the same
+	// input and whose outputs are summed, for more voices. The firmware's
+	// Stack setting (fw::StackAddr) makes every unit play its share of the
+	// notes; the board holds it at its place for as long as it runs,
+	// whatever the System Setup page is told, and its firmware does not send
+	// what it receives on to MIDI out (fw::StackThruBranchAddr). A single
+	// unit keeps the setting the firmware has, with all it does.
+	//
+	// The first unit is the one the editor talks to. Every further one is a
+	// follower: it takes the same MIDI and panel input, since the panel
+	// plays notes and changes memory as well (Preview, ROM Play, a patch
+	// selected with the dial), but only its audio is used. It sends
+	// nothing: no LCD and LED frames, no live records, no MIDI out. It leaves
+	// out Preview, the one thing on the panel that plays on every unit in
+	// full: the demo songs of ROM Play share their notes like MIDI does.
+	struct BoardConfig
+	{
+		uint32_t stackUnits  = 1;	// 1..g_stackMaxUnits
+		uint32_t stackNumber = 1;	// 1..stackUnits
+
+		bool isFollower() const { return stackNumber > 1; }
+	};
+
 	// =====================================================================
 	// Jade — the JD-990 board
 	// =====================================================================
@@ -71,10 +119,11 @@ namespace jadeLib
 		using SampleFrame = std::pair<int32_t, int32_t>; // left, right
 		using State = h8500::Cpu::Regs;	// r[8], pc, sr, cp, dp, ep, tp, br
 
-		// _firmware = 512 KiB H8/570 program ROM; _waveRom = de-scrambled 6 MiB
-		// internal PCM (EP banks 0-5). _expansions = optional removable wave
-		// expansions (PCM card -> bank 6, exp board -> bank 8); when present the
-		// board reports them on the firmware's presence port.
+		using Config = BoardConfig;
+
+		explicit Jade(std::shared_ptr<const BoardRoms> _roms, const Config& _config = {});
+
+		// A single unit with ROMs of its own, see BoardRoms
 		Jade(const std::vector<uint8_t>& _firmware, const std::vector<uint8_t>& _waveRom,
 		      const std::vector<ExpansionRom>& _expansions = {});
 		~Jade();
@@ -227,7 +276,7 @@ namespace jadeLib
 		void sciReceive(uint8_t _byte) { m_machine.sci(0).receive_byte(_byte); }
 
 	private:
-		static constexpr uint32_t RomSize  = 0x80000;		// 512 KiB firmware
+		static constexpr uint32_t RomSize  = BoardRoms::FirmwareSize;
 		static constexpr uint32_t SramSize = 0x10000;		// 64 KiB battery SRAM
 
 		// The battery SRAM as a bus device (page 8, mirrored into page 0 and
@@ -285,13 +334,13 @@ namespace jadeLib
 
 		h8500::Machine m_machine;
 		std::vector<uint8_t> m_sram;
-		std::vector<uint8_t> m_pcmRom;	// de-scrambled PCM the EP addresses: internal banks 0-5 + any expansion
-		std::vector<uint8_t> m_rom;
+		const std::shared_ptr<const BoardRoms> m_roms;
 
-		// A valid removable wave expansion is fitted (drives the firmware presence
-		// ports P9/P11).
-		bool m_pcmCardPresent = false;
-		bool m_srJvPresent    = false;
+		// See Config. A follower sends nothing, and a unit of a stack keeps
+		// the firmware's Stack setting at m_stackValue.
+		const bool m_follower;
+		const bool m_stacked;
+		const uint8_t m_stackValue;
 
 		// SED1335 graphical LCD (320x80, 8 KiB VRAM). Driven by the firmware /
 		// ISP through the page-F LCD ports.

@@ -22,6 +22,8 @@
 
 #include "synthLib/deviceException.h"
 
+#include <algorithm>
+
 namespace jadeJucePlugin
 {
 	AudioPluginAudioProcessor::AudioPluginAudioProcessor() :
@@ -112,14 +114,18 @@ namespace jadeJucePlugin
 		_params.romData.assign(data.begin(), data.end());
 		_params.romName = rom.getName();
 
-		// Fitted expansions, one slot each: SR-JV board in the low half, PCM
-		// data card in the high half (kNoCard = slot left empty).
-		_params.customData = (m_selectedSrjvCard & 0xffff) | ((m_selectedPcmCard & 0x7fff) << 16);
+		// Fitted expansions, one slot each (kNoCard = slot left empty), and the units of the stack
+		jadeLib::DeviceConfig config;
+		config.srjvCard = m_selectedSrjvCard;
+		config.pcmCard = m_selectedPcmCard;
+		config.stackUnits = m_stackUnits;
 
 		// Jade FX: the input plays through the patch's effects, see jadeLib::Jade::setAudioInputEnabled
 #if !JucePlugin_IsSynth
-		_params.customData |= jadeLib::g_deviceFlagAudioInput;
+		config.audioInput = true;
 #endif
+
+		_params.customData = config.pack();
 	}
 
 	pluginLib::Controller* AudioPluginAudioProcessor::createController()
@@ -151,33 +157,50 @@ namespace jadeJucePlugin
 	}
 
 
-	bool AudioPluginAudioProcessor::selectPcmCard(const uint32_t _index)
+	bool AudioPluginAudioProcessor::fit(uint32_t _srjvCard, uint32_t _pcmCard, uint32_t _stackUnits)
 	{
 		std::lock_guard lock(m_deviceMutex);
 
-		if (_index == m_selectedPcmCard || (_index >= m_pcmCards.size() && _index != kNoCard))
+		// a card this machine does not have leaves its slot as it is
+		if (_srjvCard >= m_srjvCards.size() && _srjvCard != kNoCard)
+			_srjvCard = m_selectedSrjvCard;
+		if (_pcmCard >= m_pcmCards.size() && _pcmCard != kNoCard)
+			_pcmCard = m_selectedPcmCard;
+
+		_stackUnits = getProperties().isSynth ? std::clamp(_stackUnits, 1u, jadeLib::g_stackMaxUnits) : 1;
+
+		if (_srjvCard == m_selectedSrjvCard && _pcmCard == m_selectedPcmCard && _stackUnits == m_stackUnits)
 			return false;
 
-		m_selectedPcmCard = _index;
+		m_selectedSrjvCard = _srjvCard;
+		m_selectedPcmCard = _pcmCard;
+		m_stackUnits = _stackUnits;
 
-		setDeviceType(getDeviceType(), true);	// refit the slot: recreate the device
+		// Recreate the device with the new board and card fitted and that many
+		// units. The plugin transfers the state mirror across the swap, so the
+		// session survives; the boot (headless factory reset) runs inside the
+		// device constructor.
+		setDeviceType(getDeviceType(), true);
 		return true;
+	}
+
+	bool AudioPluginAudioProcessor::selectPcmCard(const uint32_t _index)
+	{
+		if (_index >= m_pcmCards.size() && _index != kNoCard)
+			return false;
+		return fit(m_selectedSrjvCard, _index, m_stackUnits);
 	}
 
 	bool AudioPluginAudioProcessor::selectSrjvCard(const uint32_t _index)
 	{
-		std::lock_guard lock(m_deviceMutex);
-
-		if (_index == m_selectedSrjvCard || (_index >= m_srjvCards.size() && _index != kNoCard))
+		if (_index >= m_srjvCards.size() && _index != kNoCard)
 			return false;
+		return fit(_index, m_selectedPcmCard, m_stackUnits);
+	}
 
-		m_selectedSrjvCard = _index;
-
-		// Recreate the device with the new board fitted. The plugin transfers
-		// the state mirror across the swap, so the session survives; the boot
-		// (headless factory reset) runs inside the device constructor.
-		setDeviceType(getDeviceType(), true);
-		return true;
+	bool AudioPluginAudioProcessor::selectStackUnits(const uint32_t _units)
+	{
+		return fit(m_selectedSrjvCard, m_selectedPcmCard, _units);
 	}
 
 	AudioPluginAudioProcessor::WaveNames AudioPluginAudioProcessor::getWaveNames(const uint8_t _source) const
@@ -291,14 +314,21 @@ namespace jadeJucePlugin
 	// first; refitting a card here reboots the device, and the plugin carries the
 	// just-restored patch mirror across that reboot, so order is safe.
 	//
-	// Only the fitted cards and the analog switch live here — the play mode and
-	// every temp record travel inside the device state blob instead.
+	// Only the fitted cards and the stack live here — the play mode and every
+	// temp record travel inside the device state blob instead.
 	void AudioPluginAudioProcessor::saveChunkData(baseLib::BinaryStream& _s)
 	{
 		jucePluginEditorLib::Processor::saveChunkData(_s);
 
 		// One scope per chunk: ChunkWriter back-patches its length on destruction,
 		// so two live at once would nest the second inside the first.
+		//
+		// STCK before EXPN, which fits the units along with the cards when it
+		// is read. A build from before there was a stack skips it.
+		{
+			baseLib::ChunkWriter cw(_s, "STCK", 1);
+			_s.write<uint8_t>(static_cast<uint8_t>(m_stackUnits.load()));
+		}
 		{
 			baseLib::ChunkWriter cw(_s, "EXPN", 1);
 			_s.write(getSelectedSrjvCardName());
@@ -315,10 +345,28 @@ namespace jadeJucePlugin
 		// just-restored temp record with a stored preset. See isRestoreSettling.
 		m_restoreSettleUntil = juce::Time::getMillisecondCounter() + RestoreSettleMs;
 
+		m_loadedStackUnits = 1;
+
+		_cr.add("STCK", 1, [this](baseLib::BinaryStream& _bs, uint32_t)
+		{
+			m_loadedStackUnits = _bs.read<uint8_t>();
+		});
+
 		_cr.add("EXPN", 1, [this](baseLib::BinaryStream& _bs, uint32_t)
 		{
-			selectSrjvCardByName(_bs.readString());
-			selectPcmCardByName(_bs.readString());
+			// "none" empties a slot, a name this machine does not have leaves it as it is
+			const auto card = [](const std::vector<jadeLib::ExpansionFile>& _cards, const std::string& _name, const uint32_t _current)
+			{
+				if (_name == "none")
+					return kNoCard;
+				const auto i = indexOfCardName(_cards, _name);
+				return i != kNoCard ? i : _current;
+			};
+
+			const auto srjv = card(m_srjvCards, _bs.readString(), m_selectedSrjvCard);
+			const auto pcm = card(m_pcmCards, _bs.readString(), m_selectedPcmCard);
+
+			fit(srjv, pcm, m_loadedStackUnits);
 		});
 	}
 

@@ -2,6 +2,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <future>
 
 #include "firmwareHacks.h"
 #include "jade.h"
@@ -25,15 +26,17 @@ namespace jadeLib
 		// Removable wave expansions: the hardware has one SR-JV slot and one PCM
 		// card slot, so exactly one of each is fitted. _params.customData carries
 		// both selections as indices into the name-sorted lists the host built
-		// from the same scan — SR-JV in the low 16 bits, PCM card in bits 16..30
-		// — with an index past the list ("kNoCard") meaning "leave that slot
-		// empty". Bit 31 is the FX flag. The host reboots the device with new
-		// indices to swap cards.
+		// from the same scan, with an index past the list meaning "leave that
+		// slot empty", beside the units of the stack and the FX flag (see
+		// DeviceConfig). The host reboots the device with a new config to swap
+		// cards or to change the stack.
+		const auto config = DeviceConfig::unpack(_params.customData);
+
 		std::vector<ExpansionRom> expansions;
 		const auto files = RomLoader::findExpansionFiles();
 
-		const uint32_t selectedSrjv = _params.customData & 0xffff;
-		const uint32_t selectedPcm = (_params.customData >> 16) & 0x7fff;
+		const uint32_t selectedSrjv = config.srjvCard;
+		const uint32_t selectedPcm = config.pcmCard;
 
 		uint32_t srjvIndex = 0;
 		uint32_t pcmIndex = 0;
@@ -50,14 +53,38 @@ namespace jadeLib
 				expansions.push_back(std::move(e));
 		}
 
-		m_jade.reset(new Jade(_params.romData, waveRom.getData(), expansions));
+		// one set of ROMs for all units
+		const auto roms = std::make_shared<const BoardRoms>(_params.romData, waveRom.getData(), expansions);
+
+		// The FX plugin plays no notes, so it has no voices to gain
+		m_audioInput = config.audioInput;
+		const uint32_t units = m_audioInput || !roms->valid ? 1 : std::clamp(config.stackUnits, 1u, g_stackMaxUnits);
+
+		// Every unit boots on its own, the headless factory reset in the Jade constructor: the followers on threads
+		// of their own meanwhile, or a stack would take that many times longer to come up
+		m_followers.resize(units - 1);
+		std::vector<std::future<void>> boots;
+		for (uint32_t i = 0; i < m_followers.size(); ++i)
+		{
+			boots.emplace_back(std::async(std::launch::async, [this, i, units, &roms]
+			{
+				m_followers[i].board.reset(new Jade(roms, Jade::Config{units, i + 2}));
+			}));
+		}
+		m_jade.reset(new Jade(roms, Jade::Config{units, 1}));
+		for (auto& boot : boots)
+			boot.get();
 
 		// The FX plugin: the input plays through the effects on two pinned voice lanes, see Jade::setAudioInputEnabled
-		m_audioInput = (_params.customData & g_deviceFlagAudioInput) != 0;
 		if (m_audioInput && m_jade->isValid())
 			m_jade->setAudioInputEnabled(true);
 
 		m_thread.reset(new synthLib::BoardThread<Jade>(*m_jade, "Jade"));
+
+		static constexpr const char* threadNames[g_stackMaxUnits - 1] =
+			{"Jade 2", "Jade 3", "Jade 4", "Jade 5", "Jade 6", "Jade 7", "Jade 8"};
+		for (uint32_t i = 0; i < m_followers.size(); ++i)
+			m_followers[i].thread.reset(new synthLib::BoardThread<Jade>(*m_followers[i].board, threadNames[i]));
 
 		// Front-panel transport frames (F0 7D: Button/Rotary/RequestState) are
 		// forwarded straight to the board as MIDI-in and consumed there, on the
@@ -66,6 +93,8 @@ namespace jadeLib
 
 	Device::~Device()
 	{
+		// the threads before their boards
+		m_followers.clear();
 		m_thread.reset();
 		m_jade.reset();
 	}
@@ -256,6 +285,8 @@ namespace jadeLib
 	{
 		if (m_jade)
 			m_jade->setAnalogEmulation(_enabled);
+		for (const auto& f : m_followers)
+			f.board->setAnalogEmulation(_enabled);
 	}
 
 	bool Device::getAnalogEmulation() const
@@ -302,7 +333,18 @@ namespace jadeLib
 			input = m_input.data();
 		}
 
-		const auto* frames = m_thread->process(static_cast<uint32_t>(_samples), getExtraLatencySamples(), m_midiIn, m_midiOut, input);
+		const auto count = static_cast<uint32_t>(_samples);
+		const auto latency = getExtraLatencySamples();
+
+		// A stack: every unit gets the block's MIDI at the same samples. The followers start on their workers,
+		// this thread goes on with the first unit meanwhile
+		for (auto& f : m_followers)
+		{
+			f.midiIn.assign(m_midiIn.begin(), m_midiIn.end());
+			f.thread->begin(count, latency, f.midiIn);
+		}
+
+		const auto* frames = m_thread->process(count, latency, m_midiIn, m_midiOut, input);
 
 		const float gain = (m_audioInput ? g_inputMakeupGain : 1.0f) / 131072.0f;
 
@@ -311,6 +353,19 @@ namespace jadeLib
 			const auto& s = frames[i];
 			_outputs[0][i] = static_cast<float>(s.first) * gain;
 			_outputs[1][i] = static_cast<float>(s.second) * gain;
+		}
+
+		// The units' outputs are summed as a mixer would, each one plays its share of the notes
+		for (auto& f : m_followers)
+		{
+			const auto* followerFrames = f.thread->finish(count, m_followerMidiOut);
+
+			for (size_t i = 0; i < _samples; ++i)
+			{
+				const auto& s = followerFrames[i];
+				_outputs[0][i] += static_cast<float>(s.first) * gain;
+				_outputs[1][i] += static_cast<float>(s.second) * gain;
+			}
 		}
 	}
 

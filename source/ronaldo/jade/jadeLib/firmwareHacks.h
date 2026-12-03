@@ -65,6 +65,34 @@ namespace jadeLib::fw
 	// (or an unexpected value) reads back as Patch, which is where it boots.
 	PlayMode playMode(const std::vector<uint8_t>& _sram);
 
+	// ===== Stack ("for Voice Overflow", System Setup > MIDI) =====
+	// Several units that get the same MIDI share the notes between them, each
+	// one is told its place: OFF, 1 of 2, 2 of 2, 1 of 3 ... 8 of 8. The
+	// setting is not part of the System area a DT1 reaches. It is field 0x1A
+	// of the firmware's System record (SRAM 0xCCD2, the record UiModeAddr is
+	// in), and the MIDI handlers read it for every message, so a write takes
+	// effect at once.
+	constexpr uint16_t StackAddr = 0xccec;
+
+	// With Stack on, the v1.05 RXI handler sends every byte it receives on to
+	// MIDI out before it stores it, for the next unit of a chain of real
+	// ones: 00:07EE TST.B @StackAddr, 00:07F2 BEQ over the BSR to the transmit
+	// ring at 00:07F4. It does so byte by byte, also into the middle of a
+	// dump the unit is sending, which then arrives broken. The units of a
+	// stack here get their MIDI directly and the first unit's MIDI out is the
+	// device's, to the editor and the host: they run with the branch taken
+	// always (BRA for BEQ), and so never send anything on.
+	constexpr uint8_t  StackThruCode[] = {0x15, 0xcc, 0xec, 0x16, 0x27, 0x02, 0x0e};	// from 00:07EE
+	constexpr uint32_t StackThruBranchOffset = 4;	// of the BEQ in StackThruCode
+	constexpr uint32_t StackThruBranchAddr = 0x07f2;
+	constexpr uint8_t  StackThruBranchAlways = 0x20;	// BRA d:8
+
+	// The byte for unit _number (1.._total) of _total units, 0 (OFF) for a single unit.
+	constexpr uint8_t stackValue(const uint32_t _total, const uint32_t _number)
+	{
+		return _total < 2 ? 0 : static_cast<uint8_t>(_total * (_total - 1) / 2 + _number - 1);
+	}
+
 	// The v1.05 temporary patch occupies battery SRAM 0xCD90–0xCF75. Its 486 bytes are a permutation of the public SysEx record.
 	constexpr uint32_t TempPatchSize         = 0x1E6;	// == sysex::PatchSize
 	constexpr uint32_t TempPatchCommonSize   = 0x76;
