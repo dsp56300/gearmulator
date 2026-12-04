@@ -60,17 +60,15 @@ namespace pluginLib
 		if (value == m_lastValue)
 			return;
 
-		// ignore initial update
-		if (m_lastValue != NoValue)
+		// Every change goes to the synth, also the very first one, which a host can send before the device has
+		// reported its state (it only does while audio runs). Dropping it left the device on the old value.
+		if(m_rateLimit)
 		{
-			if(m_rateLimit)
-			{
-				sendParameterChangeDelayed(value, _origin);
-			}
-			else
-			{
-				sendParameterChangeNow(value, _origin);
-			}
+			sendParameterChangeDelayed(value, _origin);
+		}
+		else
+		{
+			sendParameterChangeNow(value, _origin);
 		}
 
 		m_lastValue = value;

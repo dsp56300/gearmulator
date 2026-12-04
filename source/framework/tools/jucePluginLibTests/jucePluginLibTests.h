@@ -12,6 +12,7 @@ void testMcpPorts();
 void testMidiNotifier();
 void testMidiPorts();
 void testParameterDescriptions();
+void testParameterFirstChange();
 void testPatchDb();
 void testPatchManager();
 void testSkinVariables();
