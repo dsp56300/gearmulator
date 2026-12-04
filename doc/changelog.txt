@@ -2,6 +2,12 @@ Release Notes
 
 2.2.30:
 
+Framework:
+
+- [Imp] The standalone applications of CandyVerb, DigiSpace, Jade, JE-8086,
+        OL-3S and Triplex-R-330/Triplex-D-330/Triplex-X-330 have their own
+        icon instead of the system's default one.
+
 88emuPlayer:
 
 - [New] Devices: Added support for the JV-2080 (GM mode only).

@@ -154,10 +154,18 @@ macro(createJucePlugin targetName productName isSynth plugin4CC binaryDataProjec
 	if(${ARGC} GREATER 8)
 		set(tusLv2Uri "${ARGV8}")
 	endif()
+
+	# The application icon of the Standalone: an icon.png next to the product's CMakeLists.txt, square, 512x512 or larger.
+	# JUCE builds the .icns and the .ico from it. Without one the Standalone has the system's default icon
+	if(EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/icon.png)
+		set(tusIconArgs ICON_BIG "${CMAKE_CURRENT_SOURCE_DIR}/icon.png")
+	else()
+		set(tusIconArgs "")
+	endif()
+
 	juce_add_plugin(${targetName}
 		# VERSION ...                                     # Set this if the plugin version is different to the project version
-		# ICON_BIG ...                                    # ICON_* arguments specify a path to an image file to use as an icon for the Standalone
-		# ICON_SMALL ...
+		${tusIconArgs}
 		COMPANY_NAME "The Usual Suspects"                 # Specify the name of the plugin's author
 		COMPANY_WEBSITE "https://dsp56300.wordpress.com"
 		IS_SYNTH ${isSynth}                               # Is this a synth or an effect?
