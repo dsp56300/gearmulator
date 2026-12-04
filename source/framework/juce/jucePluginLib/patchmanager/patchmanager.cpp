@@ -1,5 +1,6 @@
 #include "patchmanager.h"
 
+#include <algorithm>
 #include <set>
 
 #include "uiInterface.h"
@@ -473,10 +474,6 @@ namespace pluginLib::patchManager
 		const auto patch = createPatch(std::move(data), {});
 		if(!patch)
 			return;
-		// the device plays what is selected already, for example the copy in a user bank that the user picked: keep
-		// it, the search of updateStateAsync() would prefer the ROM copy of the same patch
-		if(m_state.isValid(_part) && m_state.getPatch(_part).hash == patch->hash)
-			return;
 		updateStateAsync(_part, patch);
 	}
 
@@ -548,14 +545,22 @@ namespace pluginLib::patchManager
 				});
 			}
 
-			const auto currentPatch = results.front();
+			std::vector<patchDB::PatchKey> keys;
+			keys.reserve(results.size());
+			for (const auto& p : results)
+				keys.emplace_back(*p);
 
-			const auto key = patchDB::PatchKey(*currentPatch);
-
-			runOnUiThread([this, _part, key, handle]
+			runOnUiThread([this, _part, keys = std::move(keys), handle]
 			{
 				cancelSearch(handle);
-				setSelectedPatch(_part, key);
+
+				// the part plays the patch that is selected already, a ROM patch picked from the favourites or a copy
+				// of it in a user bank for example: keep it, and the list it was picked from. The device's dump of a
+				// patch does not always have the same hash as the stored one, the search also matches by content
+				if(m_state.isValid(_part) && std::find(keys.begin(), keys.end(), m_state.getPatch(_part)) != keys.end())
+					return;
+
+				setSelectedPatch(_part, keys.front());
 			});
 		});
 	}

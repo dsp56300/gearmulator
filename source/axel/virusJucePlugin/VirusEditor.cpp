@@ -246,7 +246,12 @@ namespace genericVirusUI
 		m_parts->onProgramChange();
 		updatePresetName();
 		updatePlayModeButtons();
-		if(getPatchManager())
+
+		// what the patch manager loaded is selected there already. The device answers a Multi or an Arrangement with
+		// the single of each part, and a quick series of patches with patches that are no longer selected, which the
+		// patch manager would look up and select in their own banks
+		const auto source = getController().getCurrentPartPresetSource(static_cast<uint8_t>(_part));
+		if(getPatchManager() && source != virus::Controller::PresetSource::Browser)
 			getPatchManager()->onProgramChanged(_part);
 	}
 

@@ -1,5 +1,14 @@
 Release Notes
 
+2.2.30:
+
+Osirus/OsTIrus:
+
+- [Fix] BUG-10603 The Patch Manager jumped to the bank of a patch when it was
+        picked from the Favourites, a Category, a user bank or the ROM
+        Arrangements, instead of staying in the list that was browsed. A patch
+        dragged into a user bank jumped to the bank it came from.
+
 2.2.29:
 
 Framework:

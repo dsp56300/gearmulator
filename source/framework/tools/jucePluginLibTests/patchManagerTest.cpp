@@ -19,10 +19,11 @@ namespace
 	using namespace pluginLib::patchDB;
 	using pluginLib::ProgramChangeRouter;
 
-	// F0 7D <name...> F7
-	synthLib::SysexBuffer patchDump(const std::string& _name)
+	// F0 7D <unused> <name...> F7. The name is all the sound there is, the unused byte is part of the hash but not of
+	// the sound, like the bytes that a device fills in on its own when it sends what it plays
+	synthLib::SysexBuffer patchDump(const std::string& _name, const uint8_t _unused = 0)
 	{
-		synthLib::SysexBuffer d{0xf0, 0x7d};
+		synthLib::SysexBuffer d{0xf0, 0x7d, _unused};
 		d.insert(d.end(), _name.begin(), _name.end());
 		d.push_back(0xf7);
 		return d;
@@ -30,9 +31,9 @@ namespace
 
 	std::string nameOf(const synthLib::SysexBuffer& _dump)
 	{
-		if (_dump.size() < 3)
+		if (_dump.size() < 4)
 			return {};
-		return {_dump.begin() + 2, _dump.end() - 1};
+		return {_dump.begin() + 3, _dump.end() - 1};
 	}
 
 	synthLib::SMidiEvent programChange(const uint8_t _channel, const uint8_t _program)
@@ -145,6 +146,11 @@ namespace
 		Data applyModifications(const PatchPtr& _patch, const pluginLib::FileType&, pluginLib::ExportType) const override
 		{
 			return patchDump(_patch->getName());
+		}
+
+		bool equals(const PatchPtr& _a, const PatchPtr& _b) const override
+		{
+			return nameOf(_a->sysex) == nameOf(_b->sysex);
 		}
 
 		uint32_t getCurrentPart() const override
@@ -727,6 +733,27 @@ namespace
 			TEST_ASSERT(pm.waitIdle());
 			TEST_ASSERT(pm.getState().getPatch(1) == PatchKey(*copy));
 			TEST_ASSERT(pm.activated.empty());
+
+			// the same, but the device fills in a byte that is no sound, so its dump has another hash than the copy
+			pm.editBuffers[1] = patchDump("Pad", 1);
+			pm.onProgramChanged(1);
+			TEST_ASSERT(pm.waitIdle());
+			TEST_ASSERT(pm.getState().getPatch(1) == PatchKey(*copy));
+
+			// a ROM patch picked from another list than its bank, the favourites for example, stays selected in that
+			// list when the device sends it back with such a byte
+			SearchRequest favourites;
+			favourites.name = "lead";
+			const auto favouritesHandle = pm.search(std::move(favourites));
+			TEST_ASSERT(pm.waitIdle());
+			const auto lead = pm.findPatch(rom, "Lead");
+			TEST_ASSERT(pm.setSelectedPatch(1, lead, favouritesHandle));
+
+			pm.editBuffers[1] = patchDump("Lead", 1);
+			pm.onProgramChanged(1);
+			TEST_ASSERT(pm.waitIdle());
+			TEST_ASSERT(pm.getState().getPatch(1) == PatchKey(*lead));
+			TEST_ASSERT(pm.getState().getSearchHandle(1) == favouritesHandle);
 		}
 
 		root.deleteRecursively();

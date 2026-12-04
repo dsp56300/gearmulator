@@ -1020,6 +1020,9 @@ namespace genericVirusUI
 	{
 		m_controller.setPlayMode(virusLib::PlayMode::PlayModeMulti);
 		m_controller.sendSysEx(retargetMultiToEditBuffer(_multi));
+		// the parts play what the patch manager loaded, as after activateArrangement()
+		for (uint8_t i = 0; i < 16; ++i)
+			m_controller.setCurrentPartPresetSource(i, virus::Controller::PresetSource::Browser);
 		m_controller.requestArrangement();
 		return true;
 	}

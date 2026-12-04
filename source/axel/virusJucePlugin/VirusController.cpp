@@ -678,12 +678,16 @@ namespace virus
 				for(const auto& p : parts)
 				{
 					const auto v = getParameter(idx, p);
-					if(v->getUnnormalizedValue() == channel)
-						requestSingle(toMidiByte(virusLib::BankNumber::EditBuffer), p);
+					if(v->getUnnormalizedValue() != channel)
+						continue;
+					// the part no longer plays what the patch manager loaded, it may select what it plays now
+					m_currentPresetSource[p] = PresetSource::Unknown;
+					requestSingle(toMidiByte(virusLib::BankNumber::EditBuffer), p);
 				}
 			}
 			else
 			{
+				m_currentPresetSource[0] = PresetSource::Unknown;
 				requestSingle(toMidiByte(virusLib::BankNumber::EditBuffer), virusLib::SINGLE);
 			}
 			return true;
