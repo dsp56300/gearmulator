@@ -157,7 +157,19 @@ namespace jadeJucePlugin
 	}
 
 
-	bool AudioPluginAudioProcessor::fit(uint32_t _srjvCard, uint32_t _pcmCard, uint32_t _stackUnits)
+	bool AudioPluginAudioProcessor::fit(const uint32_t _srjvCard, const uint32_t _pcmCard, const uint32_t _stackUnits)
+	{
+		if (!refit(_srjvCard, _pcmCard, _stackUnits))
+			return false;
+
+		// The patch stays, the waves its CARD / EXP tones name are the new
+		// card's: the editor relabels them, and nothing else would tell it
+		if (hasController())
+			static_cast<Controller&>(getController()).notifyCardsChanged();
+		return true;
+	}
+
+	bool AudioPluginAudioProcessor::refit(uint32_t _srjvCard, uint32_t _pcmCard, uint32_t _stackUnits)
 	{
 		std::lock_guard lock(m_deviceMutex);
 

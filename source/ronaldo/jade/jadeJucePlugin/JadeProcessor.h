@@ -145,8 +145,11 @@ namespace jadeJucePlugin
 		uint32_t m_loadedStackUnits = 1;
 
 		// Fit both slots and the stack at once. Reboots the device, once, if
-		// anything changed; returns true if it did.
+		// anything changed; returns true if it did. The editor then relabels
+		// the CARD / EXP waves.
 		bool fit(uint32_t _srjvCard, uint32_t _pcmCard, uint32_t _stackUnits);
+		// The device part of fit(), under the device lock
+		bool refit(uint32_t _srjvCard, uint32_t _pcmCard, uint32_t _stackUnits);
 
 		std::atomic<bool> m_analogEmulation{false};
 
