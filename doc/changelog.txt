@@ -66,6 +66,17 @@ Osirus/OsTIrus:
         Arrangements, instead of staying in the list that was browsed. A patch
         dragged into a user bank jumped to the bank it came from.
 
+CandyVerb:
+
+- [Imp] Lower CPU usage: the emulation of the reverb chip runs about three
+        times faster, and the plugin as a whole needs about 30% less CPU. The
+        sound is unchanged.
+
+DigiSpace:
+
+- [Imp] Lower CPU usage: the emulation of the reverb chip runs about three
+        times faster. The sound is unchanged.
+
 2.2.29:
 
 Framework:

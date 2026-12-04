@@ -13,6 +13,8 @@ namespace mb87126_002Lib
 		m_serialClock = m_inck = m_ercl = true;
 		m_dc.fill(0);
 		m_dd.fill(0);
+		m_multiplier.fill(0);
+		m_minMantissa.fill(false);
 		std::fill(m_dram.begin(), m_dram.end(), 0);
 		m_base = 0;
 		m_wetA = m_wetB = 0;
@@ -53,6 +55,8 @@ namespace mb87126_002Lib
 			return;
 		m_dc[_selector] = _delayOperand;
 		m_dd[_selector] = _coefficient & 0x3fff;
+		m_multiplier[_selector] = multiplier(m_dd[_selector]);
+		m_minMantissa[_selector] = (m_dd[_selector] & 0xfff) == 0x800;
 	}
 
 	// The accumulator is 28 bits wide and wraps; a write saturates it symmetrically to +-7FFFFF.
@@ -72,17 +76,19 @@ namespace mb87126_002Lib
 		return static_cast<int32_t>(_value);
 	}
 
-	// Serial ranges 0..3 divide the mantissa by 128, 512, 2048, 2^21. -2^23 x -2048 does not fit
-	// the 24 x 12 bit multiplier and comes out negative.
-	int64_t MB87126::term(const int32_t _operand, const uint16_t _dd)
+	// Serial ranges 0..3 divide the mantissa by 128, 512, 2048, 2^21.
+	int64_t MB87126::multiplier(const uint16_t _dd)
 	{
 		const int32_t mantissa = static_cast<int16_t>(static_cast<int16_t>(_dd << 4) >> 4);
 		const uint32_t range = 3 - ((_dd >> 12) & 3);
-		const int64_t scale = range == 0 ? 1 : (int64_t(256) << (2 * range));
-		const int64_t p = _operand == -(1 << 23) && mantissa == -2048 ? -(int64_t(1) << 34) * scale
-																		: int64_t(_operand) * mantissa * scale;
-		constexpr int64_t unity = int64_t(1) << 21;
-		return p < 0 ? (p + 1) / unity : p / unity;
+		return int64_t(mantissa) * (range == 0 ? 1 : (int64_t(256) << (2 * range)));
+	}
+
+	// -2^23 x -2048 does not fit the 24 x 12 bit multiplier and comes out negative.
+	int64_t MB87126::term(const int32_t _operand, const uint16_t _dd)
+	{
+		const int64_t p = int64_t(_operand) * multiplier(_dd);
+		return round21(_operand == -(1 << 23) && (_dd & 0xfff) == 0x800 ? -p : p);
 	}
 
 	MB87126::SampleFrame MB87126::processFrame(const Inputs& _inputs)
@@ -91,7 +97,7 @@ namespace mb87126_002Lib
 		const auto rd = [&](const uint32_t _slot) { return m_dram[(m_base + m_dc[_slot]) & (DramWords - 1)]; };
 		const auto wr = [&](const uint32_t _slot, const int32_t _word)
 		{ m_dram[(m_base + m_dc[_slot]) & (DramWords - 1)] = _word; };
-		const auto t = [&](const int32_t _x, const uint32_t _slot) { return term(_x, m_dd[_slot]); };
+		const auto t = [&](const int32_t _x, const uint32_t _slot) { return slotTerm(_x, _slot); };
 		const auto start = [&](const int32_t _x, const uint32_t _slot, const int32_t _preload = 0)
 		{ return wrap28(t(_x, _slot) + _preload); };
 		const auto add = [&](int64_t& _acc, const int32_t _x, const uint32_t _slot)
