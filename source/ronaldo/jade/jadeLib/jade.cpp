@@ -205,6 +205,10 @@ namespace jadeLib
 		// v1.05 ignores All Sound Off, so a transport stop or jump would leave every
 		// note sounding; it answers All Notes Off, after the hold pedal is lifted.
 		m_midiInRateLimiter.setSilence(synthLib::MidiRateLimiter::Silence::HoldOffAllNotesOff);
+		m_midiInRateLimiter.setSysexReadyCallback([this](const synthLib::SMidiEvent& _event)
+		{
+			return isSysexReady(_event);
+		});
 
 		powerOn();
 
@@ -691,17 +695,30 @@ namespace jadeLib
 		// is 12 bytes, 3.8 ms at 31.25 kbaud). Queued, the stale values would play
 		// a sweep back late and in slow motion and hold up every note behind them.
 		// A DT1 that writes the same bytes as one still waiting (same address, same
-		// length) supersedes it: the waiting one goes, the new one queues at the end,
-		// after anything else that may write those bytes too. The queue then holds
-		// at most one value per address, and a sweep reaches the firmware as fast as
-		// the wire allows, with every value it has room for.
-		if (sysex::isDt1(_event.sysex) && _event.sysex.size() > 10)
+		// length) takes its place in the queue, so the queue holds at most one value
+		// per address and every automated parameter gets its turn on the wire: each
+		// reaches the firmware with the newest value as fast as the wire allows.
+		// Behind a queued DT1 that writes some of the same bytes (a patch dump) it
+		// must not overtake, and it queues at the end instead.
+		sysex::Dt1View dt1;
+		if (sysex::parseDT1(_event.sysex, dt1))
 		{
-			const auto& dt1 = _event.sysex;
-			m_midiInRateLimiter.purgePendingSysex([&dt1](const synthLib::SMidiEvent& _e)
-			{
-				return _e.sysex.size() == dt1.size() && std::equal(dt1.begin(), dt1.begin() + 9, _e.sysex.begin());
-			});
+			const auto& msg = _event.sysex;
+			const auto begin = dt1.address;
+			const auto end = dt1.address + static_cast<uint32_t>(dt1.dataLen);
+
+			m_midiInRateLimiter.writeSuperseding(synthLib::SMidiEvent(_event),
+				[&msg](const synthLib::SMidiEvent& _e)
+				{
+					return _e.sysex.size() == msg.size() && std::equal(msg.begin(), msg.begin() + 9, _e.sysex.begin());
+				},
+				[begin, end](const synthLib::SMidiEvent& _e)
+				{
+					sysex::Dt1View other;
+					return sysex::parseDT1(_e.sysex, other) &&
+						other.address < end && begin < other.address + static_cast<uint32_t>(other.dataLen);
+				});
+			return;
 		}
 
 		// Everything else is real MIDI: the rate limiter drip-feeds the bytes
@@ -739,6 +756,32 @@ namespace jadeLib
 		m_midiOutParser.getEvents(m_midiOutEvents);
 		append(m_midiOutEvents);		// firmware SCI MIDI-out
 		append(m_pendingRemoteOut);		// editor transport (LcdVram/Leds)
+	}
+
+	void Jade::beginFirmwareDigest()
+	{
+		m_firmwareDigesting = true;
+		m_digestSince = m_samplesRendered;
+	}
+
+	bool Jade::firmwareDigested() const
+	{
+		// A firmware that never sleeps (a demo song, a full stack of voices) must not
+		// hold the edits back forever; this is longer than one rebuild.
+		constexpr uint64_t kDigestTimeoutSamples = static_cast<uint64_t>(g_sampleRate) / 10;
+		return !m_firmwareDigesting || m_samplesRendered - m_digestSince >= kDigestTimeoutSamples;
+	}
+
+	bool Jade::isSysexReady(const synthLib::SMidiEvent& _event) const
+	{
+		if (firmwareDigested())
+			return true;
+		// Only parameter writes wait, see firmwareDigested: patch dumps are long enough
+		// to give the firmware its time on the wire, and their chunks must not each
+		// pay for a rebuild.
+		constexpr size_t kParameterMaxBytes = 4;
+		sysex::Dt1View dt1;
+		return !sysex::parseDT1(_event.sysex, dt1) || dt1.dataLen > kParameterMaxBytes;
 	}
 
 	Jade::SampleFrame Jade::renderSample()
@@ -809,6 +852,11 @@ namespace jadeLib
 				m_machine.run(m_h8CycleTarget - m_machine.now());
 			}
 		}
+
+		// The firmware has digested the last input once it sleeps with nothing left
+		// to take, see firmwareDigested.
+		if (m_firmwareDigesting && m_machine.cpu().sleeping() && fw::midiRxBacklog(*this) == 0 && !m_isp.encoderDeltaPending())
+			m_firmwareDigesting = false;
 
 		// Publish front-panel edits after this sample's H8 slice. In particular,
 		// this lets an ISF10 encoder interrupt finish before its SRAM snapshot is

@@ -10,6 +10,15 @@
 #include "baseLib/filesystem.h"
 #include "baseLib/os.h"
 
+#if defined(__APPLE__)
+// CoreFoundation's header clashes with juce::Point, -messageloop needs this one function
+extern "C"
+{
+	extern const void* const kCFRunLoopDefaultMode;
+	int32_t CFRunLoopRunInMode(const void* _mode, double _seconds, unsigned char _returnAfterSourceHandled);
+}
+#endif
+
 namespace
 {
 	// The host wraps the plugin state per format: VST2 keeps the processor state as it is, the VST3 host and the LV2
@@ -234,6 +243,13 @@ int main(const int _argc, char* _argv[])
 			Logger::writeToLog("Loaded state from " + loadState);
 		}
 
+		// -listparams: the parameters as a host sees them, the names -script takes
+		if (cmdLine.contains("listparams"))
+		{
+			for (auto* p : processor.getParameters())
+				Logger::writeToLog(String(p->getParameterIndex()) + ": " + p->getName(128));
+		}
+
 		// declared after the host, so it is deleted before the plugin: a processor must not be deleted while its editor exists
 		std::unique_ptr<AudioProcessorEditor> editor;
 
@@ -312,6 +328,7 @@ int main(const int _argc, char* _argv[])
 		const auto direct = notePeriod > 0 || !wavFile.empty();
 
 		AudioBuffer<float> buffer(static_cast<int>(std::max(numIns, numOuts)), blocksize);
+		std::vector<MidiMessage> scriptMidi;	// -script noteon/noteoff/syx, sent at the start of the next block
 		AudioBuffer<float> recording(2, wavFile.empty() ? 0 : blocks * blocksize);
 		MidiBuffer midi;
 
@@ -325,6 +342,10 @@ int main(const int _argc, char* _argv[])
 
 			buffer.clear();
 			midi.clear();
+
+			for (const auto& m : scriptMidi)
+				midi.addEvent(m, 0);
+			scriptMidi.clear();
 
 			const auto blockStart = static_cast<int64_t>(_block) * blocksize;
 
@@ -352,10 +373,14 @@ int main(const int _argc, char* _argv[])
 
 		// Optional scripted parameter test:
 		//   -script "<block>:<ParamName>=<value>;..."   set unnormalized parameter values at given blocks
-		//                                               (pseudo-param "sine=<hz>,<amp>" feeds a sine input)
+		//                                               (pseudo-param "sine=<hz>,<amp>" feeds a sine input,
+		//                                               "noteon=<key>" / "noteoff=<key>" play a note on channel 1
+		//                                               and "syx=<file>" sends the SysEx in a file, all three
+		//                                               with -wav or -notes only)
 		//   -rmsevery <n>                               print output RMS every n blocks
 		const auto script = cmdLine.get("script");
 		const auto rmsEvery = cmdLine.getInt("rmsevery", 0);
+		const auto messageLoopMs = cmdLine.getInt("messageloop", 0);
 
 		struct ScriptEvent { int block; std::string name; std::string value; };
 		std::vector<ScriptEvent> scriptEvents;
@@ -402,6 +427,27 @@ int main(const int _argc, char* _argv[])
 					continue;
 				if (ev.name == "sine")
 					(void)sscanf(ev.value.c_str(), "%f,%f", &sineHz, &sineAmp);
+				else if (ev.name == "noteon")
+					scriptMidi.push_back(MidiMessage::noteOn(1, std::atoi(ev.value.c_str()), static_cast<uint8>(100)));
+				else if (ev.name == "noteoff")
+					scriptMidi.push_back(MidiMessage::noteOff(1, std::atoi(ev.value.c_str())));
+				else if (ev.name == "syx")
+				{
+					std::vector<uint8_t> syx;
+					if (!baseLib::filesystem::readFile(syx, ev.value))
+						return error("Failed to read " + ev.value);
+					for (size_t b = 0; b < syx.size(); ++b)
+					{
+						if (syx[b] != 0xf0)
+							continue;
+						const auto e = std::find(syx.begin() + static_cast<std::ptrdiff_t>(b), syx.end(), 0xf7);
+						if (e == syx.end())
+							break;
+						const auto end = static_cast<size_t>(e - syx.begin());
+						scriptMidi.push_back(MidiMessage::createSysExMessage(syx.data() + b + 1, static_cast<int>(end - b - 1)));
+						b = end;
+					}
+				}
 				else
 					setParam(ev.name, ev.value);
 			}
@@ -425,6 +471,17 @@ int main(const int _argc, char* _argv[])
 			}
 
 			processBlock(i);
+
+			// -messageloop <ms>: lets the message thread run between blocks, timers and async callbacks included, as
+			// it does in a host
+			if (messageLoopMs > 0)
+			{
+#if defined(__APPLE__)
+				CFRunLoopRunInMode(kCFRunLoopDefaultMode, messageLoopMs / 1000.0, false);
+#elif JUCE_MODAL_LOOPS_PERMITTED
+				MessageManager::getInstance()->runDispatchLoopUntil(messageLoopMs);
+#endif
+			}
 
 			if (rmsEvery > 0)
 			{

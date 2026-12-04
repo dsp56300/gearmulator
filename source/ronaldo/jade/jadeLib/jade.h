@@ -233,6 +233,17 @@ namespace jadeLib
 
 		ISPDevice& isp() { return m_isp; }
 
+		// The firmware puts an edit into the sound only from a task that runs every
+		// 80 ms, at a lower priority than the work every edit causes: ~25 ms of rebuild
+		// for a DT1, one parameter as much as a whole patch, ~14 ms for a turn of the
+		// VALUE encoder. Edits coming faster than that work takes keep the CPU busy for
+		// good, that task never runs, and the sound stops following while the display
+		// does. So the next parameter DT1 or encoder step waits until the firmware
+		// digested the last input: it went to sleep with nothing left in its RX ring and
+		// the encoder step taken. Encoder steps add up meanwhile and go in one step.
+		void beginFirmwareDigest();
+		bool firmwareDigested() const;
+
 		// The two CSP effect DSPs: 0 = CSP1 (SynthBus voice mix), 1 = CSP2 (ERAM).
 		CSPDispatcher<CSPVariantJade>& csp(const int _chip) { return m_csp[_chip]; }
 
@@ -517,7 +528,16 @@ namespace jadeLib
 		synthLib::MidiRateLimiter m_midiInRateLimiter{[this](const uint8_t _b)
 		{
 			sciReceive(_b);
+			if (_b == 0xf7)
+				beginFirmwareDigest();
 		}};
+
+		bool isSysexReady(const synthLib::SMidiEvent& _event) const;
+
+		// See firmwareDigested. Set when input reaches the firmware, cleared once it
+		// sleeps with all of it taken.
+		bool m_firmwareDigesting = false;
+		uint64_t m_digestSince = 0;
 
 
 		// A continuous controller reaches the wire at most this often per channel and
