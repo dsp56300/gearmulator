@@ -112,7 +112,7 @@
 		{"page":8,"index":0,"name":"Balance",        "min":0, "max":127, "default":64},
 		{"page":8,"index":1,"name":"Volume",         "min":0, "max":127, "default":90},
 		{"page":8,"index":2,"name":"SelectRotary",   "min":0, "max":127, "default":0},
-		{"page":8,"index":3,"name":"AlgorithmNumber","min":0, "max":57,  "default":0,  "toText":"algorithms", "isDiscrete":true},
+		{"page":8,"index":3,"name":"AlgorithmNumber","min":0, "max":57,  "default":0,  "toText":"algorithms", "isDiscrete":true, "isMeta":true},
 		{"page":8,"index":5,"name":"InputGain",      "min":0, "max":127, "default":64}
  	],
 	"regions":

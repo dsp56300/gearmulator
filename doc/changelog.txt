@@ -1,5 +1,13 @@
 Release Notes
 
+2.2.31:
+
+Triplex-R-330/Triplex-D-330/Triplex-X-330:
+
+- [Fix] AU validation failed with "Parameter values are different since last
+        set". Changing the algorithm loads a program, which changes the other
+        parameters, and the plugins did not tell the host so.
+
 2.2.30:
 
 Framework:
