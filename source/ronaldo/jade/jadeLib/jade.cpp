@@ -59,20 +59,61 @@ namespace jadeLib
 		mem[_a & 0x7f] = _v;
 	}
 
-	Jade::Jade(const std::vector<uint8_t>& _firmware, const std::vector<uint8_t>& _waveRom,
-	             const std::vector<ExpansionRom>& _expansions)
-		: m_machine(h8500::ChipModel::H8_570, 3)
-		, m_sram(SramSize, 0)
+	BoardRoms::BoardRoms(const std::vector<uint8_t>& _firmware, const std::vector<uint8_t>& _waveRom,
+	                     const std::vector<ExpansionRom>& _expansions)
 	{
 		// Both the firmware and the de-scrambled 6 MiB internal wave ROM are
 		// required — the synth can't make sound without the PCM. _firmware is
 		// already CPU byte order and _waveRom already de-scrambled (both handled
 		// by the Rom / WaveRom classes at load; see rom.h).
-		m_valid = !_firmware.empty() && _waveRom.size() == WaveRom::Size;
+		valid = !_firmware.empty() && _waveRom.size() == WaveRom::Size;
 
-		m_rom.assign(RomSize, 0xff);
-		const auto n = std::min<size_t>(_firmware.size(), RomSize);
-		std::copy_n(_firmware.begin(), n, m_rom.begin());
+		firmware.assign(FirmwareSize, 0xff);
+		const auto n = std::min<size_t>(_firmware.size(), FirmwareSize);
+		std::copy_n(_firmware.begin(), n, firmware.begin());
+
+		if(!valid)
+			return;
+
+		// Assemble the EP's PCM address space: the internal chips at banks 0-5,
+		// plus any removable expansion at its own bank base (PCM card = bank 6,
+		// SR-JV board = bank 8). The EP addresses a byte as (bank << 20) | offset,
+		// so a larger buffer with the expansion at the right bank is all it needs.
+		size_t pcmSize = _waveRom.size();
+		for(const auto& e : _expansions)
+			pcmSize = std::max(pcmSize, static_cast<size_t>(e.bank()) * ExpansionRom::BankSize + e.getData().size());
+
+		// A power-of-two span, so the EP masks its addresses into this buffer
+		// directly instead of padding a copy of it.
+		size_t span = 1;
+		while(span < pcmSize)
+			span <<= 1;
+		pcm.assign(span, 0);
+		std::copy(_waveRom.begin(), _waveRom.end(), pcm.begin());
+		for(const auto& e : _expansions)
+		{
+			const size_t base = static_cast<size_t>(e.bank()) * ExpansionRom::BankSize;
+			std::copy(e.getData().begin(), e.getData().end(), pcm.begin() + base);
+			(e.kind() == ExpansionRom::Kind::PcmCard ? pcmCardPresent : srJvPresent) = true;
+		}
+	}
+
+	Jade::Jade(const std::vector<uint8_t>& _firmware, const std::vector<uint8_t>& _waveRom,
+	             const std::vector<ExpansionRom>& _expansions)
+		: Jade(std::make_shared<const BoardRoms>(_firmware, _waveRom, _expansions))
+	{
+	}
+
+	Jade::Jade(std::shared_ptr<const BoardRoms> _roms, const Config& _config)
+		: m_machine(h8500::ChipModel::H8_570, 3)
+		, m_sram(SramSize, 0)
+		, m_roms(std::move(_roms))
+		, m_follower(_config.isFollower())
+		, m_stacked(_config.stackUnits > 1)
+		, m_stackValue(fw::stackValue(_config.stackUnits, _config.stackNumber))
+	{
+		m_valid = m_roms->valid;
+		const auto& rom = m_roms->firmware;
 
 		// ---- bus -------------------------------------------------------------
 		// The firmware ROM is immutable: two ROM ranges (page-0 low half with
@@ -82,9 +123,18 @@ namespace jadeLib
 		auto& bus = m_machine.bus();
 		bus.map_device(JadeBus::kSramBase, SramSize, &m_sramDevice, h8500::BusClass::W16_S3);	// battery SRAM
 		bus.map_rom(0x00000, 0x8000, h8500::BusClass::W16_S2);
-		bus.load(0x00000, m_rom.data(), 0x8000);
+		bus.load(0x00000, rom.data(), 0x8000);
 		bus.map_rom(0x10000, RomSize - 0x10000, h8500::BusClass::W16_S2);
-		bus.load(0x10000, m_rom.data() + 0x10000, RomSize - 0x10000);
+		bus.load(0x10000, rom.data() + 0x10000, RomSize - 0x10000);
+
+		// A unit of a stack does not send what it receives on to MIDI out, see
+		// fw::StackThruBranchAddr. Its own copy of the firmware in the bus
+		// memory is changed, never the ROMs the units share.
+		if (m_stacked && std::equal(std::begin(fw::StackThruCode), std::end(fw::StackThruCode),
+			rom.begin() + (fw::StackThruBranchAddr - fw::StackThruBranchOffset)))
+		{
+			bus.load(fw::StackThruBranchAddr, &fw::StackThruBranchAlways, 1);
+		}
 		bus.map_device(0x08000, 0xf680 - 0x8000, &m_sramDevice, h8500::BusClass::W16_S3);
 		bus.map_device(0x0ff80, 0x80, &m_sramDevice, h8500::BusClass::W8_S3);
 		bus.map_device(fw::Task5ReloadLowAddr & ~0x7fu, 0x80, &m_ramHook, h8500::BusClass::W16_S2);
@@ -103,7 +153,11 @@ namespace jadeLib
 				m_isp.onPWMCompare0();	// Solo Sync edge
 		});
 		m_machine.sci(0).set_rx_hook([this] { m_isp.onSciRxActivity(); });
-		m_machine.sci(0).set_tx_sink([this](const uint8_t _b, uint64_t) { m_midiOutParser.write(_b); });
+		m_machine.sci(0).set_tx_sink([this](const uint8_t _b, uint64_t)
+		{
+			if (!m_follower)
+				m_midiOutParser.write(_b);
+		});
 		m_machine.ports570().set_write_hook([this](const unsigned _port, const uint8_t _dr, uint8_t)
 		{
 			if (_port == 6)
@@ -122,29 +176,8 @@ namespace jadeLib
 		if(!m_valid)
 			return;
 
-		// Assemble the EP's PCM address space: the internal chips at banks 0-5,
-		// plus any removable expansion at its own bank base (PCM card = bank 6,
-		// SR-JV board = bank 8). The EP addresses a byte as (bank << 20) | offset,
-		// so a larger buffer with the expansion at the right bank is all it needs.
-		size_t pcmSize = _waveRom.size();
-		for(const auto& e : _expansions)
-			pcmSize = std::max(pcmSize, static_cast<size_t>(e.bank()) * ExpansionRom::BankSize + e.getData().size());
-
-		// A power-of-two span, so the EP masks its addresses into this buffer
-		// directly instead of padding a copy of it.
-		size_t span = 1;
-		while(span < pcmSize)
-			span <<= 1;
-		m_pcmRom.assign(span, 0);
-		std::copy(_waveRom.begin(), _waveRom.end(), m_pcmRom.begin());
-		for(const auto& e : _expansions)
-		{
-			const size_t base = static_cast<size_t>(e.bank()) * ExpansionRom::BankSize;
-			std::copy(e.getData().begin(), e.getData().end(), m_pcmRom.begin() + base);
-			(e.kind() == ExpansionRom::Kind::PcmCard ? m_pcmCardPresent : m_srJvPresent) = true;
-		}
-
-		m_ep.setROM(m_pcmRom.data(), m_pcmRom.size());
+		// The EP's PCM address space, see BoardRoms
+		m_ep.setROM(m_roms->pcm.data(), m_roms->pcm.size());
 
 		// CSP effect DSPs: CSP1 has no external DRAM; CSP2 drives the 256Kx18
 		// external delay RAM. Re-JIT is driven from the firmware's own upload
@@ -172,6 +205,10 @@ namespace jadeLib
 		// v1.05 ignores All Sound Off, so a transport stop or jump would leave every
 		// note sounding; it answers All Notes Off, after the hold pedal is lifted.
 		m_midiInRateLimiter.setSilence(synthLib::MidiRateLimiter::Silence::HoldOffAllNotesOff);
+		m_midiInRateLimiter.setSysexReadyCallback([this](const synthLib::SMidiEvent& _event)
+		{
+			return isSysexReady(_event);
+		});
 
 		powerOn();
 
@@ -285,8 +322,8 @@ namespace jadeLib
 		for (unsigned port = 1; port <= 12; ++port)
 			m_machine.ports570().set_pins(port, 0x00);
 		m_machine.ports570().set_pins(6, 0xff);
-		m_machine.ports570().set_pins(9, m_pcmCardPresent ? 0x80 : 0x00);
-		m_machine.ports570().set_pins(11, m_srJvPresent ? 0x80 : 0x00);
+		m_machine.ports570().set_pins(9, m_roms->pcmCardPresent ? 0x80 : 0x00);
+		m_machine.ports570().set_pins(11, m_roms->srJvPresent ? 0x80 : 0x00);
 	}
 
 	bool Jade::hostCall(const uint8_t _cp, const uint16_t _pc, const uint16_t _r0, const uint8_t _dp, const uint8_t _ep)
@@ -653,6 +690,37 @@ namespace jadeLib
 			});
 		}
 
+		// Coalesce parameter streams the same way: host automation and MIDI Learn
+		// send a value per audio block, more than the wire carries (a one-byte DT1
+		// is 12 bytes, 3.8 ms at 31.25 kbaud). Queued, the stale values would play
+		// a sweep back late and in slow motion and hold up every note behind them.
+		// A DT1 that writes the same bytes as one still waiting (same address, same
+		// length) takes its place in the queue, so the queue holds at most one value
+		// per address and every automated parameter gets its turn on the wire: each
+		// reaches the firmware with the newest value as fast as the wire allows.
+		// Behind a queued DT1 that writes some of the same bytes (a patch dump) it
+		// must not overtake, and it queues at the end instead.
+		sysex::Dt1View dt1;
+		if (sysex::parseDT1(_event.sysex, dt1))
+		{
+			const auto& msg = _event.sysex;
+			const auto begin = dt1.address;
+			const auto end = dt1.address + static_cast<uint32_t>(dt1.dataLen);
+
+			m_midiInRateLimiter.writeSuperseding(synthLib::SMidiEvent(_event),
+				[&msg](const synthLib::SMidiEvent& _e)
+				{
+					return _e.sysex.size() == msg.size() && std::equal(msg.begin(), msg.begin() + 9, _e.sysex.begin());
+				},
+				[begin, end](const synthLib::SMidiEvent& _e)
+				{
+					sysex::Dt1View other;
+					return sysex::parseDT1(_e.sysex, other) &&
+						other.address < end && begin < other.address + static_cast<uint32_t>(other.dataLen);
+				});
+			return;
+		}
+
 		// Everything else is real MIDI: the rate limiter drip-feeds the bytes
 		// into the SCI at wire rate, gated on the firmware's own RX-ring backlog
 		// (see renderSample) so bulk transfers can never overrun the firmware
@@ -681,9 +749,39 @@ namespace jadeLib
 			}
 		};
 
+		// a follower has nothing: its MIDI out, panel frames and live records are never produced
+		if (m_follower)
+			return;
+
 		m_midiOutParser.getEvents(m_midiOutEvents);
 		append(m_midiOutEvents);		// firmware SCI MIDI-out
 		append(m_pendingRemoteOut);		// editor transport (LcdVram/Leds)
+	}
+
+	void Jade::beginFirmwareDigest()
+	{
+		m_firmwareDigesting = true;
+		m_digestSince = m_samplesRendered;
+	}
+
+	bool Jade::firmwareDigested() const
+	{
+		// A firmware that never sleeps (a demo song, a full stack of voices) must not
+		// hold the edits back forever; this is longer than one rebuild.
+		constexpr uint64_t kDigestTimeoutSamples = static_cast<uint64_t>(g_sampleRate) / 10;
+		return !m_firmwareDigesting || m_samplesRendered - m_digestSince >= kDigestTimeoutSamples;
+	}
+
+	bool Jade::isSysexReady(const synthLib::SMidiEvent& _event) const
+	{
+		if (firmwareDigested())
+			return true;
+		// Only parameter writes wait, see firmwareDigested: patch dumps are long enough
+		// to give the firmware its time on the wire, and their chunks must not each
+		// pay for a rebuild.
+		constexpr size_t kParameterMaxBytes = 4;
+		sysex::Dt1View dt1;
+		return !sysex::parseDT1(_event.sysex, dt1) || dt1.dataLen > kParameterMaxBytes;
 	}
 
 	Jade::SampleFrame Jade::renderSample()
@@ -692,6 +790,13 @@ namespace jadeLib
 			return {0, 0};
 
 		++m_samplesRendered;
+
+		// The place in the stack is not the firmware's to change: the System
+		// Setup page reaches every unit alike, and units that all end up with
+		// the same setting play the same notes, or none. Not while a headless
+		// boot or factory reset is setting the SRAM up.
+		if (m_stacked && !m_headless)
+			m_sram[fw::StackAddr] = m_stackValue;
 
 		// Hand over any controller value held back whose interval has passed, so it
 		// reaches the limiter in time to be drained below.
@@ -748,6 +853,11 @@ namespace jadeLib
 			}
 		}
 
+		// The firmware has digested the last input once it sleeps with nothing left
+		// to take, see firmwareDigested.
+		if (m_firmwareDigesting && m_machine.cpu().sleeping() && fw::midiRxBacklog(*this) == 0 && !m_isp.encoderDeltaPending())
+			m_firmwareDigesting = false;
+
 		// Publish front-panel edits after this sample's H8 slice. In particular,
 		// this lets an ISF10 encoder interrupt finish before its SRAM snapshot is
 		// considered, rather than racing a mouse event that has only just filled
@@ -762,7 +872,7 @@ namespace jadeLib
 		m_lcd.flush();
 		if(m_lcdThrottle)
 			--m_lcdThrottle;
-		if(!m_headless)
+		if(!m_headless && !m_follower)
 		{
 			emitLcd(m_emitFullState);
 			emitLeds(m_emitFullState);
@@ -819,6 +929,11 @@ namespace jadeLib
 	void Jade::remoteButton(const uint32_t _button, const bool _pressed)
 	{
 		if(_button >= static_cast<uint32_t>(Button::Count))
+			return;
+
+		// Preview plays its notes on every unit in full, whatever the Stack
+		// setting: the first unit plays it alone.
+		if (m_follower && _button == static_cast<uint32_t>(Button::Preview))
 			return;
 
 		auto& b = m_remoteButtons[_button];
@@ -931,6 +1046,10 @@ namespace jadeLib
 
 	bool Jade::emitLiveRecord(const bool _panelOrigin)
 	{
+		// the first unit's record is the stack's
+		if (m_follower)
+			return true;
+
 		// Publish whichever record the unit is actually editing. In rhythm mode
 		// the temp patch is not what the panel touches, and the rhythm setup is
 		// 13x larger, so exactly one of the two goes out.
@@ -968,6 +1087,9 @@ namespace jadeLib
 
 	void Jade::processLiveRecordRefresh()
 	{
+		if (m_follower)
+			return;
+
 		const auto mode = fw::playMode(m_sram);
 
 		// A mode change rewrites the temp window, so a publish still pending
@@ -1081,12 +1203,20 @@ namespace jadeLib
 		// touch VRAM every sample. The editor doesn't need more than screen rate.
 		constexpr uint32_t kLcdEmitIntervalSamples = 1470;	// 44.1 kHz / 30
 
-		m_lcd.renderMono(m_lcdMono);
-		SysexRemoteControl::sendSysexLcd(m_pendingRemoteOut,
-			static_cast<uint16_t>(m_lcd.width()), static_cast<uint16_t>(m_lcd.height()), m_lcdMono);
-
 		m_lcdDirty = false;
 		m_lcdThrottle = kLcdEmitIntervalSamples;
+
+		// The firmware repaints its screen for every parameter it receives, mostly
+		// with what is already there: during automation that is a stream of
+		// identical frames, each one decoded and redrawn by the editor. Only a
+		// picture that changed goes out, or a forced one (an editor that connects).
+		m_lcd.renderMono(m_lcdMono);
+		if (!_force && m_lcdMono == m_lcdSentMono)
+			return;
+		m_lcdSentMono = m_lcdMono;
+
+		SysexRemoteControl::sendSysexLcd(m_pendingRemoteOut,
+			static_cast<uint16_t>(m_lcd.width()), static_cast<uint16_t>(m_lcd.height()), m_lcdMono);
 	}
 
 	void Jade::emitLeds(const bool _force)

@@ -1,5 +1,5 @@
 // JDTools - Patch conversion utility for Roland JD-800 / JD-990
-// 2022 - 2024 by Johannes Schultz
+// 2022 - 2026 by Johannes Schultz
 // License: BSD 3-clause
 
 #include "SVZ.hpp"
@@ -13,7 +13,6 @@
 #include <iostream>
 #include <sstream>
 #include <tuple>
-#include <cstring>
 
 namespace
 {
@@ -550,7 +549,7 @@ std::vector<PatchVST> ReadSDZ(std::istream &inFile)
 	inFile.seekg(SVD_OFFSET);
 
 	std::string decoded;
-	ReadString(inFile, decoded, size);
+	ReadString(inFile, decoded, static_cast<size_t>(size));
 
 	if (fileHeader.encoding == 1)
 	{

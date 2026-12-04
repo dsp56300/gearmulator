@@ -335,11 +335,15 @@ namespace jadeLib::fw
 		// DR31H is a latch, not a FIFO. Emit at most one chunk and wait for the
 		// firmware to acknowledge ISF10 before sending another. This preserves
 		// large accelerated drags and values wider than int8 (for example 180).
-		if (m_heldDrag && !hasPendingWork() && !m_board.isp().encoderDeltaPending())
+		// Wait as well until the firmware is done with the last chunk, or a fast
+		// drag keeps it busy and the sound never follows (see firmwareDigested);
+		// the detents add up meanwhile and go in one chunk.
+		if (m_heldDrag && !hasPendingWork() && !m_board.isp().encoderDeltaPending() && m_board.firmwareDigested())
 		{
 			const int detents = std::max(-127, std::min(127, m_heldDrag));
 			m_heldDrag -= detents;
 			m_board.isp().encoderDelta(static_cast<int8_t>(detents));
+			m_board.beginFirmwareDigest();
 		}
 	}
 

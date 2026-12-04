@@ -1,5 +1,5 @@
 // JDTools - Patch conversion utility for Roland JD-800 / JD-990
-// 2022 - 2024 by Johannes Schultz
+// 2022 - 2026 by Johannes Schultz
 // License: BSD 3-clause
 
 #include "InputFile.hpp"
@@ -36,6 +36,13 @@ InputFile::InputFile(std::istream &file)
 			}
 			m_file.seekg(12, std::ios::cur);
 		}
+	}
+	else if (CompareMagic(magic, "VEXP"))
+	{
+		std::array<char, 8> type{};
+		Read(m_file, type);
+		if (CompareMagic(type, "p\x00\x00\x00\x08\x03\x00\x00"))
+			m_type = Type::SDZ;
 	}
 	else if (magic[2] == 'S' && magic[3] == 'V')
 	{

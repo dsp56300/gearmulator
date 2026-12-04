@@ -39,11 +39,12 @@ namespace emu88Lib
 		Sk88Pro,
 		Sc880,
 		ProE,
+		Nu20b,
 	};
 
 	// Curated presentation order. Enum values remain
 	// stable because they are persisted in plugin settings and project state.
-	inline constexpr std::array<DeviceModel, 28> g_deviceMenuOrder = {
+	inline constexpr std::array<DeviceModel, 29> g_deviceMenuOrder = {
 		DeviceModel::Mt32Old,
 		DeviceModel::Mt32New,
 		DeviceModel::Cm32l,
@@ -71,6 +72,7 @@ namespace emu88Lib
 		DeviceModel::Sc8820,
 		DeviceModel::Sc8850,
 		DeviceModel::Nu10b,
+		DeviceModel::Nu20b,
 		DeviceModel::Miig5,
 	};
 
@@ -225,7 +227,7 @@ namespace emu88Lib
 	// have no panel or display here.
 	constexpr bool isGmModuleModel(const DeviceModel _model)
 	{
-		return _model == DeviceModel::Nu10b || _model == DeviceModel::Miig5;
+		return _model == DeviceModel::Nu10b || _model == DeviceModel::Nu20b || _model == DeviceModel::Miig5;
 	}
 
 	// The CM-32L's display is a service screen the case has no window for: the firmware

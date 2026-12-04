@@ -156,6 +156,10 @@ namespace jadeJucePlugin
 		// announced from there, once per burst.
 		baseLib::Event<> evStateUpdated;
 
+		// A card was fitted or taken out: the mirror is unchanged, but the names
+		// of the CARD / EXP waves it refers to are not. Fires evStateUpdated.
+		void notifyCardsChanged() { notifyStateUpdated(); }
+
 		// Name of the live sound - the temporary patch, or the temporary rhythm
 		// setup while the unit is in rhythm mode (see tempNameAddress).
 		std::string getPatchName() const;

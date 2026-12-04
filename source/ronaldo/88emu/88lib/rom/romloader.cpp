@@ -93,6 +93,8 @@ namespace emu88Lib
             return RomDevice::Mv30;
         case DeviceModel::ProE:
             return RomDevice::ProE;
+        case DeviceModel::Nu20b:
+            return RomDevice::Nu20b;
         }
         return RomDevice::Sc88;
     }

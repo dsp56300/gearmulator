@@ -1,6 +1,7 @@
 #pragma once
 
 #include <algorithm>
+#include <chrono>
 #include <condition_variable>
 #include <cstddef>
 #include <cstdint>
@@ -25,6 +26,10 @@ namespace synthLib
 	// Latency is added by letting the board run ahead of the host, MIDI and audio input are scheduled that many samples
 	// later so they land on the same board sample for any latency. Without latency and with the worker idle, the
 	// calling thread renders the board itself.
+	//
+	// Boards that run side by side, the units of a stack for example, split process() in two: begin() on each of them,
+	// which only hands the block to the worker, then finish() on each. One of them may use process() in between and
+	// render on the calling thread meanwhile.
 	template<typename TBoard>
 	class BoardThread
 	{
@@ -60,6 +65,91 @@ namespace synthLib
 		// Returns _count frames, valid until the next call. MIDI output of the board is appended to _midiOut.
 		// _input, if not null, holds _count frames of audio input for a board that takes it
 		const SampleFrame* process(const uint32_t _count, const uint32_t _requiredLatency, std::vector<synthLib::SMidiEvent>& _midiIn, std::vector<synthLib::SMidiEvent>& _midiOut, const SampleFrame* _input = nullptr)
+		{
+			const auto samples = schedule(_count, _requiredLatency, _midiIn, _input);
+
+			if (m_output.size() < _count)
+				m_output.resize(_count);
+
+			std::unique_lock lock(m_mutex);
+
+			if (m_currentLatency == 0 && m_requested == m_done)
+			{
+				// the worker is idle, the ring holds what is left of a latency that has been removed
+				takeMidi(m_incomingMidi);
+				takeMidi(m_newMidi);
+				const auto buffered = static_cast<uint32_t>(m_ringWrite - m_ringRead);
+				readRing(m_output.data(), buffered);
+				lock.unlock();
+
+				render(m_output.data() + buffered, samples);
+
+				lock.lock();
+				m_requested = m_done = m_processed;
+				publishMidiOut();
+			}
+			else
+			{
+				request(samples);
+				collect(lock, _count);
+			}
+
+			append(_midiOut, m_midiOutput);
+
+			return m_output.data();
+		}
+
+		// The first half of process(): the worker starts on the block, the call returns at once. Follow it with
+		// finish() for the same _count, nothing else in between
+		void begin(const uint32_t _count, const uint32_t _requiredLatency, std::vector<synthLib::SMidiEvent>& _midiIn, const SampleFrame* _input = nullptr)
+		{
+			const auto samples = schedule(_count, _requiredLatency, _midiIn, _input);
+
+			std::lock_guard lock(m_mutex);
+			request(samples);
+		}
+
+		// The second half: waits for the block begin() started and returns it like process() does
+		const SampleFrame* finish(const uint32_t _count, std::vector<synthLib::SMidiEvent>& _midiOut)
+		{
+			if (m_output.size() < _count)
+				m_output.resize(_count);
+
+			std::unique_lock lock(m_mutex);
+			collect(lock, _count);
+
+			append(_midiOut, m_midiOutput);
+
+			return m_output.data();
+		}
+
+		// Returns once the worker has rendered everything requested so far. Until the next process() call, which the
+		// caller has to hold off, nothing touches the board and the caller may use it directly - to load media into a
+		// sampler, for example
+		void waitIdle()
+		{
+			std::unique_lock lock(m_mutex);
+			m_consumerCv.wait(lock, [this] { return m_requested == m_done; });
+		}
+
+	private:
+		static constexpr uint64_t RingSize = 32768;
+		static constexpr uint64_t RingMask = RingSize - 1;
+		static constexpr uint64_t ChunkSize = 256;
+
+		// macOS has a fail-safe against a runaway realtime thread: one that computes for about three seconds without
+		// ever waiting is put at the lowest priority, off the performance cores, for the next six to eight seconds. A
+		// host that asks for audio faster than real time, an offline bounce, always has the next block requested
+		// before the worker is done with the last one, so the worker never waits and rendered at a fifth of its speed
+		// while that lasted. A wait of any length starts the count anew: the worker takes the shortest one there is
+		// when it has not had to wait for this long. In real time it waits after every block and this never happens
+		static constexpr std::chrono::milliseconds MaxTimeWithoutWait{250};
+
+		using MidiEvent = std::pair<uint64_t, synthLib::SMidiEvent>;	// board sample, event
+
+		// Puts the MIDI and the audio input of a block of _count host samples at the board samples they are due at.
+		// Returns how many board samples the block takes: more while a latency builds up, fewer while one is removed
+		uint32_t schedule(const uint32_t _count, const uint32_t _requiredLatency, std::vector<synthLib::SMidiEvent>& _midiIn, const SampleFrame* _input)
 		{
 			// an event due before its job starts is applied at the job start, behind the ones already pending
 			const uint64_t jobStart = m_scheduledSamples;
@@ -104,62 +194,29 @@ namespace synthLib
 
 			m_scheduledSamples += samples;
 
-			if (m_output.size() < _count)
-				m_output.resize(_count);
-
-			std::unique_lock lock(m_mutex);
-
-			if (m_currentLatency == 0 && m_requested == m_done)
-			{
-				// the worker is idle, the ring holds what is left of a latency that has been removed
-				takeMidi(m_incomingMidi);
-				takeMidi(m_newMidi);
-				const auto buffered = static_cast<uint32_t>(m_ringWrite - m_ringRead);
-				readRing(m_output.data(), buffered);
-				lock.unlock();
-
-				render(m_output.data() + buffered, samples);
-
-				lock.lock();
-				m_requested = m_done = m_processed;
-				publishMidiOut();
-			}
-			else
-			{
-				append(m_incomingMidi, m_newMidi);
-				m_requested += samples;
-				m_workerCv.notify_one();
-
-				for (uint32_t done = 0; done < _count;)
-				{
-					m_consumerCv.wait(lock, [this] { return m_ringWrite != m_ringRead; });
-					const auto n = static_cast<uint32_t>(std::min<uint64_t>(m_ringWrite - m_ringRead, _count - done));
-					readRing(m_output.data() + done, n);
-					done += n;
-					m_workerCv.notify_one();
-				}
-			}
-
-			append(_midiOut, m_midiOutput);
-
-			return m_output.data();
+			return samples;
 		}
 
-		// Returns once the worker has rendered everything requested so far. Until the next process() call, which the
-		// caller has to hold off, nothing touches the board and the caller may use it directly - to load media into a
-		// sampler, for example
-		void waitIdle()
+		// m_mutex held: hands _samples more board samples and the MIDI scheduled for them to the worker
+		void request(const uint32_t _samples)
 		{
-			std::unique_lock lock(m_mutex);
-			m_consumerCv.wait(lock, [this] { return m_requested == m_done; });
+			append(m_incomingMidi, m_newMidi);
+			m_requested += _samples;
+			m_workerCv.notify_one();
 		}
 
-	private:
-		static constexpr uint64_t RingSize = 32768;
-		static constexpr uint64_t RingMask = RingSize - 1;
-		static constexpr uint64_t ChunkSize = 256;
-
-		using MidiEvent = std::pair<uint64_t, synthLib::SMidiEvent>;	// board sample, event
+		// m_mutex held: reads _count frames into m_output, waiting for the worker to render them
+		void collect(std::unique_lock<std::mutex>& _lock, const uint32_t _count)
+		{
+			for (uint32_t done = 0; done < _count;)
+			{
+				m_consumerCv.wait(_lock, [this] { return m_ringWrite != m_ringRead; });
+				const auto n = static_cast<uint32_t>(std::min<uint64_t>(m_ringWrite - m_ringRead, _count - done));
+				readRing(m_output.data() + done, n);
+				done += n;
+				m_workerCv.notify_one();
+			}
+		}
 
 		template<typename T> static void append(std::vector<T>& _dst, std::vector<T>& _src)
 		{
@@ -183,9 +240,21 @@ namespace synthLib
 
 			std::unique_lock lock(m_mutex);
 
+			using Clock = std::chrono::steady_clock;
+			auto lastWait = Clock::now();
+
+			// m_workerCv.wait(lock, _ready) that notes when the thread really had to wait, see MaxTimeWithoutWait
+			const auto wait = [&](const auto& _ready)
+			{
+				if (_ready())
+					return;
+				m_workerCv.wait(lock, _ready);
+				lastWait = Clock::now();
+			};
+
 			while (true)
 			{
-				m_workerCv.wait(lock, [this] { return m_exit || m_requested > m_done; });
+				wait([this] { return m_exit || m_requested > m_done; });
 
 				if (m_exit)
 					return;
@@ -195,7 +264,7 @@ namespace synthLib
 
 				while (m_processed < target)
 				{
-					m_workerCv.wait(lock, [this] { return m_exit || m_ringWrite - m_ringRead < RingSize; });
+					wait([this] { return m_exit || m_ringWrite - m_ringRead < RingSize; });
 
 					if (m_exit)
 						return;
@@ -206,6 +275,14 @@ namespace synthLib
 					lock.unlock();
 
 					workgroup.update();
+
+#ifdef __APPLE__
+					if (Clock::now() - lastWait > MaxTimeWithoutWait)
+					{
+						std::this_thread::sleep_for(std::chrono::microseconds(1));
+						lastWait = Clock::now();
+					}
+#endif
 
 					const auto first = std::min(n, RingSize - (write & RingMask));
 					render(&m_ring[write & RingMask], first);

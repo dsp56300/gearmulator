@@ -287,6 +287,7 @@ namespace emu88Player
 		case emu88Lib::DeviceModel::Xpgs:
 		case emu88Lib::DeviceModel::VeGsPro:
 		case emu88Lib::DeviceModel::Nu10b:
+		case emu88Lib::DeviceModel::Nu20b:
 		case emu88Lib::DeviceModel::Miig5: panel = "sc88exp_panel.png"; break;
 		case emu88Lib::DeviceModel::Mv30: panel = "mv30_panel.png"; break;
 		// The CM bezel with its lamps and name taken off, see modelProE in the stylesheet.

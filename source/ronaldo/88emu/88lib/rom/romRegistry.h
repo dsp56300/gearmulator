@@ -69,6 +69,8 @@ namespace emu88Lib
         Sc880,
         // The PRO-E arranger: an HC11 program ROM and four pattern ROMs (Data 0-3).
         ProE,
+        // The JV-1080's successor: its own boot and program ROMs, the JV-1080's four wave ROMs.
+        Nu20b,
 
         Count
     };
@@ -365,6 +367,12 @@ namespace emu88Lib
         {RomDevice::Miig5, RomSlot::Internal, 0, 0x40000, "miig5_internal.bin", false},
         {RomDevice::Miig5, RomSlot::Program, 0, 0x200000, "miig5_program.bin", false},
         {RomDevice::Miig5, RomSlot::Wave, 0, 0x2000000, "miig5_wave.bin", false},
+        {RomDevice::Nu20b, RomSlot::Internal, 0, 0x10000, "nu20b_internal.bin", false},
+        {RomDevice::Nu20b, RomSlot::Program, 0, 0x200000, "nu20b_program.bin", false},
+        {RomDevice::Nu20b, RomSlot::Wave, 0, 0x200000, "nu10b_wave0.bin", false},
+        {RomDevice::Nu20b, RomSlot::Wave, 1, 0x200000, "nu10b_wave1.bin", false},
+        {RomDevice::Nu20b, RomSlot::Wave, 2, 0x200000, "nu10b_wave2.bin", false},
+        {RomDevice::Nu20b, RomSlot::Wave, 3, 0x200000, "nu10b_wave3.bin", false},
     };
 
     inline constexpr size_t g_romFileSpecCount = sizeof(g_romFileSpecs) / sizeof(g_romFileSpecs[0]);
@@ -835,19 +843,19 @@ namespace emu88Lib
         // JV-1080
         // -----------------------------------------------------------------
         // The SH7034's on-chip boot ROM, the program ROM and the four PCM mask ROMs as raw
-        // dumps, which de-scramble like the SC-88's.
+        // dumps, which de-scramble like the SC-88's. The JV-2080 has the same four PCM ROMs.
         {romDevices(RomDevice::Nu10b), RomSlot::Internal, 0, 0x10000, baseLib::MD5("e81ac462597571c9cde1739e92c08da2"),
          "R00677323", false},
         {romDevices(RomDevice::Nu10b), RomSlot::Program, 0, 0x100000, baseLib::MD5("6a950fe278c88d33b3b60f936abcedca"),
          "R00678167", false},
-        {romDevices(RomDevice::Nu10b), RomSlot::Wave, 0, 0x200000, baseLib::MD5("3a2b61cf66ed3edc447a762accd5fc40"),
-         "PCM 1", false},
-        {romDevices(RomDevice::Nu10b), RomSlot::Wave, 1, 0x200000, baseLib::MD5("ab91066ef997237039655ad676195746"),
-         "PCM 2", false},
-        {romDevices(RomDevice::Nu10b), RomSlot::Wave, 2, 0x200000, baseLib::MD5("d42c1efacde5cff241e9e5be0d183d4e"),
-         "PCM 3", false},
-        {romDevices(RomDevice::Nu10b), RomSlot::Wave, 3, 0x200000, baseLib::MD5("f6448c563ce0df27d18bb59abc58ab72"),
-         "PCM 4", false},
+        {romDevices(RomDevice::Nu10b, RomDevice::Nu20b), RomSlot::Wave, 0, 0x200000,
+         baseLib::MD5("3a2b61cf66ed3edc447a762accd5fc40"), "PCM 1", false},
+        {romDevices(RomDevice::Nu10b, RomDevice::Nu20b), RomSlot::Wave, 1, 0x200000,
+         baseLib::MD5("ab91066ef997237039655ad676195746"), "PCM 2", false},
+        {romDevices(RomDevice::Nu10b, RomDevice::Nu20b), RomSlot::Wave, 2, 0x200000,
+         baseLib::MD5("d42c1efacde5cff241e9e5be0d183d4e"), "PCM 3", false},
+        {romDevices(RomDevice::Nu10b, RomDevice::Nu20b), RomSlot::Wave, 3, 0x200000,
+         baseLib::MD5("f6448c563ce0df27d18bb59abc58ab72"), "PCM 4", false},
 
         // -----------------------------------------------------------------
         // XV-3080
@@ -860,6 +868,15 @@ namespace emu88Lib
          "1.11", false},
         {romDevices(RomDevice::Miig5), RomSlot::Wave, 0, 0x2000000, baseLib::MD5("54731f82ec7fba29baf8ad1ee043fb17"),
          "Ver001 1999-10-13, decoded", false},
+
+        // -----------------------------------------------------------------
+        // JV-2080
+        // -----------------------------------------------------------------
+        // Its own SH7034 boot ROM and the 2 MiB program ROM; the wave ROMs are the JV-1080's, above.
+        {romDevices(RomDevice::Nu20b), RomSlot::Internal, 0, 0x10000, baseLib::MD5("f7dea174bb8cf0ff7e996d810e7d4644"),
+         "SH7034 mask ROM", false},
+        {romDevices(RomDevice::Nu20b), RomSlot::Program, 0, 0x200000, baseLib::MD5("94272c536cec2e2d71f53cc05305030c"),
+         "1.02", false},
 
         // -----------------------------------------------------------------
     };
@@ -951,6 +968,8 @@ namespace emu88Lib
             return "JV-1080";
         case RomDevice::Miig5:
             return "XV-3080";
+        case RomDevice::Nu20b:
+            return "JV-2080";
         case RomDevice::Mv30:
             return "MV-30";
         case RomDevice::Sk88Pro:

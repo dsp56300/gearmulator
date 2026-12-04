@@ -42,7 +42,7 @@ None of them is under active upstream tracking.
 
 | Directory | Project | Notes |
 |---|---|---|
-| `jdtools` | JDTools (Johannes Schultz, 3-clause BSD; bundles miniz, MIT) | JD-800 / JD-990 / JD-08 patch conversion behind Jade's patch import. Unmodified upstream sources without the CLI front end (`JDTools.cpp`) |
+| `jdtools` | JDTools (Johannes Schultz, 3-clause BSD; bundles miniz, MIT) | JD-800 / JD-990 / JD-08 patch conversion behind Jade's patch import. Unmodified upstream sources (0.20, `1c5cb4e`) without the CLI front end (`JDTools.cpp`) |
 | `fst` | FST — Free Studio Technology | Clean-room VST2 plugin headers. Used as the VST2 SDK fallback when the real SDK is not available, see `source/cmake/findvst2.cmake`. **Patched** to the struct sizes of the real SDK: `fstSpeakerArrangement_::speakers` is `[8]` and `fstEvents_::events` is `[2]`, not flexible arrays, and `fstEvent_`, `fstPinProperties_` and `_fstEffect` carry their reserved tails. `t_fstPtrInt` is 64 bit on every 64 bit Windows, ARM64 included. See the `LOCAL PATCH` comments in `fst/fst.h` |
 | `libresample` | libresample (Dominic Mazzoni, after Julius Smith's resample) | Autotools upstream; our CMake build and `resample_clear_history` API for prepared sample-rate switches |
 | `portaudio` | PortAudio | Used by the Vavra test console only |

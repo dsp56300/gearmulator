@@ -1,5 +1,5 @@
 // JDTools - Patch conversion utility for Roland JD-800 / JD-990
-// 2022 - 2024 by Johannes Schultz
+// 2022 - 2026 by Johannes Schultz
 // License: BSD 3-clause
 
 #include "JD-800.hpp"
@@ -252,6 +252,8 @@ static void ConvertToneVSTTo800(const ToneVST &tVST, Tone800 &t800)
 	t800.tvaEnv.time3 = tVST.tvaEnv.time3;
 	t800.tvaEnv.sustainLevel = tVST.tvaEnv.sustainLevel;
 	t800.tvaEnv.time4 = tVST.tvaEnv.time4;
+
+	FixupFilterLFOto800(t800);
 }
 
 void ConvertPatchVSTTo800(const PatchVST &pVST, Patch800 &p800)

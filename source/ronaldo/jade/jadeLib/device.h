@@ -20,6 +20,10 @@ namespace jadeLib
 {
 	class Jade;
 
+	// One unit, or a stack of up to g_stackMaxUnits of them for more voices (DeviceConfig::stackUnits): every unit
+	// is a whole board of its own that gets the same MIDI and panel input at the same samples, the firmware's Stack
+	// setting makes each one play its share of the notes, and the outputs are summed. The first unit is the one the
+	// editor talks to and the only one that answers, see Jade::Config.
 	class Device : public synthLib::Device
 	{
 	public:
@@ -56,13 +60,25 @@ namespace jadeLib
 		void onTransportDiscontinuity(const synthLib::SMidiEvent& _ev) override;
 
 	private:
+		// The first unit
 		std::unique_ptr<Jade> m_jade;
 		std::unique_ptr<synthLib::BoardThread<Jade>> m_thread;
+
+		// The further units of a stack. Each one renders on its own worker while the audio thread goes on with the
+		// first unit
+		struct Follower
+		{
+			std::unique_ptr<Jade> board;
+			std::unique_ptr<synthLib::BoardThread<Jade>> thread;
+			std::vector<synthLib::SMidiEvent> midiIn;	// the block's m_midiIn once more
+		};
+		std::vector<Follower> m_followers;
+		std::vector<synthLib::SMidiEvent> m_followerMidiOut;	// stays empty, a follower sends nothing
 
 		std::vector<synthLib::SMidiEvent> m_midiIn;
 		std::vector<synthLib::SMidiEvent> m_midiOut;
 
-		// The FX plugin (g_deviceFlagAudioInput): stereo input through the effects, no MIDI from outside
+		// The FX plugin (DeviceConfig::audioInput): stereo input through the effects, no MIDI from outside
 		bool m_audioInput = false;
 		std::vector<std::pair<int32_t, int32_t>> m_input;
 

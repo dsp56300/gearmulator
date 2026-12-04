@@ -57,6 +57,23 @@ struct CSPVariantJade
 	static constexpr int64_t kPramLimit    = 0x300;
 	static constexpr int64_t kHostReadbackSlots = kPramLimit;
 };
+// JV-2080: one CSP carrying all three insert-effect units, host side as on the JD-990 (same aperture, big-endian)
+// but behind an SH7034. It runs the whole PRAM: 0-123 system and mixer, then 300 slots each for units A-C. There
+// is no synth bus, the effects take their input from the XP over the serial link (SIO 18-23). The external DRAM
+// is the JD-990's 256K x 18-bit part.
+struct CSPVariantJv2080
+{
+	static constexpr int64_t kEramSize     = 0x40000;
+	static constexpr int64_t kEramDataMask = 0xffffc0;
+	static constexpr int64_t kEramMask     = kEramSize - 1;
+	static constexpr bool    kBigEndian    = true;
+	static constexpr bool    kHasSynthBus  = false;
+	static constexpr int64_t kEramReadCommitStage  = ERAM_COMMIT_STAGE - 1;
+	static constexpr int64_t kEramWriteCommitStage = ERAM_COMMIT_STAGE;
+	static constexpr bool    kEramHalfWords = false;
+	static constexpr int64_t kPramLimit    = 0x400;
+	static constexpr int64_t kHostReadbackSlots = kPramLimit;
+};
 
 // Architectural constants shared by every variant.
 static constexpr int64_t PRAM_SIZE = 0x400;
