@@ -11,14 +11,16 @@ set(SOURCES
 	jePartSelect.cpp jePartSelect.h
 	jePatchManager.cpp jePatchManager.h
 	jePluginProcessor.cpp jePluginProcessor.h
+	jeSettingsDspAudio.cpp jeSettingsDspAudio.h
 	jeTypes.h
 	parameterDescriptions_je.json
+	tus_settings_dspaudio_JE8086.rml
 
 	skins/jeTrancy/jeTrancy.rml
 	skins/jeTrancy/jeTrancy.rcss
 )
 
-SET(ASSETS "parameterDescriptions_je.json")
+SET(ASSETS "parameterDescriptions_je.json" "tus_settings_dspaudio_JE8086.rml")
 
 addSkin("JE8086" "jeTrancy" "skins/jeTrancy" "jeTrancy.rml")
 

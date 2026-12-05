@@ -2,7 +2,9 @@
 
 #include <algorithm>
 #include <array>
+#include <cassert>
 #include <cstdint>
+#include <memory>
 #include <tuple>
 #include <unordered_set>
 #include <vector>
@@ -13,6 +15,7 @@
 #include "cpu/h8300h/machine.hpp"
 
 #include "custom_chips/esp/esp.h"
+#include "custom_chips/frameWorkers.h"
 
 namespace jeLib
 {
@@ -126,6 +129,10 @@ namespace jeLib
 
 		// The ESP ASICs, 0x4000 bytes of host window each, all clocked by the same word clock. Every frame each chip
 		// runs, the last one produces the sample, then the GRAM routes hand data down the chain.
+		//
+		// A chip only sees another chip's output through these routes, and the routes are copied after every chip
+		// has finished the frame. This means the chips do not depend on each other during a frame, so they can run
+		// on separate threads. See setThreads().
 		template<int... EramBits>
 		class MultiAsic final : public emu::Device
 		{
@@ -159,6 +166,24 @@ namespace jeLib
 			}
 
 			void setEspEngine(const esp::Engine _engine) { forEach([_engine](auto& _asic) { _asic.setEngine(_engine); }); }
+
+			// Number of threads that run the chips, including the one that calls runForCycles(): 1 (the default) to
+			// Count. The output is the same for any value. Call this between runForCycles() calls.
+			//
+			// The first chip always runs on the calling thread, because on the JP-8080 its DINT callback writes to
+			// the MCU.
+			void setThreads(size_t _threads)
+			{
+				_threads = std::clamp<size_t>(_threads, 1, Count);
+				if (_threads == m_threads)
+					return;
+				m_workers.reset();
+				m_threads = _threads;
+				assert(threadOf(0) == 0);
+				if (_threads > 1)
+					m_workers = std::make_unique<chips::FrameWorkers>(_threads - 1, [this](const size_t _worker) { runShare(_worker + 1); }, "ESP");
+			}
+			size_t threads() const { return m_threads; }
 
 			auto& first() { return std::get<0>(m_asics); }
 			const auto& first() const { return std::get<0>(m_asics); }
@@ -196,7 +221,16 @@ namespace jeLib
 
 				for (uint64_t f = 0; f < frames; ++f)
 				{
-					forEach([](auto& _asic) { _asic.runProgram(StepsPerFrame); });
+					if (m_workers)
+					{
+						m_workers->start();
+						runShare(0);
+						m_workers->finish();
+					}
+					else
+					{
+						forEach([](auto& _asic) { _asic.runProgram(StepsPerFrame); });
+					}
 
 					_onFrame(last().readGRAM(0xe8), last().readGRAM(0xec));
 
@@ -223,10 +257,32 @@ namespace jeLib
 				return std::min<size_t>((_address >> 14) & 7, Count - 1);
 			}
 
+			// Returns the thread that runs a chip. Neighbouring chips share a thread. When the chips do not divide
+			// evenly between the threads, the chips in the middle of the chain are the ones that share. On the JP-8000
+			// those are the two chips without ERAM, which are the cheapest to run.
+			size_t threadOf(const size_t _asic) const
+			{
+				return (_asic * m_threads + m_threads / 2) / Count;
+			}
+
+			// Runs one frame for every chip assigned to _thread. Thread 0 is the calling thread.
+			void runShare(const size_t _thread)
+			{
+				size_t i = 0;
+				forEach([&](auto& _asic)
+				{
+					if (threadOf(i++) == _thread)
+						_asic.runProgram(StepsPerFrame);
+				});
+			}
+
 			std::tuple<esp::Dispatcher<EramBits>...> m_asics;
 			std::vector<GramRoute> m_routes;
 			uint64_t m_lastCycles = 0;
 			uint64_t m_cyclesResidual = 0;
+			size_t m_threads = 1;
+			// Declared last so that the worker threads are stopped before the chips are destroyed
+			std::unique_ptr<chips::FrameWorkers> m_workers;
 		};
 
 		// ASIC3 needs 2^19 ERAM words although the board has 2^18: the ESP's high-offset address adjust (0x40000 /

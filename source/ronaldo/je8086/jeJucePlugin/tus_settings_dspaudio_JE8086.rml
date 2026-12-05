@@ -1,0 +1,22 @@
+<template name="tus_settings_dspaudio_JE8086">
+<head>
+</head>
+<body>
+	<settingsspacer1/>
+	<div class="settings-advanced">
+		<h1>DSP Threads</h1>
+		<settingsspacer1/>
+		<table class="settings-table">
+			<tr class="settings-tr" id="espThreadsEntry" style="display: none;">
+				<td class="settings-td">
+					<div id="espThreadsButton" class="settings-checkboxwithlabel">
+						<button id="button" class="settings-checkbox"/>
+						<label id="label">1</label>
+					</div>
+				</td>
+			</tr>
+		</table>
+	</div>
+	<settingsspacer1/>
+</body>
+</template>
