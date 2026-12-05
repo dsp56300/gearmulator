@@ -12,6 +12,7 @@ set(SOURCES
 	jeLcd.cpp jeLcd.h
 	jemiditypes.h
 	jetypes.h
+	../../custom_chips/frameWorkers.h
 	rom.cpp rom.h
 	romloader.cpp romloader.h
 	state.cpp state.h
