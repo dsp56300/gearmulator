@@ -1,6 +1,7 @@
 #include "device.h"
 
 #include "je8086.h"
+#include "jetypes.h"
 #include "rom.h"
 #include "synthLib/deviceException.h"
 #include "synthLib/midiToSysex.h"
@@ -56,6 +57,7 @@ namespace jeLib
 		}
 
 		m_je8086.reset(new Je8086(_params.romData, ram));
+		m_je8086->setEspThreads(_params.customData & g_customDataEspThreadsMask);
 
 		m_thread.reset(new synthLib::BoardThread<Je8086>(*m_je8086, "JE8086"));
 

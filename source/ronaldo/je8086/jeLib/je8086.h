@@ -52,6 +52,11 @@ namespace jeLib
 		// ESP engine policy for every DSP on the board (tools and tests).
 		void setEspEngine(esp::Engine _engine);
 
+		// Number of DSP threads, including the rendering thread: 1 (the default) to maxEspThreads().
+		// The output is the same for any value. Don't call this while another thread is rendering.
+		void setEspThreads(size_t _threads);
+		size_t maxEspThreads() const;
+
 		template<typename F> void forEachEsp(F&& _func) const
 		{
 			if (m_rackAsics)
