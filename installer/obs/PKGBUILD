@@ -12,8 +12,15 @@ pkgname=(
   theusualsuspects-nodalred2x
   theusualsuspects-je8086
   theusualsuspects-88emu
+  theusualsuspects-jade
+  theusualsuspects-candyverb
+  theusualsuspects-digispace
+  theusualsuspects-ol3s
+  theusualsuspects-triplexd330
+  theusualsuspects-triplexr330
+  theusualsuspects-triplexx330
 )
-pkgver=2.2.27
+pkgver=2.2.30
 pkgrel=1
 pkgdesc='Emulations of classic virtual analog synthesizers'
 arch=('x86_64' 'aarch64')
@@ -102,4 +109,38 @@ package_theusualsuspects-88emu() {
   cp -a "$srcdir/stage/usr/bin/88emuPlayer" "$srcdir/stage/usr/bin/88EmuCli" "$pkgdir/usr/bin/"
   install -Dm644 "$srcdir/$_src/LICENSE.md" "$pkgdir/usr/share/licenses/$pkgname/LICENSE.md"
   install -Dm644 "$srcdir/$_src/doc/88emu_readme.md" "$pkgdir/usr/share/doc/$pkgname/README.md"
+}
+package_theusualsuspects-jade() {
+  pkgdesc='Roland JD-990 emulation (VST2, VST3, CLAP, LV2)'
+  _package_synth Jade
+}
+
+package_theusualsuspects-candyverb() {
+  pkgdesc='Roland DEP-5 emulation (VST2, VST3, CLAP, LV2)'
+  _package_synth CandyVerb
+}
+
+package_theusualsuspects-digispace() {
+  pkgdesc='Roland RE-3 emulation (VST2, VST3, CLAP, LV2)'
+  _package_synth DigiSpace
+}
+
+package_theusualsuspects-ol3s() {
+  pkgdesc='Roland SE-70 emulation (VST2, VST3, CLAP, LV2)'
+  _package_synth OL-3S
+}
+
+package_theusualsuspects-triplexd330() {
+  pkgdesc='Roland SDE-330 emulation (VST2, VST3, CLAP, LV2)'
+  _package_synth Triplex-D-330
+}
+
+package_theusualsuspects-triplexr330() {
+  pkgdesc='Roland SRV-330 emulation (VST2, VST3, CLAP, LV2)'
+  _package_synth Triplex-R-330
+}
+
+package_theusualsuspects-triplexx330() {
+  pkgdesc='Roland SDX-330 emulation (VST2, VST3, CLAP, LV2)'
+  _package_synth Triplex-X-330
 }

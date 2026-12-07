@@ -65,3 +65,54 @@ Description: Roland Sound Canvas, MT-32 and CM emulation
  files and takes MIDI input, and 88EmuCli renders
  files to WAV offline. Both need ROM images from the hardware, which are not
  included.
+Package: theusualsuspects-jade
+Architecture: amd64 arm64
+Depends: ${shlibs:Depends}, ${misc:Depends}
+Description: Roland JD-990 emulation
+ Jade emulates the Roland JD-990, as VST2, VST3, CLAP and LV2 plugins. It
+ needs a firmware ROM image from the hardware, which is not included.
+
+Package: theusualsuspects-candyverb
+Architecture: amd64 arm64
+Depends: ${shlibs:Depends}, ${misc:Depends}
+Description: Roland DEP-5 emulation
+ CandyVerb emulates the Roland DEP-5, as VST2, VST3, CLAP and LV2 plugins. It
+ needs a firmware ROM image from the hardware, which is not included.
+
+Package: theusualsuspects-digispace
+Architecture: amd64 arm64
+Depends: ${shlibs:Depends}, ${misc:Depends}
+Description: Roland RE-3 emulation
+ DigiSpace emulates the Roland RE-3, as VST2, VST3, CLAP and LV2 plugins. It
+ needs a firmware ROM image from the hardware, which is not included.
+
+Package: theusualsuspects-ol3s
+Architecture: amd64 arm64
+Depends: ${shlibs:Depends}, ${misc:Depends}
+Description: Roland SE-70 emulation
+ OL-3S emulates the Roland SE-70, as VST2, VST3, CLAP and LV2 plugins. It
+ needs a firmware ROM image from the hardware, which is not included.
+
+Package: theusualsuspects-triplexd330
+Architecture: amd64 arm64
+Depends: ${shlibs:Depends}, ${misc:Depends}
+Description: Roland SDE-330 emulation
+ Triplex-D-330 emulates the Roland SDE-330, as VST2, VST3, CLAP and LV2
+ plugins. It
+ needs a firmware ROM image from the hardware, which is not included.
+
+Package: theusualsuspects-triplexr330
+Architecture: amd64 arm64
+Depends: ${shlibs:Depends}, ${misc:Depends}
+Description: Roland SRV-330 emulation
+ Triplex-R-330 emulates the Roland SRV-330, as VST2, VST3, CLAP and LV2
+ plugins. It
+ needs a firmware ROM image from the hardware, which is not included.
+
+Package: theusualsuspects-triplexx330
+Architecture: amd64 arm64
+Depends: ${shlibs:Depends}, ${misc:Depends}
+Description: Roland SDX-330 emulation
+ Triplex-X-330 emulates the Roland SDX-330, as VST2, VST3, CLAP and LV2
+ plugins. It
+ needs a firmware ROM image from the hardware, which is not included.
