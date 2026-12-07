@@ -1,6 +1,7 @@
 #include "Ol3sStages.h"
 
 #include <array>
+#include <cstddef>
 
 namespace ol3sJucePlugin
 {
@@ -94,7 +95,7 @@ namespace ol3sJucePlugin
 	const std::vector<Ol3sStage>& getAlgorithmStages(const boss::ol3s::Algorithm _algorithm)
 	{
 		static const Stages g_empty;
-		const auto index = static_cast<size_t>(_algorithm);
+		const auto index = static_cast<std::size_t>(_algorithm);
 		return index < g_stages.size() ? g_stages[index] : g_empty;
 	}
 }
