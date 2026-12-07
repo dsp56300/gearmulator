@@ -63,56 +63,67 @@ namespace bridgeServer
 
 	void ClientConnection::handleData(const bridgeLib::DeviceCreateParams& _params)
 	{
-		const auto& p = _params.params;
+		auto p = _params.params;
 
-		if(p.romData.empty())
+		// The client sends the data of its ROMs, the firmware and the extra ones, only when we ask for it, and then
+		// all of them. Before, we take what the pool has
+		const bool sent = !p.romData.empty();
+		bool missing = false;
+
+		const auto resolve = [&](const std::string& _name, std::vector<uint8_t>& _data, const baseLib::MD5& _hash)
 		{
-			// if no rom data has been transmitted, try to load from cache
-			const auto& romData = m_server.getRomPool().getRom(p.romHash);
-
-			if(!romData.empty())
+			if(sent)
 			{
-				// if we have the ROM, we are good to go
-				LOGNET(networkLib::LogLevel::Info, "ROM " << p.romName << " with hash " << p.romHash.toString() << " found, transfer skipped");
-
-				m_deviceCreateParams = p;
-				m_deviceCreateParams.romData = romData;
-
-				createDevice();
-			}
-			else
-			{
-				if(m_romRequested)
+				// Validate transmission by comparing hashes
+				const baseLib::MD5 calculatedHash(_data);
+				if(calculatedHash != _hash)
 				{
-					LOGNET(networkLib::LogLevel::Warning, "Client " << m_name << " failed to provide rom that we asked for, disconnecting");
-					close();
-					return;
+					LOGNET(networkLib::LogLevel::Error, "Calculated hash " << calculatedHash.toString() << " of ROM " << _name << " does not match sent hash " <<  _hash.toString() << ", transfer error");
+					return false;
 				}
-
-				// If not, ask client to send it
-				send(bridgeLib::Command::RequestRom);
-				LOGNET(networkLib::LogLevel::Info, "ROM " << p.romName << " with hash " << p.romHash.toString() << " not found, requesting client to send it");
-				m_romRequested = true;
+				LOGNET(networkLib::LogLevel::Info, "Adding ROM " << _name << " with hash " << _hash.toString() << " to pool");
+				m_server.getRomPool().addRom(_name, _data);
+				return true;
 			}
-		}
-		else
-		{
-			// client sent the rom. Validate transmission by comparing hashes
-			const baseLib::MD5 calculatedHash(p.romData);
-			if(calculatedHash != p.romHash)
+
+			const auto& romData = m_server.getRomPool().getRom(_hash);
+			if(romData.empty())
 			{
-				LOGNET(networkLib::LogLevel::Error, "Calculated hash " << calculatedHash.toString() << " of ROM " << p.romName << " does not match sent hash " <<  p.romHash.toString() << ", transfer error");
+				LOGNET(networkLib::LogLevel::Info, "ROM " << _name << " with hash " << _hash.toString() << " not found, requesting client to send it");
+				missing = true;
+				return true;
+			}
+			LOGNET(networkLib::LogLevel::Info, "ROM " << _name << " with hash " << _hash.toString() << " found, transfer skipped");
+			_data = romData;
+			return true;
+		};
+
+		bool valid = resolve(p.romName, p.romData, p.romHash);
+		for(auto& rom : p.extraRoms)
+			valid = valid && resolve(rom.name, rom.data, rom.hash);
+
+		if(!valid)
+		{
+			close();
+			return;
+		}
+
+		if(missing)
+		{
+			if(m_romRequested)
+			{
+				LOGNET(networkLib::LogLevel::Warning, "Client " << m_name << " failed to provide rom that we asked for, disconnecting");
 				close();
 				return;
 			}
 
-			LOGNET(networkLib::LogLevel::Info, "Adding ROM " << p.romName << " with hash " << p.romHash.toString() << " to pool");
-			m_server.getRomPool().addRom(p.romName, p.romData);
-
-			m_deviceCreateParams = p;
-
-			createDevice();
+			send(bridgeLib::Command::RequestRom);
+			m_romRequested = true;
+			return;
 		}
+
+		m_deviceCreateParams = std::move(p);
+		createDevice();
 	}
 
 	void ClientConnection::handleAudio(baseLib::BinaryStream& _in)

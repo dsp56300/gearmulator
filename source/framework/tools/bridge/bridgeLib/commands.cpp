@@ -83,6 +83,13 @@ namespace bridgeLib
 		_s.read(params.romData);
 		_s.read(params.romHash);
 		_s.read(params.customData);
+		params.extraRoms.resize(_s.read<uint32_t>());
+		for (auto& rom : params.extraRoms)
+		{
+			rom.name = _s.readString();
+			_s.read(rom.data);
+			_s.read(rom.hash);
+		}
 		return _s;
 	}
 
@@ -94,6 +101,13 @@ namespace bridgeLib
 		_s.write(params.romData);
 		_s.write(params.romHash);
 		_s.write(params.customData);
+		_s.write(static_cast<uint32_t>(params.extraRoms.size()));
+		for (const auto& rom : params.extraRoms)
+		{
+			_s.write(rom.name);
+			_s.write(rom.data);
+			_s.write(rom.hash);
+		}
 		return _s;
 	}
 

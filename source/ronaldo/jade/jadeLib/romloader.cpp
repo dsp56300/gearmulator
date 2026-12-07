@@ -154,32 +154,87 @@ namespace jadeLib
 		return roms;
 	}
 
-	WaveRom RomLoader::findWaveRom()
+	namespace
 	{
 		// Scan the 2 MiB .bin files and slot the three internal PCM chips by hash.
-		std::array<std::vector<uint8_t>, WaveRom::ChipCount> chips;
-		size_t found = 0;
-
-		const auto files = synthLib::RomLoader::findFiles(".bin", WaveRom::ChipSize, WaveRom::ChipSize);
-		for (const auto& f : files)
+		std::array<synthLib::RomFile, WaveRom::ChipCount> findWaveChips()
 		{
-			std::vector<uint8_t> data;
-			if (!baseLib::filesystem::readFile(data, f))
-				continue;
+			std::array<synthLib::RomFile, WaveRom::ChipCount> chips;
+			size_t found = 0;
 
-			const int chip = WaveRom::chipIndex(data);
-			if (chip < 0 || !chips[chip].empty())
-				continue;
+			const auto files = synthLib::RomLoader::findFiles(".bin", WaveRom::ChipSize, WaveRom::ChipSize);
+			for (const auto& f : files)
+			{
+				std::vector<uint8_t> data;
+				if (!baseLib::filesystem::readFile(data, f))
+					continue;
 
-			chips[chip] = std::move(data);
+				const int chip = WaveRom::chipIndex(data);
+				if (chip < 0 || !chips[chip].data.empty())
+					continue;
 
-			if (++found == WaveRom::ChipCount)	// all three slotted, no need to hash the rest
-				break;
+				chips[chip].name = baseLib::filesystem::getFilenameWithoutPath(f);
+				chips[chip].data = std::move(data);
+
+				if (++found == WaveRom::ChipCount)	// all three slotted, no need to hash the rest
+					break;
+			}
+			return chips;
 		}
+	}
+
+	WaveRom RomLoader::findWaveRom()
+	{
+		auto files = findWaveChips();
+
+		std::array<std::vector<uint8_t>, WaveRom::ChipCount> chips;
+		for (size_t i = 0; i < chips.size(); ++i)
+			chips[i] = std::move(files[i].data);
 
 		// WaveRom de-scrambles the three chips (or stays invalid if any is missing
 		// or is not a known-good dump).
 		return WaveRom(chips);
+	}
+
+	std::vector<synthLib::RomFile> RomLoader::getDeviceRoms(const std::vector<ExpansionFile>& _fitted)
+	{
+		std::vector<synthLib::RomFile> files;
+
+		for (auto& chip : findWaveChips())
+		{
+			if (!chip.data.empty())
+				files.push_back(std::move(chip));
+		}
+
+		for (const auto& e : _fitted)
+		{
+			synthLib::RomFile f;
+			f.name = e.name;
+			if (baseLib::filesystem::readFile(f.data, e.path))
+				files.push_back(std::move(f));
+		}
+		return files;
+	}
+
+	void RomLoader::loadDeviceRoms(const std::vector<synthLib::RomFile>& _files, WaveRom& _waveRom, std::vector<ExpansionRom>& _expansions)
+	{
+		std::array<std::vector<uint8_t>, WaveRom::ChipCount> chips;
+
+		for (const auto& f : _files)
+		{
+			ExpansionRom::Kind kind;
+
+			if (const int chip = WaveRom::chipIndex(f.data); chip >= 0)
+				chips[chip] = f.data;
+			else if (expansionKind(f.name, kind))
+			{
+				ExpansionRom e(kind, f.data, f.name);
+				if (e.isValid())
+					_expansions.push_back(std::move(e));
+			}
+		}
+
+		_waveRom = WaveRom(chips);
 	}
 
 	std::vector<ExpansionFile> RomLoader::findExpansionFiles()

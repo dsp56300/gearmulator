@@ -49,6 +49,11 @@ namespace bridgeClient
 	{
 		getDeviceCreateParams().romHash = baseLib::MD5(getDeviceCreateParams().romData);
 		getDeviceCreateParams().romName = baseLib::filesystem::getFilenameWithoutPath(getDeviceCreateParams().romName);
+		for (auto& rom : getDeviceCreateParams().extraRoms)
+		{
+			rom.hash = baseLib::MD5(rom.data);
+			rom.name = baseLib::filesystem::getFilenameWithoutPath(rom.name);
+		}
 
 		m_pluginDesc.protocolVersion = bridgeLib::g_protocolVersion;
 		createConnection(_host, _port);

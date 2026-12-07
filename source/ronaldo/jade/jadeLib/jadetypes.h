@@ -18,36 +18,26 @@ namespace jadeLib
 	static constexpr uint32_t g_stackMaxUnits = 8;
 
 	// What a device is created with, as DeviceCreateParams::customData. The plugin and the device, which may run on
-	// a DSPBridge server, have to agree on the layout
+	// a DSPBridge server, have to agree on the layout. The fitted cards are not part of it, they come with the
+	// device's ROM files, see RomLoader::getDeviceRoms
 	struct DeviceConfig
 	{
-		// An empty slot. Any index past the list of cards the device finds leaves the slot empty, too
-		static constexpr uint32_t NoCard = 0xfff;
-
-		// The hardware has one SR-JV slot and one PCM card slot. The fitted cards are indices into the lists
-		// RomLoader::findExpansionFiles gives, name-sorted, one list per kind
-		uint32_t srjvCard = NoCard;
-		uint32_t pcmCard = NoCard;
-
 		// Units of the stack, 1 is a single unit with Stack off
 		uint32_t stackUnits = 1;
 
 		// The FX plugin: stereo input through the effects, no notes
 		bool audioInput = false;
 
-		// SR-JV board in bits 0..11, PCM card in bits 12..23, stack units - 1 in bits 24..26, audio input in bit 31
+		// Stack units - 1 in bits 24..26, audio input in bit 31
 		constexpr uint32_t pack() const
 		{
-			const auto card = [](const uint32_t _index) { return _index < NoCard ? _index : NoCard; };
 			const auto units = stackUnits < 1 ? 1 : stackUnits > g_stackMaxUnits ? g_stackMaxUnits : stackUnits;
-			return card(srjvCard) | (card(pcmCard) << 12) | ((units - 1) << 24) | (audioInput ? 0x80000000u : 0u);
+			return ((units - 1) << 24) | (audioInput ? 0x80000000u : 0u);
 		}
 
 		static constexpr DeviceConfig unpack(const uint32_t _customData)
 		{
 			DeviceConfig c;
-			c.srjvCard = _customData & 0xfff;
-			c.pcmCard = (_customData >> 12) & 0xfff;
 			c.stackUnits = ((_customData >> 24) & 7) + 1;
 			c.audioInput = (_customData & 0x80000000u) != 0;
 			return c;

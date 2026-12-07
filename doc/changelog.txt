@@ -2,6 +2,20 @@ Release Notes
 
 2.2.31:
 
+Framework:
+
+- [Imp] DSPBridge: The interface between the plugins and DSPBridgeServer changed
+        again in this version, and with it the bridge protocol version: update
+        DSPBridgeServer together with the plugins. A server of 2.2.30 or older
+        does not work with the plugins of this version, and this server does
+        not work with plugins of 2.2.30 or older.
+
+Jade:
+
+- [Fix] Jade did not run on a DSPBridge server, the device failed to boot.
+        Beside its firmware, Jade needs its wave ROMs and the fitted expansion
+        cards, which the plugin now sends to the server, too.
+
 Triplex-R-330/Triplex-D-330/Triplex-X-330:
 
 - [Fix] AU validation failed with "Parameter values are different since last

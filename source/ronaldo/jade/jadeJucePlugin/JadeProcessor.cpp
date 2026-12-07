@@ -114,10 +114,16 @@ namespace jadeJucePlugin
 		_params.romData.assign(data.begin(), data.end());
 		_params.romName = rom.getName();
 
-		// Fitted expansions, one slot each (kNoCard = slot left empty), and the units of the stack
+		// The wave ROMs and the fitted expansions, one slot each (kNoCard = slot left empty)
+		std::vector<jadeLib::ExpansionFile> fitted;
+		if (const uint32_t srjv = m_selectedSrjvCard; srjv < m_srjvCards.size())
+			fitted.push_back(m_srjvCards[srjv]);
+		if (const uint32_t pcm = m_selectedPcmCard; pcm < m_pcmCards.size())
+			fitted.push_back(m_pcmCards[pcm]);
+		_params.extraRoms = jadeLib::RomLoader::getDeviceRoms(fitted);
+
+		// The units of the stack
 		jadeLib::DeviceConfig config;
-		config.srjvCard = m_selectedSrjvCard;
-		config.pcmCard = m_selectedPcmCard;
 		config.stackUnits = m_stackUnits;
 
 		// Jade FX: the input plays through the patch's effects, see jadeLib::Jade::setAudioInputEnabled

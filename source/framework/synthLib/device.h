@@ -16,6 +16,15 @@
 
 namespace synthLib
 {
+	// A ROM image beside the firmware, for a device that needs more than one file (Jade: its wave ROMs and the fitted
+	// expansion cards). The DSPBridge takes them along to its server as it does the firmware
+	struct RomFile
+	{
+		std::string name;
+		std::vector<uint8_t> data;
+		baseLib::MD5 hash;	// only set and used by the DSPBridge
+	};
+
 	struct DeviceCreateParams
 	{
 		float preferredSamplerate = 0.0f;
@@ -25,6 +34,7 @@ namespace synthLib
 		baseLib::MD5 romHash;
 		uint32_t customData = 0;
 		std::string homePath;
+		std::vector<RomFile> extraRoms;
 	};
 
 	// The DSPBridge server calls the virtual functions of devices that plugin libraries created: changing any of them

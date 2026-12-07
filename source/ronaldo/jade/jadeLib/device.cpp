@@ -19,42 +19,23 @@ namespace jadeLib
 {
 	Device::Device(const synthLib::DeviceCreateParams& _params) : synthLib::Device(_params)
 	{
-		// The wave/sound ROMs are loaded (and de-scrambled) independently of the
-		// firmware image; the device is invalid without them (see Jade).
-		const WaveRom waveRom = RomLoader::findWaveRom();
-
-		// Removable wave expansions: the hardware has one SR-JV slot and one PCM
-		// card slot, so exactly one of each is fitted. _params.customData carries
-		// both selections as indices into the name-sorted lists the host built
-		// from the same scan, with an index past the list meaning "leave that
-		// slot empty", beside the units of the stack and the FX flag (see
-		// DeviceConfig). The host reboots the device with a new config to swap
-		// cards or to change the stack.
+		// The wave ROMs, without which the device is invalid (see Jade), and the
+		// removable wave expansions come with the firmware, see
+		// RomLoader::getDeviceRoms: the hardware has one SR-JV slot and one PCM
+		// card slot, the host sends the cards fitted in them. _params.customData
+		// carries the units of the stack and the FX flag (see DeviceConfig). The
+		// host reboots the device to swap cards or to change the stack.
 		const auto config = DeviceConfig::unpack(_params.customData);
 
+		WaveRom waveRom;
 		std::vector<ExpansionRom> expansions;
-		const auto files = RomLoader::findExpansionFiles();
-
-		const uint32_t selectedSrjv = config.srjvCard;
-		const uint32_t selectedPcm = config.pcmCard;
-
-		uint32_t srjvIndex = 0;
-		uint32_t pcmIndex = 0;
-
-		for (const auto& f : files)
-		{
-			const bool isPcm = f.kind == ExpansionRom::Kind::PcmCard;
-			const uint32_t index = isPcm ? pcmIndex++ : srjvIndex++;
-			if (index != (isPcm ? selectedPcm : selectedSrjv))
-				continue;
-
-			auto e = RomLoader::loadExpansion(f);
-			if (e.isValid())
-				expansions.push_back(std::move(e));
-		}
+		RomLoader::loadDeviceRoms(_params.extraRoms, waveRom, expansions);
 
 		// one set of ROMs for all units
 		const auto roms = std::make_shared<const BoardRoms>(_params.romData, waveRom.getData(), expansions);
+
+		// it has its own copies, no need to keep the raw images for the lifetime of the device
+		getDeviceCreateParams().extraRoms.clear();
 
 		// The FX plugin plays no notes, so it has no voices to gain
 		m_audioInput = config.audioInput;

@@ -79,7 +79,11 @@ namespace bridgeClient
 		bridgeLib::DeviceCreateParams p;
 		p.params = m_device.getDeviceCreateParams();
 		if(!_sendRom)
-			p.params.romData.clear();	
+		{
+			p.params.romData.clear();
+			for (auto& rom : p.params.extraRoms)
+				rom.data.clear();
+		}
 		send(bridgeLib::Command::DeviceCreateParams, p);
 	}
 

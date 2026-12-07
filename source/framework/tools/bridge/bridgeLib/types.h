@@ -30,7 +30,8 @@ namespace bridgeLib
 	// 1'00'06 since 2.2.28: hasArpeggiators, processArpeggiators and onHostTransport of synthLib::Device, the host's
 	//          transport and replyTo in SMidiEvent and in Command::Midi
 	// 1'00'07 since 2.2.29: canResetOnTransport and resetOnTransport of synthLib::Device
-	static constexpr uint32_t g_protocolVersion = 1'00'07;
+	// 1'00'08 since 2.2.31: extraRoms in synthLib::DeviceCreateParams and in Command::DeviceCreateParams
+	static constexpr uint32_t g_protocolVersion = 1'00'08;
 
 	using SessionId = uint64_t;
 

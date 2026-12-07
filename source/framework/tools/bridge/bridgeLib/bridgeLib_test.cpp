@@ -73,6 +73,26 @@ int main()
 	EXPECT(same(received, note));
 	EXPECT(received.type == MidiEventType::Midi);
 
+	// A device that needs more ROM files than its firmware gets them all, each with its name and hash (Jade)
+	bridgeLib::DeviceCreateParams params;
+	params.params.romName = "firmware.bin";
+	params.params.romData = {1, 2, 3};
+	params.params.customData = 0x80000000u;
+	params.params.extraRoms = {{"wa.bin", {4, 5}, baseLib::MD5(std::vector<uint8_t>{4, 5})}, {"sr-jv80-01.bin", {}, {}}};
+
+	baseLib::BinaryStream paramsStream;
+	params.write(paramsStream);
+	paramsStream.setReadPos(0);
+
+	bridgeLib::DeviceCreateParams paramsReceived;
+	paramsReceived.read(paramsStream);
+	const auto& r = paramsReceived.params;
+	EXPECT(r.romName == "firmware.bin" && r.romData == params.params.romData && r.customData == 0x80000000u);
+	EXPECT(r.extraRoms.size() == 2);
+	EXPECT(r.extraRoms[0].name == "wa.bin" && r.extraRoms[0].data == params.params.extraRoms[0].data &&
+		r.extraRoms[0].hash == params.params.extraRoms[0].hash);
+	EXPECT(r.extraRoms[1].name == "sr-jv80-01.bin" && r.extraRoms[1].data.empty());
+
 	std::puts("bridgeLib_test: all passed");
 	return 0;
 }

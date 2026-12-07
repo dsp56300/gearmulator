@@ -5,6 +5,7 @@
 
 #include "rom.h"
 
+#include "synthLib/device.h"
 #include "synthLib/romLoader.h"
 
 namespace jadeLib
@@ -30,6 +31,15 @@ namespace jadeLib
 		// raw dump, then de-scrambled into the EP's 6 MiB logical space. Invalid
 		// when any of the three is missing (or present but not a known-good dump).
 		static WaveRom findWaveRom();
+
+		// What a device is created with beside the firmware (DeviceCreateParams::extraRoms): the raw dumps of the
+		// three wave chips and of the _fitted expansions. They travel with the firmware, so that a device on a
+		// DSPBridge server, which has none of them on its disk, gets them, too. A chip that is not found is left out
+		static std::vector<synthLib::RomFile> getDeviceRoms(const std::vector<ExpansionFile>& _fitted);
+
+		// The device's side: the wave ROM and the expansions from those files, a file is identified by content
+		// (wave chips) or by name (expansions)
+		static void loadDeviceRoms(const std::vector<synthLib::RomFile>& _files, WaveRom& _waveRom, std::vector<ExpansionRom>& _expansions);
 
 		// Optional removable wave expansions found in the ROM search paths: an
 		// SR-JV80 board (filename contains "sr-jv"/"srjv") or a PCM/SO-PCM data
