@@ -9,6 +9,7 @@ set(SOURCES
 	midiNotifierTest.cpp
 	midiPortsTest.cpp
 	parameterDescriptionsTest.cpp
+	parameterTest.cpp
 	patchDbTest.cpp
 	patchManagerTest.cpp
 	skinVariablesTest.cpp
