@@ -221,7 +221,10 @@ namespace virusLib
 			if(frames.empty())
 				_out.producerWaits();
 
-			_frame = frames.pop_front();
+			frames.pop_front([&_frame](const dsp56k::Audio::RxFrame& _src)
+			{
+				_src.copyTo(_frame);
+			});
 
 			for(auto s = _frame.size(); s < g_esai1Slots; ++s)
 			{
@@ -248,7 +251,10 @@ namespace virusLib
 			if(frames.empty())
 				_out.producerWaits();
 
-			_frame = frames.pop_front();
+			frames.pop_front([&_frame](const dsp56k::Audio::RxFrame& _src)
+			{
+				_src.copyTo(_frame);
+			});
 			++_frameIndex;
 		});
 	}
