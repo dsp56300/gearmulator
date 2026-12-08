@@ -342,6 +342,7 @@ bool Microcontroller::sendPreset(const uint8_t program, const TPreset& preset, c
 		}
 
 		m_pendingPresetWrites.emplace_back(SPendingPresetWrite{program, isMulti});
+		m_hasPendingPresetWrites.store(true, std::memory_order_release);
 
 		return true;
 	}
@@ -1253,6 +1254,9 @@ void Microcontroller::process()
 {
 	m_hdi08.exec();
 
+	if(!hasPendingHdi08Tx() && !m_hasPendingPresetWrites.load(std::memory_order_acquire))
+		return;
+
 	std::lock_guard lock(m_mutex);
 
 	// read what the DSPs send while they run, not only after a block: a DSP whose HDI08 output is full stops until it is
@@ -1264,6 +1268,7 @@ void Microcontroller::process()
 
 	const auto preset = m_pendingPresetWrites.front();
 	m_pendingPresetWrites.pop_front();
+	m_hasPendingPresetWrites.store(!m_pendingPresetWrites.empty(), std::memory_order_release);
 
 	LOG("Dequeuing pending preset: " << (preset.isMulti ? "Multi" : "Single") << " program " << static_cast<int>(preset.program) << " (remaining=" << m_pendingPresetWrites.size() << ")");
 
@@ -1615,6 +1620,16 @@ bool Microcontroller::waitingForPresetReceiveConfirmation() const
 bool Microcontroller::presetWriteInProgress() const
 {
 	return !m_pendingPresetWrites.empty() || waitingForPresetReceiveConfirmation();
+}
+
+bool Microcontroller::hasPendingHdi08Tx()
+{
+	for(size_t i=0; i<m_hdi08.size(); ++i)
+	{
+		if(m_hdi08.getHDI08(i).hasTX())
+			return true;
+	}
+	return false;
 }
 
 void Microcontroller::receiveUpgradedPreset()
