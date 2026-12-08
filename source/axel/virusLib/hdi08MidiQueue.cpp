@@ -139,8 +139,10 @@ namespace virusLib
 			if(p[i] != sig[0] || p[i+1] != sig[1] || p[i+2] != sig[2] || p[i+4] != sig[4])
 				continue;
 
-			LOG("MIDI timestamps enabled, OS sample counter at x:$" << HEX(p[i+3]));
-			m_dspTimeAddr = p[i+3];
+			const auto addr = p[i+3];
+			LOG("MIDI timestamps enabled, OS sample counter at x:$" << HEX(addr));
+			const auto area = (m_memory.getBridgedMemoryAddress() && addr >= m_memory.getBridgedMemoryAddress()) ? dsp56k::MemArea_P : dsp56k::MemArea_X;
+			m_dspTimePtr.store(m_memory.getMemAreaPtr(area) + addr, std::memory_order_release);
 			return true;
 		}
 
@@ -150,13 +152,13 @@ namespace virusLib
 
 	void Hdi08MidiQueue::updateDspTime()
 	{
-		const auto addr = m_dspTimeAddr.load(std::memory_order_relaxed);
+		const auto* ptr = m_dspTimePtr.load(std::memory_order_acquire);
 
-		if(!addr)
+		if(!ptr)
 			return;
 
 		// samples << 10, advanced by one block per OS main loop iteration
-		const auto t = (m_memory.get(dsp56k::MemArea_X, addr) >> 10) & 0x3fff;
+		const auto t = (*ptr >> 10) & 0x3fff;
 
 		if(t == m_dspTime)
 			return;

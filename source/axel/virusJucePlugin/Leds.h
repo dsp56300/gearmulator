@@ -1,6 +1,7 @@
 #pragma once
 
 #include <array>
+#include <chrono>
 #include <memory>
 
 #include "baseLib/event.h"
@@ -43,8 +44,10 @@ namespace genericVirusUI
 		void onFrontPanelStateChanged(const virusLib::FrontpanelState& _frontpanelState) const;
 		void addLogoClickListener(Rml::Element* _logo);
 
+		const VirusEditor& m_editor;
 		virus::VirusProcessor& m_processor;
 		bool m_logoAnimationEnabled = true;
+		mutable std::chrono::steady_clock::time_point m_lastUpdateTime{};
 
 		std::array<std::unique_ptr<jucePluginEditorLib::Led>, 3> m_lfos;
 

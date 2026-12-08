@@ -5,13 +5,20 @@
 
 #include "VirusProcessor.h"
 
+#include "juceRmlUi/juceRmlComponent.h"
+
 namespace genericVirusUI
 {
 	constexpr const char* const g_logoAnimKey = "logoAnimation";
 
 	constexpr const char* g_lfoNames[3] = {"Lfo1LedOn", "Lfo2LedOn", "Lfo3LedOn"};
 
-	Leds::Leds(const VirusEditor& _editor, virus::VirusProcessor& _processor) : m_processor(_processor), m_logoAnimationEnabled(_processor.getConfig().getBoolValue(g_logoAnimKey, true))
+	constexpr auto g_minLedUpdateInterval = std::chrono::milliseconds(33);
+
+	Leds::Leds(const VirusEditor& _editor, virus::VirusProcessor& _processor)
+		: m_editor(_editor)
+		, m_processor(_processor)
+		, m_logoAnimationEnabled(_processor.getConfig().getBoolValue(g_logoAnimKey, true))
 	{
 		m_onFrontPanelStateChanged.set(_editor.getController().onFrontPanelStateChanged, [this](const virusLib::FrontpanelState& _frontpanelState)
 		{
@@ -61,6 +68,14 @@ namespace genericVirusUI
 
 	void Leds::onFrontPanelStateChanged(const virusLib::FrontpanelState& _frontpanelState) const
 	{
+		if(const auto* comp = m_editor.getRmlComponent(); !comp || !comp->isOnScreen())
+			return;
+
+		const auto now = std::chrono::steady_clock::now();
+		if(m_lastUpdateTime.time_since_epoch().count() != 0 && (now - m_lastUpdateTime) < g_minLedUpdateInterval)
+			return;
+		m_lastUpdateTime = now;
+
 		for(size_t i=0; i<_frontpanelState.m_lfoPhases.size(); ++i)
 		{
 			const auto v = std::clamp(_frontpanelState.m_lfoPhases[i], 0.0f, 1.0f);
