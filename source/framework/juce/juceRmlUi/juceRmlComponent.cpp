@@ -1201,6 +1201,23 @@ namespace juceRmlUi
 
 		const bool visible = onScreen || m_screenshotState == ScreenshotState::RequestScreenshot;
 
+		if (!visible)
+		{
+			m_lastFrameEventTime = 0.0;
+			m_pendingUpdates = 0;
+
+			std::swap(m_postFrameCallbacks, m_tempPostFrameCallbacks);
+			for (const auto& postFrameCallback : m_tempPostFrameCallbacks)
+				postFrameCallback();
+			m_tempPostFrameCallbacks.clear();
+
+			const auto t = m_rmlInterfaces.getSystemInterface().GetElapsedTime();
+			m_nextFrameTime = t + 0.5;
+			m_renderDone = true;
+			startNextFrameTimer();
+			return;
+		}
+
 		m_updating = true;
 		m_renderDone = false;
 
@@ -1276,7 +1293,7 @@ namespace juceRmlUi
 //		LOG("FPS: " << m_fps << " avg, " << fps << " current, next update delay " << m_rmlContext->GetNextUpdateDelay());
 
 		// we get a more stable timing by doing increments, but if we are too far off, we just set the next frame time to now + delta instead
-		if ((std::abs(m_nextFrameTime) - t) > 0.5f)
+		if (std::abs(m_nextFrameTime - t) > 0.5)
 			m_nextFrameTime = t;
 
 		if (m_targetFPS > 0)
@@ -1910,7 +1927,8 @@ namespace juceRmlUi
 			return;
 
 		const auto now = m_rmlInterfaces.getSystemInterface().GetElapsedTime();
-		startTimer(std::max(1, static_cast<int>((m_nextFrameTime - now) * 1000.0f * 0.34f)));
+		const auto remainingMs = static_cast<int>(std::ceil((m_nextFrameTime - now) * 1000.0));
+		startTimer(std::max(1, remainingMs));
 	}
 
 	Rml::Vector2i RmlComponent::getRenderSize() const
