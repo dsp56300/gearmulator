@@ -290,7 +290,7 @@ namespace
 		double m_nextTick = 0.0;		// like m_time
 		std::unique_ptr<virusLib::Device> m_device;
 		std::array<std::vector<float>, 12> m_outs;
-		std::array<std::vector<float>, 4> m_ins;
+		std::array<std::vector<float>, std::tuple_size_v<TAudioInputs>> m_ins;
 	};
 
 	// _grid: where the firmware's clock has a step, in samples from the start of the case. Without one, the C++
