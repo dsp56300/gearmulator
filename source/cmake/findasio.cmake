@@ -8,12 +8,12 @@
 # Fetching the archive means accepting Steinberg's licence terms for it. A failed download
 # (no network, changed URL) only leaves ASIO disabled; it never fails the configure.
 
-# Pinned: www.steinberg.net/asiosdk always serves the latest SDK, and 2.3.5 (2026-12-10) changed the types of IASIO's
-# parameters, so JUCE's ASIO backend (written for 2.3.3) no longer compiles. 2.3.4 changed only the licence and docs
-# but has no versioned URL. Moving on means updating juce_ASIO_windows.cpp in the JUCE fork first. The download folder
-# is named after the version, so a build folder that holds another one downloads again.
-set(ASIOSDK_VERSION "2.3.3_2019-06-14")
-set(ASIOSDK_URL "https://download.steinberg.net/sdk_downloads/asiosdk_${ASIOSDK_VERSION}.zip")
+# Pinned, as www.steinberg.net/asiosdk always serves the latest SDK: 2.3.5 changed the types of IASIO's parameters
+# from long to ASIOInt32 and broke JUCE's ASIO backend until our JUCE took upstream's fix. A new version is a
+# deliberate update here, checked against juce_ASIO_windows.cpp. The download folder is named after the version, so a
+# build folder that holds another one downloads again.
+set(ASIOSDK_VERSION "2.3.5_2026-12-10")
+set(ASIOSDK_URL "https://download.steinberg.net/sdk_downloads/ASIO-SDK_${ASIOSDK_VERSION}.zip")
 
 if(WIN32 AND NOT ${CMAKE_PROJECT_NAME}_ASIO_SDK_PATH)
 	set(ASIOSDK_INTREE ${CMAKE_CURRENT_LIST_DIR}/../3rdparty/asiosdk)
@@ -22,7 +22,7 @@ if(WIN32 AND NOT ${CMAKE_PROJECT_NAME}_ASIO_SDK_PATH)
 	if(EXISTS ${ASIOSDK_INTREE}/common/iasiodrv.h)
 		set(${CMAKE_PROJECT_NAME}_ASIO_SDK_PATH ${ASIOSDK_INTREE})
 	else()
-		# the archive extracts to a versioned folder, asiosdk_2.3.3_2019-06-14 and the like
+		# the archive extracts to a folder of its own: ASIOSDK (2.3.5), asiosdk_2.3.3_2019-06-14 and the like
 		file(GLOB ASIOSDK_HEADER ${ASIOSDK_DOWNLOAD_DIR}/*/common/iasiodrv.h)
 
 		if(NOT ASIOSDK_HEADER)
