@@ -1,3 +1,5 @@
+#include <cmath>
+
 #include "led.h"
 
 #include "pluginEditor.h"
@@ -21,6 +23,10 @@ namespace jucePluginEditorLib
 		if(m_value == _v)  // NOLINT(clang-diagnostic-float-equal)
 			return;
 
+		// Ignore sub-1% opacity noise while still snapping cleanly to 0 and 1
+		if(_v > 0.0f && _v < 1.0f && std::abs(m_value - _v) < 0.01f)
+			return;
+
 		m_value = _v;
 
 		repaint();
@@ -36,9 +42,10 @@ namespace jucePluginEditorLib
 			{
 				setValue(m_sourceCallback());
 			});
-			m_onPostUpdate.set(m_editor.getRmlComponent()->evPostUpdate, [this](juceRmlUi::RmlComponent*)
+			m_onPostUpdate.set(m_editor.getRmlComponent()->evPostUpdate, [this](juceRmlUi::RmlComponent* _comp)
 			{
-				m_targetAlpha->GetContext()->RequestNextUpdate(0.0f);
+				if (_comp && _comp->isOnScreen() && m_targetAlpha->IsVisible(true))
+					m_targetAlpha->GetContext()->RequestNextUpdate(0.0f);
 			});
 		}
 		else
@@ -56,6 +63,9 @@ namespace jucePluginEditorLib
 			m_targetInvAlpha->SetProperty(Rml::PropertyId::Opacity, Rml::Property(1.0f - m_value, Rml::Unit::NUMBER));
 
 		if (m_targetAlpha->IsVisible(true))
-			m_editor.getRmlComponent()->enqueueUpdate();
+		{
+			if (auto* comp = m_editor.getRmlComponent(); comp && comp->isOnScreen())
+				comp->enqueueUpdate(0);
+		}
 	}
 }

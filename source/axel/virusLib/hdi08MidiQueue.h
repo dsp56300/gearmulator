@@ -27,7 +27,7 @@ namespace virusLib
 	{
 	public:
 		explicit Hdi08MidiQueue(DspSingle& _dsp, Hdi08Queue& _output, bool _useEsaiBasedTiming, bool _isTI, bool _needsMidiHeartbeat = false);
-		explicit Hdi08MidiQueue(Hdi08MidiQueue&& _s) noexcept : m_output(_s.m_output), m_esai(_s.m_esai), m_memory(_s.m_memory), m_useEsaiBasedTiming(_s.m_useEsaiBasedTiming), m_isTI(_s.m_isTI), m_needsMidiHeartbeat(_s.m_needsMidiHeartbeat), m_dspTimeAddr(_s.m_dspTimeAddr.load())
+		explicit Hdi08MidiQueue(Hdi08MidiQueue&& _s) noexcept : m_output(_s.m_output), m_esai(_s.m_esai), m_memory(_s.m_memory), m_useEsaiBasedTiming(_s.m_useEsaiBasedTiming), m_isTI(_s.m_isTI), m_needsMidiHeartbeat(_s.m_needsMidiHeartbeat), m_dspTimePtr(_s.m_dspTimePtr.load())
 		{
 			assert(_s.m_pendingMidiEvents.empty());
 			_s.m_useEsaiBasedTiming = false;
@@ -64,7 +64,7 @@ namespace virusLib
 		uint32_t m_numSamplesWritten = 0;
 		uint32_t m_lastMidiSample = 0;
 
-		std::atomic<dsp56k::TWord> m_dspTimeAddr{0};	// x: address of the OS sample counter, 0 = no timestamps
+		std::atomic<const dsp56k::TWord*> m_dspTimePtr{nullptr};	// pointer to the OS sample counter in X/bridged P memory, nullptr = no timestamps
 		uint32_t m_dspTime = 0;							// that counter in samples, 14 bits like a timestamp
 		uint32_t m_dspTimeStep = 0;						// samples per OS block, 0 while unknown
 		uint32_t m_dspTimeFrame = 0;					// frame at which the counter took its value, 0 = not seen yet

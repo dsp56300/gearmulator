@@ -107,6 +107,7 @@ private:
 	void processHdi08Tx(std::vector<synthLib::SMidiEvent>& _midiEvents);
 	bool waitingForPresetReceiveConfirmation() const;
 	bool presetWriteInProgress() const;
+	bool hasPendingHdi08Tx();
 	void receiveUpgradedPreset();
 	bool processMIDI(const synthLib::SMidiEvent& _ev, FrontpanelState* _fpState);
 
@@ -143,6 +144,7 @@ private:
 	};
 
 	std::list<SPendingPresetWrite> m_pendingPresetWrites;
+	std::atomic<bool> m_hasPendingPresetWrites{false};
 
 	// MIDI input that waits until the DSP confirmed the presets it was sent, in the order it arrived
 	struct PendingInput
