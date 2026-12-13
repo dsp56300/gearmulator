@@ -52,21 +52,32 @@ namespace
 		return a;
 	}
 
-	// A zip holding everything in a folder, laid out the way the folder is. Three tests build one.
+	// Folders of the run's own, set up by main. A test that names no folder, or puts back "none" when
+	// it is done, gets these instead of the user's: a run used to read and write the real settings,
+	// install record and ROM folders, and once replaced a real installed.json with a test record.
+	std::string g_runSettings;
+	std::string g_runData;
+
+	// An empty folder is the run's own, never the user's.
+	void setSettingsFolder(const std::string& _folder)
+	{
+		PlatformUtils::setSettingsFolder(_folder.empty() ? g_runSettings : _folder);
+	}
+
 	// TUS_DATA_FOLDER is what both the plugin and this program use in place of the user's
-	// documents folder when it is set, so it is also how a test gets its own one.
+	// documents folder when it is set, so it is also how a test gets its own one. An empty path is
+	// the run's own folder, as above.
 	void setDataFolder(const std::string& _path)
 	{
+		const auto& path = _path.empty() ? g_runData : _path;
 #ifdef _WIN32
-		_putenv_s("TUS_DATA_FOLDER", _path.c_str());
+		_putenv_s("TUS_DATA_FOLDER", path.c_str());
 #else
-		if (_path.empty())
-			unsetenv("TUS_DATA_FOLDER");
-		else
-			setenv("TUS_DATA_FOLDER", _path.c_str(), 1);
+		setenv("TUS_DATA_FOLDER", path.c_str(), 1);
 #endif
 	}
 
+	// A zip holding everything in a folder, laid out the way the folder is. Three tests build one.
 	void makeZip(const juce::File& _content, const juce::File& _zip)
 	{
 		juce::ZipFile::Builder builder;
@@ -1528,7 +1539,7 @@ namespace
 
 		TEST_ASSERT(settings.createDirectory().wasOk());
 
-		PlatformUtils::setSettingsFolder(settings.getFullPathName().toStdString());
+		setSettingsFolder(settings.getFullPathName().toStdString());
 
 		{
 			fixture.write("builds/not-uploaded-yet/donators/index.html", "<html><body></body></html>");
@@ -1551,7 +1562,7 @@ namespace
 			TEST_ASSERT(pm.isLoggedIn(Channel::Donators, "not-uploaded-yet"));
 		}
 
-		PlatformUtils::setSettingsFolder({});
+		setSettingsFolder({});
 		settings.deleteRecursively();
 	}
 
@@ -1720,7 +1731,7 @@ namespace
 
 		TEST_ASSERT(settings.createDirectory().wasOk());
 
-		PlatformUtils::setSettingsFolder(settings.getFullPathName().toStdString());
+		setSettingsFolder(settings.getFullPathName().toStdString());
 
 		{
 			auto pm = makeManager(true);
@@ -1754,7 +1765,7 @@ namespace
 			TEST_ASSERT(pm.getInstallPath("Synth-1000", "VST3") == "/somewhere/else");
 		}
 
-		PlatformUtils::setSettingsFolder({});
+		setSettingsFolder({});
 		settings.deleteRecursively();
 	}
 
@@ -2137,7 +2148,7 @@ namespace
 
 		root.deleteRecursively();
 		TEST_ASSERT(root.createDirectory().wasOk());
-		PlatformUtils::setSettingsFolder(root.getFullPathName().toStdString());
+		setSettingsFolder(root.getFullPathName().toStdString());
 
 		const auto file = root.getChildFile("settings.xml");
 
@@ -2199,7 +2210,7 @@ namespace
 		TEST_ASSERT(!file.loadFileAsString().contains("teamLogin"));
 		TEST_ASSERT(file.loadFileAsString().contains("somethingElse"));
 
-		PlatformUtils::setSettingsFolder({});
+		setSettingsFolder({});
 		root.deleteRecursively();
 	}
 
@@ -2216,7 +2227,7 @@ namespace
 
 		const auto data = root.getChildFile("data");
 		setDataFolder(data.getFullPathName().toStdString());
-		PlatformUtils::setSettingsFolder(root.getChildFile("settings").getFullPathName().toStdString());
+		setSettingsFolder(root.getChildFile("settings").getFullPathName().toStdString());
 
 		// The backups belong under the settings folder, so that --settings takes them with it.
 		TEST_ASSERT(juce::File(juce::String(Backup::folder())).isAChildOf(root));
@@ -2280,7 +2291,7 @@ namespace
 		TEST_ASSERT(Backup::remove(file, error));
 		TEST_ASSERT(Backup::list("Thing").size() == 1);
 
-		PlatformUtils::setSettingsFolder({});
+		setSettingsFolder({});
 		setDataFolder({});
 		root.deleteRecursively();
 	}
@@ -2298,7 +2309,7 @@ namespace
 
 		const auto data = root.getChildFile("data");
 		setDataFolder(data.getFullPathName().toStdString());
-		PlatformUtils::setSettingsFolder(root.getChildFile("settings").getFullPathName().toStdString());
+		setSettingsFolder(root.getChildFile("settings").getFullPathName().toStdString());
 
 		const auto product = data.getChildFile("The Usual Suspects/Thing");
 		TEST_ASSERT(product.getChildFile("config").createDirectory().wasOk());
@@ -2350,7 +2361,7 @@ namespace
 		TEST_ASSERT(juce::File(juce::String(Backup::folder())) == defaultFolder);
 		TEST_ASSERT(Backup::list("Thing").size() == 1);
 
-		PlatformUtils::setSettingsFolder({});
+		setSettingsFolder({});
 		setDataFolder({});
 		root.deleteRecursively();
 	}
@@ -3214,7 +3225,7 @@ namespace
 
 		TEST_ASSERT(programs.createDirectory().wasOk());
 
-		PlatformUtils::setSettingsFolder(dir.getFullPathName().toStdString());
+		setSettingsFolder(dir.getFullPathName().toStdString());
 
 		Asset console;
 		console.product = "OsirusTestConsole";
@@ -3291,7 +3302,7 @@ namespace
 			TEST_ASSERT(pm.getInstalledVersion("OsirusTestConsole", "Standalone").empty());
 		}
 
-		PlatformUtils::setSettingsFolder({});
+		setSettingsFolder({});
 		dir.deleteRecursively();
 	}
 
@@ -3307,7 +3318,7 @@ namespace
 		const auto pluginFolder = programs.getChildFile("Synth-1000");
 		TEST_ASSERT(pluginFolder.createDirectory().wasOk());
 
-		PlatformUtils::setSettingsFolder(fixture.dir.getChildFile("settings").getFullPathName().toStdString());
+		setSettingsFolder(fixture.dir.getChildFile("settings").getFullPathName().toStdString());
 
 		// What an install into the default location leaves, from the reporter's installed.json: the
 		// effect build's program in the plugin's folder, not in one named after itself. The default
@@ -3347,7 +3358,7 @@ namespace
 			TEST_ASSERT(pm.getInstalledVersion("Synth-1000FX", "Standalone") == "2.2.19");
 		}
 
-		PlatformUtils::setSettingsFolder({});
+		setSettingsFolder({});
 	}
 
 	// The case behind most of the questions about effect builds (BUG-10488): the plugin is up to date and
@@ -3381,7 +3392,7 @@ namespace
 		const auto plugins = fixture.dir.getChildFile("vst3");
 		TEST_ASSERT(plugins.createDirectory().wasOk());
 
-		PlatformUtils::setSettingsFolder(fixture.dir.getChildFile("settings").getFullPathName().toStdString());
+		setSettingsFolder(fixture.dir.getChildFile("settings").getFullPathName().toStdString());
 
 		const auto installed = [&](const std::string& _product, const std::string& _version)
 		{
@@ -3449,7 +3460,7 @@ namespace
 			TEST_ASSERT(actionOf("Prototype-9FX") == InstallAction::Reinstall);
 		}
 
-		PlatformUtils::setSettingsFolder({});
+		setSettingsFolder({});
 	}
 
 	void testUninstallTakesWhatTheArchiveBrought()
@@ -3461,7 +3472,7 @@ namespace
 
 		TEST_ASSERT(plugins.createDirectory().wasOk());
 
-		PlatformUtils::setSettingsFolder(dir.getFullPathName().toStdString());
+		setSettingsFolder(dir.getFullPathName().toStdString());
 
 		{
 			PluginManager pm(false);
@@ -3529,7 +3540,7 @@ namespace
 			TEST_ASSERT(plugins.getChildFile("changelog_Synth-2000.txt").exists());
 		}
 
-		PlatformUtils::setSettingsFolder({});
+		setSettingsFolder({});
 		dir.deleteRecursively();
 	}
 
@@ -3547,7 +3558,7 @@ namespace
 		TEST_ASSERT(oldDir.createDirectory().wasOk());
 		TEST_ASSERT(newDir.createDirectory().wasOk());
 
-		PlatformUtils::setSettingsFolder(dir.getFullPathName().toStdString());
+		setSettingsFolder(dir.getFullPathName().toStdString());
 
 		{
 			PluginManager pm(false);
@@ -3623,7 +3634,7 @@ namespace
 			TEST_ASSERT(oldDir.getChildFile("changelog_Synth-2000.txt").exists());
 		}
 
-		PlatformUtils::setSettingsFolder({});
+		setSettingsFolder({});
 		dir.deleteRecursively();
 	}
 
@@ -3669,7 +3680,7 @@ namespace
 
 		TEST_ASSERT(dir.createDirectory().wasOk());
 
-		PlatformUtils::setSettingsFolder(dir.getFullPathName().toStdString());
+		setSettingsFolder(dir.getFullPathName().toStdString());
 
 		const auto file = juce::File(juce::String(PlatformUtils::getSettingsPath("credentials.xml")));
 
@@ -3736,7 +3747,7 @@ namespace
 			TEST_ASSERT(reopened.get(Channel::Donators, "rack-a-100").password == "plaintext1");
 		}
 
-		PlatformUtils::setSettingsFolder({});
+		setSettingsFolder({});
 		dir.deleteRecursively();
 	}
 
@@ -3759,7 +3770,7 @@ namespace
 		TEST_ASSERT(elsewhere.createDirectory().wasOk());
 		TEST_ASSERT(chosen.createDirectory().wasOk());
 
-		PlatformUtils::setSettingsFolder(dir.getFullPathName().toStdString());
+		setSettingsFolder(dir.getFullPathName().toStdString());
 
 		// Standing in for a standard location of this system, because a test must not install into
 		// one of the real ones - and on the machine this runs on there may be a plugin in it.
@@ -3879,7 +3890,7 @@ namespace
 		TEST_ASSERT(std::find(real.begin(), real.end(), userVst3) != real.end());
 #endif
 
-		PlatformUtils::setSettingsFolder({});
+		setSettingsFolder({});
 		dir.deleteRecursively();
 	}
 
@@ -3936,7 +3947,7 @@ namespace
 		TEST_ASSERT(plugins.getChildFile("Synth-1000.vst3/Contents").createDirectory().wasOk());
 		TEST_ASSERT(plugins.getChildFile("changelog_Synth-1000.txt").replaceWithText("notes"));
 
-		PlatformUtils::setSettingsFolder(root.getFullPathName().toStdString());
+		setSettingsFolder(root.getFullPathName().toStdString());
 
 		{
 			PluginManager pm(false);
@@ -3973,7 +3984,7 @@ namespace
 			TEST_ASSERT(!pm.isInstalled("Synth-1000FX", "VST3"));
 		}
 
-		PlatformUtils::setSettingsFolder({});
+		setSettingsFolder({});
 		root.deleteRecursively();
 	}
 
@@ -4124,7 +4135,7 @@ namespace
 
 		TEST_ASSERT(dir.createDirectory().wasOk());
 
-		PlatformUtils::setSettingsFolder(dir.getFullPathName().toStdString());
+		setSettingsFolder(dir.getFullPathName().toStdString());
 
 		const auto file = juce::File(juce::String(PlatformUtils::getSettingsPath("settings.xml")));
 
@@ -4193,7 +4204,7 @@ namespace
 			TEST_ASSERT(written2.contains("/x"));
 		}
 
-		PlatformUtils::setSettingsFolder({});
+		setSettingsFolder({});
 
 		dir.deleteRecursively();
 	}
@@ -4316,7 +4327,7 @@ namespace
 
 		// Its own folder, or writing down an install would land in the settings of whoever is
 		// running this.
-		PlatformUtils::setSettingsFolder(root.getChildFile("settings").getFullPathName().toStdString());
+		setSettingsFolder(root.getChildFile("settings").getFullPathName().toStdString());
 
 		// A catalog that knows Synth-1000, because which product a build belongs to is what decides
 		// this, and a console is not a product of its own.
@@ -4365,7 +4376,7 @@ namespace
 
 		TEST_ASSERT(!data.getChildFile("The Usual Suspects/Prototype-9").exists());
 
-		PlatformUtils::setSettingsFolder({});
+		setSettingsFolder({});
 		setDataFolder({});
 		root.deleteRecursively();
 	}
@@ -4384,7 +4395,7 @@ namespace
 		const auto data = root.getChildFile("data");
 
 		setDataFolder(data.getFullPathName().toStdString());
-		PlatformUtils::setSettingsFolder(root.getChildFile("settings").getFullPathName().toStdString());
+		setSettingsFolder(root.getChildFile("settings").getFullPathName().toStdString());
 
 		auto pm = makeManager(true);
 		std::string error;
@@ -4456,7 +4467,7 @@ namespace
 		TEST_ASSERT(status.replaceWithText(R"({"valid":true})"));
 		TEST_ASSERT(pm.romState("Synth-1000") == RomState::Valid);
 
-		PlatformUtils::setSettingsFolder({});
+		setSettingsFolder({});
 		setDataFolder({});
 		root.deleteRecursively();
 	}
@@ -4538,6 +4549,24 @@ namespace
 
 int main()
 {
+	const auto run = juce::File::getSpecialLocation(juce::File::tempDirectory)
+		.getNonexistentChildFile("pluginManagerTest-run", {}, false);
+
+	g_runSettings = run.getChildFile("settings").getFullPathName().toStdString();
+	g_runData = run.getChildFile("data").getFullPathName().toStdString();
+
+	if (!juce::File(g_runSettings).createDirectory().wasOk() || !juce::File(g_runData).createDirectory().wasOk())
+	{
+		std::cerr << "Cannot create " << run.getFullPathName() << '\n';
+		return 1;
+	}
+
+	setSettingsFolder({});
+	setDataFolder({});
+
+	// Gone however the run ends.
+	struct Cleanup { juce::File dir; ~Cleanup() { dir.deleteRecursively(); } } cleanup{run};
+
 	try
 	{
 		testPluginAsset();
