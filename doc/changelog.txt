@@ -27,6 +27,12 @@ Osirus/OsTIrus:
         either, in Osirus too. A patch that uses one of these now leaves its
         arpeggio to the emulated Virus again, which follows MIDI clock.
 
+- [Fix] BUG-10631 OsTIrus: a patch saved by a later TI OS, of version 12,
+        played no arpeggio until Arp Mode was changed. Such a patch keeps the
+        mode in another place, which the plugin's arpeggiator did not read
+        since 2.2.28. A patch of version 12 that has the mode only in the old
+        place no longer arpeggiates either, as on the TI.
+
 - [Fix] BUG-10619 Osirus: the global destinations of Soft Knob 1 and 2 only
         offered the values 0 to 2 to a skin instead of the list of
         destinations that the single destinations have.

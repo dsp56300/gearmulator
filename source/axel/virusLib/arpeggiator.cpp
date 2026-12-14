@@ -2,6 +2,8 @@
 
 #include <algorithm>
 
+#include "microcontrollerTypes.h"
+
 #include "dsp56kEmu/memory.h"
 
 namespace virusLib
@@ -138,7 +140,12 @@ namespace virusLib
 		return false;
 	}
 
-	Arpeggiator::Key Arpeggiator::createKey(const ROMFile::TPreset* _single)
+	uint8_t Arpeggiator::getArpMode(const ROMFile::TPreset& _single, const bool _isTI)
+	{
+		return _single[128 + (_isTI && _single[0] >= PresetVersion::D2 ? 15 : 1)];
+	}
+
+	Arpeggiator::Key Arpeggiator::createKey(const ROMFile::TPreset* _single) const
 	{
 		Key key{};
 
@@ -147,9 +154,10 @@ namespace virusLib
 
 		const auto& s = *_single;
 
-		// Page B: Arp Mode as the patch keeps it (1), Pattern, Octave Range, Hold, Note Length, Swing (2-6), Clock Tempo
-		// and Arp Clock (16, 17). Page 6E: the length of the patch's own pattern (127), page 6F its 32 steps
+		// Page B: Arp Mode, see getArpMode(), Pattern, Octave Range, Hold, Note Length, Swing (2-6), Clock Tempo and
+		// Arp Clock (16, 17). Page 6E: the length of the patch's own pattern (127), page 6F its 32 steps
 		std::copy_n(s.begin() + 128 + 1, 6, key.begin());
+		key[0] = getArpMode(s, isTIFamily(m_model));
 		key[6] = s[128 + 16];
 		key[7] = s[128 + 17];
 		key[8] = s[256 + 127];

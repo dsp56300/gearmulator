@@ -176,6 +176,18 @@ int main()
 	none[128 + 1] = 0;
 	EXPECT(play(arp, none, g_step).empty());
 
+	// Since version 12 of its patches, the TI keeps Arp Mode at page B 15 and no longer looks at 1. The A, B and C have
+	// only 1 (BUG-10631)
+	auto d2 = patch(1);
+	d2[0] = 12;
+	d2[128 + 1] = 0;
+	d2[128 + 15] = 1;
+	EXPECT(play(arp, d2, 2 * g_step + 1) == play(arp, patch(1), 2 * g_step + 1));
+	d2[128 + 1] = 1;
+	d2[128 + 15] = 0;
+	EXPECT(play(arp, d2, g_step).empty());
+	EXPECT(virusLib::Arpeggiator::getArpMode(d2, false) == 1);
+
 	// The A, B and C have no pattern of the patch's own: 0 is the first preset one
 	virusLib::Arpeggiator c;
 	EXPECT(c.readPatterns(memory, DeviceModel::C));

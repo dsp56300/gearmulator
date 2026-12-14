@@ -452,9 +452,9 @@ void Microcontroller::useCppArpeggiator()
 
 	// The patches that are loaded already play their arpeggiator until it is switched off, see send()
 	const auto param = m_rom.isTIFamily() ? g_arpModeParamTI : g_arpMode;
-	send(PAGE_B, SINGLE, param, m_singleEditBuffer[128 + g_arpMode]);
+	send(PAGE_B, SINGLE, param, Arpeggiator::getArpMode(m_singleEditBuffer, m_rom.isTIFamily()));
 	for(uint8_t p=0; p<getPartCount(); ++p)
-		send(PAGE_B, p, param, m_singleEditBuffers[p][128 + g_arpMode]);
+		send(PAGE_B, p, param, Arpeggiator::getArpMode(m_singleEditBuffers[p], m_rom.isTIFamily()));
 }
 
 uint8_t Microcontroller::firmwareArpMode(const TPreset& _single, const Page _page, const uint8_t _param,
@@ -504,7 +504,9 @@ void Microcontroller::getArpeggiatorSingles(std::array<const TPreset*, 16>& _sin
 			continue;
 
 		auto& single = _singles[channel];
-		if(!single || ((*single)[128 + g_arpMode] == 0 && m_singleEditBuffers[p][128 + g_arpMode] != 0))
+		const auto isTI = m_rom.isTIFamily();
+		if(!single || (Arpeggiator::getArpMode(*single, isTI) == 0 &&
+			Arpeggiator::getArpMode(m_singleEditBuffers[p], isTI) != 0))
 			single = &m_singleEditBuffers[p];
 	}
 }
@@ -1532,7 +1534,10 @@ void Microcontroller::applyToSingleEditBuffer(const Page _page, const uint8_t _p
 	// The patch starts or stops using the arpeggiator in its modulation matrix: its arpeggio moves to the firmware or
 	// back to the C++ arpeggiator, see firmwareArpMode()
 	if(m_cppArpeggiator && Arpeggiator::needsFirmware(single, m_rom.isTIFamily()) != firmwareArp)
-		send(PAGE_B, _part, m_rom.isTIFamily() ? g_arpModeParamTI : g_arpMode, single[128 + g_arpMode]);
+	{
+		const auto isTI = m_rom.isTIFamily();
+		send(PAGE_B, _part, isTI ? g_arpModeParamTI : g_arpMode, Arpeggiator::getArpMode(single, isTI));
+	}
 }
 
 void Microcontroller::applyToSingleEditBuffer(TPreset& _single, const Page _page, const uint8_t _param, const uint8_t _value)
@@ -1676,7 +1681,7 @@ void Microcontroller::receiveUpgradedPreset()
 		auto& single = m_sentPresetProgram == SINGLE ? m_singleEditBuffer : m_singleEditBuffers[m_sentPresetProgram];
 
 		// The firmware got the arpeggiator switched off, see sendPreset(). The TI copies page B 1 to 15 when it upgrades
-		const auto arpMode = single[128 + g_arpMode];
+		const auto arpMode = Arpeggiator::getArpMode(single, m_rom.isTIFamily());
 		const auto switchedOff = firmwareArpMode(single, PAGE_B, g_arpMode, arpMode) != arpMode;
 
 		copyTo(single);
