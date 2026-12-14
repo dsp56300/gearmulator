@@ -121,7 +121,11 @@ int main(const int _argc, char* _argv[])
 		Logger::writeToLog("Usage:\n"
 			"pluginTester -plugin <pathToPlugin> [-seconds n -blocks n -blocksize n -samplerate x -forever -repeat n]\n"
 			"             [-loadstate <file> -dumpstate <file> -editor -notes <seconds> -wav <file>]\n"
+			"             [-listparams -paramtexts]\n"
 			"\n"
+			"-listparams lists the parameters as a host sees them, the names -script takes\n"
+			"-paramtexts parses the text of each parameter's minimum, middle and maximum back as a host does with a\n"
+			"            typed value, lists those that do not come back the same\n"
 			"-loadstate  loads a state written by -dumpstate before the blocks are processed\n"
 			"-dumpstate  writes the plugin state after the blocks, the last repeat wins. Fails if it holds no device\n"
 			"            state, which is the case without a ROM or before the firmware booted. The host wraps the\n"
@@ -248,6 +252,27 @@ int main(const int _argc, char* _argv[])
 		{
 			for (auto* p : processor.getParameters())
 				Logger::writeToLog(String(p->getParameterIndex()) + ": " + p->getName(128));
+		}
+
+		// -paramtexts: the text of each parameter's minimum, middle and maximum, parsed back as a host does with a
+		// value that the user types
+		if (cmdLine.contains("paramtexts"))
+		{
+			int failed = 0;
+			for (auto* p : processor.getParameters())
+			{
+				for (const float v : {0.0f, 0.5f, 1.0f})
+				{
+					const auto text = p->getText(v, 128);
+					const auto back = p->getText(p->getValueForText(text), 128);
+					if (back == text)
+						continue;
+					++failed;
+					Logger::writeToLog(p->getName(128) + ": \"" + text + "\" parses back as \"" + back + "\"");
+				}
+			}
+			const auto count = processor.getParameters().size() * 3;
+			Logger::writeToLog("paramtexts: " + String(failed) + " of " + String(count) + " texts do not parse back");
 		}
 
 		// declared after the host, so it is deleted before the plugin: a processor must not be deleted while its editor exists

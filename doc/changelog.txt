@@ -10,6 +10,11 @@ Framework:
         does not work with the plugins of this version, and this server does
         not work with plugins of 2.2.30 or older.
 
+- [Fix] BUG-10609 A negative value typed into the host for a parameter that
+        goes below zero set the parameter to its maximum, for example "-12"
+        became "127". This concerns NodalRed2x, OL-3S and
+        Triplex-R-330/Triplex-D-330/Triplex-X-330.
+
 Jade:
 
 - [Fix] Jade did not run on a DSPBridge server, the device failed to boot.

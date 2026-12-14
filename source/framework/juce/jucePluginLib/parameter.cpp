@@ -1,5 +1,7 @@
 #include "parameter.h"
 
+#include <algorithm>
+
 #include "controller.h"
 
 namespace pluginLib
@@ -333,10 +335,10 @@ namespace pluginLib
 
 	float Parameter::getValueForText(const juce::String& _text) const
 	{
-		auto res = m_desc.valueList.textToValue(std::string(_text.getCharPointer()));
-		if(m_desc.range.getStart() < 0)
-			res += m_desc.range.getStart();
-		return convertTo0to1(static_cast<float>(res));
+		// the value list counts from a minimum below zero, as in getText(). Signed, a negative value wrapped around to
+		// the maximum
+		const auto index = static_cast<int>(m_desc.valueList.textToValue(std::string(_text.getCharPointer())));
+		return convertTo0to1(static_cast<float>(index + std::min(0, m_desc.range.getStart())));
 	}
 
 	ParamValue Parameter::getDefault() const
