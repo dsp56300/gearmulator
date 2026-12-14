@@ -226,7 +226,7 @@
  		{"page":113, "index":81, "name":"LFO2 Assign Dest", "min":0, "max":122, "toText":"modmatrixDest", "isPublic":true, "isDiscrete":true, "isBool":false},
  		{"page":113, "index":82, "name":"LFO2 Assign Amount", "min":0, "max":127, "toText":"signed", "isPublic":true, "isDiscrete":false, "isBool":false, "isBipolar":true},
  		{"page":113, "index":83, "name":"B_Undefined83", "min":0, "max":127, "toText":"unsignedZero", "isPublic":false, "isDiscrete":false, "isBool":false},
- 		{"page":113, "index":84, "name":"Phaser Mode", "min":0, "max":6, "toText":"phaserMode", "isPublic":true, "isDiscrete":true, "isBool":false},
+ 		{"page":113, "index":84, "name":"Phaser Mode", "min":0, "max":5, "toText":"phaserMode", "isPublic":true, "isDiscrete":true, "isBool":false},
  		{"page":113, "index":85, "name":"Phaser Mix", "min":0, "max":127, "isPublic":true, "isDiscrete":false, "isBool":false},
  		{"page":113, "index":86, "name":"Phaser Rate", "min":0, "max":127, "isPublic":true, "isDiscrete":false, "isBool":false},
  		{"page":113, "index":87, "name":"Phaser Depth", "min":0, "max":127, "isPublic":true, "isDiscrete":false, "isBool":false},
@@ -797,7 +797,7 @@
 		],
 		"phaserMode":
 		[
-			"",	"1 Stage",	"2 Stages",	"3 Stages",	"4 Stages",	"5 Stages",	"6 Stages"
+			"1 Stage",	"2 Stages",	"3 Stages",	"4 Stages",	"5 Stages",	"6 Stages"
 		],
 		"filterSelect":
 		[
