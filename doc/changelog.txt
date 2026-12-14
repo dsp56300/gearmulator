@@ -15,6 +15,9 @@ Framework:
         became "127". This concerns NodalRed2x, OL-3S and
         Triplex-R-330/Triplex-D-330/Triplex-X-330.
 
+- [Imp] BUG-10622 Patch Manager: data sources and tags are sorted by the
+        numbers in their names, "Bank 2" comes before "Bank 10".
+
 Osirus/OsTIrus:
 
 - [Fix] BUG-10612 BUG-10618 OsTIrus: the modulation source Arp Input did not

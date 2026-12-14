@@ -16,6 +16,15 @@
 
 namespace jucePluginEditorLib::patchManagerRml
 {
+	namespace
+	{
+		// "Bank 2" before "Bank 10", as a file browser sorts (BUG-10622)
+		bool naturalLess(const std::string& _a, const std::string& _b)
+		{
+			return juce::String::fromUTF8(_a.c_str()).compareNatural(juce::String::fromUTF8(_b.c_str())) < 0;
+		}
+	}
+
 	void GroupNode::updateFromDataSources(const std::vector<pluginLib::patchDB::DataSourceNodePtr>& _dataSources)
 	{
 		// a folder can hold tens of thousands of data sources, a linear search per item made this quadratic
@@ -175,7 +184,7 @@ namespace jucePluginEditorLib::patchManagerRml
 			if (sortByBankNumber)
 				return a->getMidiBankNumber() < b->getMidiBankNumber();
 
-			return a->getText() < b->getText();
+			return naturalLess(a->getText(), b->getText());
 		});
 	}
 
@@ -189,7 +198,7 @@ namespace jucePluginEditorLib::patchManagerRml
 			if (!a || !b)
 				return false;
 
-			return a->getName() < b->getName();
+			return naturalLess(a->getName(), b->getName());
 		};
 
 		if (match(_item))
