@@ -1,6 +1,7 @@
 #include <algorithm>
 #include <cctype>
 #include <chrono>
+#include <random>
 
 #include "fakeAudioDevice.h"
 #include "pluginHost.h"
@@ -122,7 +123,11 @@ int main(const int _argc, char* _argv[])
 			"pluginTester -plugin <pathToPlugin> [-seconds n -blocks n -blocksize n -samplerate x -forever -repeat n]\n"
 			"             [-loadstate <file> -dumpstate <file> -editor -notes <seconds> -wav <file>]\n"
 			"             [-listparams -paramtexts]\n"
+			"             [-flood n -floodonly <texts> -floodskip <texts> -seed n]\n"
 			"\n"
+			"-flood      gives n automatable parameters, all for 0, a random value before every block, one after the\n"
+			"            other, as a host that writes all automation at once does. -floodonly / -floodskip take / leave\n"
+			"            out those whose name contains one of the texts, separated by |. -seed changes the values\n"
 			"-listparams lists the parameters as a host sees them, the names -script takes\n"
 			"-paramtexts parses the text of each parameter's minimum, middle and maximum back as a host does with a\n"
 			"            typed value, lists those that do not come back the same\n"
@@ -444,8 +449,47 @@ int main(const int _argc, char* _argv[])
 		double rmsAcc = 0;
 		long rmsCount = 0;
 
+		// -flood, see the usage
+		std::vector<AudioProcessorParameter*> floodParams;
+		const auto floodCount = cmdLine.getInt("flood", 0);
+		std::mt19937 floodRandom(static_cast<uint32_t>(cmdLine.getInt("seed", 1) + repeatIdx));
+		size_t floodNext = 0;
+
+		auto nameMatches = [](const String& _name, const std::string& _texts)
+		{
+			StringArray texts;
+			texts.addTokens(String(_texts), "|", "");
+			for (const auto& t : texts)
+			{
+				if (t.isNotEmpty() && _name.contains(t))
+					return true;
+			}
+			return false;
+		};
+
+		if (cmdLine.contains("flood"))
+		{
+			const auto only = cmdLine.get("floodonly");
+			const auto skip = cmdLine.get("floodskip");
+
+			for (auto* p : processor.getParameters())
+			{
+				const auto name = p->getName(128);
+				if (p->isAutomatable() && (only.empty() || nameMatches(name, only)) && !nameMatches(name, skip))
+					floodParams.push_back(p);
+			}
+			Logger::writeToLog("flood: " + String(floodParams.size()) + " parameters");
+		}
+
+		const auto floodBlock = floodCount > 0 ? std::min(static_cast<size_t>(floodCount), floodParams.size())
+			: floodParams.size();
+		std::uniform_real_distribution<float> floodValue(0.0f, 1.0f);
+
 		for (int i=0; i<blocks; ++i)
 		{
+			for (size_t f = 0; f < floodBlock; ++f)
+				floodParams[floodNext++ % floodParams.size()]->setValue(floodValue(floodRandom));
+
 			for (const auto& ev : scriptEvents)
 			{
 				if (ev.block != i)
