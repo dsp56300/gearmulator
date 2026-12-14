@@ -83,7 +83,9 @@ public:
 
 private:
 	static bool isMultiPartParameter(uint8_t _param);
-	uint8_t firmwareArpMode(Page _page, uint8_t _param, uint8_t _value) const;
+	// Arp Mode as the firmware gets it for the patch _single: switched off where the C++ arpeggiator plays it
+	uint8_t firmwareArpMode(const TPreset& _single, Page _page, uint8_t _param, uint8_t _value) const;
+	const TPreset& singleEditBuffer(uint8_t _part) const;
 	bool send(Page page, uint8_t part, uint8_t param, uint8_t value);
 	bool sendParameterChange(Page _page, uint8_t _part, uint8_t _param, uint8_t _value);
 	void sendControlCommand(ControlCommand command, uint8_t value);

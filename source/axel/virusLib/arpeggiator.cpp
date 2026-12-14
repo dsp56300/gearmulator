@@ -104,6 +104,40 @@ namespace virusLib
 		m_keyValid.fill(false);
 	}
 
+	bool Arpeggiator::needsFirmware(const ROMFile::TPreset& _single, const bool _isTI)
+	{
+		// Page B: the sources of the six slots, their destinations and those of LFO 1 and 2. The TI has more
+		// destinations of the slots on page 6E
+		constexpr uint8_t sources[] = {64, 67, 72, 103, 106, 109};
+		constexpr uint8_t destinations[] = {65, 68, 70, 73, 75, 77, 79, 81, 104, 107, 110};
+		constexpr uint8_t destinationsTI[] = {90, 92, 94, 96, 98, 100, 102, 104, 106};
+
+		constexpr uint8_t arpInput = 28;
+		auto isArp = [](const uint8_t _destination) { return _destination >= 114 && _destination <= 116; };
+
+		for (const auto s : sources)
+		{
+			if (_single[128 + s] == arpInput)
+				return true;
+		}
+
+		for (const auto d : destinations)
+		{
+			if (isArp(_single[128 + d]))
+				return true;
+		}
+
+		if (!_isTI)
+			return false;
+
+		for (const auto d : destinationsTI)
+		{
+			if (isArp(_single[256 + d]))
+				return true;
+		}
+		return false;
+	}
+
 	Arpeggiator::Key Arpeggiator::createKey(const ROMFile::TPreset* _single)
 	{
 		Key key{};

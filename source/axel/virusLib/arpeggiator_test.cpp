@@ -201,6 +201,20 @@ int main()
 	EXPECT(!nothing.readPatterns(empty, DeviceModel::TI));
 	EXPECT(!nothing.isValid());
 
+	// A patch that takes Arp Input or modulates the arpeggiator keeps the firmware's: in slot 4 as the source, Swing as
+	// the destination of LFO 1, Pattern as the second destination of slot 1, which only the TI has, on page 6E
+	EXPECT(!virusLib::Arpeggiator::needsFirmware(patch(1), true));
+	auto arpInput = patch(1);
+	arpInput[128 + 103] = 28;
+	EXPECT(virusLib::Arpeggiator::needsFirmware(arpInput, true));
+	auto swingByLfo = patch(1);
+	swingByLfo[128 + 79] = 115;
+	EXPECT(virusLib::Arpeggiator::needsFirmware(swingByLfo, false));
+	auto patternTI = patch(1);
+	patternTI[256 + 90] = 116;
+	EXPECT(virusLib::Arpeggiator::needsFirmware(patternTI, true));
+	EXPECT(!virusLib::Arpeggiator::needsFirmware(patternTI, false));
+
 	std::puts("virusArpeggiator_test: all passed");
 	return 0;
 }

@@ -36,6 +36,11 @@ namespace virusLib
 		// ahead of when it sounds, as the firmware plays its own, see synthLib::ArpSettings::lead
 		void setLead(uint16_t _lead);
 
+		// The firmware's arpeggiator is also part of the modulation matrix: the TI has it as the source Arp Input, and
+		// the matrix and the LFOs can modulate its Note Length, Swing and Pattern. This one does neither, a patch that
+		// uses them keeps the firmware's arpeggiator (BUG-10612)
+		static bool needsFirmware(const ROMFile::TPreset& _single, bool _isTI);
+
 	private:
 		// A pattern step as the firmware keeps it: length and the distance to the next step in 8.16 fixed point, in
 		// steps of Arp Clock

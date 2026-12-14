@@ -6,6 +6,7 @@
 #include "microcontroller.h"
 
 #include "dspSingle.h"
+#include "arpeggiator.h"
 #include "frontpanelState.h"
 #include "synthLib/midiTypes.h"
 
@@ -362,9 +363,12 @@ bool Microcontroller::sendPreset(const uint8_t program, const TPreset& preset, c
 	{
 		// The C++ arpeggiator plays the patch's arpeggio, the firmware must not
 		auto single = preset;
-		single[128 + g_arpMode] = firmwareArpMode(PAGE_B, g_arpMode, single[128 + g_arpMode]);
+		single[128 + g_arpMode] = firmwareArpMode(preset, PAGE_B, g_arpMode, single[128 + g_arpMode]);
 		if(m_rom.isTIFamily())
-			single[128 + g_arpModeParamTI] = firmwareArpMode(PAGE_B, g_arpModeParamTI, single[128 + g_arpModeParamTI]);
+		{
+			const auto ti = single[128 + g_arpModeParamTI];
+			single[128 + g_arpModeParamTI] = firmwareArpMode(preset, PAGE_B, g_arpModeParamTI, ti);
+		}
 		m_hdi08.writeRX(presetToDSPWords(single, false));
 	}
 
@@ -453,12 +457,18 @@ void Microcontroller::useCppArpeggiator()
 		send(PAGE_B, p, param, m_singleEditBuffers[p][128 + g_arpMode]);
 }
 
-uint8_t Microcontroller::firmwareArpMode(const Page _page, const uint8_t _param, const uint8_t _value) const
+uint8_t Microcontroller::firmwareArpMode(const TPreset& _single, const Page _page, const uint8_t _param,
+	const uint8_t _value) const
 {
 	if(!m_cppArpeggiator || _page != PAGE_B || (_param != g_arpMode && (_param != g_arpModeParamTI || !m_rom.isTIFamily())))
 		return _value;
 
-	return playsNotes(_value) ? 0 : _value;
+	return playsNotes(_value) && !Arpeggiator::needsFirmware(_single, m_rom.isTIFamily()) ? 0 : _value;
+}
+
+const Microcontroller::TPreset& Microcontroller::singleEditBuffer(const uint8_t _part) const
+{
+	return _part < m_singleEditBuffers.size() ? m_singleEditBuffers[_part] : m_singleEditBuffer;
 }
 
 void Microcontroller::getArpeggiatorSingles(std::array<const TPreset*, 16>& _singles) const
@@ -474,15 +484,19 @@ void Microcontroller::getArpeggiatorSingles(std::array<const TPreset*, 16>& _sin
 	if(m_globalSettings[PLAY_MODE] == PlayModeSingle)
 	{
 		const auto channel = m_globalSettings[GLOBAL_CHANNEL];
-		if(channel < _singles.size())
+		if(channel < _singles.size() && !Arpeggiator::needsFirmware(m_singleEditBuffer, m_rom.isTIFamily()))
 			_singles[channel] = &m_singleEditBuffer;
 		return;
 	}
 
-	// Several parts can listen on one channel, but there is only one arpeggio per channel: the parts share it
+	// Several parts can listen on one channel, but there is only one arpeggio per channel: the parts share it. A part
+	// whose patch keeps the firmware's arpeggiator plays none here
 	for(uint8_t p=0; p<getPartCount(); ++p)
 	{
 		if(!(m_multiEditBuffer[MD_PART_STATE + p] & (1 << MD_PART_ENABLE)))
+			continue;
+
+		if(Arpeggiator::needsFirmware(m_singleEditBuffers[p], m_rom.isTIFamily()))
 			continue;
 
 		const auto channel = getPartMidiChannel(p);
@@ -521,7 +535,7 @@ bool Microcontroller::send(const Page _page, const uint8_t _part, const uint8_t 
 
 	TWord buf[] = {0xf4f400, 0x0};
 	buf[0] = buf[0] | _page;
-	buf[1] = (_part << 16) | (_param << 8) | firmwareArpMode(_page, _param, _value);
+	buf[1] = (_part << 16) | (_param << 8) | firmwareArpMode(singleEditBuffer(_part), _page, _param, _value);
 	m_hdi08.writeRX(buf, 2);
 
 //	LOG("Send command, page " << (int)_page << ", part " << (int)_part << ", param " << (int)_param << ", value " << (int)_value);
@@ -538,7 +552,9 @@ bool Microcontroller::sendParameterChange(const Page _page, const uint8_t _part,
 	std::lock_guard lock(m_mutex);
 
 	SMidiEvent ev(MidiEventSource::Internal);
-	ev.sysex = {M_STARTOFSYSEX, 0x00, 0x20, 0x33, 0x01, OMNI_DEVICE_ID, static_cast<uint8_t>(_page), _part, _param, firmwareArpMode(_page, _param, _value), M_ENDOFSYSEX};
+	const auto value = firmwareArpMode(singleEditBuffer(_part), _page, _param, _value);
+	ev.sysex = {M_STARTOFSYSEX, 0x00, 0x20, 0x33, 0x01, OMNI_DEVICE_ID, static_cast<uint8_t>(_page), _part, _param, value,
+		M_ENDOFSYSEX};
 
 	for (auto& midiQueue : m_midiQueues)
 		midiQueue.add(ev);
@@ -633,7 +649,8 @@ bool Microcontroller::processMIDI(const SMidiEvent& _ev, FrontpanelState* _fpSta
 	const auto* ev = &_ev;
 	SMidiEvent arpOff;
 
-	if(status == M_POLYPRESSURE && isPolyPressureForPageBEnabled() && firmwareArpMode(PAGE_B, _ev.b, _ev.c) != _ev.c)
+	if(status == M_POLYPRESSURE && isPolyPressureForPageBEnabled() &&
+		firmwareArpMode(singleEditBuffer(singleMode ? SINGLE : channel), PAGE_B, _ev.b, _ev.c) != _ev.c)
 	{
 		arpOff = _ev;
 		arpOff.c = 0;
@@ -1503,12 +1520,19 @@ void Microcontroller::applyToSingleEditBuffer(const Page _page, const uint8_t _p
 {
 	auto& single = _part == SINGLE ? m_singleEditBuffer : m_singleEditBuffers[_part];
 
+	const auto firmwareArp = Arpeggiator::needsFirmware(single, m_rom.isTIFamily());
+
 	applyToSingleEditBuffer(single, _page, _param, _value);
 
 	// The TI takes Arp Mode as parameter 15 of page B, but keeps it in the patch where the A, B and C have it, at
 	// parameter 1, and loads it from there. Without the copy, a changed Arp Mode was gone once the patch was loaded again
 	if(m_rom.isTIFamily() && _page == PAGE_B && _param == g_arpModeParamTI)
 		applyToSingleEditBuffer(single, PAGE_B, g_arpMode, _value);
+
+	// The patch starts or stops using the arpeggiator in its modulation matrix: its arpeggio moves to the firmware or
+	// back to the C++ arpeggiator, see firmwareArpMode()
+	if(m_cppArpeggiator && Arpeggiator::needsFirmware(single, m_rom.isTIFamily()) != firmwareArp)
+		send(PAGE_B, _part, m_rom.isTIFamily() ? g_arpModeParamTI : g_arpMode, single[128 + g_arpMode]);
 }
 
 void Microcontroller::applyToSingleEditBuffer(TPreset& _single, const Page _page, const uint8_t _param, const uint8_t _value)
@@ -1653,10 +1677,11 @@ void Microcontroller::receiveUpgradedPreset()
 
 		// The firmware got the arpeggiator switched off, see sendPreset(). The TI copies page B 1 to 15 when it upgrades
 		const auto arpMode = single[128 + g_arpMode];
+		const auto switchedOff = firmwareArpMode(single, PAGE_B, g_arpMode, arpMode) != arpMode;
 
 		copyTo(single);
 
-		if(firmwareArpMode(PAGE_B, g_arpMode, arpMode) != arpMode)
+		if(switchedOff)
 		{
 			single[128 + g_arpMode] = arpMode;
 			if(m_rom.isTIFamily())

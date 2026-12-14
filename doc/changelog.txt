@@ -15,6 +15,15 @@ Framework:
         became "127". This concerns NodalRed2x, OL-3S and
         Triplex-R-330/Triplex-D-330/Triplex-X-330.
 
+Osirus/OsTIrus:
+
+- [Fix] BUG-10612 BUG-10618 OsTIrus: the modulation source Arp Input did not
+        follow the arpeggiator in the modes Up to Chord. Since 2.2.28 the
+        plugin plays these modes itself to follow the host exactly, and
+        modulating Arp Note Length, Swing or Pattern did not reach them
+        either, in Osirus too. A patch that uses one of these now leaves its
+        arpeggio to the emulated Virus again, which follows MIDI clock.
+
 Jade:
 
 - [Fix] Jade did not run on a DSPBridge server, the device failed to boot.
