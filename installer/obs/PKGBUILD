@@ -110,6 +110,7 @@ package_theusualsuspects-88emu() {
   install -Dm644 "$srcdir/$_src/LICENSE.md" "$pkgdir/usr/share/licenses/$pkgname/LICENSE.md"
   install -Dm644 "$srcdir/$_src/doc/88emu_readme.md" "$pkgdir/usr/share/doc/$pkgname/README.md"
 }
+
 package_theusualsuspects-jade() {
   pkgdesc='Roland JD-990 emulation (VST2, VST3, CLAP, LV2)'
   _package_synth Jade

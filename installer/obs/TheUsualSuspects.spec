@@ -134,24 +134,25 @@ Summary:        Roland SDE-330 emulation
 
 %description -n theusualsuspects-triplexd330
 Triplex-D-330 emulates the Roland SDE-330, as VST2, VST3, CLAP and LV2
-plugins. It
-needs a firmware ROM image from the hardware, which is not included.
+plugins. It needs a firmware ROM image from the hardware, which is not
+included.
 
 %package -n theusualsuspects-triplexr330
 Summary:        Roland SRV-330 emulation
 
 %description -n theusualsuspects-triplexr330
 Triplex-R-330 emulates the Roland SRV-330, as VST2, VST3, CLAP and LV2
-plugins. It
-needs a firmware ROM image from the hardware, which is not included.
+plugins. It needs a firmware ROM image from the hardware, which is not
+included.
 
 %package -n theusualsuspects-triplexx330
 Summary:        Roland SDX-330 emulation
 
 %description -n theusualsuspects-triplexx330
 Triplex-X-330 emulates the Roland SDX-330, as VST2, VST3, CLAP and LV2
-plugins. It
-needs a firmware ROM image from the hardware, which is not included.
+plugins. It needs a firmware ROM image from the hardware, which is not
+included.
+
 %prep
 %autosetup -n %{name}-%{version}
 

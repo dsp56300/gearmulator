@@ -89,9 +89,15 @@ tarball. The build itself is offline and fetches nothing.
 
 ## Bumping the version
 
-`project(gearmulator VERSION x.y.z)` in the top-level `CMakeLists.txt` is the
-source of truth, and the release tag is named after it. Mirror it in `_service`
-(`revision` and `version`), the spec (`Version:`), the dsc (`Version:` and
+The release tag is the source of truth, and `project(gearmulator VERSION x.y.z)`
+in the top-level `CMakeLists.txt` is named after it -- but only at the tag: the
+version is bumped on `main` right after a release, so a build from `main` is a
+build of the released version plus fixes and the packages keep the released
+number. Taking the bumped one would spend a version that has not shipped, and
+the next real release of it would then look like no update at all.
+
+Mirror the version in `_service` (`revision` and `version`), the spec
+(`Version:`), the dsc (`Version:` and
 `DEBTRANSFORM-TAR:`), `PKGBUILD` (`pkgver`) and a new `debian.changelog` entry,
 then `osc commit` the package: a version that does not move leaves apt and
 pacman seeing no update, however new the binaries are.
