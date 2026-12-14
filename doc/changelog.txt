@@ -24,6 +24,10 @@ Osirus/OsTIrus:
         either, in Osirus too. A patch that uses one of these now leaves its
         arpeggio to the emulated Virus again, which follows MIDI clock.
 
+- [Fix] BUG-10619 Osirus: the global destinations of Soft Knob 1 and 2 only
+        offered the values 0 to 2 to a skin instead of the list of
+        destinations that the single destinations have.
+
 Jade:
 
 - [Fix] Jade did not run on a DSPBridge server, the device failed to boot.
