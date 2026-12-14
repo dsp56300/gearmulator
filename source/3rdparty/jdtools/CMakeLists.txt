@@ -26,7 +26,6 @@ set(SOURCES
 	SVZ.cpp SVZ.hpp
 	Utils.hpp
 	WaveformNames.hpp
-	miniz.c miniz.h
 )
 
 target_sources(jdtools PRIVATE ${SOURCES})
@@ -34,6 +33,9 @@ source_group("source" FILES ${SOURCES})
 
 # Headers are included as "JD-800.hpp" etc., so expose this directory.
 target_include_directories(jdtools PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
+
+# the miniz it comes with, moved to ../miniz to be shared
+target_link_libraries(jdtools PRIVATE miniz)
 
 set_property(TARGET jdtools PROPERTY FOLDER "3rdparty")
 

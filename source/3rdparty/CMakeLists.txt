@@ -49,6 +49,9 @@ target_include_directories(rmlui_core PUBLIC
 # network bridge
 add_subdirectory(ptypes EXCLUDE_FROM_ALL)
 
+# zlib compatible deflate and inflate, built for the targets that link it
+add_subdirectory(miniz EXCLUDE_FROM_ALL)
+
 # JD-990 / JD-800 patch conversion for Jade's patch import
 if(${CMAKE_PROJECT_NAME}_SYNTH_JADE)
 	add_subdirectory(jdtools)
