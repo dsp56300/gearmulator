@@ -33,6 +33,12 @@ Osirus/OsTIrus:
         since 2.2.28. A patch of version 12 that has the mode only in the old
         place no longer arpeggiates either, as on the TI.
 
+- [Fix] BUG-10629 In Multi mode, parts on the same MIDI channel shared one
+        arpeggio: the arpeggiator of one part played on all of them. Since
+        2.2.28 the plugin plays one arpeggio per MIDI channel. Parts that
+        share their channel now leave their arpeggios to the emulated Virus
+        again, which plays one per part and follows MIDI clock.
+
 - [Fix] BUG-10619 Osirus: the global destinations of Soft Knob 1 and 2 only
         offered the values 0 to 2 to a skin instead of the list of
         destinations that the single destinations have.

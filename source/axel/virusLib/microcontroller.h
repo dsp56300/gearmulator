@@ -77,15 +77,19 @@ public:
 	// Mode, reaches the firmware with the arpeggiator off. The patches keep theirs, see virusLib::Arpeggiator
 	void useCppArpeggiator();
 
-	// For every MIDI channel, the patch whose arpeggiator plays there, nullptr if none: the single on the global
-	// channel in single mode. In multi mode the lowest enabled part on a channel, or the lowest one with an arpeggiator
+	// For every MIDI channel, the patch whose arpeggio the C++ arpeggiator plays there, nullptr if none: the single on
+	// the global channel in single mode, the enabled part on a channel in multi mode, see usesFirmwareArpeggiator()
 	void getArpeggiatorSingles(std::array<const TPreset*, 16>& _singles) const;
 
 private:
 	static bool isMultiPartParameter(uint8_t _param);
-	// Arp Mode as the firmware gets it for the patch _single: switched off where the C++ arpeggiator plays it
-	uint8_t firmwareArpMode(const TPreset& _single, Page _page, uint8_t _param, uint8_t _value) const;
-	const TPreset& singleEditBuffer(uint8_t _part) const;
+	// Arp Mode as the firmware gets it for _part (SINGLE in single mode): off where the C++ arpeggiator plays it
+	uint8_t firmwareArpMode(uint8_t _part, Page _page, uint8_t _param, uint8_t _value) const;
+	uint8_t arpeggiatorPart(uint8_t _part) const;
+	bool usesFirmwareArpeggiator(uint8_t _part) const;
+	uint32_t getFirmwareArpeggiatorParts() const;
+	// sends Arp Mode again to the parts whose arpeggio moved between the firmware and the C++ arpeggiator
+	void updateFirmwareArpeggiatorParts();
 	bool send(Page page, uint8_t part, uint8_t param, uint8_t value);
 	bool sendParameterChange(Page _page, uint8_t _part, uint8_t _param, uint8_t _value);
 	void sendControlCommand(ControlCommand command, uint8_t value);
@@ -163,6 +167,8 @@ private:
 	mutable std::recursive_mutex m_mutex;
 	bool m_loadingState = false;
 	bool m_cppArpeggiator = false;
+	uint32_t m_firmwareArpParts = 0;	// see getFirmwareArpeggiatorParts()
+	bool m_firmwareArpDirty = false;	// see process()
 };
 
 }
