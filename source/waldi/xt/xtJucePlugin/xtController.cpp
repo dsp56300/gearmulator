@@ -173,8 +173,40 @@ namespace xtJucePlugin
 	void Controller::sendMulti(const synthLib::SysexBuffer& _sysex)
 	{
 		auto data = _sysex;
+
+		// A Multi of an older OS has one data byte less. The firmware reads 256 data bytes whatever the length, the
+		// last one is unused: add it, our state takes only a Multi of the full size
+		if(data.size() == std::tuple_size_v<xt::State::Multi> - 1)
+			data.insert(data.end() - 2, 0);
+
+		if(data.size() != std::tuple_size_v<xt::State::Multi>)
+			return;
+
+		// the firmware loads a Multi into the edit buffer only from location 0 and ignores any other
 		data[wLib::IdxBuffer] = static_cast<uint8_t>(xt::LocationH::MultiDumpMultiEditBuffer);
+		data[wLib::IdxLocation] = 0;
 		data[wLib::IdxDeviceId] = m_deviceId;
+
+		// The firmware converts a Multi of an older OS when it reads it from its memory, any part status other than
+		// off becomes on. A Multi sent to the edit buffer stays as it is, and a part with status 2 plays nothing
+		auto* multi = &data[xt::SysexIndex::IdxMultiParamFirst];
+		auto& newFormat = multi[static_cast<uint32_t>(xt::MultiParameter::NewFormat)];
+
+		if(!newFormat)
+		{
+			newFormat = 1;
+
+			constexpr auto instSize = static_cast<uint32_t>(xt::MultiParameter::Inst1First)
+				- static_cast<uint32_t>(xt::MultiParameter::Inst0First);
+
+			for(uint32_t i=0; i<getPartCount(); ++i)
+			{
+				auto& status = multi[static_cast<uint32_t>(xt::MultiParameter::Inst0Status) + i * instSize];
+				if(status)
+					status = 1;
+			}
+		}
+
 		xt::State::updateChecksum(data, xt::SysexIndex::IdxMultiChecksumStart);
 		pluginLib::Controller::sendSysEx(data);
 

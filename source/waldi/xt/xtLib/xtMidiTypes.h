@@ -137,7 +137,9 @@ namespace xt
 		ControlY,
 		ControlZ,
 		ArpTempo,
-		Reserved6, Reserved7, Reserved8, Reserved9, Reserved10, Reserved11, Reserved12, Reserved13, Reserved14, Reserved15,
+		Reserved6,
+		NewFormat,	// 0 in a Multi of an older OS, the firmware converts it when it reads it from its memory
+		Reserved8, Reserved9, Reserved10, Reserved11, Reserved12, Reserved13, Reserved14, Reserved15,
 		Name00, Name01, Name02, Name03, Name04, Name05, Name06, Name07, Name08, Name09, Name10, Name11, Name12, Name13, Name14, Name15,
 
 		Inst0SoundBank,

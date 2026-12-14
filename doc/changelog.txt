@@ -48,6 +48,18 @@ Osirus/OsTIrus:
         Virus plays values above 5 as six stages, which is now the end of the
         range.
 
+Xenia:
+
+- [Fix] BUG-10589 A Multi from a bank of the Microwave XT did not load from
+        the Patch Manager, unless it was the first Multi of its bank, and that
+        one played nothing. A Multi that the Microwave XT saved with an older
+        OS is converted now as the Microwave XT does when it loads it from its
+        memory.
+
+- [Fix] BUG-10589 The arpeggiator of a Multi part offered Off, On and Hold
+        only. The fourth mode, Sound, which plays the arpeggiator of the part's
+        Single, showed as Hold.
+
 Jade:
 
 - [Fix] Jade did not run on a DSPBridge server, the device failed to boot.
