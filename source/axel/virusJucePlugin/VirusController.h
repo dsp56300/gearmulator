@@ -214,6 +214,7 @@ namespace virus
         virusLib::BankNumber m_currentBank[16]{};
         uint8_t m_currentProgram[16]{};
         PresetSource m_currentPresetSource[16]{PresetSource::Unknown};
+        bool m_presetSourceMultiMode = false;	// the play mode in which the source of part 0 was set
 		// per part, the edit buffer singles still to come that answer onStateLoaded. They carry a restored state, which
 		// the values that locked parameters had before must not overwrite
 		uint8_t m_pendingStateSyncs[16]{};

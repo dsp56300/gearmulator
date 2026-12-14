@@ -381,6 +381,9 @@ namespace virus
 	void Controller::setCurrentPartPresetSource(uint8_t _part, PresetSource _source)
 	{
         m_currentPresetSource[_part] = _source;
+
+		if(_part == 0)
+			m_presetSourceMultiMode = isMultiMode();
 	}
 
 	virusLib::BankNumber Controller::getCurrentPartBank(const uint8_t _part) const
@@ -395,6 +398,11 @@ namespace virus
 
 	Controller::PresetSource Controller::getCurrentPartPresetSource(uint8_t _part) const
 	{
+		// part 0 is the single in single mode and the first part in multi mode: after a switch of the play mode it
+		// plays another patch than the patch manager loaded
+		if(_part == 0 && m_currentPresetSource[0] == PresetSource::Browser && m_presetSourceMultiMode != isMultiMode())
+			return PresetSource::Unknown;
+
         return m_currentPresetSource[_part];
 	}
 
@@ -541,7 +549,7 @@ namespace virus
 
             onPresetParametersChanged();
 
-            if(m_currentPresetSource[ch] != PresetSource::Browser)
+            if(getCurrentPartPresetSource(ch) != PresetSource::Browser)
             {
 	            bool found = false;
 	            for(size_t b=0; b<m_singles.size() && !found; ++b)

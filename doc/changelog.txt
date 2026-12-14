@@ -48,6 +48,10 @@ Osirus/OsTIrus:
         Virus plays values above 5 as six stages, which is now the end of the
         range.
 
+- [Fix] BUG-10630 After a switch between Single and Multi mode, the Patch
+        Manager kept the patch selected that it had loaded in the other mode,
+        and clicking it did not load it. It now selects the patch that plays.
+
 Xenia:
 
 - [Fix] BUG-10589 A Multi from a bank of the Microwave XT did not load from
