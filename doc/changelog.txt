@@ -27,6 +27,9 @@ Triplex-R-330/Triplex-D-330/Triplex-X-330:
         set". Changing the algorithm loads a program, which changes the other
         parameters, and the plugins did not tell the host so.
 
+- [Fix] BUG-10609 Triplex-D-330, Triplex-X-330: a Mid Q value typed into the
+        host as the plugin shows it, "Q 5.2" for example, set the lowest Q.
+
 2.2.30:
 
 Framework:

@@ -63,10 +63,15 @@ namespace pluginLib
 				return static_cast<uint32_t>(std::clamp(index, 0, static_cast<int>(synthesized.count) - 1));
 			}
 
-			// the number at the start of the text, back to the nearest value
+			// the number at the start of the text, after the text that the format puts in front of it if it is there
+			// ("Q " of "Q %.1f"), back to the nearest value
+			const auto prefix = synthesized.format.substr(0, synthesized.format.find('%'));
+			const auto* start = _string.c_str();
+			if (_string.compare(0, prefix.size(), prefix) == 0)
+				start += prefix.size();
 			char* end = nullptr;
-			const auto shown = std::strtod(_string.c_str(), &end);
-			if (end == _string.c_str() || synthesized.scale == 0.0)
+			const auto shown = std::strtod(start, &end);
+			if (end == start || synthesized.scale == 0.0)
 				return 0;
 			const auto index = std::lround((shown - synthesized.offset) / synthesized.scale) - synthesized.first;
 			return static_cast<uint32_t>(std::clamp<long>(index, 0, static_cast<long>(synthesized.count) - 1));

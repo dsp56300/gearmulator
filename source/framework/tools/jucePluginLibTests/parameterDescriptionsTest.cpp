@@ -36,7 +36,8 @@ namespace
 			{"page":0, "index":3, "name":"Numeric", "min":0, "max":7, "toText":""},
 			{"page":0, "index":4, "name":"Positive", "min":3, "max":7, "toText":""},
 			{"page":0, "index":1, "name":"Format", "min":-8, "max":8, "toText":{"format":"%+.1f dB", "scale":0.5}},
-			{"page":0, "index":2, "name":"Formatter", "min":0, "max":16383, "toText":{"formatter":"v", "centre":8192}}
+			{"page":0, "index":2, "name":"Formatter", "min":0, "max":16383, "toText":{"formatter":"v", "centre":8192}},
+			{"page":0, "index":5, "name":"Prefixed", "min":3, "max":100, "toText":{"format":"Q %.1f", "scale":0.1}}
 		],
 		"valuelists":
 		{
@@ -100,6 +101,12 @@ void testParameterDescriptions()
 	const auto& format = find(descs, "Format").valueList;
 	TEST_ASSERT(format.valueToText(4 + 8) == "+2.0 dB");
 	TEST_ASSERT(format.textToValue("+2.0 dB") == 4 + 8);
+
+	// a format with text in front of the number, as the Triplex Mid Q has it: typed with or without that text
+	const auto& prefixed = find(descs, "Prefixed").valueList;
+	TEST_ASSERT(prefixed.valueToText(52) == "Q 5.2");
+	TEST_ASSERT(prefixed.textToValue("Q 5.2") == 52);
+	TEST_ASSERT(prefixed.textToValue("5.2") == 52);
 
 	// the formatter's texts and values, the index clamped to the range
 	const auto& formatter = find(descs, "Formatter");
