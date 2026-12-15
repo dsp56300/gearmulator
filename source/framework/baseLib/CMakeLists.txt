@@ -11,6 +11,7 @@ set(SOURCES
 	configFile.cpp configFile.h
 	endian.h
 	event.cpp event.h
+	fileLock.cpp fileLock.h
 	filesystem.cpp filesystem.h
 	hybridcontainer.h
 	logging.cpp logging.h

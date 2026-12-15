@@ -4,6 +4,9 @@
 #include <functional>
 #include <map>
 #include <list>
+#include <set>
+#include <string>
+#include <vector>
 #include <shared_mutex>
 
 #include "patch.h"
@@ -149,6 +152,12 @@ namespace pluginLib::patchDB
 
 	private:
 		void addDataSource(const DataSourceNodePtr& _ds);
+		void removeDataSourceNow(const DataSource& _ds);
+		// the patches that the files of a data source hold, they are not added to it
+		std::vector<PatchPtr> createPatches(const DataSourceNodePtr& _ds);
+		// createPatches() with the modifications from the json of the data source
+		std::vector<PatchPtr> readPatches(const DataSourceNodePtr& _ds);
+		void replacePatches(const DataSourceNodePtr& _ds, const std::vector<PatchPtr>& _patches);
 
 		bool appendMidiMessages(DataList& _messages, const PatchPtr& _patch) const;
 		void indexPatches(const std::vector<PatchPtr>& _patches); // caller holds m_patchesMutex
@@ -170,21 +179,36 @@ namespace pluginLib::patchDB
 
 		bool loadJson();
 		bool loadPatchModifications(const DataSourceNodePtr& _ds, const std::vector<PatchPtr>& _patches);
+		bool readPatchModifications(std::map<PatchKey, PatchModificationsPtr>& _patchModifications, juce::var& _json, const DataSourceNodePtr& _ds) const;
 		static bool loadPatchModifications(std::map<PatchKey, PatchModificationsPtr>& _patchModifications, const juce::var& _parentNode, const DataSourceNodePtr& _dataSource = nullptr);
 
 		bool deleteFile(const juce::File& _file);
 
+		// Writes what changed, merged with what other instances of the plugin wrote since this one last read or wrote
+		// the files, and takes over what they changed (BUG-10626). Runs on the loader thread
 		bool saveJson();
-		bool saveJson(const DataSourceNodePtr& _ds);
 		bool saveJson(const juce::File& _target, juce::DynamicObject* _src);
+
+		// A json file as its leaves: the path of each one and its value as json text. An array element is a leaf too,
+		// the patch manager keeps no order in its arrays
+		using FlatJson = std::map<std::string, std::string>;
+
+		juce::var createJson(const std::set<DataSourceNodePtr>& _modificationsInGlobalJson);
+		juce::var createJson(const DataSourceNodePtr& _ds);
+		void applyJson(const juce::var& _ours, const juce::var& _merged);
+		void applyPatchModifications(const juce::var& _ours, const juce::var& _merged, const DataSourceNodePtr& _ds);
+		void syncFileJson(const DataSourceNodePtr& _ds, bool _othersWrote, bool& _wrote, std::set<DataSourceNodePtr>& _modificationsInGlobalJson);
+		void syncUserBank(const DataSourceNodePtr& _ds, bool _othersWrote, bool& _wrote);
+		bool writeUserBank(const DataSourceNodePtr& _ds, const std::vector<PatchPtr>& _patches);
+		std::vector<std::string> getUserBankEntries(const std::vector<PatchPtr>& _patches) const;
+		void markSearchesDirty(const std::vector<PatchPtr>& _patches);
+		void pollFiles();
 
 	public:
 		juce::File getJsonFile(const DataSource& _ds) const;
 		juce::File getLocalStorageFile(const DataSource& _ds) const;
 
 	private:
-		bool saveLocalStorage();
-
 		void pushError(std::string _string);
 
 		juce::File getTempFile(const juce::File& _target) const;
@@ -194,6 +218,7 @@ namespace pluginLib::patchDB
 		void saveCache();
 		juce::File getCacheFile() const;
 		juce::File getJsonFile() const;
+		juce::File getLockFile() const;
 
 		// IO
 		const juce::File m_settingsDir;
@@ -235,5 +260,19 @@ namespace pluginLib::patchDB
 		// banks that went away, the banks of another ROM for example. Applied when the datasource is added
 		using MidiBankKey = std::pair<DataSource, std::string>;
 		std::map<MidiBankKey, uint32_t> m_pendingMidiBankAssignments;
+
+		// The files as this instance last read or wrote them, the base of the merge in saveJson(). Loader thread only
+		std::string m_jsonText;
+		FlatJson m_jsonBase;
+		std::map<std::string, FlatJson> m_fileJsonBases;					// the json of each file data source, by its path
+		std::map<std::string, std::vector<std::string>> m_userBankBases;	// each user bank by its file, see getUserBankEntries()
+		std::set<std::string> m_unwritableJsonFiles;						// of file data sources, their modifications go into the global json
+		std::set<DataSource> m_queuedDataSources;							// from the json, not loaded yet
+
+		// a look at the global json for writes of other instances, on the UI thread
+		uint32_t m_lastPollMs = 0;
+		juce::int64 m_polledJsonTime = 0;
+		juce::int64 m_polledJsonSize = -1;
+		std::atomic<bool> m_syncQueued{false};
 	};
 }

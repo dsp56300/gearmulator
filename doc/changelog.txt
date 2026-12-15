@@ -18,6 +18,14 @@ Framework:
 - [Imp] BUG-10622 Patch Manager: data sources and tags are sorted by the
         numbers in their names, "Bank 2" comes before "Bank 10".
 
+- [Fix] BUG-10626 Patch Manager: with several instances of a plugin open,
+        favourites, tags, renamed patches, user banks and data sources
+        changed in one instance did not show in the others, and could be
+        lost: each instance saved only what it knew, over what the others
+        saved, and the instance that closed last decided what a new one
+        showed. An instance now takes over what the others change within a
+        second, and saves its own changes together with theirs.
+
 Osirus/OsTIrus:
 
 - [Fix] BUG-10612 BUG-10618 OsTIrus: the modulation source Arp Input did not
