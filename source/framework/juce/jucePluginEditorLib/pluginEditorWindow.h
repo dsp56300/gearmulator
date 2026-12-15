@@ -38,6 +38,7 @@ namespace jucePluginEditorLib
 		juce::Point<int> getSizeForScale(float _percent) const;
 		juce::Point<int> getSizeForSkinScale(float _scale) const;
 		bool isMinimumSize(int _width, int _height) const;
+		bool isMaximumSize(int _width, int _height) const;
 
 		void timerCallback() override;
 		void fixParentWindowSize() const;

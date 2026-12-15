@@ -26,6 +26,13 @@ Framework:
         showed. An instance now takes over what the others change within a
         second, and saves its own changes together with theirs.
 
+- [Fix] BUG-10624 A host could make the plugin window larger than the
+        largest GUI scale, up to 800% for most skins, and the plugin then
+        opened every new window at that size, far larger than the screen.
+        The window now ends at 400%, a size the host forces is no longer
+        remembered, and a scale above 400% saved by an older version opens
+        at 100%.
+
 Osirus/OsTIrus:
 
 - [Fix] BUG-10612 BUG-10618 OsTIrus: the modulation source Arp Input did not
