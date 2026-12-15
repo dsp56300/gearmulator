@@ -42,7 +42,7 @@ namespace pluginManager
 		{
 			switch (_action)
 			{
-			case InstallAction::Upgrade:   return "Upgrade " + _format + " to " + _version;
+			case InstallAction::Upgrade:   return "Update " + _format + " to " + _version;
 			case InstallAction::Downgrade: return "Downgrade " + _format + " to " + _version;
 			case InstallAction::Reinstall: return "Reinstall " + _format + " " + _version;
 			default:                       return "Install " + _format + " " + _version;
@@ -426,7 +426,7 @@ namespace pluginManager
 			const auto& row = m_formats[i];
 
 			// What is installed is wanted, ticked or not: with nothing ticked until somebody ticks it
-			// (EMU-248), going by the ticks would have left "Upgrade all" with nothing to do. Installing
+			// (EMU-248), going by the ticks would have left "Update all" with nothing to do. Installing
 			// and removing still go by them.
 			if (!row.selected && _what != Bulk::Upgrade)
 				continue;

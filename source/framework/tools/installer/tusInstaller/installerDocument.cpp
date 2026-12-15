@@ -583,7 +583,7 @@ namespace pluginManager
 		};
 
 		label(m_installSelected, "Install selected", toInstall);
-		label(m_upgradeAll, "Upgrade all", toUpgrade);
+		label(m_upgradeAll, "Update all", toUpgrade);
 	}
 
 	void InstallerDocument::startBulk(const PluginEntryController::Bulk _what)
@@ -895,7 +895,7 @@ namespace pluginManager
 			}
 
 			// What has an update comes first, under a heading of its own (EMU-250): with the products
-			// that have one spread over the whole list, "Upgrade all" worked through rows that were
+			// that have one spread over the whole list, "Update all" worked through rows that were
 			// mostly out of sight. A product goes back to its category once the list is built again,
 			// which a run of upgrades does when it ends.
 			std::set<const Product*> updatable;

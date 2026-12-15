@@ -346,7 +346,7 @@ namespace pluginManager
 			const auto action = actionFor(_row);
 
 			_row.installButton->SetInnerRML(!action ? "-" : (*action == InstallAction::Install ? "Install"
-				: (*action == InstallAction::Upgrade ? "Upgrade" : "Reinstall")));
+				: (*action == InstallAction::Upgrade ? "Update" : "Reinstall")));
 
 			_row.installButton->SetClass("disabled", !action);
 			_row.installButton->SetClass("upgrade", action == InstallAction::Upgrade);

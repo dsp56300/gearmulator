@@ -37,7 +37,7 @@
 		<!-- The same two things the All column of a row does, done to every plugin at once. Each
 		     says how much it would do, and does nothing when that is nothing. -->
 		<button id="install-selected" class="bulk-button">Install selected</button>
-		<button id="upgrade-all" class="bulk-button">Upgrade all</button>
+		<button id="upgrade-all" class="bulk-button">Update all</button>
 	</div>
 
 	<div id="plugin-list">
@@ -112,7 +112,7 @@
 		<span class="version-select all-spacer">-</span>
 		<span class="format-buttons">
 			<button class="format-action install all-install" title="Install the ticked formats"><svg class="btn-icon" src="icon_install.svg"/></button>
-			<button class="format-action upgrade all-upgrade" title="Upgrade the ticked formats"><svg class="btn-icon" src="icon_upgrade.svg"/></button>
+			<button class="format-action upgrade all-upgrade" title="Update the ticked formats"><svg class="btn-icon" src="icon_upgrade.svg"/></button>
 			<button class="format-remove all-remove" title="Uninstall the ticked formats"><svg class="btn-icon" src="icon_remove.svg"/></button>
 		</span>
 	</div>

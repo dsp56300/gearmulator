@@ -54,7 +54,7 @@ body {
 	color: #7e7e7e;
 }
 
-/* Install selected and Upgrade all, at the right end of the same bar the format chips are in: they
+/* Install selected and Update all, at the right end of the same bar the format chips are in: they
    are what those chips decide the scope of. Dim when there is nothing for them to do, like the
    buttons in the All column of a row. */
 .bulk-button {

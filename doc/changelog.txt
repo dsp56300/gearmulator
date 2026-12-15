@@ -94,6 +94,12 @@ Triplex-R-330/Triplex-D-330/Triplex-X-330:
 - [Fix] BUG-10609 Triplex-D-330, Triplex-X-330: a Mid Q value typed into the
         host as the plugin shows it, "Q 5.2" for example, set the lowest Q.
 
+Plugin Manager:
+
+- [Imp] BUG-10577 "Upgrade all" is now "Update all", and the buttons and
+        tooltips of a plugin say "Update" too, like "Updates available" above
+        them.
+
 2.2.30:
 
 Framework:
