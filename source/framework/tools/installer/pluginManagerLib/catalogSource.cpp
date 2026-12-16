@@ -309,10 +309,10 @@ namespace pluginManager
 		return true;
 	}
 
-	bool CatalogSource::fetchChangelog(const std::string& _slug, const Channel _channel, const Credentials& _credentials,
-	                                   std::string& _text, std::string& _error)
+	bool CatalogSource::fetchChannelFile(const std::string& _slug, const Channel _channel, const Credentials& _credentials,
+	                                     const std::string& _file, std::string& _text, std::string& _error)
 	{
-		return HttpClient::fetchString(channelUrl(_slug, _channel) + "changelog.txt", _text, _error, _credentials);
+		return HttpClient::fetchString(channelUrl(_slug, _channel) + _file, _text, _error, _credentials);
 	}
 
 	bool CatalogSource::fetchChannel(const std::string& _slug, const Channel _channel, const Credentials& _credentials,

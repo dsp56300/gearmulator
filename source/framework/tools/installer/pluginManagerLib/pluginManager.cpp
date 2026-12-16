@@ -429,13 +429,14 @@ namespace pluginManager
 		return _error.empty();
 	}
 
-	PluginManager::ChangelogRequest PluginManager::changelogRequestFor(const std::string& _product) const
+	PluginManager::DocRequest PluginManager::docRequestFor(const std::string& _product) const
 	{
-		ChangelogRequest request;
+		DocRequest request;
 
 		const auto* product = m_catalog.findOwningProduct(_product);
 
 		request.name = product ? product->name : _product;
+		request.product = product ? product->product : _product;
 		request.slug = product ? product->slug : std::string();
 
 		// The logins a refresh would send, so a team login that is turned off is not sent here either.
@@ -454,7 +455,7 @@ namespace pluginManager
 		return request;
 	}
 
-	bool PluginManager::fetchChangelog(const ChangelogRequest& _request, changelogLib::Changelog& _changelog, std::string& _error)
+	bool PluginManager::fetchChangelog(const DocRequest& _request, changelogLib::Changelog& _changelog, std::string& _error)
 	{
 		const auto parsed = [&](const std::string& _text)
 		{
@@ -494,7 +495,7 @@ namespace pluginManager
 
 				std::string folderText, error;
 
-				if (!CatalogSource::fetchChangelog(_request.slug, channel, login, folderText, error))
+				if (!CatalogSource::fetchChannelFile(_request.slug, channel, login, "changelog.txt", folderText, error))
 					continue;
 
 				const auto version = newestVersion(folderText);
@@ -533,7 +534,7 @@ namespace pluginManager
 
 	bool PluginManager::fetchChangelog(const std::string& _product, changelogLib::Changelog& _changelog, std::string& _error) const
 	{
-		return fetchChangelog(changelogRequestFor(_product), _changelog, _error);
+		return fetchChangelog(docRequestFor(_product), _changelog, _error);
 	}
 
 	void PluginManager::fetchChangelogAsync(const std::string& _product, ChangelogCallback _callback) const
@@ -541,7 +542,7 @@ namespace pluginManager
 		auto callback = std::make_shared<ChangelogCallback>(std::move(_callback));
 		auto alive = m_alive;
 
-		juce::Thread::launch([alive, callback, request = changelogRequestFor(_product)]
+		juce::Thread::launch([alive, callback, request = docRequestFor(_product)]
 		{
 			changelogLib::Changelog changelog;
 			std::string error;
@@ -552,6 +553,64 @@ namespace pluginManager
 			{
 				if (*alive && *callback)
 					(*callback)(success, changelog, error);
+			});
+		});
+	}
+
+	bool PluginManager::fetchReadme(const DocRequest& _request, std::string& _markdown, std::string& _error)
+	{
+		// The deploy puts it next to the builds, like the changelog. It has no version to compare, so
+		// the internal folder, which has the newest builds, goes first.
+		if (!_request.slug.empty())
+		{
+			for (const auto& [channel, login] : {std::make_pair(Channel::Internal, _request.internal),
+			                                     std::make_pair(Channel::Donators, _request.donators)})
+			{
+				std::string error;
+
+				if (login.valid() && CatalogSource::fetchChannelFile(_request.slug, channel, login, "README.md", _markdown, error))
+					return true;
+			}
+		}
+
+		const auto none = "There is no README for " + _request.name + " yet.";
+
+		if (!_request.published)
+		{
+			_error = none;
+			return false;
+		}
+
+		const auto url = urls().publicReadmes + juce::URL::addEscapeChars(juce::String(_request.product), false).toStdString() + ".md";
+
+		if (HttpClient::fetchString(url, _markdown, _error))
+			return true;
+
+		_error = HttpClient::isNotFound(_error) ? none : "Could not read the README of " + _request.name + ": " + _error;
+		return false;
+	}
+
+	bool PluginManager::fetchReadme(const std::string& _product, std::string& _markdown, std::string& _error) const
+	{
+		return fetchReadme(docRequestFor(_product), _markdown, _error);
+	}
+
+	void PluginManager::fetchReadmeAsync(const std::string& _product, ReadmeCallback _callback) const
+	{
+		auto callback = std::make_shared<ReadmeCallback>(std::move(_callback));
+		auto alive = m_alive;
+
+		juce::Thread::launch([alive, callback, request = docRequestFor(_product)]
+		{
+			std::string markdown;
+			std::string error;
+
+			const auto success = fetchReadme(request, markdown, error);
+
+			juce::MessageManager::callAsync([alive, callback, success, markdown = std::move(markdown), error]
+			{
+				if (*alive && *callback)
+					(*callback)(success, markdown, error);
 			});
 		});
 	}

@@ -136,7 +136,7 @@ tus_registerChangelog(88emuplayer)
 install(FILES "${CMAKE_SOURCE_DIR}/LICENSE.md"
 	DESTINATION .
 	COMPONENT ${playerProductName}-Standalone)
-install(FILES "${CMAKE_SOURCE_DIR}/doc/88emu_readme.md"
+install(FILES "${CMAKE_SOURCE_DIR}/doc/readme/88emuPlayer.md"
 	DESTINATION .
 	RENAME README.md
 	COMPONENT ${playerProductName}-Standalone)

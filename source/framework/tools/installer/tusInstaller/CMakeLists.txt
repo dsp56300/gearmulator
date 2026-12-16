@@ -17,6 +17,7 @@ set(SOURCES
 	offlinePage.cpp offlinePage.h
 	pluginEntryController.cpp pluginEntryController.h
 	preferencesPage.cpp preferencesPage.h
+	readmePage.cpp readmePage.h
 	tickChip.h
 
 	resources/installer.rml

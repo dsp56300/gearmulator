@@ -29,6 +29,9 @@ namespace pluginManager
 		// hold only some of them.
 		std::string publicChangelog = "https://raw.githubusercontent.com/dsp56300/gearmulator/main/doc/changelog.txt";
 
+		// The README of a published product, as it is in the public repository: <product>.md in here.
+		std::string publicReadmes = "https://raw.githubusercontent.com/dsp56300/gearmulator/main/doc/readme/";
+
 		// Internal and donator builds are not on GitHub. They sit on our own server behind HTTP basic
 		// auth, one folder per product and channel. The path keeps the /builds/ the old host had, so
 		// that a folder link from either one names the folder the same way - see folderName.

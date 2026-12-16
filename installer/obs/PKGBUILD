@@ -108,7 +108,7 @@ package_theusualsuspects-88emu() {
   install -d "$pkgdir/usr/bin"
   cp -a "$srcdir/stage/usr/bin/88emuPlayer" "$srcdir/stage/usr/bin/88EmuCli" "$pkgdir/usr/bin/"
   install -Dm644 "$srcdir/$_src/LICENSE.md" "$pkgdir/usr/share/licenses/$pkgname/LICENSE.md"
-  install -Dm644 "$srcdir/$_src/doc/88emu_readme.md" "$pkgdir/usr/share/doc/$pkgname/README.md"
+  install -Dm644 "$srcdir/$_src/doc/readme/88emuPlayer.md" "$pkgdir/usr/share/doc/$pkgname/README.md"
 }
 
 package_theusualsuspects-jade() {

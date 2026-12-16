@@ -29,6 +29,7 @@ namespace juceRmlUi
 namespace pluginManager
 {
 	class ChangelogPage;
+	class ReadmePage;
 	class DetailPage;
 	class InstallerDataProvider;
 	class OfflinePage;
@@ -49,6 +50,7 @@ namespace pluginManager
 			List,
 			Detail,
 			Changelog,
+			Readme,
 			Preferences,
 			Offline
 		};
@@ -156,8 +158,9 @@ namespace pluginManager
 
 		void showPage(Page _page);
 
-		// The changelog of the product the detail page shows.
+		// The changelog and the README of the product the detail page shows.
 		void showChangelog();
+		void showReadme();
 		void showDetail(const Product& _product);
 
 		void setStatusInternal(Rml::ElementDocument& _doc, const std::string& _text);
@@ -241,6 +244,7 @@ namespace pluginManager
 		std::unique_ptr<LoginDialog> m_login;
 		std::unique_ptr<DetailPage> m_detail;
 		std::unique_ptr<ChangelogPage> m_changelog;
+		std::unique_ptr<ReadmePage> m_readme;
 		std::unique_ptr<PreferencesPage> m_preferences;
 		std::unique_ptr<OfflinePage> m_offline;
 		std::unique_ptr<juceRmlUi::Tooltips> m_tooltips;

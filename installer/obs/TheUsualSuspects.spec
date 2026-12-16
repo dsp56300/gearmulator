@@ -262,7 +262,7 @@ find %{buildroot}%{_prefix}/lib -name '*.so' ! -perm -0100 -exec chmod 0755 {} +
 
 %files -n theusualsuspects-88emu
 %license LICENSE.md
-%doc doc/88emu_readme.md
+%doc doc/readme/88emuPlayer.md
 %{_bindir}/88emuPlayer
 %{_bindir}/88EmuCli
 

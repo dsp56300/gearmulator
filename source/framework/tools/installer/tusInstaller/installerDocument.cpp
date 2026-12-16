@@ -6,6 +6,7 @@
 #include <set>
 
 #include "changelogPage.h"
+#include "readmePage.h"
 #include "detailPage.h"
 #include "installerDataProvider.h"
 #include "offlinePage.h"
@@ -68,6 +69,9 @@ namespace pluginManager
 		juceRmlUi::RmlComponentConfig config;
 		config.includeDefaultTemplates = false;
 
+		// A README is text somebody else wrote, with arrows, dashes and names Roboto has no glyph for.
+		config.systemFallbackFonts = true;
+
 		m_rmlComponent = std::make_unique<juceRmlUi::RmlComponent>(*m_rmlInterfaces, m_dataProvider, "installer.rml", 1.0f,
 			nullptr, [](juceRmlUi::RmlComponent&, Rml::Context&) {}, config);
 	}
@@ -122,6 +126,7 @@ namespace pluginManager
 		m_login = std::make_unique<LoginDialog>(_doc);
 		m_detail = std::make_unique<DetailPage>(_doc, m_dataProvider, *m_rmlComponent);
 		m_changelog = std::make_unique<ChangelogPage>(_doc, *m_rmlComponent);
+		m_readme = std::make_unique<ReadmePage>(_doc, *m_rmlComponent);
 		m_tooltips = std::make_unique<juceRmlUi::Tooltips>(*m_rmlComponent, _doc);
 		m_pluginList = _doc.GetElementById("plugin-list");
 		m_formatToggles = _doc.GetElementById("format-toggles");
@@ -191,9 +196,20 @@ namespace pluginManager
 			});
 		}
 
-		// Back to the product it was opened from, which is where it was asked for.
-		if (auto* back = m_changelog->getBackButton())
+		if (auto* readme = _doc.GetElementById("detail-readme"))
 		{
+			juceRmlUi::EventListener::Add(readme, Rml::EventId::Click, [this](Rml::Event&)
+			{
+				post([this] { showReadme(); });
+			});
+		}
+
+		// Back to the product it was opened from, which is where it was asked for.
+		for (auto* back : {m_changelog->getBackButton(), m_readme->getBackButton()})
+		{
+			if (!back)
+				continue;
+
 			juceRmlUi::EventListener::Add(back, Rml::EventId::Click, [this](Rml::Event&)
 			{
 				post([this] { showPage(Page::Detail); });
@@ -759,6 +775,9 @@ namespace pluginManager
 			if (m_changelog && m_changelog->getPage())
 				m_changelog->getPage()->SetClass("open", _page == Page::Changelog);
 
+			if (m_readme && m_readme->getPage())
+				m_readme->getPage()->SetClass("open", _page == Page::Readme);
+
 			if (m_preferences && m_preferences->getPage())
 			{
 				if (_page == Page::Preferences)
@@ -830,6 +849,24 @@ namespace pluginManager
 		});
 
 		showPage(Page::Changelog);
+	}
+
+	void InstallerDocument::showReadme()
+	{
+		if (!m_pluginManager || !m_detail || !m_readme)
+			return;
+
+		const auto* product = m_pluginManager->getCatalog().findProduct(m_detail->getProductId());
+
+		if (!product)
+			return;
+
+		withDocument([&](Rml::ElementDocument&)
+		{
+			m_readme->show(*product, *m_pluginManager);
+		});
+
+		showPage(Page::Readme);
 	}
 
 	void InstallerDocument::rebuild(PluginManager& _pluginManager)

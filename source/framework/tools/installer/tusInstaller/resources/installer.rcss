@@ -1321,6 +1321,163 @@ scrollbarhorizontal sliderbar {
 	border-color: #24506a;
 }
 
+/* ---------------------------------------------------------------- README */
+
+/* Positioned like the halves of the changelog page, for the same reason. */
+#readme-text {
+	position: absolute;
+	top: 54dp;
+	right: 12dp;
+	bottom: 12dp;
+	left: 12dp;
+	overflow-y: auto;
+	padding-right: 8dp;
+	font-size: 12dp;
+	color: #d2d2d2;
+}
+
+#readme-status {
+	font-size: 11dp;
+	color: #63c0f5;
+}
+
+/* What markdown::toRml makes of a README, one class per kind of Markdown. */
+.md-h1, .md-h2, .md-h3, .md-h4 {
+	display: block;
+	font-weight: bold;
+	color: #eaeaea;
+}
+
+.md-h1 {
+	font-size: 18dp;
+	margin: 2dp 0dp 8dp 0dp;
+}
+
+.md-h2 {
+	font-size: 15dp;
+	color: #b5e853;
+	margin: 16dp 0dp 6dp 0dp;
+	padding-bottom: 3dp;
+	border-bottom: 1dp #333333;
+}
+
+.md-h3 {
+	font-size: 13dp;
+	margin: 12dp 0dp 4dp 0dp;
+}
+
+.md-h4 {
+	font-size: 12dp;
+	margin: 10dp 0dp 4dp 0dp;
+}
+
+.md-p {
+	display: block;
+	margin: 0dp 0dp 8dp 0dp;
+}
+
+/* The marker hangs in the margin, so a long item wraps under its own text. */
+.md-li {
+	display: block;
+	position: relative;
+	padding-left: 18dp;
+	margin-bottom: 3dp;
+}
+
+.md-li .md-p {
+	margin: 0dp;
+}
+
+/* After a list as much space as after a paragraph. */
+.md-li + .md-p, .md-li + .md-table, .md-li + .md-pre, .md-li + .md-quote {
+	margin-top: 8dp;
+}
+
+.md-marker {
+	position: absolute;
+	top: 0dp;
+	left: 2dp;
+	color: #8e8e8e;
+}
+
+.md-strong {
+	font-weight: bold;
+	color: #eaeaea;
+}
+
+.md-em {
+	font-style: italic;
+}
+
+.md-code {
+	color: #d7a13b;
+}
+
+.md-pre {
+	display: block;
+	white-space: pre-wrap;
+	margin: 0dp 0dp 8dp 0dp;
+	padding: 6dp 8dp;
+	font-size: 11dp;
+	color: #d7a13b;
+	background-color: #1b1b1b;
+	border: 1dp #2a2a2a;
+}
+
+.md-link {
+	color: #63c0f5;
+	cursor: pointer;
+}
+
+.md-link:hover {
+	text-decoration: underline;
+}
+
+.md-quote {
+	display: block;
+	margin: 0dp 0dp 8dp 0dp;
+	padding-left: 10dp;
+	color: #999999;
+	border-left: 3dp #333333;
+}
+
+.md-hr {
+	display: block;
+	height: 1dp;
+	margin: 10dp 0dp;
+	background-color: #333333;
+}
+
+.md-table {
+	display: table;
+	width: 100%;
+	margin: 0dp 0dp 10dp 0dp;
+}
+
+.md-table tr {
+	display: table-row;
+}
+
+.md-table td {
+	display: table-cell;
+	padding: 3dp 6dp;
+	border-bottom: 1dp #262626;
+}
+
+.md-table td.md-th {
+	font-weight: bold;
+	color: #eaeaea;
+	border-bottom: 1dp #444444;
+}
+
+.md-center {
+	text-align: center;
+}
+
+.md-right {
+	text-align: right;
+}
+
 /* ---------------------------------------------------------------- preferences */
 
 #preferences-intro, #backup-folder-intro, #download-folder-intro {

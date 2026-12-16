@@ -18,6 +18,7 @@
 #include "pluginManagerLib/pluginInstaller.h"
 #include "pluginManagerLib/pluginManager.h"
 #include "pluginManagerLib/loginFile.h"
+#include "pluginManagerLib/markdown.h"
 #include "pluginManagerLib/offlineFolder.h"
 #include "pluginManagerLib/selfUpdate.h"
 #include "pluginManagerLib/zipExtractor.h"
@@ -914,6 +915,162 @@ namespace
 		fixture.write("builds/synth-1000/donators/changelog.txt", "Version 2.2.18\n\nSynth-1000:\n\n- [Fix] Old fix\n");
 
 		TEST_ASSERT(withBothLogins() == std::vector<std::string>{"2.2.19"});
+	}
+
+	// What the README page gets from a product's Markdown: an element per block and per kind of
+	// text, with the md-* class the stylesheet knows, and nothing of the Markdown left in it.
+	void testMarkdownBecomesRml()
+	{
+		const std::string bullet = "\xE2\x80\xA2";
+
+		TEST_ASSERT(markdown::toRml(
+			"# Title\n"
+			"\n"
+			"Text with **bold**, `code <x>` and a [link](https://example.com/a_b).\n"
+			"Next line  \n"
+			"broken.\n"
+			"\n"
+			"1. First **step**\n"
+			"2. Second\n"
+			"   continued\n"
+			"\n"
+			"- Item\n"
+			"  more\n"
+			"- Other\n"
+			"\n"
+			"| A | B |\n"
+			"| --- | :-: |\n"
+			"| `a\\|b` | c |\n"
+			"\n"
+			"```sh\n"
+			"x < y\n"
+			"  indented\n"
+			"```\n") ==
+			"<div class=\"md-h1\">Title</div>"
+			"<div class=\"md-p\">Text with <span class=\"md-strong\">bold</span>, <span class=\"md-code\">code &lt;x&gt;</span>"
+				" and a <span class=\"md-link\" href=\"https://example.com/a_b\">link</span>. Next line<br/>broken.</div>"
+			"<div class=\"md-li\"><span class=\"md-marker\">1.</span><div class=\"md-p\">First <span class=\"md-strong\">step</span></div></div>"
+			"<div class=\"md-li\"><span class=\"md-marker\">2.</span><div class=\"md-p\">Second continued</div></div>"
+			"<div class=\"md-li\"><span class=\"md-marker\">" + bullet + "</span><div class=\"md-p\">Item more</div></div>"
+			"<div class=\"md-li\"><span class=\"md-marker\">" + bullet + "</span><div class=\"md-p\">Other</div></div>"
+			"<table class=\"md-table\"><tr><td class=\"md-th\">A</td><td class=\"md-th md-center\">B</td></tr>"
+				"<tr><td class=\"md-td\"><span class=\"md-code\">a|b</span></td><td class=\"md-td md-center\">c</td></tr></table>"
+			"<div class=\"md-pre\">x &lt; y\n  indented</div>");
+
+		// What is not meant as Markdown stays text: an underscore inside a word, a star between
+		// spaces, HTML. Addresses become links, also without a scheme or brackets, and the
+		// punctuation after one is not part of it.
+		TEST_ASSERT(markdown::toRml(
+			"snake_case and 2 * 3 stay, *it* and <https://a.b>, see https://x.org/p).\n"
+			"\n"
+			"[N](github.com/n/x) [R](README.md) \\*not\\* <b>x</b>\n"
+			"\n"
+			"<!-- a note for whoever edits it -->\n"
+			"> q\n"
+			"\n"
+			"---\n"
+			"\n"
+			"Head\n"
+			"===\n"
+			"\n"
+			"- a\n"
+			"  - b\n"
+			"- c\n") ==
+			"<div class=\"md-p\">snake_case and 2 * 3 stay, <span class=\"md-em\">it</span> and "
+				"<span class=\"md-link\" href=\"https://a.b\">https://a.b</span>, see "
+				"<span class=\"md-link\" href=\"https://x.org/p\">https://x.org/p</span>).</div>"
+			"<div class=\"md-p\"><span class=\"md-link\" href=\"https://github.com/n/x\">N</span> "
+				"<span class=\"md-link\" href=\"README.md\">R</span> *not* &lt;b&gt;x&lt;/b&gt;</div>"
+			"<div class=\"md-quote\"><div class=\"md-p\">q</div></div>"
+			"<div class=\"md-hr\"></div>"
+			"<div class=\"md-h1\">Head</div>"
+			"<div class=\"md-li\"><span class=\"md-marker\">" + bullet + "</span><div class=\"md-p\">a</div>"
+				"<div class=\"md-li\"><span class=\"md-marker\">" + bullet + "</span><div class=\"md-p\">b</div></div></div>"
+			"<div class=\"md-li\"><span class=\"md-marker\">" + bullet + "</span><div class=\"md-p\">c</div></div>");
+
+		// And a real one, the 88emuPlayer's, with its tables of ROMs: RML that parses, with every
+		// table in it and no Markdown left over.
+		const auto file = juce::File(__FILE__).getParentDirectory().getChildFile("../../../../../doc/readme/88emuPlayer.md");
+		TEST_ASSERT(file.existsAsFile());
+
+		const auto source = file.loadFileAsString().toStdString();
+		const auto rml = markdown::toRml(source);
+
+		TEST_ASSERT(juce::XmlDocument::parse("<root>" + juce::String::fromUTF8(rml.c_str()) + "</root>") != nullptr);
+
+		size_t tables = 0;
+		for (auto at = source.find("| --- |"); at != std::string::npos; at = source.find("| --- |", at + 1))
+		{
+			if (at == 0 || source[at - 1] == '\n')
+				++tables;
+		}
+
+		size_t rmlTables = 0;
+		for (auto at = rml.find("<table "); at != std::string::npos; at = rml.find("<table ", at + 1))
+			++rmlTables;
+
+		TEST_ASSERT(tables > 3 && rmlTables == tables);
+		TEST_ASSERT(rml.find("**") == std::string::npos);
+		TEST_ASSERT(rml.find("```") == std::string::npos);
+		TEST_ASSERT(rml.find("<div class=\"md-h2\">ROM loading</div>") != std::string::npos);
+	}
+
+	// Where the Plugin Manager reads a README from: the product's internal folder, then its donator
+	// folder, as far as the logins open them, where the build job puts it next to the builds; else,
+	// for a published product, the public repository. An effect build has its plugin's.
+	void testAReadmeComesFromTheBuildsOrThePublicRepository()
+	{
+		const Fixture fixture;
+
+		fixture.write("readme/Synth-1000.md", "# Public");
+		urls().publicReadmes = fixture.url("readme/");
+
+		std::string text;
+		std::string error;
+
+		{
+			auto pm = makeManager(false);
+			TEST_ASSERT(pm.refresh(error));
+
+			TEST_ASSERT(pm.fetchReadme("Synth-1000", text, error) && text == "# Public");
+			TEST_ASSERT(pm.fetchReadme("Synth-1000FX", text, error) && text == "# Public");
+
+			// Published but without one: none.
+			TEST_ASSERT(!pm.fetchReadme("Rack-A-100", text, error));
+		}
+
+		fixture.write("builds/synth-1000/internal/README.md", "# Team");
+
+		{
+			auto pm = makeManager(true);
+			TEST_ASSERT(pm.refresh(error));
+
+			TEST_ASSERT(pm.fetchReadme("Synth-1000", text, error) && text == "# Team");
+
+			// Never published and nothing in its folder: none, said with the product's name - and the
+			// public repository is not even asked, it has nothing of a product that is not out.
+			TEST_ASSERT(!pm.fetchReadme("Prototype-9", text, error));
+			TEST_ASSERT(error.find("Prototype 9") != std::string::npos);
+
+			fixture.write("builds/prototype-9/internal/README.md", "# Prototype");
+			TEST_ASSERT(pm.fetchReadme("Prototype-9", text, error) && text == "# Prototype");
+
+			// Nothing in its folder: the public one, as for anybody.
+			fixture.write("readme/Rack-A-100.md", "# Rack");
+			TEST_ASSERT(pm.fetchReadme("Rack-A-100", text, error) && text == "# Rack");
+		}
+
+		// Somebody with the donator login only reads the donator folder.
+		fixture.write("builds/synth-1000/donators/index.html", "");
+		fixture.write("builds/synth-1000/donators/README.md", "# Donators");
+
+		{
+			auto pm = makeManager(false);
+			pm.setCredentials(Channel::Donators, "synth-1000", {"donator", "secret"});
+			TEST_ASSERT(pm.refresh(error));
+
+			TEST_ASSERT(pm.fetchReadme("Synth-1000", text, error) && text == "# Donators");
+		}
 	}
 
 	// Files a product brings besides its builds, listed section by section in its products.json and put
@@ -4661,6 +4818,8 @@ int main()
 		testSettingsKeepWhatTheyDoNotOwn();
 		testAChangelogIsReadPerProductAndVersion();
 		testAChangelogComesFromTheNewestPlaceThereIsOne();
+		testMarkdownBecomesRml();
+		testAReadmeComesFromTheBuildsOrThePublicRepository();
 		testAdditionalFilesGoIntoTheDataFolder();
 		testACopyWithoutAVersionIsJudgedByItsDate();
 		testAProductWithAnOlderInstallHasAnUpdate();

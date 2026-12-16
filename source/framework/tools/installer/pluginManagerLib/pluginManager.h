@@ -98,6 +98,14 @@ namespace pluginManager
 		using ChangelogCallback = std::function<void(bool _success, const changelogLib::Changelog& _changelog, const std::string& _error)>;
 		void fetchChangelogAsync(const std::string& _product, ChangelogCallback _callback) const;
 
+		// A product's README, as Markdown: from its internal folder, then its donator folder, as far as
+		// the logins here open them, and else, for a product that was published, from the public
+		// repository. An effect build has the README of the plugin it belongs to.
+		bool fetchReadme(const std::string& _product, std::string& _markdown, std::string& _error) const;
+
+		using ReadmeCallback = std::function<void(bool _success, const std::string& _markdown, const std::string& _error)>;
+		void fetchReadmeAsync(const std::string& _product, ReadmeCallback _callback) const;
+
 		bool isLoggedIn(const Channel _channel, const std::string& _slug) const { return m_credentials.has(_channel, _slug); }
 
 		// The team login is only offered where the settings say so - see InstallPaths::hasTeamLogin.
@@ -344,11 +352,12 @@ namespace pluginManager
 		static bool runExport(const ExportPlan& _plan, const ExportProgress& _onProgress,
 		                      const std::shared_ptr<bool>& _cancel, std::string& _message);
 
-		// Everything fetchChangelog needs, gathered on the message thread so that the worker reads
-		// nothing that belongs to it.
-		struct ChangelogRequest
+		// Everything fetchChangelog and fetchReadme need, gathered on the message thread so that the
+		// worker reads nothing that belongs to it.
+		struct DocRequest
 		{
 			std::string name;			// for the message when there is none
+			std::string product;		// the build's name, which the public README is named after
 			std::string slug;
 			Credentials internal;
 			Credentials donators;
@@ -356,7 +365,7 @@ namespace pluginManager
 			std::string newestPublished;	// where the public one ends, empty for all of it
 		};
 
-		ChangelogRequest changelogRequestFor(const std::string& _product) const;
+		DocRequest docRequestFor(const std::string& _product) const;
 
 		// Everything installAdditionalFiles needs, gathered on the message thread for the same reason.
 		struct FilesRequest
@@ -375,7 +384,8 @@ namespace pluginManager
 		// an internal folder and be turned away by it. None for any other host, which has no business
 		// being sent one.
 		static Credentials loginForUrl(const std::string& _url, const Credentials& _internal, const Credentials& _donators);
-		static bool fetchChangelog(const ChangelogRequest& _request, changelogLib::Changelog& _changelog, std::string& _error);
+		static bool fetchChangelog(const DocRequest& _request, changelogLib::Changelog& _changelog, std::string& _error);
+		static bool fetchReadme(const DocRequest& _request, std::string& _markdown, std::string& _error);
 
 		// Version first, which settles it without a request; then, for a channel that reuses the
 		// number, the dates and the one question to the server that confirms them.

@@ -24,9 +24,14 @@ if(UPLOAD_REMOTE)
 	endif()
 	copyArtefacts("dsp56300_upload:builds" "${FOLDER}" "${FILTER}")
 
-	# Next to the builds, which is where the Plugin Manager reads it from - see findChangelog in
+	# Next to the builds, which is where the Plugin Manager reads it from - see findProductFile in
 	# deployAll.cmake. Replaced on every upload, so it always matches the newest build in the folder.
 	if(CHANGELOG)
-		copyChangelog("dsp56300_upload:builds" "${FOLDER}" "${CHANGELOG}")
+		copyBesideBuilds("dsp56300_upload:builds" "${FOLDER}" "${CHANGELOG}" changelog.txt)
+	endif()
+
+	# The README the same way, which the Plugin Manager shows from there as well.
+	if(README)
+		copyBesideBuilds("dsp56300_upload:builds" "${FOLDER}" "${README}" README.md)
 	endif()
 endif()

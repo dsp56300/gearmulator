@@ -48,14 +48,14 @@ macro(copyArtefacts TARGET FOLDER FILEFILTER)
 
 endmacro()
 
-# One file, under the name the Plugin Manager asks for whatever it is called here.
-macro(copyChangelog TARGET FOLDER FILE)
-	string(REGEX REPLACE "/+$" "" CHANGELOG_FOLDER "${FOLDER}")
+# One file next to the builds, under the name the Plugin Manager asks for whatever it is called here.
+macro(copyBesideBuilds TARGET FOLDER FILE NAME)
+	string(REGEX REPLACE "/+$" "" BESIDE_FOLDER "${FOLDER}")
 	set(RCLONE_RESULT 0)
-	execute_process(COMMAND rclone -v --config ${RCLONE_CONF} copyto "${FILE}" "${TARGET}/${CHANGELOG_FOLDER}/changelog.txt"
+	execute_process(COMMAND rclone -v --config ${RCLONE_CONF} copyto "${FILE}" "${TARGET}/${BESIDE_FOLDER}/${NAME}"
 		COMMAND_ECHO STDOUT RESULT_VARIABLE RCLONE_RESULT)
 	if(RCLONE_RESULT)
-		message(FATAL_ERROR "Failed to upload the changelog: " ${RCLONE_RESULT})
+		message(FATAL_ERROR "Failed to upload ${NAME}: " ${RCLONE_RESULT})
 	endif()
 endmacro()
 

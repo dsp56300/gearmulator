@@ -11,6 +11,7 @@
 #include "pluginManagerLib/elevatedTask.h"
 #include "pluginManagerLib/installPaths.h"
 #include "pluginManagerLib/log.h"
+#include "pluginManagerLib/markdown.h"
 #include "pluginManagerLib/pluginInstaller.h"
 #include "pluginManagerLib/loginFile.h"
 #include "pluginManagerLib/pluginManager.h"
@@ -753,6 +754,40 @@ namespace
 		return output(text, _args.get("out"));
 	}
 
+	// A product's README from where the GUI reads it, as the Markdown it is written in or as the RML
+	// the GUI makes of it.
+	int readme(PluginManager& _pluginManager, const Args& _args)
+	{
+		const auto& product = _args.positionalAt(0);
+
+		if (product.empty())
+		{
+			std::cerr << "readme needs a product\n";
+			return 1;
+		}
+
+		const auto format = _args.get("format", "markdown");
+
+		if (format != "markdown" && format != "rml")
+		{
+			std::cerr << "--format is markdown or rml\n";
+			return 1;
+		}
+
+		refresh(_pluginManager);
+
+		std::string text;
+		std::string error;
+
+		if (!_pluginManager.fetchReadme(product, text, error))
+		{
+			std::cerr << error << '\n';
+			return 1;
+		}
+
+		return output(format == "rml" ? markdown::toRml(text) : text, _args.get("out"));
+	}
+
 	void usage()
 	{
 		std::cout <<
@@ -765,6 +800,7 @@ namespace
 			"  tuspm logout <internal|donators> [<product>]\n"
 			"  tuspm paths [<format> <location>|<format> default]\n"
 			"  tuspm changelog <product> [--version <version>] [--format text|markdown] [--out <file>]\n"
+			"  tuspm readme <product> [--format markdown|rml] [--out <file>]\n"
 			"  tuspm export <folder> [--os windows|macos|linux] [--arch <arch>] [--product <a,b>]\n"
 			"               [--format <a,b>] [--manager no]\n"
 			"  tuspm downloads [<folder>|off]\n"
@@ -864,6 +900,9 @@ int main(const int _argc, char** _argv)
 
 	if (args.command == "changelog")
 		return changelog(pluginManager, args);
+
+	if (args.command == "readme")
+		return readme(pluginManager, args);
 
 	if (args.command == "export")
 		return exportOffline(pluginManager, args);

@@ -100,6 +100,10 @@ Plugin Manager:
         tooltips of a plugin say "Update" too, like "Updates available" above
         them.
 
+- [Imp] The page of a plugin has a README button. It shows the README of the
+        plugin where there is one, with what it needs, the ROMs first of all,
+        and how to use it.
+
 2.2.30:
 
 Framework:

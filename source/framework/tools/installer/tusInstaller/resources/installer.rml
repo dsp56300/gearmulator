@@ -125,6 +125,7 @@
 			<span id="detail-name" class="page-title">Plugin</span>
 			<span class="header-spacer"></span>
 			<span id="detail-status"></span>
+			<button id="detail-readme" class="header-button">README</button>
 			<button id="detail-changelog" class="header-button">Changelog</button>
 			<button id="detail-remove-all" class="header-button danger"><svg class="btn-icon" src="icon_remove.svg"/>Uninstall all</button>
 		</div>
@@ -207,6 +208,17 @@
 			<div id="changelog-versions"></div>
 			<div id="changelog-text"></div>
 		</div>
+	</div>
+
+	<!-- One product's README, opened from its page. Its Markdown made into RML in C++. -->
+	<div id="readme-page" class="page">
+		<div class="page-header">
+			<button id="readme-back" class="header-button">Back</button>
+			<span id="readme-name" class="page-title">README</span>
+			<span class="header-spacer"></span>
+			<span id="readme-status"></span>
+		</div>
+		<div id="readme-text"></div>
 	</div>
 
 	<!-- Where each format is installed. One location per format, used by this program and by the
