@@ -39,7 +39,10 @@ function(findProductFile NAME GLOB PREFIX OUT)
 
 	foreach(path IN LISTS files)
 		get_filename_component(name "${path}" NAME_WE)
-		string(REGEX REPLACE "^${PREFIX}" "" name "${name}")
+		# Not with an empty prefix: a regex that matches an empty string is an error in older CMake, as on the Linux agents.
+		if(PREFIX)
+			string(REGEX REPLACE "^${PREFIX}" "" name "${name}")
+		endif()
 		string(REPLACE " " "" name "${name}")
 		string(TOLOWER "${name}" name)
 
