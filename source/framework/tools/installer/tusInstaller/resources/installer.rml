@@ -368,7 +368,7 @@
 	<div id="login-overlay">
 		<div id="login-panel">
 			<div id="login-title">Login</div>
-			<div class="login-label login-folder-only">The folder this login is for, as it was given out with it</div>
+			<div class="login-label login-folder-only">Product folder (as given with your login)</div>
 			<!-- Still typeable: a plugin that is not published is in no product list, and then its
 			     folder on the server is all there is to go on. The button offers the ones we do know. -->
 			<input id="login-folder" type="text" class="login-folder-only"/>

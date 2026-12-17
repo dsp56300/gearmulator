@@ -126,6 +126,8 @@ Plugin Manager:
 - [Imp] Scrolling to the end of the list or of a page leaves some space under
         the last line instead of stopping at the edge of the window.
 
+- [Imp] The donator login asks for the product folder in fewer words.
+
 2.2.30:
 
 Framework:
