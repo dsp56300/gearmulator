@@ -7,13 +7,14 @@
 #include <map>
 #include <string_view>
 
+// First: JUCE_WINDOWS comes from here, and is not defined before it.
+#include "juce_core/juce_core.h"
+
 #if !JUCE_WINDOWS
 #include <cerrno>
 #include <dirent.h>
 #include <sys/stat.h>
 #endif
-
-#include "juce_core/juce_core.h"
 
 #if JUCE_WINDOWS
 #include <windows.h>
