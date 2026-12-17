@@ -57,6 +57,7 @@ namespace pluginManager
 		, m_data(_doc.GetElementById("detail-data"))
 		, m_dataSize(_doc.GetElementById("detail-data-size"))
 		, m_backupButton(_doc.GetElementById("detail-backup"))
+		, m_openDataButton(_doc.GetElementById("detail-data-open"))
 		, m_dataNote(_doc.GetElementById("detail-data-note"))
 		, m_backupList(_doc.GetElementById("detail-backup-list"))
 		, m_partToggles(_doc.GetElementById("detail-part-toggles"))
@@ -68,6 +69,9 @@ namespace pluginManager
 
 		if (m_backupButton)
 			juceRmlUi::EventListener::Add(m_backupButton, Rml::EventId::Click, [this](Rml::Event&) { onBackup(); });
+
+		if (m_openDataButton)
+			juceRmlUi::EventListener::Add(m_openDataButton, Rml::EventId::Click, [this](Rml::Event&) { onOpenDataFolder(); });
 
 		if (m_fxToggle)
 			juceRmlUi::EventListener::Add(m_fxToggle, Rml::EventId::Click, [this](Rml::Event&) { togglePart(m_fxSelected, m_instrSelected); });
@@ -604,6 +608,15 @@ namespace pluginManager
 		if (m_backupButton)
 			m_backupButton->SetClass("disabled", m_busy || size == 0);
 
+		// Nothing to open until the plugin has started once and made it.
+		if (m_openDataButton)
+		{
+			const auto exists = juce::File(juce::String(PlatformUtils::dataFolder(m_productId))).isDirectory();
+			m_openDataButton->SetClass("disabled", !exists);
+			m_openDataButton->SetAttribute("title", exists ? PlatformUtils::dataFolder(m_productId)
+				: std::string("Not there yet: the plugin makes it the first time it starts"));
+		}
+
 		const auto backups = Backup::list(m_productId);
 
 		if (backups.empty())
@@ -750,6 +763,14 @@ namespace pluginManager
 	void DetailPage::onRevealBackup(const std::string& _file) const
 	{
 		juce::File(juce::String(_file)).revealToUser();
+	}
+
+	void DetailPage::onOpenDataFolder() const
+	{
+		const juce::File folder(juce::String(PlatformUtils::dataFolder(m_productId)));
+
+		if (folder.isDirectory())
+			folder.startAsProcess();
 	}
 
 	void DetailPage::onDeleteBackup(const std::string& _file)

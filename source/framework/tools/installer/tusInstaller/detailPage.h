@@ -120,6 +120,7 @@ namespace pluginManager
 		void onBackup();
 		void onRestore(const std::string& _file);
 		void onRevealBackup(const std::string& _file) const;
+		void onOpenDataFolder() const;
 		void onDeleteBackup(const std::string& _file);
 		void onBrowse(size_t _index);
 		void setPath(FormatRow& _row, const std::string& _path);
@@ -143,6 +144,7 @@ namespace pluginManager
 		Rml::Element* m_data = nullptr;
 		Rml::Element* m_dataSize = nullptr;
 		Rml::Element* m_backupButton = nullptr;
+		Rml::Element* m_openDataButton = nullptr;
 		Rml::Element* m_dataNote = nullptr;
 		Rml::Element* m_backupList = nullptr;
 

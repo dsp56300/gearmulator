@@ -174,6 +174,8 @@
 				<span class="detail-cell detail-data-label">This product's data folder</span>
 				<span class="detail-cell detail-version" id="detail-data-size"></span>
 				<span class="header-spacer"></span>
+				<!-- The folder itself, opened in Finder or Explorer: where a ROM goes, and what a backup holds. -->
+				<button id="detail-data-open" class="dialog-button"><svg class="btn-icon" src="icon_folder.svg"/>Open folder</button>
 				<button id="detail-backup" class="dialog-button primary">Back up now</button>
 			</div>
 			<!-- What is in that folder and what is not, filled in with the real path in C++. The

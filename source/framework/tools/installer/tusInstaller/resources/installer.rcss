@@ -1014,6 +1014,11 @@ scrollbarhorizontal sliderbar {
 
 /* While a backup or a restore is running. Zipping a few hundred megabytes takes long enough
    that the buttons have to say so, rather than looking ready and doing nothing. */
+/* Open folder, beside Back up now. */
+#detail-data-open {
+	margin-right: 8dp;
+}
+
 #detail-data .dialog-button.disabled, #detail-data .dialog-button.disabled:hover {
 	color: #555;
 	background-color: #262626;

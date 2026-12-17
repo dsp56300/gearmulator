@@ -117,6 +117,9 @@ Plugin Manager:
         Documents folder, every plugin was marked as having no ROM. It is now
         marked with an amber dot, and its tooltip says where to allow access.
 
+- [Imp] The page of a plugin has a button that opens its data folder in
+        Documents, where its ROMs, settings and skins are kept.
+
 2.2.30:
 
 Framework:
