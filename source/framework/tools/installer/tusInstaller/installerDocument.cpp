@@ -125,6 +125,27 @@ namespace pluginManager
 
 		m_login = std::make_unique<LoginDialog>(_doc);
 		m_detail = std::make_unique<DetailPage>(_doc, m_dataProvider, *m_rmlComponent);
+
+		// And a click on them goes back to the row, which remembers it like a click in the list.
+		m_detail->setOnPartsChanged([this](const bool _fx, const bool _instr)
+		{
+			auto* entry = findEntry(m_detail->getProductId());
+
+			if (!entry)
+				return;
+
+			// The one being ticked first: a row refuses to have neither.
+			if (_fx)
+			{
+				entry->setFxSelected(true);
+				entry->setInstrSelected(_instr);
+			}
+			else
+			{
+				entry->setInstrSelected(true);
+				entry->setFxSelected(false);
+			}
+		});
 		m_changelog = std::make_unique<ChangelogPage>(_doc, *m_rmlComponent);
 		m_readme = std::make_unique<ReadmePage>(_doc, *m_rmlComponent);
 		m_tooltips = std::make_unique<juceRmlUi::Tooltips>(*m_rmlComponent, _doc);
@@ -496,6 +517,14 @@ namespace pluginManager
 			saveSelection();
 	}
 
+	PluginEntryController* InstallerDocument::findEntry(const std::string& _productId) const
+	{
+		const auto it = std::find_if(m_entries.begin(), m_entries.end(),
+			[&](const auto& _entry) { return _entry->getProductId() == _productId; });
+
+		return it == m_entries.end() ? nullptr : it->get();
+	}
+
 	void InstallerDocument::applySelection(PluginEntryController& _entry) const
 	{
 		const auto it = m_selection.find(_entry.getProductId());
@@ -841,10 +870,20 @@ namespace pluginManager
 		if (!m_pluginManager)
 			return;
 
+		// The chips on the page are the ones of the row in the list, so they open the way the row has them.
+		bool fx = false;
+		bool instr = true;
+
+		if (const auto* entry = findEntry(_product.product))
+		{
+			fx = entry->isFxSelected();
+			instr = entry->isInstrSelected();
+		}
+
 		withDocument([&](Rml::ElementDocument&)
 		{
 			if (m_detail)
-				m_detail->show(_product, *m_pluginManager);
+				m_detail->show(_product, *m_pluginManager, fx, instr);
 		});
 
 		showPage(Page::Detail);

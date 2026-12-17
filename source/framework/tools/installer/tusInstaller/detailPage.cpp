@@ -88,6 +88,9 @@ namespace pluginManager
 
 		_selected = !_selected;
 
+		if (m_onPartsChanged)
+			m_onPartsChanged(m_fxSelected, m_instrSelected);
+
 		setupPartToggles();
 
 		// Every row says something different now: what its button offers, and what the trash can
@@ -100,7 +103,7 @@ namespace pluginManager
 		*m_alive = false;
 	}
 
-	void DetailPage::show(const Product& _product, PluginManager& _pluginManager)
+	void DetailPage::show(const Product& _product, PluginManager& _pluginManager, const bool _fx, const bool _instr)
 	{
 		if (!m_page || !m_formats)
 			return;
@@ -113,8 +116,8 @@ namespace pluginManager
 		// none, and an install queue from the page before is not about this one.
 		m_pending.clear();
 		m_fxProduct = _pluginManager.getCatalog().fxProductOf(_product.product);
-		m_fxSelected = false;
-		m_instrSelected = true;
+		m_fxSelected = _fx;
+		m_instrSelected = _instr || !_fx;
 
 		// One task per product shown, so an install started here is forgotten when the page moves on.
 		m_installTask = std::make_unique<InstallTask>(_pluginManager, m_rmlComponent);

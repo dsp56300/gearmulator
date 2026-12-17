@@ -33,6 +33,10 @@ Framework:
         remembered, and a scale above 400% saved by an older version opens
         at 100%.
 
+- [Imp] BUG-10634 Patch Manager: a search field that holds a text has an X
+        on its right that clears it. A double click on the X, or a click
+        with Shift, Ctrl, Alt or Cmd held, clears all search fields.
+
 Osirus/OsTIrus:
 
 - [Fix] BUG-10612 BUG-10618 OsTIrus: the modulation source Arp Input did not
@@ -104,6 +108,10 @@ Plugin Manager:
 - [Imp] BUG-10577 "Upgrade all" is now "Update all", and the buttons and
         tooltips of a plugin say "Update" too, like "Updates available" above
         them.
+
+- [Fix] BUG-10635 The page of a plugin did not show the "FX version" and
+        "Instrument" ticks of its row in the list, it always opened with only
+        the instrument ticked, and ticking them there did not change the row.
 
 - [Imp] The page of a plugin has a README button. It shows the README of the
         plugin where there is one, with what it needs, the ROMs first of all,

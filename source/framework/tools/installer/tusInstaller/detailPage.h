@@ -1,5 +1,6 @@
 #pragma once
 
+#include <functional>
 #include <memory>
 #include <string>
 #include <vector>
@@ -35,7 +36,12 @@ namespace pluginManager
 		           juceRmlUi::RmlComponent& _rmlComponent);
 		~DetailPage();
 
-		void show(const Product& _product, PluginManager& _pluginManager);
+		// _fx and _instr are what the row of the product in the list has ticked: the two chips here are
+		// the same choice as the two there, so the page opens with them and reports every click back
+		// (BUG-10635).
+		void show(const Product& _product, PluginManager& _pluginManager, bool _fx, bool _instr);
+
+		void setOnPartsChanged(std::function<void(bool _fx, bool _instr)> _callback) { m_onPartsChanged = std::move(_callback); }
 
 		Rml::Element* getBackButton() const { return m_back; }
 		Rml::Element* getPage() const { return m_page; }
@@ -167,6 +173,7 @@ namespace pluginManager
 		Rml::Element* m_partToggles = nullptr;
 		Rml::Element* m_fxToggle = nullptr;
 		Rml::Element* m_instrToggle = nullptr;
+		std::function<void(bool, bool)> m_onPartsChanged;
 
 		// What is still to be installed after the current download finishes.
 		std::vector<Job> m_pending;
