@@ -630,14 +630,24 @@ button:disabled     { cursor: default; }
 
 /* Keep the insertion point away from the one-pixel input outline. This skin is
  * drawn in a 4x design space, so 20dp becomes a small five-pixel inset on each
- * side of the three visible search fields (and the alternate grid search). */
+ * side of the three visible search fields (and the alternate grid search).
+ * The right one is wider for the clear button (tus_patchmanager.rcss). A line
+ * as high as the field centres the text in it. */
 .browserPanel .pm-search
 {
 	font-size: 52dp;
-	line-height: 52dp;
+	line-height: 68dp;
 	height: 68dp;
 	padding-left: 20dp;
 	padding-right: 20dp;
+}
+
+/* The patch count beside the search fields is as high as they are. Its text,
+ * in the panel's 68dp, sat low with the default line height, which is higher
+ * than the field. */
+.browserPanel .pm-status
+{
+	line-height: 68dp;
 }
 
 /* Scrollbars: the shared default is 12dp, which in this document's 4x space is

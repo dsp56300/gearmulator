@@ -37,6 +37,10 @@ Framework:
         on its right that clears it. A double click on the X, or a click
         with Shift, Ctrl, Alt or Cmd held, clears all search fields.
 
+- [Fix] BUG-10634 Patch Manager: in some skins, a search text longer than its
+        field ran over the right end of the field after typing in another
+        search field or changing the GUI scale, until the next edit in it.
+
 Osirus/OsTIrus:
 
 - [Fix] BUG-10612 BUG-10618 OsTIrus: the modulation source Arp Input did not
@@ -93,6 +97,9 @@ Jade:
 - [Fix] Jade did not run on a DSPBridge server, the device failed to boot.
         Beside its firmware, Jade needs its wave ROMs and the fitted expansion
         cards, which the plugin now sends to the server, too.
+
+- [Fix] BUG-10634 The texts of the Patch Manager's search fields and of the
+        patch count beside them are centred vertically. The count sat low.
 
 Triplex-R-330/Triplex-D-330/Triplex-X-330:
 

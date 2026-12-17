@@ -16,6 +16,7 @@ set(DATASOURCES
 	lock.png
 	pm-add.png
 	pm-add-folder.png
+	pm-clear.png
 	pm-dot.png
 
 	Roboto-VariableFont_wdth_wght.ttf

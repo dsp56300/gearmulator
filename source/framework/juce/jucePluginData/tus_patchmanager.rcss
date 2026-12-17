@@ -13,10 +13,40 @@
 	min-width: 50dp;
 }
 
+/* Holds a search field and its clear button and is as large as the field. The button cannot be inside the field, which
+   scrolls its children with a text longer than the field and clips them to its content box. */
+.pm-search-box {
+	display: flex;
+	flex-direction: column;
+	flex: 0 0 auto;
+	position: relative;
+}
+
 .pm-search {
 	height: 1em;
 	flex: 0 0 auto;
 	border: 1dp #fff;
+}
+
+/* Room for the clear button on the right. A field clips its text to its content box, so the text never runs under
+   the button. An id rule beats the padding that a skin gives the field. */
+#patchmanager .pm-search {
+	padding-right: 1.5em;
+}
+
+/* The clear button lies over the right end of the field. It is as high as the field and, as its image, as wide, so the
+   X in the middle of the image keeps the same distance from the right edge as from the top and bottom. The X itself is
+   narrower than the room the field keeps for it. The code shows it while the field holds a text. */
+.pm-search-clear {
+	position: absolute;
+	top: 0;
+	right: 0;
+	height: 100%;
+	image-color: #888;
+}
+
+.pm-search-clear:hover {
+	image-color: #fff;
 }
 
 .pm-name {
