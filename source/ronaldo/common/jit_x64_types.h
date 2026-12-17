@@ -4,7 +4,7 @@
 
 namespace rLib
 {
-#ifdef _MSC_VER
+#ifdef _WIN32
 	static constexpr asmjit::x86::Gpq g_funcArgGPs[]     = {asmjit::x86::rcx, asmjit::x86::rdx, asmjit::x86::r8, asmjit::x86::r9};
 
 	static constexpr asmjit::x86::Gpq g_nonVolatileGPs[] = { asmjit::x86::rbx, asmjit::x86::rbp, asmjit::x86::rdi, asmjit::x86::rsi, asmjit::x86::rsp
