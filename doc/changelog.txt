@@ -120,6 +120,9 @@ Plugin Manager:
 - [Imp] The page of a plugin has a button that opens its data folder in
         Documents, where its ROMs, settings and skins are kept.
 
+- [Imp] While the list is loading, the buttons that cannot do anything yet,
+        Preferences, Offline and Select all, are shown disabled.
+
 2.2.30:
 
 Framework:

@@ -2325,3 +2325,27 @@ scrollbarhorizontal sliderbar {
 	background-color: #262626;
 	border-color: #333333;
 }
+
+/* ---------------------------------------------------------------- nothing to press yet
+
+   Preferences and Offline open pages that are built from the first catalog, and Select all has no
+   rows to tick until then: while it is on its way they do nothing, so they look it. Last in the file
+   so that no hover rule above lights them up again. Refresh, while one is running, the same. */
+.header-button.disabled, .header-button.disabled:hover, .header-button.busy:hover {
+	decorator: vertical-gradient( #252525 #1c1c1c );
+	border-color: #333333;
+	color: #555;
+	cursor: arrow;
+}
+
+.header-button.disabled .btn-icon, .header-button.disabled:hover .btn-icon,
+.header-button.busy .btn-icon, .header-button.busy:hover .btn-icon {
+	image-color: #555;
+}
+
+.select-all.disabled, .select-all.disabled:hover {
+	opacity: 0.5;
+	border-color: #333333;
+	color: #8e8e8e;
+	cursor: arrow;
+}

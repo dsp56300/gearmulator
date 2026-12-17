@@ -132,6 +132,10 @@ namespace pluginManager
 		m_formatToggles = _doc.GetElementById("format-toggles");
 		m_selectAll = _doc.GetElementById("select-all");
 
+		// No rows yet to tick.
+		if (m_selectAll)
+			m_selectAll->SetClass("disabled", true);
+
 		// Right-click, which RmlUi has no event of its own for.
 		if (m_pluginList)
 		{
@@ -241,7 +245,17 @@ namespace pluginManager
 			});
 		}
 
-		if (auto* preferences = _doc.GetElementById("preferences-button"))
+		// Both open a page the first catalog builds, so they start out looking as dead as they are.
+		m_preferencesButton = _doc.GetElementById("preferences-button");
+		m_offlineButton = _doc.GetElementById("offline-button");
+
+		for (auto* button : {m_preferencesButton, m_offlineButton})
+		{
+			if (button)
+				button->SetClass("disabled", true);
+		}
+
+		if (auto* preferences = m_preferencesButton)
 		{
 			juceRmlUi::EventListener::Add(preferences, Rml::EventId::Click, [this](Rml::Event&)
 			{
@@ -256,7 +270,7 @@ namespace pluginManager
 			});
 		}
 
-		if (auto* offline = _doc.GetElementById("offline-button"))
+		if (auto* offline = m_offlineButton)
 		{
 			juceRmlUi::EventListener::Add(offline, Rml::EventId::Click, [this](Rml::Event&)
 			{
@@ -515,8 +529,11 @@ namespace pluginManager
 
 	void InstallerDocument::updateSelectAll() const
 	{
-		if (m_selectAll)
-			m_selectAll->SetInnerRML(everythingSelected() ? "Deselect all" : "Select all");
+		if (!m_selectAll)
+			return;
+
+		m_selectAll->SetInnerRML(everythingSelected() ? "Deselect all" : "Select all");
+		m_selectAll->SetClass("disabled", m_entries.empty());
 	}
 
 	void InstallerDocument::refreshInstalled()
@@ -1046,6 +1063,12 @@ namespace pluginManager
 
 			createPreferencesPage(_doc, _pluginManager);
 			createOfflinePage(_doc, _pluginManager);
+
+			if (m_preferencesButton)
+				m_preferencesButton->SetClass("disabled", !m_preferences);
+
+			if (m_offlineButton)
+				m_offlineButton->SetClass("disabled", !m_offline);
 		});
 
 		// A refresh can take the product being shown away with it - a team logout hides everything
