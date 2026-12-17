@@ -1546,8 +1546,16 @@ namespace pluginManager
 		if (plugins.empty())
 			return RomState::NotInstalled;
 
+		// Refused rather than empty: macOS keeps Documents from a program it was not told to trust, and
+		// then every ROM would read as missing. Asked of the product's folder, else of the one above it.
+		const auto dataFolder = juce::File(juce::String(PlatformUtils::dataFolder(_product)));
+		const auto probe = dataFolder.isDirectory() ? dataFolder : dataFolder.getParentDirectory();
+
+		if (PlatformUtils::isListingDenied(probe.getFullPathName().toStdString()))
+			return RomState::Unreadable;
+
 		// What the plugin said beats anything seen from here: it knows every place it looks.
-		const auto status = juce::File(juce::String(PlatformUtils::dataFolder(_product))).getChildFile("config/romStatus.json");
+		const auto status = dataFolder.getChildFile("config/romStatus.json");
 
 		if (status.existsAsFile() && juce::JSON::parse(status).getProperty("valid", false))
 			return RomState::Valid;

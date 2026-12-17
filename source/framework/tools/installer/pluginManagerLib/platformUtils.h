@@ -58,6 +58,11 @@ namespace pluginManager
 		// _product as for dataFolder.
 		static std::string romFolder(const std::string& _product);
 
+		// Whether the system refuses to list a folder that is there. macOS does that to a program that
+		// was not given access to Documents, or whose access went stale: an unsigned build loses it on
+		// every rebuild, and nothing tells the program apart from the folder being empty.
+		static bool isListingDenied(const std::string& _folder);
+
 		// Everything this program keeps per installation lives under here: the settings in config/,
 		// the backups in backups/. Ends with a separator. --settings moves all of it together,
 		// which is the point of that switch.

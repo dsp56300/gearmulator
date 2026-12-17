@@ -29,6 +29,7 @@
 
 #ifndef _WIN32
 #include <sys/stat.h>		// the file mode of the stored logins, which only these systems have
+#include <unistd.h>			// geteuid
 #endif
 
 using namespace pluginManager;
@@ -4623,6 +4624,21 @@ namespace
 
 		TEST_ASSERT(status.replaceWithText(R"({"valid":true})"));
 		TEST_ASSERT(pm.romState("Synth-1000") == RomState::Valid);
+
+#ifndef _WIN32
+		// A folder the system will not list is not a folder without a ROM: that is what macOS does to a
+		// program that lost its access to Documents, and it read as every ROM missing. Not as root, which
+		// lists anything.
+		if (geteuid() != 0)
+		{
+			const auto path = product.getFullPathName().toStdString();
+			TEST_ASSERT(chmod(path.c_str(), 0) == 0);
+			const auto state = pm.romState("Synth-1000");
+			TEST_ASSERT(chmod(path.c_str(), S_IRWXU) == 0);
+			TEST_ASSERT(state == RomState::Unreadable);
+			TEST_ASSERT(pm.romState("Synth-1000") == RomState::Valid);
+		}
+#endif
 
 		setSettingsFolder({});
 		setDataFolder({});

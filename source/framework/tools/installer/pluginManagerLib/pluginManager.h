@@ -250,7 +250,8 @@ namespace pluginManager
 			Unchecked,		// files there, but no plugin has started since they were put there
 			Valid,			// the plugin booted a ROM the last time it started
 			Rejected,		// the plugin found none it can boot the last time it started
-			Missing			// no file anywhere the plugin looks, and it has not said it found one
+			Missing,		// no file anywhere the plugin looks, and it has not said it found one
+			Unreadable		// the system does not let this program look into the product's data folder
 		};
 
 		RomState romState(const std::string& _product) const;

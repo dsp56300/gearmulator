@@ -113,6 +113,10 @@ Plugin Manager:
         instead of a red frame. A product without a picture, such as
         DSPBridge, leaves the space empty.
 
+- [Fix] macOS: when the system did not let the Plugin Manager look into the
+        Documents folder, every plugin was marked as having no ROM. It is now
+        marked with an amber dot, and its tooltip says where to allow access.
+
 2.2.30:
 
 Framework:

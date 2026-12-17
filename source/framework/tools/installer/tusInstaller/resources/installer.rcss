@@ -393,8 +393,9 @@ scrollbarhorizontal sliderbar {
 	height: 64dp;
 }
 
-/* Whether the plugin has a ROM to boot (BUG-10495): a red dot on the corner for none. Nothing for a
-   ROM that is there, which is what most rows are and needs no saying. An SVG rather than a box with round corners, which RmlUi draws as a
+/* Whether the plugin has a ROM to boot (BUG-10495): a red dot on the corner for none, an amber one
+   when this program is not allowed to look. Nothing for a ROM that is there, which is what most rows
+   are and needs no saying. An SVG rather than a box with round corners, which RmlUi draws as a
    rounded square at this size: a white disc in a dark ring, the disc tinted and the ring, dark,
    staying dark, so it stands apart from the picture. */
 .rom-dot {
@@ -407,8 +408,12 @@ scrollbarhorizontal sliderbar {
 	image-color: #d24a4b;
 }
 
-.plugin-thumbnail.rom-missing .rom-dot {
+.plugin-thumbnail.rom-missing .rom-dot, .plugin-thumbnail.rom-unreadable .rom-dot {
 	display: block;
+}
+
+.plugin-thumbnail.rom-unreadable .rom-dot {
+	image-color: #e8b04a;
 }
 
 /* Only the maxima are given, so the layout keeps the aspect the file has and fits it to
