@@ -379,45 +379,63 @@ scrollbarhorizontal sliderbar {
 }
 
 /* Thumbnail. Never shrunk: a row with a long status line beside it would otherwise squeeze the
-   image into a sliver. The frame is the same size on every row whatever shape the art is, and
-   the picture is inset far enough inside it never to reach the corners: rounding the picture
-   itself would mean clipping it to the curve, and that goes through the clip-mask calls the
-   JUCE software renderer does not implement. A mount around it does the same job anywhere. */
+   image into a sliver. A square of the same size on every row, as the art is square now, with no
+   frame of its own: the pictures bring their own. A product without one, such as the bridge, leaves
+   the square empty so that the names still line up. Positioned, so the ROM dot can sit on its
+   corner. */
 .plugin-thumbnail {
+	position: relative;
 	flex: 0 0 auto;
 	display: flex;
 	align-items: center;
 	justify-content: center;
-	box-sizing: border-box;
 	width: 64dp;
-	height: 48dp;
-	padding: 4dp;
-	decorator: vertical-gradient( #202020 #161616 );
-	border: 1dp #343434;
-	border-radius: 6dp;
+	height: 64dp;
 }
 
-/* Whether the plugin has a ROM to boot (BUG-10495): green for one it booted, red for none. The
-   padding gives back what the wider border takes, so the picture stays where it is. */
-.plugin-thumbnail.rom-valid, .plugin-thumbnail.rom-missing {
-	border-width: 2dp;
-	padding: 3dp;
+/* Whether the plugin has a ROM to boot (BUG-10495): a red dot on the corner for none. Nothing for a
+   ROM that is there, which is what most rows are and needs no saying. An SVG rather than a box with round corners, which RmlUi draws as a
+   rounded square at this size: a white disc in a dark ring, the disc tinted and the ring, dark,
+   staying dark, so it stands apart from the picture. */
+.rom-dot {
+	display: none;
+	position: absolute;
+	top: -3dp;
+	right: -3dp;
+	width: 14dp;
+	height: 14dp;
+	image-color: #d24a4b;
 }
 
-.plugin-thumbnail.rom-valid {
-	border-color: #b5e853;
-}
-
-.plugin-thumbnail.rom-missing {
-	border-color: #ac4142;
+.plugin-thumbnail.rom-missing .rom-dot {
+	display: block;
 }
 
 /* Only the maxima are given, so the layout keeps the aspect the file has and fits it to
-   whichever side runs out first - a wide screenshot ends up with a band above and below it
-   rather than squashed into a shape it never had. */
+   whichever side runs out first. */
 .thumbnail-image {
-	max-width: 54dp;
-	max-height: 38dp;
+	max-width: 64dp;
+	max-height: 64dp;
+}
+
+/* A product without a picture keeps its square, empty. */
+.thumbnail-image.none {
+	display: none;
+}
+
+/* Rounds the corners of the picture like the rows and buttons around it. On the picture's own box
+   rather than the square it sits in, which the ROM dot hangs over the corner of. Clipping goes
+   through the clip mask, which the GPU renderers have and the JUCE software renderer does not:
+   there the picture stays square, which is all that is lost. Shrinks to the picture, so the
+   corners are the picture's whatever shape it is. */
+.thumbnail-clip {
+	display: flex;
+	overflow: hidden;
+	border-radius: 10dp;
+}
+
+#detail-thumbnail .thumbnail-clip {
+	border-radius: 18dp;
 }
 
 /* Plugin info */
@@ -938,18 +956,13 @@ scrollbarhorizontal sliderbar {
 	align-items: center;
 	justify-content: center;
 	flex: 0 0 auto;
-	box-sizing: border-box;
-	width: 160dp;
-	height: 120dp;
-	padding: 6dp;
-	decorator: vertical-gradient( #202020 #161616 );
-	border: 1dp #343434;
-	border-radius: 8dp;
+	width: 128dp;
+	height: 128dp;
 }
 
 #detail-thumbnail .thumbnail-image {
-	max-width: 146dp;
-	max-height: 106dp;
+	max-width: 128dp;
+	max-height: 128dp;
 }
 
 #detail-text {

@@ -853,6 +853,8 @@ namespace pluginManager
 
 		// Set either way. The page is reused for every product, so one without a picture of its own
 		// would otherwise keep showing the picture of the last one that had.
+		// Hidden rather than replaced by a stand-in: a product without one shows an empty square.
 		m_thumbnailImage->SetAttribute("src", hasImage ? m_thumbnailFilename : std::string("placeholder.png"));
+		m_thumbnailImage->SetClass("none", !hasImage);
 	}
 }

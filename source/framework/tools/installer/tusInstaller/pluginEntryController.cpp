@@ -137,8 +137,11 @@ namespace pluginManager
 
 	void PluginEntryController::updateThumbnail()
 	{
-		if (m_thumbnailImg && !m_thumbnailFilename.empty())
-			m_thumbnailImg->SetAttribute("src", m_thumbnailFilename);
+		if (!m_thumbnailImg || m_thumbnailFilename.empty())
+			return;
+
+		m_thumbnailImg->SetAttribute("src", m_thumbnailFilename);
+		m_thumbnailImg->SetClass("none", false);
 	}
 
 	void PluginEntryController::updateRomState()
@@ -154,7 +157,6 @@ namespace pluginManager
 		const auto name = m_product.name.empty() ? m_product.product : m_product.name;
 		const auto folder = juce::File(juce::String(PlatformUtils::romFolder(m_product.product))).getFullPathName().toStdString();
 
-		box->SetClass("rom-valid", state == RomState::Valid);
 		box->SetClass("rom-missing", state == RomState::Missing || state == RomState::Rejected);
 
 		std::string title;

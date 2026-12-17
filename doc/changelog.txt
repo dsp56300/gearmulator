@@ -108,6 +108,11 @@ Plugin Manager:
         lists are now fetched from the server several at a time instead of
         one after the other.
 
+- [Imp] The picture of a plugin is square, larger, has rounded corners and no
+        frame. A plugin without a ROM is marked with a red dot on its corner
+        instead of a red frame. A product without a picture, such as
+        DSPBridge, leaves the space empty.
+
 2.2.30:
 
 Framework:

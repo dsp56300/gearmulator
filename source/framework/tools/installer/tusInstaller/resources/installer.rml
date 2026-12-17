@@ -47,7 +47,11 @@
 			     stretched to the box: the artwork is not all one shape, and the rows have to line
 			     up whatever shape it is. -->
 			<div class="plugin-thumbnail">
-				<img class="thumbnail-image" src="placeholder.png"/>
+				<!-- Hidden until the picture has arrived; a product with none keeps the square empty. The
+				     clip rounds its corners, see .thumbnail-clip. -->
+				<div class="thumbnail-clip"><img class="thumbnail-image none" src="placeholder.png"/></div>
+				<!-- Shown by the stylesheet for a plugin with no ROM, see .rom-dot. -->
+				<svg class="rom-dot" src="icon_dot.svg"/>
 			</div>
 			<div class="plugin-info">
 				<!-- What we call it, with the two parts beside it for a plugin that has an effect build:
@@ -131,7 +135,7 @@
 		</div>
 		<div id="detail-top">
 			<div id="detail-thumbnail">
-				<img class="thumbnail-image" src="placeholder.png"/>
+				<div class="thumbnail-clip"><img class="thumbnail-image none" src="placeholder.png"/></div>
 			</div>
 			<div id="detail-text">
 				<div id="detail-description"></div>
