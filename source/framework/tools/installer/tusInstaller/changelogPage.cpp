@@ -156,6 +156,8 @@ namespace pluginManager
 			m_versionElements.push_back(element);
 		}
 
+		m_versions->AppendChild(m_doc.CreateElement("div"))->SetClassNames("scroll-end");
+
 		select(0);
 	}
 
@@ -199,7 +201,7 @@ namespace pluginManager
 			}
 		}
 
-		m_text->SetInnerRML(rml);
+		m_text->SetInnerRML(rml + "<div class=\"scroll-end\"/>");
 		m_text->SetScrollTop(0);
 	}
 

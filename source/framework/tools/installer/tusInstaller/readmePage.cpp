@@ -75,7 +75,7 @@ namespace pluginManager
 
 			if (_success && m_text)
 			{
-				m_text->SetInnerRML(markdown::toRml(_markdown));
+				m_text->SetInnerRML(markdown::toRml(_markdown) + "<div class=\"scroll-end\"/>");
 				m_text->SetScrollTop(0);
 			}
 

@@ -194,6 +194,8 @@
 			     else above them does not change what clearing the list has to remove. -->
 			<div id="detail-backup-list"></div>
 		</div>
+		<!-- Room under the last line when scrolled to the end, see .scroll-end. -->
+		<div class="scroll-end"></div>
 	</div>
 
 	<!-- One product's changelog, opened from its page: the versions down the left, newest first,
@@ -298,6 +300,8 @@
 			</div>
 			<button id="donator-login-add" class="dialog-button primary">Add a donator login</button>
 		</div>
+		<!-- Room under the last line when scrolled to the end, see .scroll-end. -->
+		<div class="scroll-end"></div>
 	</div>
 
 	<!-- Installing without a network (BUG-10543): from a folder, and preparing such a folder - for this
@@ -356,6 +360,8 @@
 				<progress id="offline-progress" class="progress-bar offline-progress" direction="right" value="0" max="100"/>
 			</div>
 		</div>
+		<!-- Room under the last line when scrolled to the end, see .scroll-end. -->
+		<div class="scroll-end"></div>
 	</div>
 
 	<!-- Login prompt for the internal and donator channels. Last in the body so it covers the list. -->

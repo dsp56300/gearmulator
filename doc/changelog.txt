@@ -123,6 +123,9 @@ Plugin Manager:
 - [Imp] While the list is loading, the buttons that cannot do anything yet,
         Preferences, Offline and Select all, are shown disabled.
 
+- [Imp] Scrolling to the end of the list or of a page leaves some space under
+        the last line instead of stopping at the edge of the window.
+
 2.2.30:
 
 Framework:

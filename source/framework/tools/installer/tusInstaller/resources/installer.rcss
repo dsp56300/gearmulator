@@ -2349,3 +2349,15 @@ scrollbarhorizontal sliderbar {
 	color: #8e8e8e;
 	cursor: arrow;
 }
+
+/* ---------------------------------------------------------------- room at the end
+
+   Whatever scrolls ends with an empty element, so that scrolled to the end the last line has some
+   space under it and reads as the end rather than as cut off by the window. An element rather than
+   padding or a margin on the last child: RmlUi leaves both out of what can be scrolled to, which put
+   the last row flush against the bottom edge. */
+.scroll-end {
+	display: block;
+	flex: 0 0 auto;
+	height: 32dp;
+}

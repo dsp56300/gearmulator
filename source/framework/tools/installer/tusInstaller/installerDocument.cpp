@@ -1008,7 +1008,7 @@ namespace pluginManager
 			{
 				_heading->SetClass("collapsed", _folded);
 
-				for (auto* e = _heading->GetNextSibling(); e && !e->IsClassSet("plugin-category"); e = e->GetNextSibling())
+				for (auto* e = _heading->GetNextSibling(); e && !e->IsClassSet("plugin-category") && !e->IsClassSet("scroll-end"); e = e->GetNextSibling())
 					e->SetClass("folded", _folded);
 			};
 
@@ -1051,6 +1051,9 @@ namespace pluginManager
 				createEntry(*product, _pluginManager, *container, _doc, formats);
 				++shown;
 			}
+
+			// Room under the last row, see .scroll-end. Taken away with the rows on the next rebuild.
+			container->AppendChild(_doc.CreateElement("div"))->SetClassNames("scroll-end");
 
 			// Once the rows are there to hide.
 			for (auto* heading : headings)
