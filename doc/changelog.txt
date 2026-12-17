@@ -104,6 +104,10 @@ Plugin Manager:
         plugin where there is one, with what it needs, the ROMs first of all,
         and how to use it.
 
+- [Imp] The list of plugins shows up about three times as fast: the build
+        lists are now fetched from the server several at a time instead of
+        one after the other.
+
 2.2.30:
 
 Framework:

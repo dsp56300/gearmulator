@@ -6,6 +6,7 @@
 #include "httpClient.h"
 #include "log.h"
 #include "offlineFolder.h"
+#include "parallel.h"
 #include "pluginInstaller.h"
 #include "selfUpdate.h"
 #include "zipExtractor.h"
@@ -293,39 +294,67 @@ namespace pluginManager
 
 		_error.clear();
 
-		// Products first: the protected channels are listed per product, so which folders there are to
-		// ask for is only known once the lists are in.
+		// The two product lists and the public builds do not depend on one another, so they are asked
+		// for at once: every request here spends nearly all of its time waiting for the server, and one
+		// after the other they were most of the time it took the list to show (see parallelFor). They
+		// go into the catalog in the order they always did, and the first failure is still the one told.
 		std::vector<Product> products;
-		std::string error;		// cleared by every call that fails, so it never carries over
-
-		if (CatalogSource::fetchPublicProducts(products, error))
-			_catalog.setProducts(std::move(products));
-		else
-			fail(error);
-
-		const auto team = _credentials.get(Channel::Internal, {});
+		std::vector<Product> internalProducts;
+		std::vector<Asset> publicAssets;
+		std::string productsError, internalError, assetsError;
+		bool productsOk = false, internalOk = false, assetsOk = false;
 
 		// The products that only exist internally are listed behind the team login, so they are only
 		// asked for once there is one.
+		const auto team = _credentials.get(Channel::Internal, {});
+
+		parallelFor(3, [&](const size_t _i)
+		{
+			if (_i == 0)
+				productsOk = CatalogSource::fetchPublicProducts(products, productsError);
+			else if (_i == 1 && team.valid())
+				internalOk = CatalogSource::fetchInternalProducts(team, internalProducts, internalError);
+			else if (_i == 2)
+				assetsOk = CatalogSource::fetchPublic(publicAssets, assetsError);
+		});
+
+		if (productsOk)
+			_catalog.setProducts(std::move(products));
+		else
+			fail(productsError);
+
 		if (team.valid())
 		{
-			std::vector<Product> internalProducts;
-
-			if (CatalogSource::fetchInternalProducts(team, internalProducts, error))
+			if (internalOk)
 				_catalog.addProducts(internalProducts);
 			else
-				fail("Team login: " + error);
+				fail("Team login: " + internalError);
 		}
 
-		std::vector<Asset> assets;
-
-		if (CatalogSource::fetchPublic(assets, error))
-			_catalog.addAssets(assets);
+		if (assetsOk)
+			_catalog.addAssets(publicAssets);
 		else
-			fail(error);
+			fail(assetsError);
 
-		// A protected channel is only contacted with a login for it: the team login opens every
-		// product's internal folder, a donator login only the folder of its own product.
+		// The protected channels are listed per product, so which folders there are to ask for is only
+		// known once the lists are in. A protected channel is only contacted with a login for it: the
+		// team login opens every product's internal folder, a donator login only the folder of its own
+		// product. Asked for all at once as well, and put into the catalog in this order afterwards.
+		struct ChannelFetch
+		{
+			std::string slug;
+			Channel channel = Channel::Public;
+			Credentials credentials;
+			bool known = true;		// in a product list, rather than only known by its donator login
+
+			bool ok = false;
+			std::vector<Asset> assets;
+			bool hasProductFile = false;
+			bool described = false;
+			Product product;
+		};
+
+		std::vector<ChannelFetch> fetches;
 		std::vector<std::string> knownSlugs;
 
 		for (const auto& product : _catalog.getProducts())
@@ -337,25 +366,10 @@ namespace pluginManager
 
 			for (const auto channel : {Channel::Internal, Channel::Donators})
 			{
-				const auto credentials = _credentials.get(channel, product.slug);
+				auto credentials = _credentials.get(channel, product.slug);
 
-				if (!credentials.valid())
-					continue;
-
-				std::vector<Asset> channelAssets;
-				bool hasProductFile = false;
-
-				// A product without a folder in this channel is not worth a message.
-				if (!CatalogSource::fetchChannel(product.slug, channel, credentials, channelAssets, error,
-					&hasProductFile))
-					continue;
-
-				_catalog.addAssets(channelAssets);
-
-				Product described;
-
-				if (hasProductFile && CatalogSource::fetchChannelProduct(product.slug, channel, credentials, described))
-					_catalog.setChannelFiles(product.slug, channel, std::move(described.files));
+				if (credentials.valid())
+					fetches.push_back({product.slug, channel, std::move(credentials)});
 			}
 		}
 
@@ -364,18 +378,41 @@ namespace pluginManager
 		// it in the catalog from a donator login alone.
 		for (const auto& slug : _credentials.getSlugs(Channel::Donators))
 		{
-			if (std::find(knownSlugs.begin(), knownSlugs.end(), slug) != knownSlugs.end())
+			if (std::find(knownSlugs.begin(), knownSlugs.end(), slug) == knownSlugs.end())
+				fetches.push_back({slug, Channel::Donators, _credentials.get(Channel::Donators, slug), false});
+		}
+
+		parallelFor(fetches.size(), [&](const size_t _i)
+		{
+			auto& fetch = fetches[_i];
+			std::string channelError;	// a product without a folder in this channel is not worth a message
+
+			fetch.ok = CatalogSource::fetchChannel(fetch.slug, fetch.channel, fetch.credentials, fetch.assets,
+				channelError, &fetch.hasProductFile);
+
+			if (!fetch.ok || (!fetch.known && fetch.assets.empty()))
+				return;
+
+			if (fetch.hasProductFile)
+				fetch.described = CatalogSource::fetchChannelProduct(fetch.slug, fetch.channel, fetch.credentials, fetch.product);
+		});
+
+		for (auto& fetch : fetches)
+		{
+			if (!fetch.ok)
 				continue;
 
-			std::vector<Asset> assets;
-			bool hasProductFile = false;
-
-			const auto login = _credentials.get(Channel::Donators, slug);
-
-			if (!CatalogSource::fetchChannel(slug, Channel::Donators, login, assets, error, &hasProductFile))
+			if (fetch.known)
 			{
+				_catalog.addAssets(fetch.assets);
+
+				if (fetch.described)
+					_catalog.setChannelFiles(fetch.slug, fetch.channel, std::move(fetch.product.files));
+
 				continue;
 			}
+
+			const auto& assets = fetch.assets;
 
 			if (assets.empty())
 				continue;
@@ -394,18 +431,18 @@ namespace pluginManager
 
 			Product product;
 			product.name = name;
-			product.description = "Downloaded with the donator login for " + slug;
+			product.description = "Downloaded with the donator login for " + fetch.slug;
 
 			// The folder may say what it holds, which beats the above: a name somebody chose, what the
 			// hardware is, a picture, what sort of product it is and the hardware's maker, name and year.
 			// Only those are taken from it - the slug is the folder that was opened and the product is
 			// read off the builds that are in it, so a mistake in that file cannot leave a row that
 			// matches none of them.
-			Product described;
-
-			if (hasProductFile && CatalogSource::fetchChannelProduct(slug, Channel::Donators, login, described))
+			if (fetch.described)
 			{
-				_catalog.setChannelFiles(slug, Channel::Donators, described.files);
+				const auto& described = fetch.product;
+
+				_catalog.setChannelFiles(fetch.slug, Channel::Donators, described.files);
 
 				if (!described.name.empty())
 					product.name = described.name;
@@ -420,7 +457,7 @@ namespace pluginManager
 				product.year = described.year;
 			}
 
-			product.slug = slug;
+			product.slug = fetch.slug;
 			product.product = name;
 
 			_catalog.addProducts({product});

@@ -5,6 +5,7 @@
 #include "log.h"
 
 #include "directoryIndex.h"
+#include "parallel.h"
 
 #include <cctype>
 
@@ -184,22 +185,34 @@ namespace pluginManager
 				return false;
 			}
 
+			std::vector<std::string> names;
+
 			for (const auto& version : *versions.getArray())
 			{
-				const auto name = version.toString().toStdString();
+				auto name = version.toString().toStdString();
 
-				if (name.empty())
-					continue;
+				if (!name.empty())
+					names.push_back(std::move(name));
+			}
 
-				std::string response;
+			// A file per version, two dozen of them, asked for several at a time: one after the other,
+			// this was most of the time the program took to show its list. Parsed in the order of the
+			// index afterwards, so the catalog comes out the same as it did.
+			std::vector<std::string> responses(names.size());
+
+			parallelFor(names.size(), [&](const size_t _i)
+			{
 				std::string missing;
 
-				if (!HttpClient::fetchString(urls().cachedRelease(name), response, missing))
-					continue;
+				if (!HttpClient::fetchString(urls().cachedRelease(names[_i]), responses[_i], missing))
+					responses[_i].clear();
+			});
 
+			for (const auto& response : responses)
+			{
 				juce::var release;
 
-				if (juce::JSON::parse(juce::String(response), release).failed())
+				if (response.empty() || juce::JSON::parse(juce::String(response), release).failed())
 					continue;
 
 				parseReleaseAssets(release, _assets);
