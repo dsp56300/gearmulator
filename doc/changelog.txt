@@ -67,6 +67,11 @@ Osirus/OsTIrus:
         Manager kept the patch selected that it had loaded in the other mode,
         and clicking it did not load it. It now selects the patch that plays.
 
+- [Fix] BUG-10633 TrancyTI skin: more knobs of bipolar parameters light their
+        value ring from the centre: Filter Envelope > Pitch, > FM and
+        > X-Sync of Oscillator 2 in the HyperSaw and Wavetable modes, Unison
+        LFO Phase and the Filter Bank's Stereo Phase.
+
 Xenia:
 
 - [Fix] BUG-10589 A Multi from a bank of the Microwave XT did not load from

@@ -267,13 +267,13 @@
 			</div>
 			<div id="ContainerOsc2HyperSaw" class="jucePos" data-class-juceConditionDisabled="!(Osc2_Mode_value == 1)" data-model="partCurrent" style="left: 664dp; top: 56dp; width: 643dp; height: 476dp; decorator: image(dummy.png scale-none left top);">
 				<knob id="Osc2 HyperSaw/CrossOscSyncFreq" class="jucePos juceRotary knob3" data-model="partCurrent" param="Osc2 HyperSaw/CrossOscSyncFreq" style="left: 506dp; top: 330dp; width: 98dp; height: 98dp;"/>
-				<knob id="Osc2 HyperSaw/FilterEnv>Pitch" class="jucePos juceRotary knob3" data-model="partCurrent" param="Osc2 HyperSaw/FilterEnv > Pitch" style="left: 505dp; top: 20dp; width: 98dp; height: 98dp;"/>
-				<knob id="Osc2 HyperSaw/FilterEnv>SyncFrequency" class="jucePos juceRotary knob3" data-model="partCurrent" param="Osc2 HyperSaw/FilterEnv > SyncFrequency" style="left: 33dp; top: 330dp; width: 98dp; height: 98dp;"/>
+				<knob id="Osc2 HyperSaw/FilterEnv>Pitch" class="jucePos juceRotary knob3bipolar" data-model="partCurrent" param="Osc2 HyperSaw/FilterEnv > Pitch" style="left: 505dp; top: 20dp; width: 98dp; height: 98dp;"/>
+				<knob id="Osc2 HyperSaw/FilterEnv>SyncFrequency" class="jucePos juceRotary knob3bipolar" data-model="partCurrent" param="Osc2 HyperSaw/FilterEnv > SyncFrequency" style="left: 33dp; top: 330dp; width: 98dp; height: 98dp;"/>
 			</div>
 			<div id="ContainerOsc2Wavetable" class="jucePos" data-class-juceConditionDisabled="!((Osc2_Mode_value >= 2 && Osc2_Mode_value <= 7))" data-model="partCurrent" style="left: 664dp; top: 56dp; width: 643dp; height: 476dp; decorator: image(dummy.png scale-none left top);">
 				<knob id="Osc2Wavetable/FM Amount" class="jucePos juceRotary knob3" data-model="partCurrent" param="Osc2 Wavetable/FM Amount" style="left: 506dp; top: 330dp; width: 98dp; height: 98dp;"/>
-				<knob id="Osc2Wavetable/FilterEnv>Pitch" class="jucePos juceRotary knob3" data-model="partCurrent" param="Osc2 Wavetable/FilterEnv > Pitch" style="left: 505dp; top: 20dp; width: 98dp; height: 98dp;"/>
-				<knob id="Osc2Wavetable/FilterEnv>FM" class="jucePos juceRotary knob3" data-model="partCurrent" param="Osc2 Wavetable/FilterEnv > FM" style="left: 33dp; top: 330dp; width: 98dp; height: 98dp;"/>
+				<knob id="Osc2Wavetable/FilterEnv>Pitch" class="jucePos juceRotary knob3bipolar" data-model="partCurrent" param="Osc2 Wavetable/FilterEnv > Pitch" style="left: 505dp; top: 20dp; width: 98dp; height: 98dp;"/>
+				<knob id="Osc2Wavetable/FilterEnv>FM" class="jucePos juceRotary knob3bipolar" data-model="partCurrent" param="Osc2 Wavetable/FilterEnv > FM" style="left: 33dp; top: 330dp; width: 98dp; height: 98dp;"/>
 			</div>
 			<combo id="Osc FM Mode" class="jucePos text3" data-class-juceConditionDisabledAlpha50="Osc2_Mode_value == 1" data-model="partCurrent" param="Osc FM Mode" style="left: 863dp; top: 412dp; width: 240dp; height: 45dp; line-height: 45dp;">
 				<combotext>Wave 42</combotext>
@@ -299,7 +299,7 @@
 			<knob id="Detune" class="jucePos juceRotary knob3" data-model="partCurrent" param="Osc3 Detune" style="left: 522dp; top: 645dp; width: 98dp; height: 98dp;"/>
 			<knob id="UnisonDetune" class="jucePos juceRotary knob3" data-model="partCurrent" param="Unison Detune" style="left: 364dp; top: 882dp; width: 98dp; height: 98dp;"/>
 			<knob id="UnisonPanSpread" class="jucePos juceRotary knob3" data-model="partCurrent" param="Unison Pan Spread" style="left: 522dp; top: 882dp; width: 98dp; height: 98dp;"/>
-			<knob id="UnisonPhase" class="jucePos juceRotary knob3" data-model="partCurrent" param="Unison Lfo Phase" style="left: 680dp; top: 882dp; width: 98dp; height: 98dp;"/>
+			<knob id="UnisonPhase" class="jucePos juceRotary knob3bipolar" data-model="partCurrent" param="Unison Lfo Phase" style="left: 680dp; top: 882dp; width: 98dp; height: 98dp;"/>
 			<knob id="NoiseColor" class="jucePos juceRotary knob3bipolar" data-model="partCurrent" param="Noise Color" style="left: 904dp; top: 645dp; width: 98dp; height: 98dp;"/>
 			<knob id="Punch" class="jucePos juceRotary knob3" data-model="partCurrent" param="Punch Intensity" style="left: 904dp; top: 882dp; width: 98dp; height: 98dp;"/>
 			<knob id="VeloModOsc1Shape" class="jucePos juceRotary knob3bipolar" data-model="partCurrent" param="Osc1 Shape Velocity" style="left: 524dp; top: 386dp; width: 98dp; height: 98dp;"/>
@@ -860,12 +860,12 @@
 			<div id="ContainerFilterbankRingModulator" class="jucePos" data-class-juceConditionDisabled="!(Filter_Bank_Type_value == 1)" data-model="partCurrent" style="left: 698dp; top: 525dp; width: 1267dp; height: 237dp; decorator: image(panel_8_fx1_filterbank_ringmodulator.png scale-none left top);">
 				<knob id="FilterBank/Mix" class="jucePos juceRotary knob3" data-model="partCurrent" param="Filter Bank/Mix" style="left: 50dp; top: 85dp; width: 98dp; height: 98dp;"/>
 				<knob id="FilterBank/Frequency" class="jucePos juceRotary knob3bipolar" data-model="partCurrent" param="Filter Bank/Frequency" style="left: 506dp; top: 85dp; width: 98dp; height: 98dp;"/>
-				<knob id="FilterBank/Stereo Phase" class="jucePos juceRotary knob3" data-model="partCurrent" param="Filter Bank/Stereo Phase" style="left: 664dp; top: 85dp; width: 98dp; height: 98dp;"/>
+				<knob id="FilterBank/Stereo Phase" class="jucePos juceRotary knob3bipolar" data-model="partCurrent" param="Filter Bank/Stereo Phase" style="left: 664dp; top: 85dp; width: 98dp; height: 98dp;"/>
 			</div>
 			<div id="ContainerFilterbankFrequencyShift" class="jucePos" data-class-juceConditionDisabled="!(Filter_Bank_Type_value == 2)" data-model="partCurrent" style="left: 698dp; top: 525dp; width: 1267dp; height: 237dp; decorator: image(panel_8_fx1_filterbank_frequency_shift.png scale-none left top);">
 				<knob id="FilterBank/Mix" class="jucePos juceRotary knob3" data-model="partCurrent" param="Filter Bank/Mix" style="left: 50dp; top: 85dp; width: 98dp; height: 98dp;"/>
 				<knob id="FilterBank/Frequency" class="jucePos juceRotary knob3bipolar" data-model="partCurrent" param="Filter Bank/Frequency" style="left: 506dp; top: 85dp; width: 98dp; height: 98dp;"/>
-				<knob id="FilterBank/Stereo Phase" class="jucePos juceRotary knob3" data-model="partCurrent" param="Filter Bank/Stereo Phase" style="left: 664dp; top: 85dp; width: 98dp; height: 98dp;"/>
+				<knob id="FilterBank/Stereo Phase" class="jucePos juceRotary knob3bipolar" data-model="partCurrent" param="Filter Bank/Stereo Phase" style="left: 664dp; top: 85dp; width: 98dp; height: 98dp;"/>
 				<knob id="FilterBank/ShapeL" class="jucePos juceRotary knob3bipolar" data-model="partCurrent" param="Filter Bank/Shape L" style="left: 822dp; top: 85dp; width: 98dp; height: 98dp;"/>
 				<knob id="FilterBank/ShapeR" class="jucePos juceRotary knob3bipolar" data-model="partCurrent" param="Filter Bank/Shape R" style="left: 980dp; top: 85dp; width: 98dp; height: 98dp;"/>
 			</div>
@@ -873,13 +873,13 @@
 				<knob id="FilterBank/Mix" class="jucePos juceRotary knob3" data-model="partCurrent" param="Filter Bank/Mix" style="left: 50dp; top: 85dp; width: 98dp; height: 98dp;"/>
 				<knob id="FilterBank/Frequency" class="jucePos juceRotary knob3" data-model="partCurrent" param="Filter Bank/Vowel Frequency" style="left: 506dp; top: 85dp; width: 98dp; height: 98dp;"/>
 				<knob id="FilterBank/Resonance" class="jucePos juceRotary knob3" data-model="partCurrent" param="Filter Bank/Resonance" style="left: 664dp; top: 85dp; width: 98dp; height: 98dp;"/>
-				<knob id="FilterBank/Stereo Phase" class="jucePos juceRotary knob3" data-model="partCurrent" param="Filter Bank/Stereo Phase" style="left: 822dp; top: 85dp; width: 98dp; height: 98dp;"/>
+				<knob id="FilterBank/Stereo Phase" class="jucePos juceRotary knob3bipolar" data-model="partCurrent" param="Filter Bank/Stereo Phase" style="left: 822dp; top: 85dp; width: 98dp; height: 98dp;"/>
 			</div>
 			<div id="ContainerFilterbankCombFilter" class="jucePos" data-class-juceConditionDisabled="!(Filter_Bank_Type_value == 4)" data-model="partCurrent" style="left: 698dp; top: 525dp; width: 1267dp; height: 237dp; decorator: image(panel_8_fx1_filterbank_vowel_filter.png scale-none left top);">
 				<knob id="FilterBank/Mix" class="jucePos juceRotary knob3" data-model="partCurrent" param="Filter Bank/Mix" style="left: 50dp; top: 85dp; width: 98dp; height: 98dp;"/>
 				<knob id="FilterBank/Frequency" class="jucePos juceRotary knob3" data-model="partCurrent" param="Filter Bank/Comb Frequency" style="left: 506dp; top: 85dp; width: 98dp; height: 98dp;"/>
 				<knob id="FilterBank/Resonance" class="jucePos juceRotary knob3" data-model="partCurrent" param="Filter Bank/Resonance" style="left: 664dp; top: 85dp; width: 98dp; height: 98dp;"/>
-				<knob id="FilterBank/Stereo Phase" class="jucePos juceRotary knob3" data-model="partCurrent" param="Filter Bank/Stereo Phase" style="left: 822dp; top: 85dp; width: 98dp; height: 98dp;"/>
+				<knob id="FilterBank/Stereo Phase" class="jucePos juceRotary knob3bipolar" data-model="partCurrent" param="Filter Bank/Stereo Phase" style="left: 822dp; top: 85dp; width: 98dp; height: 98dp;"/>
 			</div>
 			<div id="ContainerFilterbank1PolXfade" class="jucePos" data-class-juceConditionDisabled="!((Filter_Bank_Type_value >= 5 && Filter_Bank_Type_value <= 8))" data-model="partCurrent" style="left: 698dp; top: 525dp; width: 1267dp; height: 237dp; decorator: image(panel_8_fx1_filterbank_pole_xfade.png scale-none left top);">
 				<knob id="FilterBank/Mix" class="jucePos juceRotary knob3" data-model="partCurrent" param="Filter Bank/Mix" style="left: 50dp; top: 85dp; width: 98dp; height: 98dp;"/>
