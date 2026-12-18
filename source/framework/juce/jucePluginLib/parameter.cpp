@@ -293,6 +293,9 @@ namespace pluginLib
 			else
 			{
 				m_value.setValue(clampedValue);
+
+				if (!notifyHost)
+					m_controller.onPresetValueChanged(*this);
 			}
 		}
 

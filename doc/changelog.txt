@@ -41,6 +41,11 @@ Framework:
         field ran over the right end of the field after typing in another
         search field or changing the GUI scale, until the next edit in it.
 
+- [Fix] EMU-279 After the synth sent values that changed nothing, for
+        example a preset loaded twice, the plugin asked the host to read all
+        parameters again. It no longer does, Ableton Live marked a set as
+        modified on that.
+
 Osirus/OsTIrus:
 
 - [Fix] BUG-10612 BUG-10618 OsTIrus: the modulation source Arp Input did not

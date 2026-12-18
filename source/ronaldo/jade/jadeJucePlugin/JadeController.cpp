@@ -474,9 +474,9 @@ namespace jadeJucePlugin
 		}
 
 		// PresetChange deliberately does not notify per parameter; tell the host
-		// once to re-read everything instead.
+		// once to re-read everything instead, if a value changed.
 		if (any && _origin == pluginLib::Parameter::Origin::PresetChange)
-			getProcessor().updateHostDisplay(juce::AudioProcessorListener::ChangeDetails().withProgramChanged(true));
+			onPresetParametersChanged();
 	}
 
 	bool Controller::consumePanelLiveRecordChunk(const pluginLib::SysEx& _msg)
