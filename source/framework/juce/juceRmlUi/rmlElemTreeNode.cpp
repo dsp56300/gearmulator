@@ -29,13 +29,14 @@ namespace juceRmlUi
 		if (m_node == _node)
 			return;
 
-		if (!_node)
-		{
-			m_onChildAdded.reset();
-			m_onChildRemoved.reset();
-			m_onSelectedChanged.reset();
-			m_onOpenedChanged.reset();
-		}
+		// Off the old node's events before letting go of it: m_node may hold its last reference, and a listener
+		// removed from an event that is already gone writes into freed memory
+		m_onChildAdded.reset();
+		m_onChildRemoved.reset();
+		m_onSelectedChanged.reset();
+		m_onOpenedChanged.reset();
+		m_onVisibilityChanged.reset();
+
 		m_node = _node;
 
 		if (m_node)
