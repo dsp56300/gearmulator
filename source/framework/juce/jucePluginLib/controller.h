@@ -8,6 +8,7 @@
 #include "synthLib/frontPanelSysex.h"
 #include "synthLib/midiTypes.h"
 
+#include <set>
 #include <string>
 
 #include "parameterlinks.h"
@@ -219,6 +220,13 @@ namespace pluginLib
 		// a preset changed a value since the last onPresetParametersChanged(). Without, the host is not asked to read the
 		// values again: Live marks a VST3 set as modified on that request, changed or not (EMU-279)
 		mutable bool m_presetValueChanged = false;
+
+		// AU only: Logic's control surfaces learn values from per-parameter notifications only, the request to read all
+		// values again does not reach them (BUG-10554). The parameters a preset changed get one each, a few at a time:
+		// some hosts hang on thousands of notifications in a row
+		void notifyHostOfPresetValues();
+		std::set<Parameter*> m_pendingHostNotifications;
+		juce::TimedCallback m_hostNotifier{[this] { notifyHostOfPresetValues(); }};
 
 		synthLib::FrontPanelTransport m_frontPanel;
 

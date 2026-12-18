@@ -62,6 +62,9 @@ namespace pluginLib
 
 		void setValueFromSynth(int _newValue, Origin _origin);
 
+		// tells the host the current value, without a change gesture, see Controller::onPresetValueChanged
+		void notifyHostOfValue() { notifyHost(getValue()); }
+
 		bool isDiscrete() const override { return m_desc.isDiscrete; }
 		bool isBoolean() const override { return m_desc.isBool; }
 		bool isBipolar() const { return m_desc.isBipolar; }

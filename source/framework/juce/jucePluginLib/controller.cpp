@@ -315,11 +315,36 @@ namespace pluginLib
 		return defA->doMasksOverlap(*defB);
 	}
 
-	void Controller::onPresetValueChanged(Parameter&/* _param*/)
+	void Controller::onPresetValueChanged(Parameter& _param)
 	{
 		jassert(juce::MessageManager::existsAndIsCurrentThread());
 
 		m_presetValueChanged = true;
+
+		if (getProcessor().wrapperType != juce::AudioProcessor::wrapperType_AudioUnit || !_param.getDescription().isPublic)
+			return;
+
+		m_pendingHostNotifications.insert(&_param);
+
+		if (!m_hostNotifier.isTimerRunning())
+			m_hostNotifier.startTimer(10);
+	}
+
+	void Controller::notifyHostOfPresetValues()
+	{
+		// about 3000 per second. The value sent is the current one, a parameter that changed again meanwhile goes once
+		constexpr size_t maxPerTick = 32;
+
+		auto it = m_pendingHostNotifications.begin();
+
+		for (size_t i = 0; i < maxPerTick && it != m_pendingHostNotifications.end(); ++i)
+		{
+			(*it)->notifyHostOfValue();
+			it = m_pendingHostNotifications.erase(it);
+		}
+
+		if (m_pendingHostNotifications.empty())
+			m_hostNotifier.stopTimer();
 	}
 
 	void Controller::onPresetParametersChanged() const

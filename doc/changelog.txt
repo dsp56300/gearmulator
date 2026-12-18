@@ -41,6 +41,11 @@ Framework:
         field ran over the right end of the field after typing in another
         search field or changing the GUI scale, until the next edit in it.
 
+- [Fix] BUG-10554 AU: the values of a newly loaded preset, and those the
+        plugin starts with, did not reach the controls of a control surface
+        in Logic: they showed a parameter's value only after it was moved.
+        The plugin now tells the host each value that changed.
+
 - [Fix] EMU-279 After the synth sent values that changed nothing, for
         example a preset loaded twice, the plugin asked the host to read all
         parameters again. It no longer does, Ableton Live marked a set as
