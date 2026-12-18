@@ -212,6 +212,19 @@ namespace jeLib
 			m_keyboardAsics->setEspEngine(_engine);
 	}
 
+	void Je8086::setEspThreads(const size_t _threads)
+	{
+		if (m_rackAsics)
+			m_rackAsics->setThreads(_threads);
+		else
+			m_keyboardAsics->setThreads(_threads);
+	}
+
+	size_t Je8086::maxEspThreads() const
+	{
+		return m_rackAsics ? devices::RackAsics::Count : devices::KeyboardAsics::Count;
+	}
+
 	void Je8086::runDsps()
 	{
 		const uint64_t dspCycles = m_machine.now() * 1323 / 625;

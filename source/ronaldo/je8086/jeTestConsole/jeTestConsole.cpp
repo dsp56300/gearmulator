@@ -25,6 +25,7 @@ int main(int _argc, char* _argv[])
 	unsigned programs = 0;
 	unsigned demoSong = 0;
 	unsigned demoLoops = 0;
+	unsigned espThreads = 1;
 	bool quiet = false;
 	std::optional<esp::Engine> espEngine;
 	const auto unsignedOption = [](const char* value)
@@ -48,6 +49,7 @@ int main(int _argc, char* _argv[])
 					"--demo-song N      Select 1-8 (JP-8000) or 1-16 (JP-8080); 0 = consecutive playback\n"
 					"--demo-loops N     Stop after N complete demo cycles (requires song 0)\n"
 					"--esp-engine jit|interpreter\n"
+					"--esp-threads N    Number of threads that run the DSPs (1 to the number of DSPs)\n"
 					"--seconds N --programs N   Render the MIDI note/program test instead\n";
 				return 0;
 			}
@@ -61,6 +63,7 @@ int main(int _argc, char* _argv[])
 			else if (arg == "--demo-seconds") demoSeconds = std::stod(_argv[++i]);
 			else if (arg == "--demo-song") demoSong = unsignedOption(_argv[++i]);
 			else if (arg == "--demo-loops") demoLoops = unsignedOption(_argv[++i]);
+			else if (arg == "--esp-threads") espThreads = unsignedOption(_argv[++i]);
 			else if (arg == "--esp-engine")
 			{
 				// Select the native whole-core engine or the canonical interpreter.
@@ -104,6 +107,7 @@ int main(int _argc, char* _argv[])
 		const bool rack = device.getJe8086().isRack();
 		if (demoSong > (rack ? 16u : 8u)) { std::cerr << "Invalid demo song for this model\n"; return 1; }
 		if (espEngine) device.getJe8086().setEspEngine(*espEngine);
+		device.getJe8086().setEspThreads(espThreads);
 		const auto printEspStatistics = [&device]
 		{
 			size_t index = 0;

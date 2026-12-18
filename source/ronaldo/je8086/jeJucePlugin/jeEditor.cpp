@@ -7,6 +7,7 @@
 #include "jePartSelect.h"
 #include "jePatchManager.h"
 #include "jePluginProcessor.h"
+#include "jeSettingsDspAudio.h"
 
 #include "baseLib/filesystem.h"
 
@@ -225,6 +226,13 @@ namespace jeJucePlugin
 		createWritePatchesMenu(menu);
 
 		menu.runModal(_event);
+	}
+
+	std::unique_ptr<jucePluginEditorLib::SettingsDeviceSpecific> Editor::createDeviceSpecificSettings(const std::string& _templateName, Rml::Element* _root)
+	{
+		if (_templateName == "tus_settings_dspaudio_JE8086")
+			return std::make_unique<SettingsDspAudio>(*this, _root);
+		return jucePluginEditorLib::Editor::createDeviceSpecificSettings(_templateName, _root);
 	}
 
 	bool Editor::createWritePatchesMenu(juceRmlUi::Menu& _menu) const

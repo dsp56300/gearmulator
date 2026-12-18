@@ -44,6 +44,7 @@ namespace jeJucePlugin
 		AudioPluginAudioProcessor& getJeProcessor() const;
 		const JeLcd* getLcd() const { return m_lcd.get(); }
 		void onFocusedParameterChanged(const std::string& _name, const std::string& _value) override;
+		std::unique_ptr<jucePluginEditorLib::SettingsDeviceSpecific> createDeviceSpecificSettings(const std::string& _templateName, Rml::Element* _root) override;
 
 	private:
 		void onBtWrite(Rml::Event& _event) const;
