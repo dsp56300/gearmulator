@@ -48,6 +48,7 @@ namespace Rml
 namespace juceRmlUi
 {
 	class RmlComponent;
+	class Tooltips;
 }
 
 namespace baseLib
@@ -270,6 +271,7 @@ namespace jucePluginEditorLib
 		std::unique_ptr<rmlPlugin::RmlPlugin> m_rmlPlugin;
 
 		std::unique_ptr<FocusedParameter> m_focusedParameter;
+		std::unique_ptr<juceRmlUi::Tooltips> m_tooltips;
 		std::unique_ptr<MidiPorts> m_midiPorts;
 
 		std::unique_ptr<Settings> m_settings;

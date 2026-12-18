@@ -597,7 +597,8 @@
 			</div>
 				
 			<knob class="abs knob" data-model="partCurrent" param="PartTranspose" style="left: 1508dp; top: 83dp"/>	
-			<knob class="abs knob" data-model="partCurrent" param="PartDetune" style="left: 1702dp; top: 83dp"/>	
+			<!-- one value for the whole performance, it detunes the parts against each other and does nothing in Key Mode Single -->
+			<knob class="abs knob" data-model="partCurrent" data-class-inactive="KeyMode_value == 0" param="PartDetune" title="Detunes the parts against each other: Upper up, Lower down. Key Mode Dual and Split only" style="left: 1702dp; top: 83dp"/>
 							
 		</div>	
 		

@@ -24,6 +24,7 @@
 
 #include "juceRmlUi/juceRmlComponent.h"
 #include "juceRmlUi/rmlEventListener.h"
+#include "juceRmlUi/rmlTooltips.h"
 
 #include "jucePluginData.h"
 #include "pluginDataModel.h"
@@ -82,6 +83,7 @@ namespace jucePluginEditorLib
 		m_overlays.reset();
 
 		m_midiPorts.reset();
+		m_tooltips.reset();
 		m_focusedParameter.reset();
 
 		for (const auto& file : m_dragAndDropFiles)
@@ -146,6 +148,8 @@ namespace jucePluginEditorLib
 		});
 
 		m_focusedParameter.reset(new FocusedParameter(getProcessor().getController(), *this));
+		// a skin gives an element a tooltip with its title attribute
+		m_tooltips = std::make_unique<juceRmlUi::Tooltips>(*m_rmlComponent, *doc);
 		m_midiPorts.reset(new MidiPorts(*this, getProcessor()));
 
 #if _DEBUG

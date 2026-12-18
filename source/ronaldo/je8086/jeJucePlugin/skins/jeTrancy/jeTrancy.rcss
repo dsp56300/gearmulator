@@ -564,6 +564,12 @@ button:active {
 .opacityZero {
 	opacity: 0;
 }
+
+/* a control that has no effect in the current mode, such as Part Detune in Key Mode Single. It still works, the
+   value takes effect once the mode changes */
+.inactive {
+	opacity: 0.4;
+}
 .pm-count
 {
 	color: #fd6807;

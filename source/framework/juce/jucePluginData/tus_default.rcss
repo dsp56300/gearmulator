@@ -432,3 +432,15 @@ knob {
 	text-align: center;
 	font-effect: outline( 1dp #000 );
 }
+
+/* The title attribute of an element, shown under it by juceRmlUi::Tooltips. Sized from the font of the skin's body:
+   skins are drawn at very different scales */
+.tooltip {
+	z-index: 1000;
+	font-size: 0.75em;
+	padding: 0.25em 0.6em;
+	color: #eaeaea;
+	white-space: nowrap;
+	background-color: #1c1c1c;
+	border: 1px #555;
+}

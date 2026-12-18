@@ -51,6 +51,9 @@ Framework:
         parameters again. It no longer does, Ableton Live marked a set as
         modified on that.
 
+- [Imp] Skins: an element with a title attribute shows the title as a
+        tooltip when the mouse rests on it.
+
 Osirus/OsTIrus:
 
 - [Fix] BUG-10612 BUG-10618 OsTIrus: the modulation source Arp Input did not
@@ -89,6 +92,13 @@ Osirus/OsTIrus:
         value ring from the centre: Filter Envelope > Pitch, > FM and
         > X-Sync of Oscillator 2 in the HyperSaw and Wavetable modes, Unison
         LFO Phase and the Filter Bank's Stereo Phase.
+
+JE8086:
+
+- [Imp] BUG-10563 The Part Detune knob is dimmed in Key Mode Single, where
+        it has no effect, and its tooltip says what it does: it detunes the
+        Upper part up and the Lower part down, in Key Mode Dual and Split.
+        It is one value for the performance, not one per part.
 
 Xenia:
 
