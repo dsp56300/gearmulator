@@ -66,6 +66,9 @@ namespace jeLib
 			kSwitch_DepthSelect
 		};
 
+		// the panel keys 1 to 8, in ROM Play they pick a demo song
+		constexpr SwitchType g_numberKeys[] = {kSwitch_1, kSwitch_2, kSwitch_3, kSwitch_4, kSwitch_5, kSwitch_6, kSwitch_7, kSwitch_8};
+
 		// A/D channel = [3: AN line][3: port 6 mux select]; VR n is channel 15 + n
 		enum FaderType : uint8_t
 		{

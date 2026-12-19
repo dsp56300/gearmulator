@@ -145,8 +145,9 @@ namespace jucePluginEditorLib
 		float m_zoomWheel = 0.0f;
 	};
 
-	// The editor state of a product that only needs to create its editor. A product that overrides more, such as
-	// initContextMenu, derives from PluginEditorState instead. TProcessor is the type the editor's constructor takes
+	// The editor state of a product that only needs to create its editor, its editor can still add context menu
+	// entries (Editor::initContextMenu). A product that overrides more derives from PluginEditorState instead.
+	// TProcessor is the type the editor's constructor takes
 	template<class TEditor, class TProcessor = Processor>
 	class PluginEditorStateT final : public PluginEditorState
 	{

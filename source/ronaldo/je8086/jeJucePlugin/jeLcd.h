@@ -24,6 +24,8 @@ namespace jeJucePlugin
 		void setParameterDisplay(const std::string& _name, const std::string& _value);
 
 		bool isPatchMode() const;
+		// the device plays its demo songs, see Editor::initContextMenu
+		bool isDemo() const { return m_demo; }
 
 		void renamePerformance() const;
 
@@ -33,5 +35,6 @@ namespace jeJucePlugin
 		Editor& m_editor;
 		std::array<char, 40> m_lcdText;
 		juceRmlUi::ElemButton* m_btPerfPatch = nullptr;
+		bool m_demo = false;
 	};
 }

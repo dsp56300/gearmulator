@@ -298,14 +298,12 @@ int main(int _argc, char* _argv[])
 				}
 			};
 			settle();
-			constexpr devices::SwitchType keys[] = {devices::kSwitch_1, devices::kSwitch_2, devices::kSwitch_3,
-				devices::kSwitch_4, devices::kSwitch_5, devices::kSwitch_6, devices::kSwitch_7, devices::kSwitch_8};
 			const auto key = static_cast<je8080::SwitchType>(je8080::kSwitch_Bank1 + demoSong - 1);
 			if (rack) device.getJe8086().setButton(key, true);
-			else device.getJe8086().setButton(keys[demoSong - 1], true);
+			else device.getJe8086().setButton(devices::g_numberKeys[demoSong - 1], true);
 			settle();
 			if (rack) device.getJe8086().setButton(key, false);
-			else device.getJe8086().setButton(keys[demoSong - 1], false);
+			else device.getJe8086().setButton(devices::g_numberKeys[demoSong - 1], false);
 		}
 
 		synthLib::AsyncWriter writer(wavPath, samplerate);

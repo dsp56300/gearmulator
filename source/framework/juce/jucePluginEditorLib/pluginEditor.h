@@ -142,6 +142,9 @@ namespace jucePluginEditorLib
 		virtual void openMenu(Rml::Event& _event);
 		virtual bool openContextMenuForParameter(const Rml::Event& _event);
 
+		// entries of the product in the context menu, after those of PluginEditorState::initContextMenu
+		virtual void initContextMenu(juceRmlUi::Menu&) {}
+
 		bool copyRegionToClipboard(const std::string& _regionId) const;
 		bool copyParametersToClipboard(const std::vector<std::string>& _params, const std::string& _regionId = {}) const;
 		bool setParameters(const std::map<std::string, pluginLib::ParamValue>& _paramValues) const;

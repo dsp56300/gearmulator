@@ -65,6 +65,14 @@ namespace jeJucePlugin
 
 		setText(data);
 
+		// the firmware has no flag for its demo either, both models show it in the top line
+		const bool demo = strncmp(data.data(), "=== ROM PLAY ===", 16) == 0 || strncmp(data.data(), "===== DEMO =====", 16) == 0;
+		if (demo != m_demo)
+		{
+			m_demo = demo;
+			m_editor.onDemoChanged(demo);
+		}
+
 		if (!m_btPerfPatch)
 			return;
 

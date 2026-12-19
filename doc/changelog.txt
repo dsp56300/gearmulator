@@ -100,6 +100,11 @@ JE8086:
         Upper part up and the Lower part down, in Key Mode Dual and Split.
         It is one value for the performance, not one per part.
 
+- [Imp] BUG-10505 The demo songs of the ROM can be played from the context
+        menu: Demo Songs plays the song picked there and the songs after it,
+        Stop Demo ends the demo and the synth plays the performance it
+        played before.
+
 Xenia:
 
 - [Fix] BUG-10589 A Multi from a bank of the Microwave XT did not load from

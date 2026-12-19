@@ -485,6 +485,7 @@ void PluginEditorState::openMenu(const Rml::Event& _event)
 	}
 
 	initContextMenu(menu);
+	getEditor()->initContextMenu(menu);
 
 	if(auto* editor = dynamic_cast<Editor*>(getEditor()))
 	{
