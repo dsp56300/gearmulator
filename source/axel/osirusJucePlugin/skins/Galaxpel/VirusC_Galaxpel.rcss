@@ -603,6 +603,11 @@
 	frames: 100;
 	spriteprefix: Mult_36x36_x2i_blue_;
 }
+/* a control that has no effect in the current mode, it stays editable */
+.inactive
+{
+	opacity: 0.4;
+}
 .knob1
 {
 	frames: 181;

@@ -466,7 +466,8 @@
 				<knob id="ReverbDamping" class="jucePos juceRotary knob1" data-model="partCurrent" param="Reverb Damping" style="left: 381dp; top: 56dp; width: 104dp; height: 104dp;"/>
 				<knob id="ReverbColor" class="jucePos juceRotary knob1" data-model="partCurrent" param="Delay Color" style="left: 506dp; top: 56dp; width: 104dp; height: 104dp;"/>
 				<knob id="ReverbPreDelay" class="jucePos juceRotary knob1" data-model="partCurrent" param="Delay Time" style="left: 631dp; top: 56dp; width: 104dp; height: 104dp;"/>
-				<knob id="ReverbFeedback" class="jucePos juceRotary knob1" data-model="partCurrent" param="Delay Feedback" style="left: 756dp; top: 56dp; width: 104dp; height: 104dp;"/>
+				<!-- plain Reverb has no feedback, only Reverb + Feedback 1 and 2 -->
+				<knob id="ReverbFeedback" class="jucePos juceRotary knob1" data-model="partCurrent" data-class-inactive="Delay_Reverb_Mode_value == 2" param="Delay Feedback" style="left: 756dp; top: 56dp; width: 104dp; height: 104dp;"/>
 				<combo id="ReverbSize" class="jucePos txt2" data-model="partCurrent" param="Rev Size" style="left: 272dp; top: 287dp; width: 160dp; height: 45dp; line-height: 45dp;">
 					<combotext>Wave 42</combotext>
 				</combo>
@@ -523,6 +524,8 @@
 			<combo id="InputSelect" class="jucePos txt5" data-model="partCurrent" param="Input Select" style="left: 233dp; top: 574dp; width: 160dp; height: 36dp; line-height: 36dp;">
 				<combotext>Wave 42</combotext>
 			</combo>
+			<img id="InputRingModBg" class="jucePos" src="input_ringmod.png" style="left: 371dp; top: 705dp; width: 155dp; height: 147dp;"/>
+			<knob id="InputRingMod" class="jucePos juceRotary knob1" data-model="partCurrent" param="Input Ringmodulator" style="left: 395dp; top: 707dp; width: 104dp; height: 104dp;"/>
 			<img id="MasterTuneBg" class="jucePos" src="master_tune.png" style="left: 536dp; top: 705dp; width: 155dp; height: 147dp;"/>
 			<knob id="MasterTune" class="jucePos juceRotary knob1" data-model="partCurrent" param="Master Tune" style="left: 560dp; top: 707dp; width: 104dp; height: 104dp;"/>
 			<knob id="PureTuning" class="jucePos juceRotary knob1" data-model="partCurrent" param="Pure Tuning" style="left: 725dp; top: 707dp; width: 104dp; height: 104dp;"/>

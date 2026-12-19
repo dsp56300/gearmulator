@@ -93,6 +93,13 @@ Osirus/OsTIrus:
         > X-Sync of Oscillator 2 in the HyperSaw and Wavetable modes, Unison
         LFO Phase and the Filter Bank's Stereo Phase.
 
+- [Imp] BUG-10532 Galaxpel skin: the ARP | SETTINGS page has an INPUT RING
+        MOD knob for Input Ringmodulator, which no control offered so far.
+
+- [Fix] BUG-10532 Galaxpel skin: the reverb's Feedback knob is dimmed in
+        Delay/Reverb Mode Reverb, where it has no effect. Only Reverb +
+        Feedback 1 and 2 use it.
+
 JE8086:
 
 - [Imp] BUG-10563 The Part Detune knob is dimmed in Key Mode Single, where
