@@ -367,6 +367,7 @@ namespace pluginManager
 			row.installedLabel = column->QuerySelector(".format-installed");
 			row.versionLabel = column->QuerySelector(".version-select");
 			row.actionButton = column->QuerySelector(".format-action");
+			row.launchButton = column->QuerySelector(".format-launch");
 
 			refreshInstalledState(row);
 			updateRow(row);
@@ -376,6 +377,7 @@ namespace pluginManager
 			claimClick(row.versionLabel, [this, rowIndex](Rml::Event& _event) { openVersionMenu(rowIndex, _event); });
 			claimClick(row.actionButton, [this, rowIndex](Rml::Event&) { onFormatAction(rowIndex); });
 			claimClick(column->QuerySelector(".format-remove"), [this, rowIndex](Rml::Event&) { onFormatRemove(rowIndex); });
+			claimClick(row.launchButton, [this](Rml::Event&) { onFormatLaunch(); });
 
 			claimClick(row.label, [this, rowIndex](Rml::Event&)
 			{
@@ -651,6 +653,16 @@ namespace pluginManager
 
 		if (_row.column)
 			_row.column->SetClass("is-installed", installed);
+
+		// The standalone app of what the column is about, started from here (BUG-10605).
+		if (_row.column && _row.launchButton)
+		{
+			_row.column->SetClass("can-launch", installed
+				&& PlatformUtils::formatFromString(_row.format) == PluginFormat::Standalone
+				&& !m_pluginManager.getStartableProgram(product).empty());
+
+			_row.launchButton->SetAttribute("title", "Launch " + product);
+		}
 
 		if (_row.installedLabel)
 		{
@@ -929,6 +941,14 @@ namespace pluginManager
 		juce::NativeMessageBox::showMessageBoxAsync(juce::MessageBoxIconType::WarningIcon,
 			juce::String(m_product.product) + ": could not remove " + juce::String(row.format),
 			juce::String(message));
+	}
+
+	void PluginEntryController::onFormatLaunch()
+	{
+		// What the column is about, as in updateRow. Only the Standalone column has the button.
+		const auto& product = wantsInstr() ? m_product.product : m_fxProduct;
+
+		setStatus(m_pluginManager.startProgram(product) ? product + " started" : "Could not start " + product);
 	}
 
 	// Whoever started this queue from above the list is waiting for it, and gets its answer whether

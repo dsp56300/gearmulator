@@ -38,6 +38,7 @@ juce_add_binary_data(installerBinaryData SOURCES
 	resources/icons/icon_eye.svg
 	resources/icons/icon_folder.svg
 	resources/icons/icon_install.svg
+	resources/icons/icon_launch.svg
 	resources/icons/icon_login.svg
 	resources/icons/icon_refresh.svg
 	resources/icons/icon_reinstall.svg

@@ -255,6 +255,7 @@ namespace pluginManager
 		_row.state = element->QuerySelector(".detail-state");
 		_row.fxState = element->QuerySelector(".detail-fx-state");
 		_row.installButton = element->QuerySelector(".detail-install");
+		_row.launchButton = element->QuerySelector(".detail-launch");
 
 		setText(element->QuerySelector(".detail-format"), _row.format);
 
@@ -288,6 +289,9 @@ namespace pluginManager
 
 		if (auto* remove = element->QuerySelector(".detail-remove"))
 			juceRmlUi::EventListener::Add(remove, Rml::EventId::Click, [this, index](Rml::Event&) { onRemove(index); });
+
+		if (_row.launchButton)
+			juceRmlUi::EventListener::Add(_row.launchButton, Rml::EventId::Click, [this, index](Rml::Event&) { onLaunch(index); });
 
 		m_rows.push_back(std::move(_row));
 
@@ -366,6 +370,28 @@ namespace pluginManager
 		// What the trash can acts on: each part whose chip is ticked.
 		if (_row.element)
 			_row.element->SetClass("is-installed", (wantsInstr() && _row.installed) || (wantsFx() && _row.fxInstalled));
+
+		// The standalone app of a ticked part, the instrument first (BUG-10605).
+		_row.launchProduct.clear();
+
+		if (PlatformUtils::formatFromString(_row.format) == PluginFormat::Standalone)
+		{
+			for (const auto& [product, included] : {std::make_pair(m_product.product, wantsInstr() && _row.installed),
+			                                        std::make_pair(m_fxProduct, wantsFx() && _row.fxInstalled)})
+			{
+				if (included && !m_pluginManager->getStartableProgram(product).empty())
+				{
+					_row.launchProduct = product;
+					break;
+				}
+			}
+		}
+
+		if (_row.element)
+			_row.element->SetClass("can-launch", !_row.launchProduct.empty());
+
+		if (_row.launchButton)
+			_row.launchButton->SetAttribute("title", "Launch " + _row.launchProduct);
 	}
 
 	std::optional<InstallAction> DetailPage::actionFor(const FormatRow& _row) const
@@ -524,6 +550,14 @@ namespace pluginManager
 
 				installNext();
 			});
+	}
+
+	void DetailPage::onLaunch(const size_t _index)
+	{
+		const auto& product = m_rows[_index].launchProduct;
+
+		if (!product.empty())
+			setStatus(m_pluginManager->startProgram(product) ? product + " started" : "Could not start " + product);
 	}
 
 	void DetailPage::onRemove(const size_t _index)

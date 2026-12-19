@@ -158,6 +158,10 @@ Plugin Manager:
         "Instrument" ticks of its row in the list, it always opened with only
         the instrument ticked, and ticking them there did not change the row.
 
+- [Imp] BUG-10605 An installed standalone app can be started from the Plugin
+        Manager: with the play button in its Standalone column in the list,
+        or with Launch on the page of the plugin.
+
 - [Imp] The page of a plugin has a README button. It shows the README of the
         plugin where there is one, with what it needs, the ROMs first of all,
         and how to use it.

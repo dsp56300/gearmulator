@@ -103,6 +103,8 @@
 		<span class="format-buttons">
 			<button class="format-action"/>
 			<button class="format-remove" title="Uninstall"><svg class="btn-icon" src="icon_remove.svg"/></button>
+			<!-- Starts the standalone app, so only in a column that has one, see .can-launch (BUG-10605). -->
+			<button class="format-launch"><svg class="btn-icon" src="icon_launch.svg"/></button>
 		</span>
 	</div>
 
@@ -164,6 +166,8 @@
 				<button class="detail-browse dialog-button" title="Choose a location"><svg class="btn-icon" src="icon_folder.svg"/></button>
 				<button class="detail-install dialog-button primary">Install</button>
 				<button class="detail-remove dialog-button danger" title="Uninstall"><svg class="btn-icon" src="icon_remove.svg"/></button>
+				<!-- Starts the standalone app, so only in a row that has one, see .can-launch (BUG-10605). -->
+				<button class="detail-launch dialog-button"><svg class="btn-icon" src="icon_launch.svg"/>Launch</button>
 			</div>
 		</div>
 		<!-- What the product keeps for itself: its settings, its patches, its skins and its ROMs,

@@ -1354,6 +1354,26 @@ namespace pluginManager
 		return m_installedPlugins.getVersion(_product, format, dir);
 	}
 
+	std::string PluginManager::getStartableProgram(const std::string& _product) const
+	{
+		const auto dir = locateInstalled(_product, PluginFormat::Standalone);
+
+		if (dir.empty())
+			return {};
+
+		// The .exe, the .app or the binary named after the product, see PlatformUtils::pluginFileName.
+		const auto path = PlatformUtils::installedFilePath(_product, PluginFormat::Standalone, dir);
+
+		return juce::File(juce::String(path)).exists() ? path : std::string();
+	}
+
+	bool PluginManager::startProgram(const std::string& _product) const
+	{
+		const auto path = getStartableProgram(_product);
+
+		return !path.empty() && juce::File(juce::String(path)).startAsProcess();
+	}
+
 	std::optional<Asset> PluginManager::evaluateSelfUpdate(const Catalog& _catalog) const
 	{
 		// A bigger number is an update whatever the dates say.

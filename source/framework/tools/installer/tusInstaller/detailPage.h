@@ -72,6 +72,10 @@ namespace pluginManager
 			Rml::Element* state = nullptr;
 			Rml::Element* fxState = nullptr;
 			Rml::Element* installButton = nullptr;
+			Rml::Element* launchButton = nullptr;
+
+			// What the Launch button of a Standalone row starts, empty when it has nothing to start.
+			std::string launchProduct;
 		};
 
 		// One thing to install: which of the rows, and whether it is the effect build of that format
@@ -118,6 +122,7 @@ namespace pluginManager
 
 		void onInstall(size_t _index);
 		void onRemove(size_t _index);
+		void onLaunch(size_t _index);
 		void onRemoveAll();
 
 		// The product's own folder: what is in it, and the zips taken of it. Separate from the

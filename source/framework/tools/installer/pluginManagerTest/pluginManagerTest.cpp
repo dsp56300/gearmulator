@@ -3464,6 +3464,56 @@ namespace
 		dir.deleteRecursively();
 	}
 
+	// What the Launch button of a Standalone column starts (BUG-10605): a standalone app, which is named
+	// after its product. A test console is installed just the same but named after something else, and
+	// wants arguments to do anything, so there is nothing to start.
+	void testOnlyAProgramNamedAfterItsProductIsStartable()
+	{
+		const auto dir = juce::File::getSpecialLocation(juce::File::tempDirectory)
+			.getChildFile("pluginManagerTest-start-" + juce::String(juce::Random::getSystemRandom().nextInt64()));
+
+		const auto programs = dir.getChildFile("programs");
+
+		TEST_ASSERT(programs.createDirectory().wasOk());
+
+		setSettingsFolder(dir.getFullPathName().toStdString());
+
+		{
+			PluginManager pm(false);
+
+			pm.getInstallPaths().set(PluginFormat::Standalone, programs.getFullPathName().toStdString());
+
+			const auto app = PlatformUtils::pluginFileName("Synth-1000", PluginFormat::Standalone);
+
+			for (const auto& [product, file] : {std::make_pair(std::string("Synth-1000"), app),
+			                                    std::make_pair(std::string("OsirusTestConsole"), std::string("virusTestConsole.exe"))})
+			{
+				const auto folder = juce::File(juce::String(pm.getInstallPath(product, "Standalone")));
+
+				TEST_ASSERT(folder.createDirectory().wasOk());
+				TEST_ASSERT(folder.getChildFile(juce::String(file)).replaceWithText("program"));
+
+				Asset asset;
+				asset.product = product;
+				asset.format = "Standalone";
+				asset.version = "2.2.31";
+
+				pm.recordInstall(asset, {file});
+			}
+
+			TEST_ASSERT(pm.getStartableProgram("Synth-1000") ==
+				programs.getChildFile("Synth-1000").getChildFile(juce::String(app)).getFullPathName().toStdString());
+
+			TEST_ASSERT(pm.isInstalled("OsirusTestConsole", "Standalone"));
+			TEST_ASSERT(pm.getStartableProgram("OsirusTestConsole").empty());
+
+			TEST_ASSERT(pm.getStartableProgram("Synth-2000").empty());
+		}
+
+		setSettingsFolder({});
+		dir.deleteRecursively();
+	}
+
 	// The program of an effect build is installed beside the plugin's own when that is installed, so
 	// that folder is where it has to be looked for too. It was looked for only in a folder named after
 	// itself, and every effect standalone installed next to its plugin read as not installed, offering
@@ -4807,6 +4857,7 @@ int main()
 		testPerProductPathsWin();
 		testUninstallRemovesWhatWasInstalled();
 		testAProgramKeepsTheNameItWasBuiltUnder();
+		testOnlyAProgramNamedAfterItsProductIsStartable();
 		testAnEffectProgramIsFoundBesideItsPlugin();
 		testAnInstalledEffectBuildKeepsUpWithItsPlugin();
 		testUninstallTakesWhatTheArchiveBrought();

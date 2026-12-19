@@ -800,7 +800,7 @@ scrollbarhorizontal sliderbar {
    same size whatever is drawn on them, so the column keeps its height, and the icon is
    centred on the box rather than on the baseline of text that is not there - that left every
    one of them a couple of pixels high, by an amount that looked different per drawing. */
-.format-action, .format-remove {
+.format-action, .format-remove, .format-launch {
 	display: inline-flex;
 	align-items: center;
 	justify-content: center;
@@ -825,6 +825,16 @@ scrollbarhorizontal sliderbar {
 .format-remove:hover {
 	background-color: #2a1414;
 	border-color: #ac4142;
+}
+
+/* Starts the standalone app (BUG-10605), so only in the column of a format that has one installed:
+   every other column has nothing to start. Three buttons still fit the width of a column. */
+.format-col .format-launch {
+	display: none;
+}
+
+.format-col.can-launch .format-launch {
+	display: inline-flex;
 }
 
 /* Buttons */
@@ -1207,6 +1217,17 @@ scrollbarhorizontal sliderbar {
 
 .detail-row.is-installed .detail-remove {
 	opacity: 1;
+}
+
+/* Starts the standalone app (BUG-10605), so only in the row of a format that has one installed. */
+.detail-launch {
+	display: none;
+	margin-left: 6dp;
+	vertical-align: middle;
+}
+
+.detail-row.can-launch .detail-launch {
+	display: inline-block;
 }
 
 #detail-status {
@@ -2084,7 +2105,7 @@ scrollbarhorizontal sliderbar {
    available. */
 
 .header-button, .dialog-button, .bulk-button, .install-button, .detail-install, .detail-browse,
-.preference-browse, .preference-default, .format-action {
+.preference-browse, .preference-default, .format-action, .format-launch {
 	decorator: vertical-gradient( #2c2c2c #1f1f1f );
 	border: 1dp #3b3b3b;
 	border-radius: 3dp;
@@ -2092,7 +2113,7 @@ scrollbarhorizontal sliderbar {
 }
 
 .header-button:hover, .dialog-button:hover, .bulk-button:hover, .detail-browse:hover,
-.preference-browse:hover, .preference-default:hover {
+.preference-browse:hover, .preference-default:hover, .format-launch:hover {
 	decorator: vertical-gradient( #363636 #272727 );
 	border-color: #5a5a5a;
 	color: #e0e0e0;
@@ -2201,14 +2222,14 @@ scrollbarhorizontal sliderbar {
 /* On its own in a square button, where there is no word to sit beside and the box does the
    centring, so the nudge the baseline needed is not wanted. */
 .format-action .btn-icon, .format-remove .btn-icon, .detail-remove .btn-icon,
-.detail-browse .btn-icon {
+.detail-browse .btn-icon, .format-launch .btn-icon {
 	margin-right: 0dp;
 	width: 15dp;
 	height: 15dp;
 	vertical-align: middle;
 }
 
-.header-button:hover .btn-icon, .dialog-button:hover .btn-icon {
+.header-button:hover .btn-icon, .dialog-button:hover .btn-icon, .format-launch:hover .btn-icon {
 	image-color: #e0e0e0;
 }
 

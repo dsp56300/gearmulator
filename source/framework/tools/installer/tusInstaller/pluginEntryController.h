@@ -121,6 +121,7 @@ namespace pluginManager
 			Rml::Element* installedLabel = nullptr;
 			Rml::Element* versionLabel = nullptr;
 			Rml::Element* actionButton = nullptr;
+			Rml::Element* launchButton = nullptr;
 			std::vector<std::string> versionList;
 			size_t versionIndex = 0;
 
@@ -186,6 +187,7 @@ namespace pluginManager
 		// One format on its own, which is what the button in its column does.
 		void onFormatAction(size_t _index);
 		void onFormatRemove(size_t _index);
+		void onFormatLaunch();
 
 		// Installs these formats one after the other, which is the same walk whether one button
 		// started it or the All column did. _skipUpToDate is what tells the two apart: a button

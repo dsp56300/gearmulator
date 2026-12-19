@@ -208,6 +208,14 @@ namespace pluginManager
 		// cannot be told.
 		std::string getInstalledVersion(const std::string& _product, const std::string& _format) const;
 
+		// The installed Standalone build of this product that can be started from here, empty when
+		// there is none (BUG-10605). Only a program named after its product: that is a standalone app,
+		// whereas a test console is named after something else and wants arguments to do anything.
+		std::string getStartableProgram(const std::string& _product) const;
+
+		// Starts that program. False when there is none or the system would not start it.
+		bool startProgram(const std::string& _product) const;
+
 		// Whether this build is a different one from what is installed, for a channel that ships the
 		// next build under the number the last one had. Two questions on purpose:
 		//
