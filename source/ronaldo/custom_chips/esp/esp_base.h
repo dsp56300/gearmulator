@@ -30,6 +30,8 @@ namespace esp
 		// Bumped by every host write that changes what a native kernel bakes in:
 		// program structure or the ERAM command schedule. Coefficients are live data.
 		uint64_t structureGeneration() const { return m_structureGeneration; }
+		// The ERAM command schedule a native kernel specializes on (see flushSchedule).
+		uint64_t eramScheduleHash() const { return scheduleHash(); }
 
 		// Entry contract for a native frame (the dispatcher also checks the ERAM state).
 		bool batchedFrameReady() const

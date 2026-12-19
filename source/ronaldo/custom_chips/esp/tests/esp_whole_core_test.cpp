@@ -63,8 +63,13 @@ static unsigned dispatcherChecks()
 	check(d->statistics().compiles == ++compiles, "edited program must eventually compile");
 	d->writePMem32(1024 + 700, 0);
 	check(!d->kernelReady(), "removing the last ERAM command must invalidate specialization");
-	for (unsigned i = 0; i < 65; ++i)
+	native = d->statistics().native;
+	for (unsigned i = 0; i < 64; ++i)
 		frame();
+	check(d->statistics().native == native, "returning to an earlier program must settle");
+	frame();
+	check(d->statistics().native == native + 1 && d->statistics().compiles == compiles && d->kernelReady(),
+		"a settled earlier program must reuse its kernel without compiling");
 	d->hostWrite(0x2005, 0x60); // Output inhibit disallows batched entry.
 	native = d->statistics().native;
 	frame();
@@ -76,7 +81,16 @@ static unsigned dispatcherChecks()
 		frame();
 	check(d->statistics().native == native, "reset must restart settling");
 	frame();
-	check(d->statistics().native == native + 1, "reset must recover native execution");
+	check(d->statistics().native == native + 1 && d->statistics().compiles == compiles,
+		"reset must recover native execution from the cached kernel");
+	d->writePMem32(1024 + 701, 0x04000000);	// A program this dispatcher never compiled.
+	native = d->statistics().native;
+	for (unsigned i = 0; i < 64; ++i)
+		frame();
+	check(d->statistics().native == native, "a new program must settle");
+	frame();
+	check(d->statistics().native == native + 1 && d->statistics().compiles == ++compiles,
+		"a new program must compile once settled");
 	d->setEngine(esp::Engine::Interpreter);
 	frame();
 	d->setEngine(esp::Engine::Jit);

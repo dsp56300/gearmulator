@@ -112,6 +112,12 @@ JE8086:
         Stop Demo ends the demo and the synth plays the performance it
         played before.
 
+- [Imp] BUG-10042 Less CPU load when going back to an earlier setting of a
+        parameter that makes the synth load new code into its DSPs, such as
+        an oscillator type, the Key Mode or a patch: the code generated for
+        it the first time is used again. The first change to a setting costs
+        as much as before.
+
 Xenia:
 
 - [Fix] BUG-10589 A Multi from a bank of the Microwave XT did not load from
