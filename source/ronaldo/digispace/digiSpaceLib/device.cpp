@@ -50,6 +50,11 @@ namespace digiSpaceLib
 		// 34%, and host full scale at INPUT's panel "0" lights all the meter LEDs, the converter clipping 4 dB above.
 		Board::AnalogIo::Calibration calibration;
 		calibration.inputVoltsPerFullScale = calibration.outputVoltsPerFullScale = StreamVolts;
+		// The converter offset trimmed out: in silence the ADC read 500 codes of DC, which the echo and reverb hold in
+		// their memory. Whenever that memory changes in a jump, at boot or when the transport clears it, the DC comes
+		// out as a thump decaying through the echo and reverb. The converter is linear, so nothing else about the
+		// sound changes.
+		calibration.comparatorOffsetVolts = 0;
 		m_board->configureAnalog(calibration);
 		setSamplerate(_params.hostSamplerate > 0 ? _params.hostSamplerate : float(Board::SampleRate));
 		m_board->setAnalog(BatteryChannel, BatteryOk);

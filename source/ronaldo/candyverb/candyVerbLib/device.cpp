@@ -38,6 +38,11 @@ namespace candyVerbLib
 		// UNIGAIN stays at -20, the position matched to it (+4 only moves 24 dB from before the converter to after).
 		AnalogIo::Calibration calibration;
 		calibration.inputVoltsPerFullScale = calibration.outputVoltsPerFullScale = StreamVolts;
+		// The converter offset trimmed out: in silence the ADC read 500 codes of DC, which the reverb holds in its
+		// memory. Whenever that memory changes in a jump, at boot, when the transport clears it, on a change of
+		// algorithm, or when the EQ swings its gain at DC, the DC comes out as a thump decaying through the reverb.
+		// The converter is linear, so nothing else about the sound changes.
+		calibration.comparatorOffsetVolts = 0;
 		m_board->configureAnalog(calibration);
 		setSamplerate(_params.hostSamplerate > 0 ? _params.hostSamplerate : float(Board::SampleRate));
 		// Boot: the firmware initialises a blank battery RAM and uploads its first program.

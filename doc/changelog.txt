@@ -136,6 +136,20 @@ Xenia:
         only. The fourth mode, Sound, which plays the arpeggiator of the part's
         Single, showed as Hold.
 
+CandyVerb:
+
+- [Fix] A thump decaying through the reverb was heard when the plugin was
+        loaded, every time the transport started, on a change of algorithm,
+        and when the frequency of the parametric EQ was swept down with its
+        gains up. It came from a DC offset of the emulated converter, which
+        is now trimmed out.
+
+DigiSpace:
+
+- [Fix] A thump decaying through the echo was heard when the plugin was
+        loaded and every time the transport started. It came from a DC
+        offset of the emulated converter, which is now trimmed out.
+
 Jade:
 
 - [Fix] Jade did not run on a DSPBridge server, the device failed to boot.
