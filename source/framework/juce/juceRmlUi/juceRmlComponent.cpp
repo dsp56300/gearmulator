@@ -697,26 +697,31 @@ namespace juceRmlUi
 		const auto button = static_cast<int>(helper::toRmlMouseButton(_event));
 		m_pressedMouseButtons &= ~(1u << button);
 		m_rmlContext->ProcessMouseButtonUp(button, toRmlModifiers(_event));
-
-		if (!m_rmlContext->GetHoverElement())
-		{
-			// RmlUi delivers a mouse-up to the hovered element only. With the cursor outside the context - a press
-			// released off the window, or a focus loss that we turned into a mouse-leave - there is none, and
-			// document-level listeners never learn that the button went up. Hand the release to the documents.
-			const auto pos = toRmlPosition(_event);
-			const int modifiers = toRmlModifiers(_event);
-			Rml::Dictionary parameters;
-			parameters["mouse_x"] = pos.x;
-			parameters["mouse_y"] = pos.y;
-			parameters["button"] = static_cast<int>(helper::toRmlMouseButton(_event));
-			static constexpr const char* modifierNames[] = {"ctrl_key", "shift_key", "alt_key", "meta_key", "caps_lock_key", "num_lock_key", "scroll_lock_key"};
-			for (int i = 0; i < 7; ++i)
-				parameters[modifierNames[i]] = (modifiers & (1 << i)) ? 1 : 0;
-			for (int i = 0; i < m_rmlContext->GetNumDocuments(); ++i)
-				if (auto* document = m_rmlContext->GetDocument(i))
-					document->DispatchEvent(Rml::EventId::Mouseup, parameters);
-		}
+		dispatchToDocumentsIfNotHovered(Rml::EventId::Mouseup, _event);
 		enqueueUpdate();
+	}
+
+	// RmlUi delivers mouse moves and releases to the hovered element only. With the cursor outside the context - a drag
+	// that left the window, a press released off it, or a focus loss that we turned into a mouse-leave - there is none,
+	// and document-level listeners never learn where the pointer went or that the button went up. Hand the event to the
+	// documents. Knobs need none of this: RmlUi sends 'drag' to the pressed element wherever the pointer is.
+	void RmlComponent::dispatchToDocumentsIfNotHovered(const Rml::EventId _id, const juce::MouseEvent& _event)
+	{
+		if (m_rmlContext->GetHoverElement())
+			return;
+
+		const auto pos = toRmlPosition(_event);
+		const int modifiers = toRmlModifiers(_event);
+		Rml::Dictionary parameters;
+		parameters["mouse_x"] = pos.x;
+		parameters["mouse_y"] = pos.y;
+		parameters["button"] = static_cast<int>(helper::toRmlMouseButton(_event));
+		static constexpr const char* modifierNames[] = {"ctrl_key", "shift_key", "alt_key", "meta_key", "caps_lock_key", "num_lock_key", "scroll_lock_key"};
+		for (int i = 0; i < 7; ++i)
+			parameters[modifierNames[i]] = (modifiers & (1 << i)) ? 1 : 0;
+		for (int i = 0; i < m_rmlContext->GetNumDocuments(); ++i)
+			if (auto* document = m_rmlContext->GetDocument(i))
+				document->DispatchEvent(_id, parameters);
 	}
 
 	// The mouse moves with no button down, but the context still holds a press: its release never arrived. Without
@@ -757,6 +762,7 @@ namespace juceRmlUi
 		const auto pos = toRmlPosition(_event);
 
 		m_rmlContext->ProcessMouseMove(pos.x, pos.y, toRmlModifiers(_event));
+		dispatchToDocumentsIfNotHovered(Rml::EventId::Mousemove, _event);
 
 		// forward out-of-bounds drag events to the drag handler to allow it to convert to a juce drag if the drag source can export files
 		if (pos.x < 0 || pos.y < 0 || pos.x >= m_rmlContext->GetDimensions().x || pos.y >= m_rmlContext->GetDimensions().y)

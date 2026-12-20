@@ -54,6 +54,12 @@ Framework:
 - [Imp] Skins: an element with a title attribute shows the title as a
         tooltip when the mouse rests on it.
 
+- [Imp] BUG-10321 Skins: a mousemove listener of a document keeps receiving
+        the mouse position while a drag leaves the plugin window, as a
+        mouseup listener already received the release there. An element
+        that is dragged like a knob, with drag: drag and the drag event,
+        needs none of this.
+
 Osirus/OsTIrus:
 
 - [Fix] BUG-10612 BUG-10618 OsTIrus: the modulation source Arp Input did not

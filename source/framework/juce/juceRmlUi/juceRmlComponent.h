@@ -10,6 +10,8 @@
 #include "rmlRendererProxy.h"
 #include "baseLib/event.h"
 
+#include "RmlUi/Core/ID.h"
+
 #include "juce_gui_basics/juce_gui_basics.h"
 
 #include "juce_opengl/juce_opengl.h"
@@ -130,6 +132,7 @@ namespace juceRmlUi
 		bool shouldDropFilesWhenDraggedExternally(const SourceDetails& _sourceDetails, juce::StringArray& _files, bool& _canMoveFiles) override;
 		void dragOperationEnded(const SourceDetails& _sourceDetails) override;
 		void releaseLostMouseButtons(const juce::MouseEvent& _event);
+		void dispatchToDocumentsIfNotHovered(Rml::EventId _id, const juce::MouseEvent& _event);
 
 		// Files dropped on this component that no element in the document wanted. The component
 		// is interested in every file drag, so there is nothing above it that JUCE would ask next.
