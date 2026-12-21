@@ -60,6 +60,7 @@ namespace pluginManager
 				p.manufacturer = obj->getProperty("manufacturer").toString().toStdString();
 				p.originalName = obj->getProperty("originalName").toString().toStdString();
 				p.year = static_cast<int>(obj->getProperty("year"));		// a number, or a string of one
+				p.about = obj->getProperty("about").toString().toStdString();
 
 				// "files": [{"folder": "presets", "urls": ["https://...", {"url": "https://...", "path": "a/b.mid"}]}]
 				if (const auto files = obj->getProperty("files"); files.isArray())

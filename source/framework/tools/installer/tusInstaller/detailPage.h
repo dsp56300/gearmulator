@@ -146,6 +146,7 @@ namespace pluginManager
 		Rml::Element* m_back = nullptr;
 		Rml::Element* m_name = nullptr;
 		Rml::Element* m_description = nullptr;
+		Rml::Element* m_about = nullptr;
 		Rml::Element* m_meta = nullptr;
 		Rml::Element* m_status = nullptr;
 		Rml::Element* m_thumbnail = nullptr;

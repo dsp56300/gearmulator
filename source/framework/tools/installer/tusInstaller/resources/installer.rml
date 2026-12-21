@@ -141,6 +141,7 @@
 			</div>
 			<div id="detail-text">
 				<div id="detail-description"></div>
+				<div id="detail-about"></div>
 				<div id="detail-meta"></div>
 				<!-- The instrument and its effect build, which is a product of its own in the archives
 				     and goes into the same folder. Named after the two in C++, and not on the page at all

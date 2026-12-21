@@ -48,6 +48,7 @@ namespace pluginManager
 		, m_back(_doc.GetElementById("detail-back"))
 		, m_name(_doc.GetElementById("detail-name"))
 		, m_description(_doc.GetElementById("detail-description"))
+		, m_about(_doc.GetElementById("detail-about"))
 		, m_meta(_doc.GetElementById("detail-meta"))
 		, m_status(_doc.GetElementById("detail-status"))
 		, m_thumbnail(_doc.GetElementById("detail-thumbnail"))
@@ -129,6 +130,14 @@ namespace pluginManager
 
 		setText(m_name, _product.name.empty() ? _product.product : _product.name);
 		setText(m_description, _product.description);
+
+		// What the hardware was and where it came from (BUG-10476). Most lists have none, and an
+		// empty block would still take a gap in the column.
+		setText(m_about, _product.about);
+
+		if (m_about)
+			m_about->SetClass("hidden", _product.about.empty());
+
 		setStatus({});
 
 		if (m_meta)

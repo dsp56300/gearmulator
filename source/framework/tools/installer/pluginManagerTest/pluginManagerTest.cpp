@@ -630,7 +630,7 @@ namespace
 
 			write("products.json", R"({"products":[
 				{"product":"Synth-1000","slug":"synth-1000","name":"Synth 1000","description":"A synth","category":"Virtual Analog",
-				 "manufacturer":"Acme","originalName":"S-1000","year":1997},
+				 "manufacturer":"Acme","originalName":"S-1000","year":1997,"about":"The first synth Acme made."},
 				{"product":"Rack-A-100","slug":"rack-a-100","name":"Rack A 100"}]})");
 
 			write("releases.json", R"([{"assets":[
@@ -652,9 +652,10 @@ namespace
 			// listed is what gives it a row. Without it in here, a test asking whether something is a
 			// variant gets the right answer for the wrong reason and says nothing about what happens.
 			write("builds/internal/products.json", R"({"products":[
-				{"product":"Synth-1000","slug":"synth-1000","name":"Synth 1000"},
+				{"product":"Synth-1000","slug":"synth-1000","name":"Synth 1000","about":"Not this one."},
 				{"product":"Synth-1000TestConsole","slug":"","name":"Synth 1000 Test Console"},
-				{"product":"Prototype-9","slug":"prototype-9","name":"Prototype 9","category":"Rompler","year":"1991"}]})");
+				{"product":"Prototype-9","slug":"prototype-9","name":"Prototype 9","category":"Rompler","year":"1991",
+				 "about":"Never released."}]})");
 
 			write("builds/synth-1000/internal/index.html",
 				R"(<a href="/builds/synth-1000/internal/TheUsualSuspects-Synth-1000-VST3-2.2.19-win64.zip">x</a>)"
@@ -754,6 +755,12 @@ namespace
 
 		const auto* rack = catalog.findProduct("Rack-A-100");
 		TEST_ASSERT(rack->manufacturer.empty() && rack->originalName.empty() && rack->year == 0);
+
+		// BUG-10476: the paragraph on the hardware too. The internal list fills it in only where the
+		// public one has none.
+		TEST_ASSERT(synth->about == "The first synth Acme made.");
+		TEST_ASSERT(prototype->about == "Never released.");
+		TEST_ASSERT(rack->about.empty());
 	}
 
 	// EMU-153: the changelog as the Plugin Manager shows it, read by the code changelogGenerator splits it
@@ -1751,7 +1758,7 @@ namespace
 
 		fixture.write("builds/prototype-9/donators/products.json", R"({"schemaVersion":2,"products":[
 			{"slug":"prototype-9","product":"Prototype-9","name":"Prototype 9",
-			 "description":"Some Hardware Emulator",
+			 "description":"Some Hardware Emulator","about":"Some hardware.",
 			 "thumbnail":"https://dsp56300.com/builds/prototype-9/donators/Prototype-9_thumbnail.png"}]})");
 
 		// The folder's listing shows it, as the server's does: only a folder that has one is asked for it.
@@ -1766,6 +1773,7 @@ namespace
 			TEST_ASSERT(product);
 			TEST_ASSERT(product->name == "Prototype 9");
 			TEST_ASSERT(product->description == "Some Hardware Emulator");
+			TEST_ASSERT(product->about == "Some hardware.");
 			TEST_ASSERT(!product->thumbnail.empty());
 
 			// Taken from the folder that was opened and from the builds in it, never from the file:
@@ -2934,6 +2942,7 @@ namespace
 
 		fixture.write("products.json", R"({"products":[
 			{"product":"Synth-1000","slug":"synth-1000","name":"Synth 1000","description":"A synth",
+			 "about":"The first synth Acme made.",
 			 "thumbnail":")" + jsonUrl("server/Synth-1000_thumbnail.png") + R"(",
 			 "files":[{"folder":"presets","urls":[")" + jsonUrl("server/Factory.mid") + R"("]}]}]})");
 
@@ -3026,6 +3035,7 @@ namespace
 
 			TEST_ASSERT(products.size() == 1);
 			TEST_ASSERT(products[0].name == "Synth 1000");
+			TEST_ASSERT(products[0].about == "The first synth Acme made.");
 			TEST_ASSERT(products[0].thumbnail.rfind("file:///", 0) == 0);
 			TEST_ASSERT(products[0].files.size() == 1 && products[0].files[0].files.size() == 1);
 			TEST_ASSERT(products[0].files[0].files[0].url.find("files/Synth-1000/presets/Factory.mid") != std::string::npos);

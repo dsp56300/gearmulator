@@ -162,6 +162,9 @@ namespace pluginManager
 
 			if (!known->year)
 				known->year = p.year;
+
+			if (known->about.empty())
+				known->about = p.about;
 		}
 
 		resolveDataProducts();

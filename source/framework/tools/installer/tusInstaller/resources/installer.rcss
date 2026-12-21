@@ -993,6 +993,17 @@ scrollbarhorizontal sliderbar {
 	color: #aaa;
 }
 
+/* A paragraph on the hardware and its history, under the line that says what it is. */
+#detail-about {
+	display: block;
+	font-size: 12dp;
+	color: #999;
+}
+
+#detail-about.hidden {
+	display: none;
+}
+
 #detail-meta {
 	display: block;
 	font-size: 11dp;

@@ -39,6 +39,7 @@ namespace pluginManager
 		std::string manufacturer;	// who made the hardware, empty when the list does not say
 		std::string originalName;	// what the hardware is called, empty when the list does not say
 		int year = 0;				// when the hardware came out, 0 when the list does not say
+		std::string about;			// a paragraph on what the hardware was and its history, empty for none
 		std::vector<FileSection> files;
 	};
 
@@ -72,7 +73,7 @@ namespace pluginManager
 		// Appends the products not yet known. The internal list arrives separately from the public one
 		// and may repeat a public product, which must not show up twice. The files a later list names
 		// for a known product are added to it, and so is any of its category, manufacturer, original
-		// name and year that it had none of.
+		// name, year and about text that it had none of.
 		void addProducts(const std::vector<Product>& _products);
 
 		// Formats offered for a product on this platform, in the order the UI should show them.

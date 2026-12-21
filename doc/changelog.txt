@@ -198,6 +198,9 @@ Plugin Manager:
         Manager: with the play button in its Standalone column in the list,
         or with Launch on the page of the plugin.
 
+- [Imp] BUG-10476 The page of a plugin can show a paragraph on the hardware it
+        emulates and its history, under the line that says what it is.
+
 - [Imp] The page of a plugin has a README button. It shows the README of the
         plugin where there is one, with what it needs, the ROMs first of all,
         and how to use it.

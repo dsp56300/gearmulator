@@ -434,7 +434,8 @@ namespace pluginManager
 			product.description = "Downloaded with the donator login for " + fetch.slug;
 
 			// The folder may say what it holds, which beats the above: a name somebody chose, what the
-			// hardware is, a picture, what sort of product it is and the hardware's maker, name and year.
+			// hardware is, a picture, what sort of product it is and the hardware's maker, name, year
+			// and history.
 			// Only those are taken from it - the slug is the folder that was opened and the product is
 			// read off the builds that are in it, so a mistake in that file cannot leave a row that
 			// matches none of them.
@@ -455,6 +456,7 @@ namespace pluginManager
 				product.manufacturer = described.manufacturer;
 				product.originalName = described.originalName;
 				product.year = described.year;
+				product.about = described.about;
 			}
 
 			product.slug = fetch.slug;

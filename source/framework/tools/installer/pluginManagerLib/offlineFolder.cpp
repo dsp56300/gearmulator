@@ -146,6 +146,7 @@ namespace pluginManager
 			set("category", _product.category);
 			set("manufacturer", _product.manufacturer);
 			set("originalName", _product.originalName);
+			set("about", _product.about);
 
 			if (_product.year > 0)
 				obj->setProperty("year", _product.year);
