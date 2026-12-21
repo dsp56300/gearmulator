@@ -23,25 +23,19 @@ namespace jucePluginEditorLib
 
 	SettingsMidiLearn::~SettingsMidiLearn()
 	{
-		// If preset was not applied and we have original state, restore it
-		if (!m_originalPreset.empty() && !m_presetApplied)
-		{
-			auto* translator = m_processor.getMidiLearnTranslator();
-			if (translator)
-			{
-				translator->setPreset(m_originalPreset);
-			}
-		}
+		// a preset picked in the list but not applied was only shown
+		if (!m_restoreOnClose)
+			return;
+		if (auto* translator = m_processor.getMidiLearnTranslator())
+			translator->setPreset(m_originalPreset);
 	}
 
 	void SettingsMidiLearn::createUi(Rml::Element* _root)
 	{
-		// Save the current preset state before any changes
-		auto* translator = m_processor.getMidiLearnTranslator();
-		if (translator)
+		if (auto* translator = m_processor.getMidiLearnTranslator())
 		{
 			m_originalPreset = translator->getPreset();
-			m_presetApplied = false;
+			m_restoreOnClose = true;
 		}
 
 		// Preset management
@@ -192,14 +186,10 @@ namespace jucePluginEditorLib
 		if (!translator)
 			return;
 
-		// Handle "Current" preset - restore original and just refresh display
-		if (_index == 0 || presetName == kCurrentPresetName)
+		// "Current" shows the mappings of the plugin again
+		if (_index == 0)
 		{
-			// Restore the original preset if we had saved it
-			if (!m_originalPreset.empty())
-			{
-				translator->setPreset(m_originalPreset);
-			}
+			translator->setPreset(m_originalPreset);
 			refreshMappingList();
 			refreshInputSourceCheckboxes();
 			refreshFeedbackCheckboxes();
@@ -247,18 +237,7 @@ namespace jucePluginEditorLib
 			{
 				if (_r == genericUI::MessageBox::Result::Yes)
 				{
-					// Mark as applied so destructor won't restore
-					m_presetApplied = true;
-					m_originalPreset = pluginLib::MidiLearnPreset(); // clear
-					
-					// Update the original preset to current state (so it's now the baseline)
-					auto* translator = m_processor.getMidiLearnTranslator();
-					if (translator)
-					{
-						m_originalPreset = translator->getPreset();
-						m_presetApplied = false;
-					}
-					
+					setPluginMappings();
 					updateApplyButtonVisibility();
 				}
 			});
@@ -270,29 +249,14 @@ namespace jucePluginEditorLib
 		if (!translator)
 			return;
 
-		auto& preset = const_cast<pluginLib::MidiLearnPreset&>(translator->getPreset());
+		auto preset = translator->getPreset();
 		if (_mappingIndex >= preset.getMappings().size())
 			return;
 
 		preset.removeMapping(_mappingIndex);
-		
-		// Save the preset
-		const juce::String presetName(preset.getName());
-		if (m_learnManager.savePreset(presetName, preset))
-		{
-			translator->setPreset(preset); // Refresh subscriptions
-			if (isCurrentPresetSelected())
-				m_originalPreset = preset;
-			refreshMappingList();
-			refreshFeedbackCheckboxes();
-		}
-		else
-		{
-			genericUI::MessageBox::showOk(
-				genericUI::MessageBox::Icon::Warning,
-				m_processor.getProductName(),
-				"Failed to save preset changes.");
-		}
+		commitEdit(preset);
+		refreshMappingList();
+		refreshFeedbackCheckboxes();
 	}
 
 	void SettingsMidiLearn::onModeChanged(size_t _mappingIndex, int _newModeIndex)
@@ -301,9 +265,9 @@ namespace jucePluginEditorLib
 		if (!translator)
 			return;
 
-		auto& preset = const_cast<pluginLib::MidiLearnPreset&>(translator->getPreset());
+		auto preset = translator->getPreset();
 		auto& mappings = preset.getMappings();
-		
+
 		if (_mappingIndex >= mappings.size())
 			return;
 
@@ -313,22 +277,7 @@ namespace jucePluginEditorLib
 
 		auto& mapping = mappings[_mappingIndex];
 		mapping.mode = static_cast<pluginLib::MidiLearnMapping::Mode>(_newModeIndex);
-
-		// Save the preset
-		const juce::String presetName(preset.getName());
-		if (m_learnManager.savePreset(presetName, preset))
-		{
-			translator->setPreset(preset); // Refresh to apply changes
-			if (isCurrentPresetSelected())
-				m_originalPreset = preset;
-		}
-		else
-		{
-			genericUI::MessageBox::showOk(
-				genericUI::MessageBox::Icon::Warning,
-				m_processor.getProductName(),
-				"Failed to save mode change.");
-		}
+		commitEdit(preset);
 	}
 
 	void SettingsMidiLearn::onChannelChanged(size_t _mappingIndex, int _newChannelIndex)
@@ -337,9 +286,9 @@ namespace jucePluginEditorLib
 		if (!translator)
 			return;
 
-		auto& preset = const_cast<pluginLib::MidiLearnPreset&>(translator->getPreset());
+		auto preset = translator->getPreset();
 		auto& mappings = preset.getMappings();
-		
+
 		if (_mappingIndex >= mappings.size())
 			return;
 
@@ -351,22 +300,7 @@ namespace jucePluginEditorLib
 		mapping.channel = _newChannelIndex == 0
 			? pluginLib::MidiLearnMapping::AllChannels
 			: static_cast<uint8_t>(_newChannelIndex - 1);
-
-		// Save the preset
-		const juce::String presetName(preset.getName());
-		if (m_learnManager.savePreset(presetName, preset))
-		{
-			translator->setPreset(preset);
-			if (isCurrentPresetSelected())
-				m_originalPreset = preset;
-		}
-		else
-		{
-			genericUI::MessageBox::showOk(
-				genericUI::MessageBox::Icon::Warning,
-				m_processor.getProductName(),
-				"Failed to save channel change.");
-		}
+		commitEdit(preset);
 	}
 
 	void SettingsMidiLearn::onInvertToggled(size_t _mappingIndex, bool _invert)
@@ -375,31 +309,18 @@ namespace jucePluginEditorLib
 		if (!translator)
 			return;
 
-		auto& preset = const_cast<pluginLib::MidiLearnPreset&>(translator->getPreset());
+		auto preset = translator->getPreset();
 		auto& mappings = preset.getMappings();
 
 		if (_mappingIndex >= mappings.size())
 			return;
 
 		mappings[_mappingIndex].invert = _invert;
+		commitEdit(preset);
 
-		const juce::String presetName(preset.getName());
-		if (m_learnManager.savePreset(presetName, preset))
-		{
-			translator->setPreset(preset);
-			if (isCurrentPresetSelected())
-				m_originalPreset = preset;
-			// settings-checkbox buttons don't auto-toggle their visual state;
-			// rebuild the row so the checkbox reflects the new invert value.
-			refreshMappingList();
-		}
-		else
-		{
-			genericUI::MessageBox::showOk(
-				genericUI::MessageBox::Icon::Warning,
-				m_processor.getProductName(),
-				"Failed to save invert change.");
-		}
+		// settings-checkbox buttons don't auto-toggle their visual state;
+		// rebuild the row so the checkbox reflects the new invert value.
+		refreshMappingList();
 	}
 
 	void SettingsMidiLearn::onPartChanged(size_t _mappingIndex, int _newPartIndex)
@@ -408,7 +329,7 @@ namespace jucePluginEditorLib
 		if (!translator)
 			return;
 
-		auto& preset = const_cast<pluginLib::MidiLearnPreset&>(translator->getPreset());
+		auto preset = translator->getPreset();
 		auto& mappings = preset.getMappings();
 
 		if (_mappingIndex >= mappings.size())
@@ -424,22 +345,44 @@ namespace jucePluginEditorLib
 		mapping.part = _newPartIndex == 0
 			? pluginLib::MidiLearnMapping::AutoPart
 			: static_cast<uint8_t>(_newPartIndex - 1);
+		commitEdit(preset);
+	}
 
-		// Save the preset
-		const juce::String presetName(preset.getName());
-		if (m_learnManager.savePreset(presetName, preset))
+	// An edit of the mappings shown. Current changes only the mappings of the plugin, which go to the host's project
+	// and to new instances. A preset picked in the list is saved to its file, and if it matches the mappings of the
+	// plugin, as when it was picked for them on opening or has just been applied, they change with it.
+	void SettingsMidiLearn::commitEdit(const pluginLib::MidiLearnPreset& _preset)
+	{
+		auto* translator = m_processor.getMidiLearnTranslator();
+		if (!translator)
+			return;
+
+		const bool isCurrent = isCurrentPresetSelected();
+		const bool changesPlugin = isCurrent || translator->getPreset() == m_originalPreset;
+
+		if (!isCurrent)
 		{
-			translator->setPreset(preset);
-			if (isCurrentPresetSelected())
-				m_originalPreset = preset;
+			const auto& name = m_presetNames[static_cast<size_t>(m_presetList->getSelectedIndex())];
+			if (!m_learnManager.savePreset(juce::String(name), _preset))
+			{
+				genericUI::MessageBox::showOk(genericUI::MessageBox::Icon::Warning, m_processor.getProductName(),
+					"Failed to save preset '" + name + "'.");
+				return;
+			}
 		}
-		else
-		{
-			genericUI::MessageBox::showOk(
-				genericUI::MessageBox::Icon::Warning,
-				m_processor.getProductName(),
-				"Failed to save part change.");
-		}
+
+		translator->setPreset(_preset);
+
+		if (changesPlugin)
+			setPluginMappings();
+	}
+
+	// The mappings shown are now those of the plugin: closing the page keeps them, and new instances start with them
+	void SettingsMidiLearn::setPluginMappings()
+	{
+		if (auto* translator = m_processor.getMidiLearnTranslator())
+			m_originalPreset = translator->getPreset();
+		m_processor.saveDefaultMidiLearnPreset();
 	}
 
 	void SettingsMidiLearn::initPresetList()
@@ -701,7 +644,7 @@ namespace jucePluginEditorLib
 		if (!translator)
 			return;
 
-		auto& preset = const_cast<pluginLib::MidiLearnPreset&>(translator->getPreset());
+		auto preset = translator->getPreset();
 		auto& mappings = preset.getMappings();
 
 		// Determine new state from default targets (works even with no mappings)
@@ -722,18 +665,7 @@ namespace jucePluginEditorLib
 			mapping.setFeedbackEnabled(_target, newState);
 		}
 
-		// Save the updated preset
-		const juce::String presetName(preset.getName());
-		if (!presetName.isEmpty())
-		{
-			m_learnManager.savePreset(presetName, preset);
-		}
-
-		// Refresh subscriptions with updated preset
-		translator->setPreset(preset);
-		if (isCurrentPresetSelected())
-			m_originalPreset = preset;
-
+		commitEdit(preset);
 		refreshFeedbackCheckboxes();
 	}
 

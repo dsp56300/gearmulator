@@ -37,6 +37,9 @@ namespace jucePluginEditorLib
 		void onInputSourceToggle(synthLib::MidiEventSource _source) const;
 		void onFeedbackTargetToggle(synthLib::MidiEventSource _target);
 
+		void commitEdit(const pluginLib::MidiLearnPreset& _preset);
+		void setPluginMappings();
+
 		void initPresetList();
 		void refreshMappingList();
 		void refreshInputSourceCheckboxes() const;
@@ -60,8 +63,8 @@ namespace jucePluginEditorLib
 		
 		std::vector<std::string> m_presetNames;
 		
-		// Saved state for restore on cancel
+		// The mappings of the plugin: a preset picked in the list is only shown until Apply, closing the page returns to these
 		pluginLib::MidiLearnPreset m_originalPreset;
-		bool m_presetApplied = false;
+		bool m_restoreOnClose = false;
 	};
 }

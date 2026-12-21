@@ -60,6 +60,22 @@ Framework:
         that is dragged like a knob, with drag: drag and the drag event,
         needs none of this.
 
+- [Fix] BUG-10640 MIDI Learn: a preset applied in the settings was not
+        what a new instance of the plugin started with, it kept the mappings
+        of the last control learned instead. A new instance now starts with
+        the mappings last applied, learned or edited.
+
+- [Fix] BUG-10640 MIDI Learn: editing the mappings with Current selected
+        in the settings saved them into the preset they were loaded from.
+        Current now changes only the mappings of the plugin, which are saved
+        in the project and used by new instances. A preset picked in the
+        list is still saved when edited, and if it matches the mappings of
+        the plugin, they change with it.
+
+- [Fix] BUG-10640 MIDI Learn: a preset picked in the settings without
+        Apply stayed active after closing them if the plugin had no
+        mappings before.
+
 Osirus/OsTIrus:
 
 - [Fix] BUG-10612 BUG-10618 OsTIrus: the modulation source Arp Input did not
