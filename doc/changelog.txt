@@ -76,6 +76,11 @@ Framework:
         Apply stayed active after closing them if the plugin had no
         mappings before.
 
+- [Fix] BUG-10621 OsTIrus, Xenia: host automation of a parameter that a soft
+        knob, or a Play Parameter of Xenia, controls was disturbed by that
+        knob, which put older values back in between. Automation of the knob
+        itself could end on a value shortly before the last one.
+
 Osirus/OsTIrus:
 
 - [Fix] BUG-10612 BUG-10618 OsTIrus: the modulation source Arp Input did not
@@ -100,6 +105,35 @@ Osirus/OsTIrus:
 - [Fix] BUG-10619 Osirus: the global destinations of Soft Knob 1 and 2 only
         offered the values 0 to 2 to a skin instead of the list of
         destinations that the single destinations have.
+
+- [Imp] BUG-10620 Osirus: Soft Knob 1 and 2 are knobs now. Each controls the
+        destination that the patch selects, and goes on with the new one when
+        the patch or the destination changes. MIDI Learn and host automation
+        of a soft knob stay with the knob, also without the plugin window.
+        As on the Virus, the global destination is used if the patch has
+        none, or always in mode Global, and in mode MIDI the knob sends a
+        controller to the MIDI outputs of the plugin, on the channel of the
+        part, instead of changing the sound. The Virus A and B offer the
+        destinations that they have, the C has six more. The knobs, their
+        modes, global destinations and controllers are host parameters behind
+        all existing ones, so automation of existing projects is unaffected.
+
+- [Imp] BUG-10621 OsTIrus: the three soft knobs use the global destination if
+        the patch has none, or always in mode Global, as on the Virus TI. The
+        parameters for this existed but had no effect.
+
+- [Imp] BUG-10620 Galaxpel skin: the ARP | SETTINGS page has the two soft
+        knobs with their mode, name, single and global destination and, in
+        mode MIDI, their controller. The menu FUNCTION AS... that was there
+        changed the mode and showed it as a number.
+
+- [Imp] BUG-10621 TrancyTI skin: the COMMON page has the mode and the global
+        destination of the three soft knobs. In both skins, a destination
+        that is not in use at the moment is dimmed.
+
+- [Fix] BUG-10620 Galaxpel skin: long texts in the menus, for example the
+        destinations of the modulation matrix, were cut off or ran into the
+        arrow. A text that is too long for its menu is now drawn smaller.
 
 - [Fix] BUG-10604 BUG-10144 Osirus: Phaser Stages showed one stage less than
         the Virus plays, and nothing for value 0, which is one stage. The

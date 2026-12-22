@@ -380,6 +380,8 @@ namespace pluginLib
 			d.step = readPropertyIntWithDefault("step", 0);
 			d.softKnobTargetSelect = readProperty("softknobTargetSelect", false).toString().toStdString();
 			d.softKnobTargetList = readProperty("softknobTargetList", false).toString().toStdString();
+			d.softKnobGlobalSelect = readProperty("softknobGlobalSelect", false).toString().toStdString();
+			d.softKnobMode = readProperty("softknobMode", false).toString().toStdString();
 			d.isMeta = static_cast<bool>(readProperty("isMeta", false));
 
 			d.toText = toTextName;
@@ -504,6 +506,19 @@ namespace pluginLib
 				errors << desc.name << ": soft knob target list " << desc.softKnobTargetList << " has " << sourceParamNames.size() << " entries but target select parameter " << targetParam.name << " has a range of " << (targetParam.range.getLength()+1) << '\n';
 				continue;
 			}
+
+			if(!desc.softKnobGlobalSelect.empty())
+			{
+				const auto itGlobal = m_nameToIndex.find(desc.softKnobGlobalSelect);
+
+				if(itGlobal == m_nameToIndex.end())
+					errors << desc.name << ": soft knob global target parameter " << desc.softKnobGlobalSelect << " not found" << '\n';
+				else if(m_descriptions[itGlobal->second].range != targetParam.range)
+					errors << desc.name << ": soft knob global target parameter " << desc.softKnobGlobalSelect << " has a different range than " << targetParam.name << '\n';
+			}
+
+			if(!desc.softKnobMode.empty() && m_nameToIndex.find(desc.softKnobMode) == m_nameToIndex.end())
+				errors << desc.name << ": soft knob mode parameter " << desc.softKnobMode << " not found" << '\n';
 
 			for (const auto& paramName : sourceParamNames)
 			{

@@ -3272,6 +3272,20 @@
 	text-align: left;
 }
 
+/* the small menus of the global soft knob settings */
+.textSoftKnob
+{
+	color: #ffffff;
+	font-size: 22.000000dp;
+	text-align: left;
+}
+
+/* a control that has no effect with the current settings */
+.inactive
+{
+	opacity: 0.5;
+}
+
 .textDonate
 {
 	color: #009bff;

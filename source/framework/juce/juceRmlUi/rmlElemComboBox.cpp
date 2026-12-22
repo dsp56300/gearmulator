@@ -11,6 +11,7 @@
 #include "RmlUi/Core/ComputedValues.h"
 #include "RmlUi/Core/Context.h"
 #include "RmlUi/Core/ElementDocument.h"
+#include "RmlUi/Core/ElementUtilities.h"
 
 #include "juce_gui_basics/juce_gui_basics.h"
 
@@ -379,6 +380,17 @@ namespace juceRmlUi
 		}
 	}
 
+	void ElemComboBox::OnResize()
+	{
+		ElemValue::OnResize();
+
+		if (getProperty("min-text-scale", 1.0f) >= 1.0f)
+			return;
+
+		m_valueTextDirty = true;
+		RmlComponent::requestUpdate(this);
+	}
+
 	int ElemComboBox::getIndexFromValue(int _value) const
 	{
 		for (size_t i = 0; i < m_options.size(); ++i)
@@ -413,6 +425,7 @@ namespace juceRmlUi
 			}
 		}
 
+		const auto plainText = text;
 		text = Rml::StringUtilities::EncodeRml(text);
 
 //		SetProperty("decorator", "text(\"" + text + "\" inherit-color left center) content-box");
@@ -443,7 +456,27 @@ namespace juceRmlUi
 
 		m_textElem->SetProperty(Rml::PropertyId::PointerEvents, Rml::Style::PointerEvents::None);
 		m_textElem->SetInnerRML(text);
+		fitText(plainText);
 
 		return true;
+	}
+
+	void ElemComboBox::fitText(const std::string& _text)
+	{
+		const auto minScale = getProperty("min-text-scale", 1.0f);
+		if (minScale >= 1.0f)
+			return;
+
+		// not known before the first layout, OnResize() comes back here. One pixel for rounded glyph positions
+		const auto available = GetBox().GetSize(Rml::BoxArea::Content).x - 1.0f;
+		const auto width = static_cast<float>(Rml::ElementUtilities::GetStringWidth(this, _text));
+
+		if (available <= 0.0f || width <= available)
+		{
+			m_textElem->RemoveProperty(Rml::PropertyId::FontSize);
+			return;
+		}
+
+		m_textElem->SetProperty(Rml::PropertyId::FontSize, Rml::Property(100.0f * std::max(minScale, available / width), Rml::Unit::PERCENT));
 	}
 }

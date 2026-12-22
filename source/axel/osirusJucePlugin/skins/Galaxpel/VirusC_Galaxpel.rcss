@@ -931,6 +931,30 @@
 	font-size: 28.000000dp;
 	text-align: center;
 }
+/* The text of a menu ends where the arrow of the page art begins, a longer one is drawn smaller */
+combo.txt2, combo.txt5, combo.txt6, combo.txt8, combo.txtSoftKnob
+{
+	padding-right: 38dp;
+	min-text-scale: 0.4;
+}
+combo.txtSoftKnob
+{
+	padding-right: 54dp;
+}
+.txtSoftKnob
+{
+	color: #79aaff;
+	font-size: 22.500000dp;
+	text-align: left;
+}
+.txtSoftKnobLbl
+{
+	color: #dadfef;
+	font-family: Bebas Neue;
+	font-size: 30.000000dp;
+	text-align: left;
+	font-effect: shadow( 0dp 2dp black );
+}
 .txtMultiHdr
 {
 	color: #dadfef;

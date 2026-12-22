@@ -63,6 +63,7 @@ namespace juceRmlUi
 		int getSelectedIndex() const;
 
 		void OnUpdate() override;
+		void OnResize() override;
 
 	private:
 		int getIndexFromValue(int _value) const;
@@ -70,6 +71,9 @@ namespace juceRmlUi
 		int stepIndex(int _index, int _steps) const;
 
 		bool updateValueText();
+
+		// The property min-text-scale below 1 shrinks a text that is wider than the box, down to that share of its size
+		void fitText(const std::string& _text);
 
 		std::vector<Entry> m_options;
 		baseLib::EventListener<Rml::String> m_onOptionSelected;

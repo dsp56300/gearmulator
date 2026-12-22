@@ -24,14 +24,11 @@ namespace rmlPlugin
 			{
 				m_onSoftKnobTargetChanged.set(softknob->onBind, [this](const pluginLib::Parameter* _param)
 				{
-					if (!_param)
-						return;
-
 					juceRmlUi::RmlInterfaces::ScopedAccess access(m_binding.getRmlComponent());
 
 					// a new range or step makes the elements clamp and snap their value, which is not a user edit
 					IgnoreChangeEvents ignore(*this);
-					setElementsParameterDefaults(_param);
+					setElementsParameterDefaults(_param ? _param : m_parameter);
 					updateElementsFromParameter();
 				});
 			}

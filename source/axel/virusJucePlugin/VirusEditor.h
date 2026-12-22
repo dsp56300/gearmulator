@@ -74,6 +74,7 @@ namespace genericVirusUI
 		void updatePlayModeButtons() const;
 
 		void updateDeviceModel();
+		void updateSoftKnobDestinations() const;
 
 		void savePreset(const Rml::Event& _event);
 		void loadPreset();

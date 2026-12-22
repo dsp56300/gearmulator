@@ -172,6 +172,9 @@ namespace virus
 		void sendParameterChange(const pluginLib::Parameter& _parameter, pluginLib::ParamValue _value, pluginLib::Parameter::Origin _origin) override;
 		bool sendParameterChange(uint8_t _page, uint8_t _part, uint8_t _index, uint8_t _value) const;
 
+		void sendSoftKnobMidi(const pluginLib::Parameter& _softKnob, pluginLib::ParamValue _value) const override;
+		bool isValueAvailable(const pluginLib::Parameter& _parameter, pluginLib::ParamValue _value) const override;
+
         using pluginLib::Controller::sendSysEx;
 
         bool sendSysEx(MidiPacketType _type) const;

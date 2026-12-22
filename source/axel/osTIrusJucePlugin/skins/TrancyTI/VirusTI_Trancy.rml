@@ -1096,13 +1096,13 @@
 			<combo id="Category2" class="jucePos text3" data-model="partCurrent" param="Category2" style="left: 1509dp; top: 360dp; width: 375dp; height: 45dp; line-height: 45dp;">
 				<combotext>Wave 42</combotext>
 			</combo>
-			<combo id="SoftKnob-1Single" class="jucePos text3" data-model="partCurrent" param="Soft Knob-1 Single" style="left: 70dp; top: 872dp; width: 375dp; height: 45dp; line-height: 45dp;">
+			<combo id="SoftKnob-1Single" class="jucePos text3" data-model="partCurrent" data-class-inactive="Soft_Knob_1_Mode_value != 0" param="Soft Knob-1 Single" style="left: 70dp; top: 872dp; width: 375dp; height: 45dp; line-height: 45dp;">
 				<combotext>Wave 42</combotext>
 			</combo>
-			<combo id="SoftKnob-2Single" class="jucePos text3" data-model="partCurrent" param="Soft Knob-2 Single" style="left: 515dp; top: 872dp; width: 375dp; height: 45dp; line-height: 45dp;">
+			<combo id="SoftKnob-2Single" class="jucePos text3" data-model="partCurrent" data-class-inactive="Soft_Knob_2_Mode_value != 0" param="Soft Knob-2 Single" style="left: 515dp; top: 872dp; width: 375dp; height: 45dp; line-height: 45dp;">
 				<combotext>Wave 42</combotext>
 			</combo>
-			<combo id="SoftKnob-3Single" class="jucePos text3" data-model="partCurrent" param="Soft Knobs/Destination 3" style="left: 960dp; top: 872dp; width: 375dp; height: 45dp; line-height: 45dp;">
+			<combo id="SoftKnob-3Single" class="jucePos text3" data-model="partCurrent" data-class-inactive="Soft_Knob_3_Mode_value != 0" param="Soft Knobs/Destination 3" style="left: 960dp; top: 872dp; width: 375dp; height: 45dp; line-height: 45dp;">
 				<combotext>Wave 42</combotext>
 			</combo>
 			<combo id="SoftKnob1Name" class="jucePos text3" data-model="partCurrent" param="Soft Knob1 ShortName" style="left: 70dp; top: 922dp; width: 375dp; height: 45dp; line-height: 45dp;">
@@ -1114,6 +1114,26 @@
 			<combo id="SoftKnob3Name" class="jucePos text3" data-model="partCurrent" param="Soft Knob3 ShortName" style="left: 960dp; top: 922dp; width: 375dp; height: 45dp; line-height: 45dp;">
 				<combotext>Wave 42</combotext>
 			</combo>
+			<img id="GlobalSoftKnobs" class="jucePos" src="panel_10_common_softknobs.png" style="left: 1424dp; top: 783dp; width: 542dp; height: 243dp;">
+				<combo id="SoftKnob1Mode" class="jucePos textSoftKnob" data-model="partCurrent" param="Soft Knob-1 Mode" style="left: 62dp; top: 82dp; width: 142dp; height: 42dp; line-height: 42dp;">
+					<combotext>Wave 42</combotext>
+				</combo>
+				<combo id="SoftKnob1Global" class="jucePos textSoftKnob" data-model="partCurrent" data-class-inactive="Soft_Knob_1_Mode_value == 0 && Soft_Knob_1_Single_value != 0" param="Soft Knob-1 Dest" style="left: 224dp; top: 82dp; width: 282dp; height: 42dp; line-height: 42dp;">
+					<combotext>Wave 42</combotext>
+				</combo>
+				<combo id="SoftKnob2Mode" class="jucePos textSoftKnob" data-model="partCurrent" param="Soft Knob-2 Mode" style="left: 62dp; top: 124dp; width: 142dp; height: 42dp; line-height: 42dp;">
+					<combotext>Wave 42</combotext>
+				</combo>
+				<combo id="SoftKnob2Global" class="jucePos textSoftKnob" data-model="partCurrent" data-class-inactive="Soft_Knob_2_Mode_value == 0 && Soft_Knob_2_Single_value != 0" param="Soft Knob-2 Dest" style="left: 224dp; top: 124dp; width: 282dp; height: 42dp; line-height: 42dp;">
+					<combotext>Wave 42</combotext>
+				</combo>
+				<combo id="SoftKnob3Mode" class="jucePos textSoftKnob" data-model="partCurrent" param="Soft Knob-3 Mode" style="left: 62dp; top: 166dp; width: 142dp; height: 42dp; line-height: 42dp;">
+					<combotext>Wave 42</combotext>
+				</combo>
+				<combo id="SoftKnob3Global" class="jucePos textSoftKnob" data-model="partCurrent" data-class-inactive="Soft_Knob_3_Mode_value == 0 && Soft_Knobs_Destination_3_value != 0" param="Soft Knob-3 Dest" style="left: 224dp; top: 166dp; width: 282dp; height: 42dp; line-height: 42dp;">
+					<combotext>Wave 42</combotext>
+				</combo>
+			</img>
 			<combo id="MidiIn" class="jucePos text3" style="left: 65dp; top: 622dp; width: 380dp; height: 45dp; line-height: 45dp;">
 				<combotext>Wave 42</combotext>
 			</combo>

@@ -32,6 +32,13 @@ constexpr uint8_t g_eqEnableTI = 0x19;
 constexpr uint8_t g_arpEnableTI = 0x1a;
 constexpr uint8_t g_reverbEnableTI = 0x1c;
 
+// Global settings, the soft knobs: mode 1 and 2, global destination 1 and 2. Then the MIDI controllers of 1 and 2 on the
+// A, B and C, mode and global destination 3 on the TI
+constexpr uint8_t g_softKnobConfig = 110;
+
+// Factory settings of the A, B and C: mode Single, Clock Tempo and Effect Send, controller 1
+constexpr uint8_t g_softKnobDefaultsABC[] = {0, 0, 78, 27, 1, 1};
+
 // Up to Chord. Arp>Matrix (7, TI) modulates instead of playing notes, the firmware keeps playing that
 static bool playsNotes(const uint32_t _arpMode)
 {
@@ -198,6 +205,10 @@ void Microcontroller::sendInitControlCommands(uint8_t _masterVolume)
 		for(auto param = g_eqEnableTI; param <= g_reverbEnableTI; ++param)
 			m_globalSettings[param] = 1;
 
+		// it sets these to zero: mode Single, no global destination
+		for(size_t i=0; i<std::size(g_softKnobDefaultsABC); ++i)
+			m_globalSettings[g_softKnobConfig + i] = 0;
+
 #if 0
 		constexpr uint8_t prts = 0x4f;
 
@@ -245,7 +256,13 @@ void Microcontroller::sendInitControlCommands(uint8_t _masterVolume)
 		sendPreset(0, words, true);
 #endif
 	}
-//	else
+	else
+	{
+		// the microcontroller works with these, the DSP does not know them
+		for(size_t i=0; i<std::size(g_softKnobDefaultsABC); ++i)
+			m_globalSettings[g_softKnobConfig + i] = g_softKnobDefaultsABC[i];
+	}
+
 	{
 		sendControlCommand(MIDI_CLOCK_RX, 0x1);				// Enable MIDI clock receive
 		sendControlCommand(GLOBAL_CHANNEL, 0x0);			// Set global midi channel to 0

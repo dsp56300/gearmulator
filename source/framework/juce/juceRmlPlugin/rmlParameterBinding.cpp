@@ -159,7 +159,7 @@ namespace rmlPlugin
 				{
 					const auto text = p->getText(p->convertTo0to1(static_cast<float>(value)), 0);
 					if (text.isNotEmpty())
-						sortedValues.emplace_back(juceRmlUi::ElemComboBox::Entry{ text.toStdString(), value });
+						sortedValues.emplace_back(juceRmlUi::ElemComboBox::Entry{ text.toStdString(), value, !m_controller.isValueAvailable(*p, value) });
 				}
 			}
 			else
@@ -178,7 +178,7 @@ namespace rmlPlugin
 					const auto text = valueList.valueToText(index);
 					if(text.empty())
 						continue;
-					sortedValues.emplace_back(juceRmlUi::ElemComboBox::Entry{ text, value });
+					sortedValues.emplace_back(juceRmlUi::ElemComboBox::Entry{ text, value, !m_controller.isValueAvailable(*p, value) });
 				}
 			}
 			combo->setEntries(sortedValues);

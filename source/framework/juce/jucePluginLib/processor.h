@@ -161,6 +161,10 @@ namespace pluginLib
 		float getOutputGain() const { return m_outputGain; }
 		void setOutputGain(const float _gain) { m_outputGain = _gain; }
 
+		// MIDI that a control of the editor makes for other devices: to the host and the physical MIDI output, not to
+		// the emulated device
+		void sendMidiOutput(const synthLib::SMidiEvent& _event);
+
 		// Teardown starts here: no MIDI reaches the translator, the controller or the device afterwards, and calls
 		// that are in progress have returned. Idempotent; destroyEditorState() and the destructor call it.
 		void shutdown();

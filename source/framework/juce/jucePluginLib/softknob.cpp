@@ -23,6 +23,28 @@ namespace pluginLib
 			onTargetChanged();
 		});
 
+		if(!desc.softKnobGlobalSelect.empty())
+		{
+			m_globalSelect = _controller.getParameter(desc.softKnobGlobalSelect, _part);
+			assert(m_globalSelect);
+
+			m_globalSelectListener.set(m_globalSelect, [this](auto*)
+			{
+				onTargetChanged();
+			});
+		}
+
+		if(!desc.softKnobMode.empty())
+		{
+			m_mode = _controller.getParameter(desc.softKnobMode, _part);
+			assert(m_mode);
+
+			m_modeListener.set(m_mode, [this](auto*)
+			{
+				onTargetChanged();
+			});
+		}
+
 		m_sourceParamListener.set(m_sourceParam, [this](auto*)
 		{
 			onSourceValueChanged();
@@ -33,9 +55,16 @@ namespace pluginLib
 
 	SoftKnob::~SoftKnob()
 	{
-		unbind();
+		m_targetParamListener.reset();
 		m_sourceParamListener.reset();
 		m_targetSelectListener.reset();
+		m_globalSelectListener.reset();
+		m_modeListener.reset();
+	}
+
+	SoftKnob::Mode SoftKnob::getMode() const
+	{
+		return m_mode ? static_cast<Mode>(m_mode->getUnnormalizedValue()) : Mode::Single;
 	}
 
 	void SoftKnob::update()
@@ -43,7 +72,7 @@ namespace pluginLib
 		if(findTarget() != m_targetParam)
 			bind();
 		else if(m_targetParam)
-			onTargetValueChanged();
+			followTargetValue();
 	}
 
 	void SoftKnob::onTargetChanged()
@@ -51,37 +80,84 @@ namespace pluginLib
 		update();
 	}
 
-	void SoftKnob::onSourceValueChanged() const
+	void SoftKnob::onSourceValueChanged()
 	{
-		if(!m_targetParam)
+		// Notifications arrive later, on the message thread, while a host automates either parameter on the audio thread.
+		// Answering a change that came from the other side would put an older value back over a newer one
+		if(m_sourceParam->getChangeOrigin() == Parameter::Origin::Derived)
 			return;
 
 		const auto v = m_sourceParam->getUnnormalizedValue();
-		m_targetParam->setUnnormalizedValue(v, Parameter::Origin::Derived);
+
+		if(m_targetParam)
+		{
+			m_targetParam->setUnnormalizedValue(v, Parameter::Origin::Derived);
+
+			m_forwardedValue = m_targetParam->getUnnormalizedValue();
+
+			// the target has a smaller range
+			if(m_forwardedValue != v)
+				followTargetValue();
+		}
+		else if(getMode() == Mode::Midi)
+		{
+			m_controller.sendSoftKnobMidi(*m_sourceParam, v);
+		}
 	}
 
-	void SoftKnob::onTargetValueChanged() const
+	void SoftKnob::onTargetValueChanged()
 	{
 		assert(m_targetParam);
-		const auto v = m_targetParam->getUnnormalizedValue();
-		m_sourceParam->setUnnormalizedValue(v, Parameter::Origin::Derived);
+
+		const auto isAnswer = m_targetParam->getChangeOrigin() == Parameter::Origin::Derived && m_targetParam->getUnnormalizedValue() == m_forwardedValue;
+
+		m_forwardedValue.reset();
+
+		if(!isAnswer)
+			followTargetValue();
+	}
+
+	void SoftKnob::followTargetValue() const
+	{
+		m_sourceParam->setUnnormalizedValue(m_targetParam->getUnnormalizedValue(), Parameter::Origin::Derived);
+	}
+
+	const Parameter* SoftKnob::getTargetSelect() const
+	{
+		switch(getMode())
+		{
+		case Mode::Single:
+			// the first entry is no target
+			if(m_globalSelect && m_targetSelect->getUnnormalizedValue() == m_targetSelect->getDescription().range.getStart())
+				return m_globalSelect;
+			return m_targetSelect;
+		case Mode::Global:
+			return m_globalSelect;
+		case Mode::Midi:
+		default:
+			return nullptr;
+		}
 	}
 
 	Parameter* SoftKnob::findTarget() const
 	{
+		const auto* targetSelect = getTargetSelect();
+		if(!targetSelect)
+			return nullptr;
+
 		const auto* valueList = m_controller.getParameterDescriptions().getValueList(m_sourceParam->getDescription().softKnobTargetList);
 		if(!valueList)
 			return nullptr;
 
 		const auto& targets = valueList->texts;
 
-		const auto targetIndex = m_targetSelect->getUnnormalizedValue();
+		const auto targetIndex = targetSelect->getUnnormalizedValue();
 
 		if(targetIndex < 0 || targetIndex >= static_cast<int>(targets.size()))
 			return nullptr;
 
 		const auto& targetName = targets[targetIndex];
-		if(targetName.empty())
+		if(targetName.empty() || !m_controller.isValueAvailable(*targetSelect, targetIndex))
 			return nullptr;
 
 		return m_controller.getParameter(targetName, m_part);
@@ -89,26 +165,22 @@ namespace pluginLib
 
 	void SoftKnob::bind()
 	{
-		unbind();
+		m_targetParamListener.reset();
+		m_forwardedValue.reset();
 
 		m_targetParam = findTarget();
-		if(!m_targetParam)
-			return;
 
-		m_targetParamListener.set(m_targetParam, [this](Parameter*)
+		if(m_targetParam)
 		{
-			onTargetValueChanged();
-		});
+			m_targetParamListener.set(m_targetParam, [this](Parameter*)
+			{
+				onTargetValueChanged();
+			});
+		}
 
 		onBind(m_targetParam);
 
-		onTargetValueChanged();
-	}
-
-	void SoftKnob::unbind()
-	{
-		m_targetParamListener.reset();
-		m_targetParam = nullptr;
-		onBind(nullptr);
+		if(m_targetParam)
+			followTargetValue();
 	}
 }

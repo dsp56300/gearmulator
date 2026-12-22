@@ -90,6 +90,7 @@ namespace juceRmlUi
 
 		// menu style elements
 		sss.RegisterProperty("items-per-column", "16", false).AddParser("number");
+		sss.RegisterProperty("min-text-scale", "1", false).AddParser("number");
 
 		// tree style elements
 		sss.RegisterProperty("indent-margin-left", "0", false).AddParser("length");

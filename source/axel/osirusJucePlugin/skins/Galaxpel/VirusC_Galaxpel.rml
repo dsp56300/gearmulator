@@ -547,19 +547,55 @@
 				<combotext>Wave 42</combotext>
 			</combo>
 			<button id="ArpHold" class="jucePos juceButton arp-onoff-72x37" data-model="partCurrent" isToggle="1" param="Arp Hold Enable" style="left: 1712dp; top: 124dp; width: 72dp; height: 37dp;"/>
-			<combo id="SoftKnobMode" class="jucePos txt2" data-model="partCurrent" param="Soft Knob-1 Mode" style="left: 921.5dp; top: 336.9dp; width: 185dp; height: 45dp; line-height: 45dp;">
-				<combotext>Wave 42</combotext>
-			</combo>
-			<combo id="SoftKnobName" class="jucePos txt2" data-model="partCurrent" param="Soft Knob1 ShortName" style="left: 1154.5dp; top: 336.9dp; width: 185dp; height: 45dp; line-height: 45dp;">
-				<combotext>Wave 42</combotext>
-			</combo>
-			<combo id="SoftKnobMode" class="jucePos txt2" data-model="partCurrent" param="Soft Knob-2 Mode" style="left: 1532.83dp; top: 336.9dp; width: 185dp; height: 45dp; line-height: 45dp;">
-				<combotext>Wave 42</combotext>
-			</combo>
-			<combo id="SoftKnobName" class="jucePos txt2" data-model="partCurrent" param="Soft Knob2 ShortName" style="left: 1760dp; top: 336.9dp; width: 185dp; height: 45dp; line-height: 45dp;">
-				<combotext>Wave 42</combotext>
-			</combo>
-			<combo id="KeyMode" class="jucePos txt2" data-model="partCurrent" param="Key Mode" style="left: 924.45dp; top: 571.32dp; width: 185dp; height: 45dp; line-height: 45dp;">
+			<img id="SoftKnob1" class="jucePos" src="soft_knobs.png" style="left: 886dp; top: 294dp; width: 534dp; height: 172dp;">
+				<knob id="SoftKnob1Value" class="jucePos juceRotary knob1" data-model="partCurrent" param="Soft Knob-1 Value" style="left: 9dp; top: 14.5dp; width: 104dp; height: 104dp;"/>
+				<div class="jucePos juceLabel txtSoftKnobLbl" style="left: 1dp; top: 125dp; width: 120dp; height: 30dp; line-height: 30dp; text-align: center;">SOFT KNOB 1</div>
+				<combo id="SoftKnob1Mode" class="jucePos txtSoftKnob" data-model="partCurrent" param="Soft Knob-1 Mode" style="left: 141.5dp; top: 0.9dp; width: 190dp; height: 45dp; line-height: 45dp;">
+					<combotext>Wave 42</combotext>
+				</combo>
+				<div class="jucePos juceLabel txtSoftKnobLbl" style="left: 141dp; top: 49dp; width: 180dp; height: 30dp; line-height: 30dp;">MODE</div>
+				<combo id="SoftKnob1Name" class="jucePos txtSoftKnob" data-model="partCurrent" param="Soft Knob1 ShortName" style="left: 338.5dp; top: 0.9dp; width: 190dp; height: 45dp; line-height: 45dp;">
+					<combotext>Wave 42</combotext>
+				</combo>
+				<div class="jucePos juceLabel txtSoftKnobLbl" style="left: 338dp; top: 49dp; width: 180dp; height: 30dp; line-height: 30dp;">NAME</div>
+				<combo id="SoftKnob1Single" class="jucePos txtSoftKnob" data-model="partCurrent" data-class-inactive="Soft_Knob_1_Mode_value != 0" param="Soft Knob-1 Single" style="left: 141.5dp; top: 84.9dp; width: 190dp; height: 45dp; line-height: 45dp;">
+					<combotext>Wave 42</combotext>
+				</combo>
+				<div class="jucePos juceLabel txtSoftKnobLbl" style="left: 141dp; top: 133dp; width: 180dp; height: 30dp; line-height: 30dp;">SINGLE DEST</div>
+				<combo id="SoftKnob1Global" class="jucePos txtSoftKnob" data-model="partCurrent" data-class-juceConditionDisabled="Soft_Knob_1_Mode_value == 2" data-class-inactive="Soft_Knob_1_Mode_value == 0 && Soft_Knob_1_Single_value != 0" param="Soft Knob-1 Global" style="left: 338.5dp; top: 84.9dp; width: 190dp; height: 45dp; line-height: 45dp;">
+					<combotext>Wave 42</combotext>
+				</combo>
+				<div class="jucePos juceLabel txtSoftKnobLbl" data-model="partCurrent" data-class-juceConditionDisabled="Soft_Knob_1_Mode_value == 2" style="left: 338dp; top: 133dp; width: 180dp; height: 30dp; line-height: 30dp;">GLOBAL DEST</div>
+				<combo id="SoftKnob1Midi" class="jucePos txtSoftKnob" data-model="partCurrent" data-class-juceConditionDisabled="Soft_Knob_1_Mode_value != 2" param="Soft Knob-1 Midi" style="left: 338.5dp; top: 84.9dp; width: 190dp; height: 45dp; line-height: 45dp;">
+					<combotext>Wave 42</combotext>
+				</combo>
+				<div class="jucePos juceLabel txtSoftKnobLbl" data-model="partCurrent" data-class-juceConditionDisabled="Soft_Knob_1_Mode_value != 2" style="left: 338dp; top: 133dp; width: 180dp; height: 30dp; line-height: 30dp;">MIDI CC</div>
+			</img>
+			<img id="SoftKnob2" class="jucePos" src="soft_knobs.png" style="left: 1430dp; top: 294dp; width: 534dp; height: 172dp;">
+				<knob id="SoftKnob2Value" class="jucePos juceRotary knob1" data-model="partCurrent" param="Soft Knob-2 Value" style="left: 9dp; top: 14.5dp; width: 104dp; height: 104dp;"/>
+				<div class="jucePos juceLabel txtSoftKnobLbl" style="left: 1dp; top: 125dp; width: 120dp; height: 30dp; line-height: 30dp; text-align: center;">SOFT KNOB 2</div>
+				<combo id="SoftKnob2Mode" class="jucePos txtSoftKnob" data-model="partCurrent" param="Soft Knob-2 Mode" style="left: 141.5dp; top: 0.9dp; width: 190dp; height: 45dp; line-height: 45dp;">
+					<combotext>Wave 42</combotext>
+				</combo>
+				<div class="jucePos juceLabel txtSoftKnobLbl" style="left: 141dp; top: 49dp; width: 180dp; height: 30dp; line-height: 30dp;">MODE</div>
+				<combo id="SoftKnob2Name" class="jucePos txtSoftKnob" data-model="partCurrent" param="Soft Knob2 ShortName" style="left: 338.5dp; top: 0.9dp; width: 190dp; height: 45dp; line-height: 45dp;">
+					<combotext>Wave 42</combotext>
+				</combo>
+				<div class="jucePos juceLabel txtSoftKnobLbl" style="left: 338dp; top: 49dp; width: 180dp; height: 30dp; line-height: 30dp;">NAME</div>
+				<combo id="SoftKnob2Single" class="jucePos txtSoftKnob" data-model="partCurrent" data-class-inactive="Soft_Knob_2_Mode_value != 0" param="Soft Knob-2 Single" style="left: 141.5dp; top: 84.9dp; width: 190dp; height: 45dp; line-height: 45dp;">
+					<combotext>Wave 42</combotext>
+				</combo>
+				<div class="jucePos juceLabel txtSoftKnobLbl" style="left: 141dp; top: 133dp; width: 180dp; height: 30dp; line-height: 30dp;">SINGLE DEST</div>
+				<combo id="SoftKnob2Global" class="jucePos txtSoftKnob" data-model="partCurrent" data-class-juceConditionDisabled="Soft_Knob_2_Mode_value == 2" data-class-inactive="Soft_Knob_2_Mode_value == 0 && Soft_Knob_2_Single_value != 0" param="Soft Knob-2 Global" style="left: 338.5dp; top: 84.9dp; width: 190dp; height: 45dp; line-height: 45dp;">
+					<combotext>Wave 42</combotext>
+				</combo>
+				<div class="jucePos juceLabel txtSoftKnobLbl" data-model="partCurrent" data-class-juceConditionDisabled="Soft_Knob_2_Mode_value == 2" style="left: 338dp; top: 133dp; width: 180dp; height: 30dp; line-height: 30dp;">GLOBAL DEST</div>
+				<combo id="SoftKnob2Midi" class="jucePos txtSoftKnob" data-model="partCurrent" data-class-juceConditionDisabled="Soft_Knob_2_Mode_value != 2" param="Soft Knob-2 Midi" style="left: 338.5dp; top: 84.9dp; width: 190dp; height: 45dp; line-height: 45dp;">
+					<combotext>Wave 42</combotext>
+				</combo>
+				<div class="jucePos juceLabel txtSoftKnobLbl" data-model="partCurrent" data-class-juceConditionDisabled="Soft_Knob_2_Mode_value != 2" style="left: 338dp; top: 133dp; width: 180dp; height: 30dp; line-height: 30dp;">MIDI CC</div>
+			</img>
+			<combo id="KeyMode" class="jucePos txt2" data-model="partCurrent" param="Key Mode" style="left: 924.45dp; top: 571.32dp; width: 185dp; height: 45dp; line-height: 45dp; padding-right: 65dp;">
 				<combotext>Wave 42</combotext>
 			</combo>
 			<knob id="PatchVolume" class="jucePos juceRotary knob1" data-model="partCurrent" param="Patch Volume" style="left: 1133.65dp; top: 534.82dp; width: 104dp; height: 104dp;"/>
@@ -569,22 +605,22 @@
 			</combo>
 			<knob id="OutputBalance" class="jucePos juceRotary knob1" data-model="partCurrent" param="Second Output Balance" style="left: 1133.75dp; top: 682.32dp; width: 104dp; height: 104dp;"/>
 			<knob id="Transpose" class="jucePos juceRotary knob1" data-model="partCurrent" param="Transpose" style="left: 1263.25dp; top: 682.32dp; width: 104dp; height: 104dp;"/>
-			<combo id="BendUp" class="jucePos txt2" data-model="partCurrent" param="Bender Range Up" style="left: 1536.14dp; top: 535.5dp; width: 185dp; height: 45dp; line-height: 45dp;">
+			<combo id="BendUp" class="jucePos txt2" data-model="partCurrent" param="Bender Range Up" style="left: 1536.14dp; top: 535.5dp; width: 185dp; height: 45dp; line-height: 45dp; padding-right: 64dp;">
 				<combotext>Wave 42</combotext>
 			</combo>
-			<combo id="BendDown" class="jucePos txt2" data-model="partCurrent" param="Bender Range Down" style="left: 1768.14dp; top: 535.5dp; width: 185dp; height: 45dp; line-height: 45dp;">
+			<combo id="BendDown" class="jucePos txt2" data-model="partCurrent" param="Bender Range Down" style="left: 1768.14dp; top: 535.5dp; width: 185dp; height: 45dp; line-height: 45dp; padding-right: 64dp;">
 				<combotext>Wave 42</combotext>
 			</combo>
-			<combo id="BendScale" class="jucePos txt8" data-model="partCurrent" param="Bender Scale" style="left: 1530dp; top: 634dp; width: 160dp; height: 45dp; line-height: 45dp;">
+			<combo id="BendScale" class="jucePos txt8" data-model="partCurrent" param="Bender Scale" style="left: 1530dp; top: 634dp; width: 160dp; height: 45dp; line-height: 45dp; padding-right: 33dp;">
 				<combotext>Wave 42</combotext>
 			</combo>
-			<combo id="SmoothMode" class="jucePos txt2" data-model="partCurrent" param="Control Smooth Mode" style="left: 1768.14dp; top: 634dp; width: 185dp; height: 45dp; line-height: 45dp;">
+			<combo id="SmoothMode" class="jucePos txt2" data-model="partCurrent" param="Control Smooth Mode" style="left: 1768.14dp; top: 634dp; width: 185dp; height: 45dp; line-height: 45dp; padding-right: 64dp;">
 				<combotext>Wave 42</combotext>
 			</combo>
-			<combo id="Category1" class="jucePos txt5" data-model="partCurrent" param="Category1" style="left: 1530dp; top: 734dp; width: 185dp; height: 45dp; line-height: 45dp;">
+			<combo id="Category1" class="jucePos txt5" data-model="partCurrent" param="Category1" style="left: 1530dp; top: 734dp; width: 185dp; height: 45dp; line-height: 45dp; padding-right: 58dp;">
 				<combotext>Wave 42</combotext>
 			</combo>
-			<combo id="Category2" class="jucePos txt5" data-model="partCurrent" param="Category2" style="left: 1764dp; top: 734dp; width: 185dp; height: 45dp; line-height: 45dp;">
+			<combo id="Category2" class="jucePos txt5" data-model="partCurrent" param="Category2" style="left: 1764dp; top: 734dp; width: 185dp; height: 45dp; line-height: 45dp; padding-right: 60dp;">
 				<combotext>Wave 42</combotext>
 			</combo>
 			<combo id="MidiIn" class="jucePos txt2" style="left: 468dp; top: 567dp; width: 163dp; height: 45dp; line-height: 45dp;">

@@ -357,12 +357,14 @@
  		{"page":114, "index":104, "name":"C_Undefined104", "min":0, "max":127, "toText":"unsignedZero", "isPublic":false, "isDiscrete":false, "isBool":false},
  		{"page":114, "class":"Global", "index":105, "name":"Multi Program Change", "min":0, "max":127, "isPublic":false, "isDiscrete":false, "isBool":false},
  		{"page":114, "class":"Global", "index":106, "name":"Midi Clock Rx", "min":0, "max":3, "isPublic":false, "isDiscrete":true, "isBool":false},
- 		{"page":114, "class":"Global", "index":110, "name":"Soft Knob-1 Mode", "min":0, "max":2, "isPublic":false, "isDiscrete":true, "isBool":false},
- 		{"page":114, "class":"Global", "index":111, "name":"Soft Knob-2 Mode", "min":0, "max":2, "isPublic":false, "isDiscrete":true, "isBool":false},
- 		{"page":114, "class":"Global", "index":112, "name":"Soft Knob-1 Global", "min":0, "max":117, "toText":"softknobDest", "isPublic":false, "isDiscrete":true, "isBool":false},
- 		{"page":114, "class":"Global", "index":113, "name":"Soft Knob-2 Global", "min":0, "max":117, "toText":"softknobDest", "isPublic":false, "isDiscrete":true, "isBool":false},
- 		{"page":114, "class":"Global", "index":114, "name":"Soft Knob-1 Midi", "min":0, "max":127, "isPublic":false, "isDiscrete":false, "isBool":false},
- 		{"page":114, "class":"Global", "index":115, "name":"Soft Knob-2 Midi", "min":0, "max":127, "isPublic":false, "isDiscrete":false, "isBool":false},
+ 		{"page":115, "index":10, "name":"Soft Knob-1 Value", "displayName":"Soft Knob 1", "min":0, "max":127, "isPublic":true, "isDiscrete":false, "isBool":false, "softknobTargetSelect":"Soft Knob-1 Single", "softknobTargetList":"softknobTargets", "softknobGlobalSelect":"Soft Knob-1 Global", "softknobMode":"Soft Knob-1 Mode", "version":3},
+ 		{"page":115, "index":11, "name":"Soft Knob-2 Value", "displayName":"Soft Knob 2", "min":0, "max":127, "isPublic":true, "isDiscrete":false, "isBool":false, "softknobTargetSelect":"Soft Knob-2 Single", "softknobTargetList":"softknobTargets", "softknobGlobalSelect":"Soft Knob-2 Global", "softknobMode":"Soft Knob-2 Mode", "version":3},
+ 		{"page":114, "class":"Global", "index":110, "name":"Soft Knob-1 Mode", "min":0, "max":2, "toText":"softknobMode", "isPublic":true, "isDiscrete":true, "isBool":false, "version":3},
+ 		{"page":114, "class":"Global", "index":111, "name":"Soft Knob-2 Mode", "min":0, "max":2, "toText":"softknobMode", "isPublic":true, "isDiscrete":true, "isBool":false, "version":3},
+ 		{"page":114, "class":"Global", "index":112, "name":"Soft Knob-1 Global", "min":0, "max":117, "default":78, "toText":"softknobDest", "isPublic":true, "isDiscrete":true, "isBool":false, "version":3},
+ 		{"page":114, "class":"Global", "index":113, "name":"Soft Knob-2 Global", "min":0, "max":117, "default":27, "toText":"softknobDest", "isPublic":true, "isDiscrete":true, "isBool":false, "version":3},
+ 		{"page":114, "class":"Global", "index":114, "name":"Soft Knob-1 Midi", "min":0, "max":127, "default":1, "isPublic":true, "isDiscrete":true, "isBool":false, "version":3},
+ 		{"page":114, "class":"Global", "index":115, "name":"Soft Knob-2 Midi", "min":0, "max":127, "default":1, "isPublic":true, "isDiscrete":true, "isBool":false, "version":3},
  		{"page":114, "class":"Global", "index":116, "name":"Expert Mode", "min":0, "max":2, "isPublic":false, "isDiscrete":true, "isBool":false},
  		{"page":114, "class":"Global", "index":117, "name":"Knob Mode", "min":0, "max":2, "isPublic":false, "isDiscrete":true, "isBool":false},
  		{"page":114, "class":"Global", "index":118, "name":"Memory Protect", "min":0, "max":1, "isPublic":false, "isDiscrete":false, "isBool":true},
@@ -728,9 +730,9 @@
  		[
 			"Off",				"ModWheel",			"Breath",			"Contr3",			"Foot",				"Data",				"Balance",			"Contr9", 
 			"Expression",		"Contr12",			"Contr13",			"Contr14",			"Contr15",			"Contr16",			"PatchVolume",		"ChannelVolume", 
-			"Panorama",			"Transpose",		"Portamento",		"UnisonDetune",		"UnisonPanSprd",	"UnisoLfoPhase",	"ChorusMix",		"ChorusRate", 
+			"Panorama",			"Transpose",		"Portamento",		"UnisonDetune",		"UnisonPanSprd",	"UnisonLfoPhase",	"ChorusMix",		"ChorusRate", 
 			"ChorusDepth",		"ChorusDelay",		"ChorusFeedback",	"EffectSend",		"DelayTime(ms)",	"DelayFeedback",	"DelayRate",		"DelayDepth", 
-			"Osc1WavSelect",	"Osc1PulseWidth",	"Osc1Semitone",		"Osc1Keyfollow",	"Osc2WavSelect",	"Os2PulseWidth",	"Osc2EnvAmount",	"FmEnvAmount", 
+			"Osc1WavSelect",	"Osc1PulseWidth",	"Osc1Semitone",		"Osc1Keyfollow",	"Osc2WavSelect",	"Osc2PulseWidth",	"Osc2EnvAmount",	"FmEnvAmount", 
 			"Osc2Keyfollow",	"NoiseVolume",		"Filt1Resonance",	"Filt2Resonance",	"Filt1EnvAmount",	"Filt2EnvAmount",	"Filt1Keyfollow",	"Filt2Keyfollow", 
 			"Lfo1Symmetry",		"Lfo1>Osc1",		"Lfo1>Osc2",		"Lfo1>PulsWidth",	"Lfo1>Resonance",	"Lfo1>FiltGain",	"Lfo2Symmetry",		"Lfo2>Shape", 
 			"Lfo2>FmAmount",	"Lfo2>Cutoff1",		"Lfo2>Cutoff2",		"Lfo2>Panorama",	"Lfo3Rate",			"Lfo3OscAmount",	"Osc1ShapeVel",		"Osc2ShapeVel", 
@@ -741,6 +743,33 @@
 			"PhaserDepth",		"PhaserFrequency",	"PhaserFeedback",	"PhaserSpread",		"RevDecayTime",		"ReverbDamping",	"ReverbColor",		"ReverbFeedback", 
 			"SecondBalance",	"ArpMode",			"ArpPattern",		"ArpClock",			"ArpNoteLength",	"ArpSwing",			"ArpOctaves",		"ArpHold", 
 			"EqMidGain",		"EqMidFreq",		"EqMidQFactor",		"Assign4Amt",		"Assign5Amt",		"Assign6Amt"
+		],
+ 		"softknobTargets":
+ 		[
+			"", "Modulation Wheel", "Breath Controller", "Contr 3", "Foot Controller", "Data Slider",
+			"Balance", "Contr 9", "Expression", "Contr 12", "Contr 13", "Contr 14",
+			"Contr 15", "Contr 16", "Patch Volume", "Channel Volume", "Panorama", "Transpose",
+			"Portamento Time", "Unison Detune", "Unison Pan Spread", "Unison Lfo Phase", "Chorus Mix", "Chorus Rate",
+			"Chorus Depth", "Chorus Delay", "Chorus Feedback", "Effect Send", "Delay Time", "Delay Feedback",
+			"Dly Rate / Rev Decay", "Dly Depth ", "Osc1 Wave Select", "Osc1 Pulsewidth", "Osc1 Semitone", "Osc1 Keyfollow",
+			"Osc2 Wave Select", "Osc2 Pulsewidth", "Osc2 Filt Env Amt", "FM Filt Env Amt", "Osc2 Keyfollow", "Noise Volume",
+			"Filter1 Resonance", "Filter2 Resonance", "Filter1 Env Amt", "Filter2 Env Amt", "Filter1 Keyfollow", "Filter2 Keyfollow",
+			"Lfo1 Symmetry", "Osc1 Lfo1 Amount", "Osc2 Lfo1 Amount", "PW Lfo1 Amount", "Reso Lfo1 Amount", "FiltGain Lfo1 Amount",
+			"Lfo2 Symmetry", "Shape Lfo2 Amount", "FM Lfo2 Amount", "Cutoff1 Lfo2 Amount", "Cutoff2 Lfo2 Amount", "Pan Lfo2 Amount",
+			"Lfo3 Rate", "Osc Lfo3 Amount", "Osc1 Shape Velocity", "Osc2 Shape Velocity", "PulseWidth Velocity", "Fm Amount Velocity",
+			"Flt1 EnvAmt Velocity", "Flt2 EnvAmt Velocity", "Resonance1 Velocity", "Resonance2 Velocity", "Amp Velocity", "Panorama Velocity",
+			"Assign1 Amount", "Assign2 Amount1", "Assign2 Amount2", "Assign3 Amount1", "Assign3 Amount2", "Assign3 Amount3",
+			"Clock Tempo", "Input Thru Level", "Osc Init Phase", "Punch Intensity", "Ringmodulator Volume", "Noise Color",
+			"Delay Color", "Bass Intensity", "Bass Tune", "Distortion Intensity", "Input Ringmodulator", "Osc3 Volume",
+			"Osc3 Semitone", "Osc3 Detune", "LFO1 Assign Amount", "LFO2 Assign Amount", "Phaser Mix", "Phaser Rate",
+			"Phaser Depth", "Phaser Frequency", "Phaser Feedback", "Phaser Spread", "Dly Rate / Rev Decay", "Reverb Damping",
+			"Delay Color", "Delay Feedback", "Second Output Balance", "Arp Mode", "Arp Pattern Selct", "Arp Clock",
+			"Arp Note Length", "Arp Swing", "Arp Octave Range", "Arp Hold Enable", "MidEQ Gain", "MidEQ Frequency",
+			"MidEQ Q-Factor", "Assign 4 Amount", "Assign 5 Amount", "Assign 6 Amount"
+		],
+ 		"softknobMode":
+ 		[
+			"Single", "Global", "MIDI"
 		],
  		"softknobName":
  		[

@@ -50,6 +50,8 @@ namespace pluginLib
 		std::string toText;
 		std::string softKnobTargetSelect;
 		std::string softKnobTargetList;
+		std::string softKnobGlobalSelect;	// optional, the target select that is not part of a preset
+		std::string softKnobMode;			// optional, selects between the two, see SoftKnob::Mode
 
 		bool isNonPartSensitive() const;
 		bool isSoftKnob() const;

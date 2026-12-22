@@ -1,5 +1,6 @@
 #include "VirusController.h"
 
+#include <algorithm>
 #include <fstream>
 
 #include "ParameterNames.h"
@@ -828,6 +829,10 @@ namespace virus
     {
         const auto& desc = _parameter.getDescription();
 
+        // The A, B and C have no parameter for the value of a soft knob, only its destination is one
+        if (desc.isSoftKnob() && !virusLib::isTIFamily(m_defaultModel))
+            return;
+
         // In single mode a Virus applies a parameter of the single only if it is addressed to the single, as a
         // program change is. The emulation takes part 0 as well, the hardware does not (BUG-10306)
         auto part = _parameter.getPart();
@@ -847,6 +852,47 @@ namespace virus
         data.insert(std::make_pair(pluginLib::MidiDataType::ParameterValue, _value));
 
     	return sendSysEx(MidiPacketType::ParameterChange, data);
+    }
+
+    void Controller::sendSoftKnobMidi(const pluginLib::Parameter& _softKnob, const pluginLib::ParamValue _value) const
+    {
+        const auto part = _softKnob.getPart();
+        const auto multiMode = isMultiMode();
+
+        if(!multiMode && part != 0)
+            return;
+
+        for(size_t i=0; i<std::size(g_paramSoftKnobs); ++i)
+        {
+            if(_softKnob.getDescription().name != g_paramSoftKnobs[i])
+                continue;
+
+            const auto* channel = multiMode ? getParameter(g_paramPartMidiChannel, part) : getParameter(g_paramMidiChannel, 0);
+            const auto* controller = getParameter(g_paramSoftKnobControllers[i], 0);
+
+            // the Virus sends it to its MIDI output and does not process it itself
+            getProcessor().sendMidiOutput(synthLib::SMidiEvent(synthLib::MidiEventSource::Editor,
+                static_cast<uint8_t>(synthLib::M_CONTROLCHANGE | (channel->getUnnormalizedValue() & 0x0f)),
+                static_cast<uint8_t>(controller->getUnnormalizedValue()), static_cast<uint8_t>(_value)));
+            return;
+        }
+    }
+
+    bool Controller::isValueAvailable(const pluginLib::Parameter& _parameter, const pluginLib::ParamValue _value) const
+    {
+        // The OS of the A and B ends its list of soft knob destinations at Arp Hold. The C appended the mid EQ and the
+        // amounts of Assign 4 to 6, which the A and B do not have
+        constexpr pluginLib::ParamValue lastDestinationAB = 111;
+
+        if(_value <= lastDestinationAB)
+            return true;
+
+        const auto model = m_processor.getModel();
+        if(model != virusLib::DeviceModel::A && model != virusLib::DeviceModel::B)
+            return true;
+
+        const auto& name = _parameter.getDescription().name;
+        return std::find(std::begin(g_paramSoftKnobDestinations), std::end(g_paramSoftKnobDestinations), name) == std::end(g_paramSoftKnobDestinations);
     }
 
     synthLib::SysexBuffer Controller::createSingleDump(uint8_t _part, uint8_t _bank, uint8_t _program)

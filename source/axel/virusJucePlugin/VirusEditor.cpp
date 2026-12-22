@@ -17,6 +17,7 @@
 #include "jucePluginEditorLib/pluginDataModel.h"
 #include "jucePluginEditorLib/settingsDeviceSpecific.h"
 
+#include "juceRmlPlugin/rmlParameterBinding.h"
 #include "juceRmlPlugin/skinConverter/skinConverterOptions.h"
 
 #include "juceRmlUi/rmlElemButton.h"
@@ -165,6 +166,7 @@ namespace genericVirusUI
 		m_romChangedListener = [this](auto)
 		{
 			updateDeviceModel();
+			updateSoftKnobDestinations();
 			getPluginDataModel()->set("deviceModel", virusLib::getModelName(m_processor.getModel()));
 			m_parts->onPlayModeChanged();
 		};
@@ -340,6 +342,26 @@ namespace genericVirusUI
 		}
 
 		m_deviceModel->SetInnerRML(m);
+	}
+
+	void VirusEditor::updateSoftKnobDestinations() const
+	{
+		// the menus list what the model has, see virus::Controller::isValueAvailable
+		if(virusLib::isTIFamily(m_processor.getModel()))
+			return;
+
+		const juceRmlUi::RmlInterfaces::ScopedAccess access(*getRmlComponent());
+
+		auto* binding = getRmlParameterBinding();
+
+		for (const auto* name : virus::g_paramSoftKnobDestinations)
+		{
+			std::vector<Rml::Element*> elements;
+			binding->getElementsForParameter(elements, name, getController().getCurrentPart(), false);
+
+			for (auto* element : elements)
+				binding->bind(*element, name);
+		}
 	}
 
 	void VirusEditor::savePreset(const Rml::Event& _event)

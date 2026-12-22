@@ -145,6 +145,13 @@ namespace pluginLib
 			return it != m_softKnobs.end() ? it->second.get() : nullptr;
 		}
 
+		// False for a value that the emulated model does not have. It is still shown but cannot be picked from a menu, and
+		// a soft knob has no target with it
+		virtual bool isValueAvailable(const Parameter& _parameter, ParamValue _value) const { return true; }
+
+		// a soft knob in SoftKnob::Mode::Midi was moved. Message thread
+		virtual void sendSoftKnobMidi(const Parameter& _softKnob, ParamValue _value) const {}
+
 		Processor& getProcessor() const { return m_processor; }
 
 		// The device's front panel frames (synthLib::fp), decoded on the message thread. Only those the device sent
