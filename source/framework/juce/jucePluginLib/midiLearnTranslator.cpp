@@ -315,7 +315,7 @@ namespace pluginLib
 			if (_mapping.invert)
 				normalized = 1.0f - normalized;
 
-			const auto paramValue = static_cast<int>(desc.range.getStart() + normalized * rangeSize);
+			const auto paramValue = juce::roundToInt(static_cast<float>(desc.range.getStart()) + normalized * static_cast<float>(rangeSize));
 			_param.setUnnormalizedValueNotifyingHost(paramValue, Parameter::Origin::Midi);
 		}
 	}
@@ -526,7 +526,7 @@ namespace pluginLib
 			_normalizedValue = 1.0f - _normalizedValue;
 
 		// Always send absolute values for feedback (even for relative-mode mappings)
-		const uint8_t midiValue = static_cast<uint8_t>(std::clamp(_normalizedValue * 127.0f, 0.0f, 127.0f));
+		const uint8_t midiValue = static_cast<uint8_t>(juce::roundToInt(std::clamp(_normalizedValue * 127.0f, 0.0f, 127.0f)));
 
 		const auto statusByte = MidiLearnMapping::typeToMidiStatus(_mapping.type);
 		const uint8_t feedbackChannel = _mapping.channel == MidiLearnMapping::AllChannels ? 0 : _mapping.channel;
@@ -552,7 +552,7 @@ namespace pluginLib
 		case MidiLearnMapping::Type::PitchBend:
 			// Pitch bend uses 14-bit value (LSB, MSB)
 			{
-				const uint16_t pitchValue = static_cast<uint16_t>(_normalizedValue * 16383.0f);
+				const uint16_t pitchValue = static_cast<uint16_t>(juce::roundToInt(_normalizedValue * 16383.0f));
 				event.b = pitchValue & 0x7f; // LSB
 				event.c = (pitchValue >> 7) & 0x7f; // MSB
 			}

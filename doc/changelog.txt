@@ -76,6 +76,12 @@ Framework:
         Apply stayed active after closing them if the plugin had no
         mappings before.
 
+- [Fix] MIDI Learn: some controller values set a value one too low, 72 set 71
+        for example, and the feedback sent for an inverted mapping had the
+        same error. Values are now rounded, so a switch or a parameter with
+        few values changes in the middle between two values: a switch is on
+        from 64 instead of at 127 only.
+
 - [Fix] BUG-10621 OsTIrus, Xenia: host automation of a parameter that a soft
         knob, or a Play Parameter of Xenia, controls was disturbed by that
         knob, which put older values back in between. Automation of the knob
