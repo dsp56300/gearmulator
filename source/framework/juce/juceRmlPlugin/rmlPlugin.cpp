@@ -211,6 +211,12 @@ namespace rmlPlugin
 		Plugin::OnDocumentUnload(_document);
 	}
 
+	void RmlPlugin::requestLuaFrame(Rml::Context* _context)
+	{
+		if (auto it = m_contexts.find(_context); it != m_contexts.end())
+			it->second->requestFrame();
+	}
+
 	// ReSharper disable once CppParameterMayBeConstPtrOrRef
 	RmlParameterBinding* RmlPlugin::getParameterBinding(Rml::Context* _context)
 	{

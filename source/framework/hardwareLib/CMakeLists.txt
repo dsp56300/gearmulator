@@ -14,6 +14,7 @@ set(SOURCES
 	lcdfonts.h
 	lcdFontSc55.cpp lcdFontSc55.h
 	lh28fbj.cpp lh28fbj.h
+	mc68681.cpp mc68681.h
 	sciMidi.cpp sciMidi.h
 	sed1200.cpp sed1200.h
 	sed1335.cpp sed1335.h

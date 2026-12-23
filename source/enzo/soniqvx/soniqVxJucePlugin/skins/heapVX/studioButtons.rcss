@@ -1,0 +1,330 @@
+/* The artwork and states of the buttons. They are placed in heapVX.rcss. */
+@spritesheet studioPanelKeys
+{
+	src: studioPanelKeys.png;
+	resolution: 2x;
+	programMode0Up: 182px 0px 88px 50px;
+	programMode0Down: 634px 0px 88px 50px;
+	programMode1Up: 150px 54px 152px 50px;
+	programMode1Down: 602px 54px 152px 50px;
+	programMode2Up: 152px 108px 148px 50px;
+	programMode2Down: 604px 108px 148px 50px;
+	pitchModeeditProgramTableUp: 26px 162px 400px 50px;
+	pitchModeeditProgramTableDown: 478px 162px 400px 50px;
+	drumModeeditProgramTableUp: 26px 216px 400px 50px;
+	drumModeeditProgramTableDown: 478px 216px 400px 50px;
+	editDrumsUp: 2px 270px 448px 38px;
+	editDrumsDown: 454px 270px 448px 38px;
+	cancelModeUp: 130px 324px 192px 50px;
+	cancelModeDown: 582px 324px 192px 50px;
+	confirmModeUp: 130px 378px 192px 50px;
+	confirmModeDown: 582px 378px 192px 50px;
+	confirmModeremoveTableUp: 130px 432px 192px 50px;
+	confirmModeremoveTableDown: 582px 432px 192px 50px;
+	cancelTableUp: 136px 486px 180px 50px;
+	cancelTableDown: 588px 486px 180px 50px;
+	applyTableUp: 136px 540px 180px 50px;
+	applyTableDown: 588px 540px 180px 50px;
+	loadTuningUp: 136px 594px 180px 50px;
+	loadTuningDown: 588px 594px 180px 50px;
+	allOctavesUp: 136px 648px 180px 50px;
+	allOctavesDown: 588px 648px 180px 50px;
+	selectAllPitchUp: 120px 702px 212px 50px;
+	selectAllPitchDown: 572px 702px 212px 50px;
+	selectAllPitchclearSelectionUp: 120px 756px 212px 50px;
+	selectAllPitchclearSelectionDown: 572px 756px 212px 50px;
+	equalPitchUp: 126px 810px 200px 50px;
+	equalPitchDown: 578px 810px 200px 50px;
+	resetMapUp: 136px 864px 180px 50px;
+	resetMapDown: 588px 864px 180px 50px;
+}
+#programMode0 { width: 44dp; height: 25dp; decorator: image(programMode0Up); }
+#programMode0:active, #programMode0.lit { decorator: image(programMode0Down); }
+#programMode1 { width: 76dp; height: 25dp; decorator: image(programMode1Up); }
+#programMode1:active, #programMode1.lit { decorator: image(programMode1Down); }
+#programMode2 { width: 74dp; height: 25dp; decorator: image(programMode2Up); }
+#programMode2:active, #programMode2.lit { decorator: image(programMode2Down); }
+.pitchMode #editProgramTable { width: 200dp; height: 25dp; decorator: image(pitchModeeditProgramTableUp); }
+.pitchMode #editProgramTable:active { decorator: image(pitchModeeditProgramTableDown); }
+.drumMode #editProgramTable { width: 200dp; height: 25dp; decorator: image(drumModeeditProgramTableUp); }
+.drumMode #editProgramTable:active { decorator: image(drumModeeditProgramTableDown); }
+#editDrums { width: 224dp; height: 19dp; decorator: image(editDrumsUp); }
+#editDrums:active { decorator: image(editDrumsDown); }
+#cancelMode { width: 96dp; height: 25dp; decorator: image(cancelModeUp); }
+#cancelMode:active { decorator: image(cancelModeDown); }
+#confirmMode { width: 96dp; height: 25dp; decorator: image(confirmModeUp); }
+#confirmMode:active { decorator: image(confirmModeDown); }
+#confirmMode.removeTable { width: 96dp; height: 25dp; decorator: image(confirmModeremoveTableUp); }
+#confirmMode.removeTable:active { decorator: image(confirmModeremoveTableDown); }
+#cancelTable { width: 90dp; height: 25dp; decorator: image(cancelTableUp); }
+#cancelTable:active { decorator: image(cancelTableDown); }
+#applyTable { width: 90dp; height: 25dp; decorator: image(applyTableUp); }
+#applyTable:active { decorator: image(applyTableDown); }
+#loadTuning { width: 90dp; height: 25dp; decorator: image(loadTuningUp); }
+#loadTuning:active { decorator: image(loadTuningDown); }
+#allOctaves { width: 90dp; height: 25dp; decorator: image(allOctavesUp); }
+#allOctaves:active, #allOctaves.lit { decorator: image(allOctavesDown); }
+#selectAllPitch { width: 106dp; height: 25dp; decorator: image(selectAllPitchUp); }
+#selectAllPitch:active { decorator: image(selectAllPitchDown); }
+#selectAllPitch.clearSelection { width: 106dp; height: 25dp; decorator: image(selectAllPitchclearSelectionUp); }
+#selectAllPitch.clearSelection:active { decorator: image(selectAllPitchclearSelectionDown); }
+#equalPitch { width: 100dp; height: 25dp; decorator: image(equalPitchUp); }
+#equalPitch:active { decorator: image(equalPitchDown); }
+#resetMap { width: 90dp; height: 25dp; decorator: image(resetMapUp); }
+#resetMap:active { decorator: image(resetMapDown); }
+
+@spritesheet studioKeys
+{
+	src: studioKeys.png;
+	resolution: 2x;
+	keyDirection0Up: 40px 0px 70px 32px;
+	keyDirection0Down: 192px 0px 70px 32px;
+	keyDirection1Up: 40px 38px 70px 32px;
+	keyDirection1Down: 192px 38px 70px 32px;
+	keyPitchTableType0Up: 2px 76px 146px 34px;
+	keyPitchTableType0Down: 154px 76px 146px 34px;
+	pitchModekeyPitchTableType0Up: 28px 114px 96px 34px;
+	pitchModekeyPitchTableType0Down: 180px 114px 96px 34px;
+	keyPitchTableType1Up: 2px 152px 146px 34px;
+	keyPitchTableType1Down: 154px 152px 146px 34px;
+	pitchModekeyPitchTableType1Up: 28px 190px 96px 34px;
+	pitchModekeyPitchTableType1Down: 180px 190px 96px 34px;
+	keyPitchTableType2Up: 28px 228px 96px 34px;
+	keyPitchTableType2Down: 180px 228px 96px 34px;
+	keyFilterMode0Up: 20px 266px 109px 34px;
+	keyFilterMode0Down: 172px 266px 109px 34px;
+	keyFilterMode1Up: 20px 304px 109px 34px;
+	keyFilterMode1Down: 172px 304px 109px 34px;
+	keyFilterMode2Up: 20px 342px 109px 34px;
+	keyFilterMode2Down: 172px 342px 109px 34px;
+	keyFilterMode3Up: 20px 380px 109px 34px;
+	keyFilterMode3Down: 172px 380px 109px 34px;
+	keyOutputDestination0Up: 28px 418px 96px 34px;
+	keyOutputDestination0Down: 180px 418px 96px 34px;
+	keyOutputDestination1Up: 28px 456px 96px 34px;
+	keyOutputDestination1Down: 180px 456px 96px 34px;
+	keyOutputDestination2Up: 28px 494px 96px 34px;
+	keyOutputDestination2Down: 180px 494px 96px 34px;
+	keyLfoWaveshape0Up: 44px 532px 61px 34px;
+	keyLfoWaveshape0Down: 196px 532px 61px 34px;
+	keyLfoWaveshape1Up: 44px 570px 61px 34px;
+	keyLfoWaveshape1Down: 196px 570px 61px 34px;
+	keyLfoWaveshape2Up: 44px 608px 61px 34px;
+	keyLfoWaveshape2Down: 196px 608px 61px 34px;
+	keyLfoWaveshape3Up: 44px 646px 61px 34px;
+	keyLfoWaveshape3Down: 196px 646px 61px 34px;
+	keyLfoWaveshape4Up: 44px 684px 61px 34px;
+	keyLfoWaveshape4Down: 196px 684px 61px 34px;
+	keyLfoWaveshape5Up: 44px 722px 61px 34px;
+	keyLfoWaveshape5Down: 196px 722px 61px 34px;
+	keyLfoWaveshape6Up: 44px 760px 61px 34px;
+	keyLfoWaveshape6Down: 196px 760px 61px 34px;
+	keyVoicePriority0Up: 32px 798px 85px 32px;
+	keyVoicePriority0Down: 184px 798px 85px 32px;
+	keyVoicePriority1Up: 32px 836px 85px 32px;
+	keyVoicePriority1Down: 184px 836px 85px 32px;
+	keyVoicePriority2Up: 32px 874px 85px 32px;
+	keyVoicePriority2Down: 184px 874px 85px 32px;
+	vtoggleUp: 46px 912px 60px 32px;
+	vtoggleDown: 198px 912px 60px 32px;
+}
+.keyDirection0 { width: 35dp; height: 16dp; decorator: image(keyDirection0Up); }
+.keyDirection0:active, .keyDirection0:checked { decorator: image(keyDirection0Down); }
+.keyDirection1 { width: 35dp; height: 16dp; decorator: image(keyDirection1Up); }
+.keyDirection1:active, .keyDirection1:checked { decorator: image(keyDirection1Down); }
+.keyPitchTableType0 { width: 73dp; height: 17dp; decorator: image(keyPitchTableType0Up); }
+.keyPitchTableType0:active, .keyPitchTableType0:checked { decorator: image(keyPitchTableType0Down); }
+.pitchMode .keyPitchTableType0 { width: 48dp; height: 17dp; decorator: image(pitchModekeyPitchTableType0Up); }
+.pitchMode .keyPitchTableType0:active, .pitchMode .keyPitchTableType0:checked { decorator: image(pitchModekeyPitchTableType0Down); }
+.keyPitchTableType1 { width: 73dp; height: 17dp; decorator: image(keyPitchTableType1Up); }
+.keyPitchTableType1:active, .keyPitchTableType1:checked { decorator: image(keyPitchTableType1Down); }
+.pitchMode .keyPitchTableType1 { width: 48dp; height: 17dp; decorator: image(pitchModekeyPitchTableType1Up); }
+.pitchMode .keyPitchTableType1:active, .pitchMode .keyPitchTableType1:checked { decorator: image(pitchModekeyPitchTableType1Down); }
+.keyPitchTableType2 { width: 48dp; height: 17dp; decorator: image(keyPitchTableType2Up); }
+.keyPitchTableType2:active, .keyPitchTableType2:checked { decorator: image(keyPitchTableType2Down); }
+.keyFilterMode0 { width: 54.5dp; height: 17dp; decorator: image(keyFilterMode0Up); }
+.keyFilterMode0:active, .keyFilterMode0:checked { decorator: image(keyFilterMode0Down); }
+.keyFilterMode1 { width: 54.5dp; height: 17dp; decorator: image(keyFilterMode1Up); }
+.keyFilterMode1:active, .keyFilterMode1:checked { decorator: image(keyFilterMode1Down); }
+.keyFilterMode2 { width: 54.5dp; height: 17dp; decorator: image(keyFilterMode2Up); }
+.keyFilterMode2:active, .keyFilterMode2:checked { decorator: image(keyFilterMode2Down); }
+.keyFilterMode3 { width: 54.5dp; height: 17dp; decorator: image(keyFilterMode3Up); }
+.keyFilterMode3:active, .keyFilterMode3:checked { decorator: image(keyFilterMode3Down); }
+.keyOutputDestination0 { width: 48dp; height: 17dp; decorator: image(keyOutputDestination0Up); }
+.keyOutputDestination0:active, .keyOutputDestination0:checked { decorator: image(keyOutputDestination0Down); }
+.keyOutputDestination1 { width: 48dp; height: 17dp; decorator: image(keyOutputDestination1Up); }
+.keyOutputDestination1:active, .keyOutputDestination1:checked { decorator: image(keyOutputDestination1Down); }
+.keyOutputDestination2 { width: 48dp; height: 17dp; decorator: image(keyOutputDestination2Up); }
+.keyOutputDestination2:active, .keyOutputDestination2:checked { decorator: image(keyOutputDestination2Down); }
+.keyLfoWaveshape0 { width: 30.5dp; height: 17dp; decorator: image(keyLfoWaveshape0Up); }
+.keyLfoWaveshape0:active, .keyLfoWaveshape0:checked { decorator: image(keyLfoWaveshape0Down); }
+.keyLfoWaveshape1 { width: 30.5dp; height: 17dp; decorator: image(keyLfoWaveshape1Up); }
+.keyLfoWaveshape1:active, .keyLfoWaveshape1:checked { decorator: image(keyLfoWaveshape1Down); }
+.keyLfoWaveshape2 { width: 30.5dp; height: 17dp; decorator: image(keyLfoWaveshape2Up); }
+.keyLfoWaveshape2:active, .keyLfoWaveshape2:checked { decorator: image(keyLfoWaveshape2Down); }
+.keyLfoWaveshape3 { width: 30.5dp; height: 17dp; decorator: image(keyLfoWaveshape3Up); }
+.keyLfoWaveshape3:active, .keyLfoWaveshape3:checked { decorator: image(keyLfoWaveshape3Down); }
+.keyLfoWaveshape4 { width: 30.5dp; height: 17dp; decorator: image(keyLfoWaveshape4Up); }
+.keyLfoWaveshape4:active, .keyLfoWaveshape4:checked { decorator: image(keyLfoWaveshape4Down); }
+.keyLfoWaveshape5 { width: 30.5dp; height: 17dp; decorator: image(keyLfoWaveshape5Up); }
+.keyLfoWaveshape5:active, .keyLfoWaveshape5:checked { decorator: image(keyLfoWaveshape5Down); }
+.keyLfoWaveshape6 { width: 30.5dp; height: 17dp; decorator: image(keyLfoWaveshape6Up); }
+.keyLfoWaveshape6:active, .keyLfoWaveshape6:checked { decorator: image(keyLfoWaveshape6Down); }
+.keyVoicePriority0 { width: 42.5dp; height: 16dp; decorator: image(keyVoicePriority0Up); }
+.keyVoicePriority0:active, .keyVoicePriority0:checked { decorator: image(keyVoicePriority0Down); }
+.keyVoicePriority1 { width: 42.5dp; height: 16dp; decorator: image(keyVoicePriority1Up); }
+.keyVoicePriority1:active, .keyVoicePriority1:checked { decorator: image(keyVoicePriority1Down); }
+.keyVoicePriority2 { width: 42.5dp; height: 16dp; decorator: image(keyVoicePriority2Up); }
+.keyVoicePriority2:active, .keyVoicePriority2:checked { decorator: image(keyVoicePriority2Down); }
+.vtoggle { width: 30dp; height: 16dp; decorator: image(vtoggleUp); }
+.vtoggle:active, .vtoggle:checked { decorator: image(vtoggleDown); }
+
+@spritesheet studioProgramKeys
+{
+	src: studioProgramKeys.png;
+	resolution: 2x;
+	PrevUp: 30px 0px 80px 44px;
+	PrevDown: 170px 0px 80px 44px;
+	NextUp: 30px 58px 80px 44px;
+	NextDown: 170px 58px 80px 44px;
+	LoadUp: 30px 116px 80px 44px;
+	LoadDown: 170px 116px 80px 44px;
+	SaveUp: 30px 174px 80px 44px;
+	SaveDown: 170px 174px 80px 44px;
+	MenuUp: 30px 232px 80px 44px;
+	MenuDown: 170px 232px 80px 44px;
+	hwBtnPatchSelectLeftUp: 2px 290px 134px 54px;
+	hwBtnPatchSelectLeftDown: 142px 290px 134px 54px;
+	hwBtnPatchSelectRightUp: 2px 348px 134px 54px;
+	hwBtnPatchSelectRightDown: 142px 348px 134px 54px;
+	hwBtnPatchSelectBothUp: 2px 406px 134px 54px;
+	hwBtnPatchSelectBothDown: 142px 406px 134px 54px;
+	voicePowerUp: 46px 464px 46px 42px;
+	voicePowerDown: 186px 464px 46px 42px;
+	voicePowerSolo: 326px 464px 46px 42px;
+	softKeyUp: 32px 522px 76px 34px;
+}
+#Prev { width: 40dp; height: 22dp; decorator: image(PrevUp); }
+#Prev:active { decorator: image(PrevDown); }
+#Next { width: 40dp; height: 22dp; decorator: image(NextUp); }
+#Next:active { decorator: image(NextDown); }
+#Load { width: 40dp; height: 22dp; decorator: image(LoadUp); }
+#Load:active { decorator: image(LoadDown); }
+#Save { width: 40dp; height: 22dp; decorator: image(SaveUp); }
+#Save:active { decorator: image(SaveDown); }
+#Menu { width: 40dp; height: 22dp; decorator: image(MenuUp); }
+#Menu:active { decorator: image(MenuDown); }
+#hwBtnPatchSelectLeft { width: 67dp; height: 27dp; decorator: image(hwBtnPatchSelectLeftUp); }
+#hwBtnPatchSelectLeft:active { decorator: image(hwBtnPatchSelectLeftDown); }
+#hwBtnPatchSelectRight { width: 67dp; height: 27dp; decorator: image(hwBtnPatchSelectRightUp); }
+#hwBtnPatchSelectRight:active { decorator: image(hwBtnPatchSelectRightDown); }
+#hwBtnPatchSelectBoth { width: 67dp; height: 27dp; decorator: image(hwBtnPatchSelectBothUp); }
+#hwBtnPatchSelectBoth:active { decorator: image(hwBtnPatchSelectBothDown); }
+.voicePower { width: 23dp; height: 21dp; decorator: image(voicePowerUp); }
+.voicePower:active, .voicePower:checked { decorator: image(voicePowerDown); }
+.voicePower.soloed { decorator: image(voicePowerSolo); }
+.softKey { width: 38dp; height: 17dp; decorator: image(softKeyUp); }
+
+@spritesheet studioIdleTabs
+{
+	src: studioIdleTabs.png;
+	resolution: 2x;
+	idleTab0: 0px 0px 190px 160px;
+	idleTab1: 190px 0px 190px 160px;
+	idleTab2: 390px 0px 190px 160px;
+	idleTab3: 580px 0px 190px 160px;
+	idleTab4: 770px 0px 190px 160px;
+	idleTab5: 960px 0px 190px 160px;
+	idleTab6: 1150px 0px 190px 160px;
+	idleTab7: 1340px 0px 190px 160px;
+}
+.btTabMain { decorator: image(idleTab0); }
+.btTabPatchManager { decorator: image(idleTab1); }
+#voiceSel0 { decorator: image(idleTab2); }
+#voiceSel1 { decorator: image(idleTab3); }
+#voiceSel2 { decorator: image(idleTab4); }
+#voiceSel3 { decorator: image(idleTab5); }
+#voiceSel4 { decorator: image(idleTab6); }
+#voiceSel5 { decorator: image(idleTab7); }
+
+@spritesheet vfxTabs
+{
+	src: vfxTabs.png;
+	resolution: 2x;
+	vfxSelected0: 0px 0px 190px 160px;
+	vfxSelected1: 190px 0px 190px 160px;
+	vfxLinked0: 390px 160px 190px 160px;
+	vfxSelected2: 390px 0px 190px 160px;
+	vfxLinked1: 580px 160px 190px 160px;
+	vfxSelected3: 580px 0px 190px 160px;
+	vfxLinked2: 770px 160px 190px 160px;
+	vfxSelected4: 770px 0px 190px 160px;
+	vfxLinked3: 960px 160px 190px 160px;
+	vfxSelected5: 960px 0px 190px 160px;
+	vfxLinked4: 1150px 160px 190px 160px;
+	vfxSelected6: 1150px 0px 190px 160px;
+	vfxLinked5: 1340px 160px 190px 160px;
+	vfxSelected7: 1340px 0px 190px 160px;
+}
+.btTabMain:checked { decorator: image(vfxSelected0); }
+.btTabPatchManager:checked { decorator: image(vfxSelected1); }
+#voiceSel0.voiceSecondary { decorator: image(vfxLinked0); }
+#voiceSel0.voiceSel:checked { decorator: image(vfxSelected2); }
+#voiceSel1.voiceSecondary { decorator: image(vfxLinked1); }
+#voiceSel1.voiceSel:checked { decorator: image(vfxSelected3); }
+#voiceSel2.voiceSecondary { decorator: image(vfxLinked2); }
+#voiceSel2.voiceSel:checked { decorator: image(vfxSelected4); }
+#voiceSel3.voiceSecondary { decorator: image(vfxLinked3); }
+#voiceSel3.voiceSel:checked { decorator: image(vfxSelected5); }
+#voiceSel4.voiceSecondary { decorator: image(vfxLinked4); }
+#voiceSel4.voiceSel:checked { decorator: image(vfxSelected6); }
+#voiceSel5.voiceSecondary { decorator: image(vfxLinked5); }
+#voiceSel5.voiceSel:checked { decorator: image(vfxSelected7); }
+
+@spritesheet sd1Tabs
+{
+	src: sd1Tabs.png;
+	resolution: 2x;
+	sd1Selected0: 0px 0px 190px 160px;
+	sd1Selected1: 190px 0px 190px 160px;
+	sd1Linked0: 390px 160px 190px 160px;
+	sd1Selected2: 390px 0px 190px 160px;
+	sd1Linked1: 580px 160px 190px 160px;
+	sd1Selected3: 580px 0px 190px 160px;
+	sd1Linked2: 770px 160px 190px 160px;
+	sd1Selected4: 770px 0px 190px 160px;
+	sd1Linked3: 960px 160px 190px 160px;
+	sd1Selected5: 960px 0px 190px 160px;
+	sd1Linked4: 1150px 160px 190px 160px;
+	sd1Selected6: 1150px 0px 190px 160px;
+	sd1Linked5: 1340px 160px 190px 160px;
+	sd1Selected7: 1340px 0px 190px 160px;
+}
+.sd1 .btTabMain:checked { decorator: image(sd1Selected0); }
+.sd1 .btTabPatchManager:checked { decorator: image(sd1Selected1); }
+#voiceSel0.sd1.voiceSecondary { decorator: image(sd1Linked0); }
+#voiceSel0.sd1.voiceSel:checked { decorator: image(sd1Selected2); }
+#voiceSel1.sd1.voiceSecondary { decorator: image(sd1Linked1); }
+#voiceSel1.sd1.voiceSel:checked { decorator: image(sd1Selected3); }
+#voiceSel2.sd1.voiceSecondary { decorator: image(sd1Linked2); }
+#voiceSel2.sd1.voiceSel:checked { decorator: image(sd1Selected4); }
+#voiceSel3.sd1.voiceSecondary { decorator: image(sd1Linked3); }
+#voiceSel3.sd1.voiceSel:checked { decorator: image(sd1Selected5); }
+#voiceSel4.sd1.voiceSecondary { decorator: image(sd1Linked4); }
+#voiceSel4.sd1.voiceSel:checked { decorator: image(sd1Selected6); }
+#voiceSel5.sd1.voiceSecondary { decorator: image(sd1Linked5); }
+#voiceSel5.sd1.voiceSel:checked { decorator: image(sd1Selected7); }
+
+@spritesheet studioTableTabs
+{
+	src: studioTableTabs.png;
+	resolution: 2x;
+	studioPitchRest: 0px 0px 380px 140px;
+	studioPitchPressed: 380px 0px 380px 140px;
+	studioDrumRest: 0px 140px 380px 140px;
+	studioDrumPressed: 380px 140px 380px 140px;
+}
+.pitchMode #tableTab { decorator: image(studioPitchRest); }
+.pitchMode #tableTab:active { decorator: image(studioPitchPressed); }
+.drumMode #tableTab { decorator: image(studioDrumRest); }
+.drumMode #tableTab:active { decorator: image(studioDrumPressed); }

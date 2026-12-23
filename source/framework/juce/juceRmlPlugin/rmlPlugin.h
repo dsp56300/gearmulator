@@ -50,6 +50,9 @@ namespace rmlPlugin
 
 		RmlParameterBinding* getParameterBinding(Rml::Context* _context);
 
+		// Has the skin's Lua function controls.onFrame called before the next update
+		void requestLuaFrame(Rml::Context* _context);
+
 		bool selectTabWithElement(const Rml::Element* _element);
 
 		RmlPluginDocument* getPluginDocument(Rml::ElementDocument* _doc) const;

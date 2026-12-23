@@ -21,6 +21,7 @@ namespace Rml
 namespace rmlPlugin
 {
 	class RmlPluginDocument;
+	class LuaControls;
 }
 
 namespace rmlPlugin
@@ -51,6 +52,7 @@ namespace rmlPlugin
 		RmlPluginDocument* getPluginDocument(const Rml::ElementDocument* _doc) const;
 
 		bool bindPendingElements();
+		void requestFrame();
 
 	private:
 		Rml::Context* const m_context;
@@ -68,5 +70,6 @@ namespace rmlPlugin
 		std::map<Rml::Element*, bool> m_pendingElementsToBind;
 
 		baseLib::EventListener<juceRmlUi::RmlComponent*> m_onPreUpdate;
+		std::unique_ptr<LuaControls> m_controls;
 	};
 }

@@ -13,6 +13,7 @@ if(EMSCRIPTEN)
 endif()
 add_subdirectory(tools/synthLibTests)
 add_subdirectory(hardwareLib EXCLUDE_FROM_ALL)
+add_subdirectory(samplerLib EXCLUDE_FROM_ALL)
 
 # ----------------- network bridge
 

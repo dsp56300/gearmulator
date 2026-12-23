@@ -13,6 +13,7 @@ pkgname=(
   theusualsuspects-je8086
   theusualsuspects-88emu
   theusualsuspects-jade
+  theusualsuspects-soniqvx
   theusualsuspects-candyverb
   theusualsuspects-digispace
   theusualsuspects-ol3s
@@ -114,6 +115,11 @@ package_theusualsuspects-88emu() {
 package_theusualsuspects-jade() {
   pkgdesc='Roland JD-990 emulation (VST2, VST3, CLAP, LV2)'
   _package_synth Jade
+}
+
+package_theusualsuspects-soniqvx() {
+  pkgdesc='Ensoniq VFX, VFX-SD and SD-1 emulation (VST2, VST3, CLAP, LV2)'
+  _package_synth SoniqVX
 }
 
 package_theusualsuspects-candyverb() {

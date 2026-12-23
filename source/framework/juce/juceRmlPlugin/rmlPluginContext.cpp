@@ -1,10 +1,13 @@
 #include "rmlPluginContext.h"
 #include "rmlPluginDocument.h"
+#include "rmlLuaControls.h"
 
 #include "Debugger/ElementDebugDocument.h"
 
 #include "juceRmlUi/juceRmlComponent.h"
 
+#include "RmlUi/Core/Context.h"
+#include "RmlUi/Core/CoreInstance.h"
 #include "RmlUi/Core/ElementDocument.h"
 
 namespace rmlPlugin
@@ -22,12 +25,22 @@ namespace rmlPlugin
 		// state - an element that never binds is a control that never works, so
 		// it announces itself rather than lingering silently.
 		bindPendingElements();
+		if (m_controls)
+			m_controls->update();
 
 		// A tab that a skin condition has hidden must not stay the active one
 		for (const auto& document : m_documents)
 			document->validateTabGroups();
 	})
 	{
+		if (auto* lua = _context->GetCoreInstance().lua_state)
+			m_controls = std::make_unique<LuaControls>(lua, *this);
+	}
+
+	void RmlPluginContext::requestFrame()
+	{
+		if (m_controls)
+			m_controls->requestFrame();
 	}
 
 	RmlPluginContext::~RmlPluginContext()

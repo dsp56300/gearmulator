@@ -1,0 +1,21 @@
+<rml>
+	<head>
+		<link type="text/template" href="tus_colorpicker.rml"/>
+		<link type="text/template" href="tus_patchmanager.rml"/>
+		<link type="text/template" href="studioEffects.rml"/>
+		<link type="text/template" href="studioVoice.rml"/>
+		<link type="text/template" href="studioControls.rml"/>
+		<link type="text/rcss" href="tus_default.rcss"/>
+		<link type="text/rcss" href="tus_juceskin.rcss"/>
+		<link type="text/rcss" href="studioKnobs.rcss"/>
+		<link type="text/rcss" href="studioButtons.rcss"/>
+		<link type="text/rcss" href="heapVX.rcss"/>
+		<script src="tables.lua"></script>
+		<script src="voices.lua"></script>
+		<script src="heapVX.lua"></script>
+	</head>
+	<body id="Root" rootScale="1.25">
+		<div class="background"/>
+		<template src="studioControls"/>
+	</body>
+</rml>

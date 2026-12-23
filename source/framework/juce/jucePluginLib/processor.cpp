@@ -1512,6 +1512,12 @@ namespace pluginLib
 		return m_programName;
 	}
 
+	void Processor::sendMidiToHost(const synthLib::SMidiEvent& _event)
+	{
+		if (m_midiRoutingMatrix.enabled(_event, synthLib::MidiEventSource::Host))
+			addHostMidiFeedback(_event);
+	}
+
 	void Processor::addHostMidiFeedback(const synthLib::SMidiEvent& _event)
 	{
 		const std::scoped_lock lock(m_hostFeedbackMutex);

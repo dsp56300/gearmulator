@@ -108,6 +108,14 @@ Summary:        Roland JD-990 emulation
 Jade emulates the Roland JD-990, as VST2, VST3, CLAP and LV2 plugins. It
 needs a firmware ROM image from the hardware, which is not included.
 
+%package -n theusualsuspects-soniqvx
+Summary:        Ensoniq VFX and SD-1 emulation
+
+%description -n theusualsuspects-soniqvx
+SoniqVX emulates the Ensoniq VFX, VFX-SD and SD-1, as VST2, VST3, CLAP and
+LV2 plugins. It needs firmware and wave ROM images from the hardware, which
+are not included.
+
 %package -n theusualsuspects-candyverb
 Summary:        Roland DEP-5 emulation
 
@@ -276,6 +284,17 @@ find %{buildroot}%{_prefix}/lib -name '*.so' ! -perm -0100 -exec chmod 0755 {} +
 %{_prefix}/lib/vst3/Jade.vst3
 %{_prefix}/lib/clap/Jade.clap
 %{_prefix}/lib/lv2/Jade.lv2
+
+%files -n theusualsuspects-soniqvx
+%license LICENSE.md
+%dir %{_prefix}/lib/vst
+%dir %{_prefix}/lib/vst3
+%dir %{_prefix}/lib/clap
+%dir %{_prefix}/lib/lv2
+%{_prefix}/lib/vst/SoniqVX.so
+%{_prefix}/lib/vst3/SoniqVX.vst3
+%{_prefix}/lib/clap/SoniqVX.clap
+%{_prefix}/lib/lv2/SoniqVX.lv2
 
 %files -n theusualsuspects-candyverb
 %license LICENSE.md

@@ -11,6 +11,7 @@ set(products
 	gearmulator_SYNTH_CANDYVERB
 	gearmulator_SYNTH_DIGISPACE
 	gearmulator_SYNTH_JADE
+	gearmulator_SYNTH_SONIQVX
 	gearmulator_COMPONENT_DSPBRIDGE
 	gearmulator_BUILD_INSTALLER
 )

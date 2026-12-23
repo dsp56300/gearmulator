@@ -1,5 +1,35 @@
 Release Notes
 
+2.2.32:
+
+Framework:
+
+- [Fix] CLAP: a parameter reported its minimum to the host until the
+        emulator had started, and some hosts, Bitwig for example, sent that
+        value back. The SoniqVX master volume came up at 0 and the plugin was
+        silent. A parameter now starts on its default value.
+
+- [Imp] Skins: Lua scripts have a "controls" table to bind parameters, fill
+        combo boxes, select tabs and redraw on request.
+
+SoniqVX:
+
+- [Imp] The display draws its characters with the shapes of the small
+        readouts, smoothly antialiased and with an even stroke width and
+        character spacing at every GUI scale.
+
+- [Imp] The effects take much less CPU. The whole plugin needs 10 to 15%
+        less on Apple Silicon.
+
+- [Imp] The Patch Select keys show as pressed when MIDI CC 70 selects them.
+
+- [Fix] Loading a program that changes the effect no longer causes a CPU
+        spike: the effect is compiled in the background.
+
+- [Fix] Patch Manager: the color picker for a favourites list, category or
+        tag was larger than the plugin window and its Confirm and Cancel
+        buttons could not be reached.
+
 2.2.31:
 
 Framework:
@@ -103,8 +133,8 @@ Osirus/OsTIrus:
         place no longer arpeggiates either, as on the TI.
 
 - [Fix] BUG-10629 In Multi mode, parts on the same MIDI channel shared one
-        arpeggio: the arpeggiator of one part played on all of them. Since
-        2.2.28 the plugin plays one arpeggio per MIDI channel. Parts that
+        arpeggio: the arpeggiator of one part played on all of them. Since 2.2.28
+        the plugin plays one arpeggio per MIDI channel. Parts that
         share their channel now leave their arpeggios to the emulated Virus
         again, which plays one per part and follows MIDI clock.
 
@@ -223,6 +253,10 @@ Triplex-R-330/Triplex-D-330/Triplex-X-330:
 
 - [Fix] BUG-10609 Triplex-D-330, Triplex-X-330: a Mid Q value typed into the
         host as the plugin shows it, "Q 5.2" for example, set the lowest Q.
+
+SoniqVX:
+
+- [New] Initial release
 
 Plugin Manager:
 

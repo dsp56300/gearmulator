@@ -257,6 +257,10 @@ namespace pluginLib
 		const synthLib::MidiRoutingMatrix& getMidiRoutingMatrix() const { return m_midiRoutingMatrix; }
 		synthLib::MidiRoutingMatrix& getMidiRoutingMatrix() { return m_midiRoutingMatrix; }
 
+		// Queues an event for the host's MIDI output, sent at the start of the next block, if the routing matrix lets
+		// its source reach the host. For something the editor does that a DAW should record. Any thread
+		void sendMidiToHost(const synthLib::SMidiEvent& _event);
+
 		MidiLearnTranslator* getMidiLearnTranslator() { return m_midiLearnTranslator.get(); }
 
 		std::string getMidiLearnFolder() const;

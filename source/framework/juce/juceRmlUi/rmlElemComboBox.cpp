@@ -33,9 +33,15 @@ namespace juceRmlUi
 		RemoveEventListener(Rml::EventId::Drag, this);
 	}
 
-	void ElemComboBox::setEntries(const std::vector<Entry>& _options)
+	void ElemComboBox::setEntries(const std::vector<Entry>& _options, const bool _setRange)
 	{
 		m_options = _options;
+
+		if (!_setRange)
+		{
+			updateValueText();
+			return;
+		}
 
 		if (m_options.empty())
 		{
@@ -403,7 +409,7 @@ namespace juceRmlUi
 
 	bool ElemComboBox::updateValueText()
 	{
-		if (m_options.empty())
+		if (m_options.empty() && !m_fallbackText)
 			return false;
 
 		if (!GetOwnerDocument())
@@ -415,15 +421,20 @@ namespace juceRmlUi
 		const auto value = getValue();
 
 		std::string text;
+		bool found = false;
 
 		for (const auto & option : m_options)
 		{
 			if (option.value == static_cast<int>(value))
 			{
 				text = option.text;
+				found = true;
 				break;
 			}
 		}
+
+		if (!found && m_fallbackText)
+			text = m_fallbackText(static_cast<int>(value));
 
 		const auto plainText = text;
 		text = Rml::StringUtilities::EncodeRml(text);

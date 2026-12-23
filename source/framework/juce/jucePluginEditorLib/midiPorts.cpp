@@ -108,7 +108,8 @@ namespace jucePluginEditorLib
 		});
 	}
 
-	void MidiPorts::createMidiPortsMenu(juceRmlUi::Menu& _menu, pluginLib::MidiPorts& _ports)
+	void MidiPorts::createMidiPortsMenu(juceRmlUi::Menu& _menu, pluginLib::MidiPorts& _ports,
+		const std::function<void(juceRmlUi::Menu&)>& _addEntries)
 	{
 		juceRmlUi::Menu inputs, outputs, ports;
 
@@ -117,6 +118,12 @@ namespace jucePluginEditorLib
 
 		ports.addSubMenu("Input", std::move(inputs));
 		ports.addSubMenu("Output", std::move(outputs));
+
+		if (_addEntries)
+		{
+			ports.addSeparator();
+			_addEntries(ports);
+		}
 
 		_menu.addSubMenu("MIDI Ports", std::move(ports));
 	}

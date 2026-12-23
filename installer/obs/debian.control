@@ -73,6 +73,14 @@ Description: Roland JD-990 emulation
  Jade emulates the Roland JD-990, as VST2, VST3, CLAP and LV2 plugins. It
  needs a firmware ROM image from the hardware, which is not included.
 
+Package: theusualsuspects-soniqvx
+Architecture: amd64 arm64
+Depends: ${shlibs:Depends}, ${misc:Depends}
+Description: Ensoniq VFX and SD-1 emulation
+ SoniqVX emulates the Ensoniq VFX, VFX-SD and SD-1, as VST2, VST3, CLAP and
+ LV2 plugins. It needs firmware and wave ROM images from the hardware, which
+ are not included.
+
 Package: theusualsuspects-candyverb
 Architecture: amd64 arm64
 Depends: ${shlibs:Depends}, ${misc:Depends}

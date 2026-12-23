@@ -1,7 +1,7 @@
 Format: 1.0
 Source: theusualsuspects
 Version: 2.2.30
-Binary: theusualsuspects-osirus, theusualsuspects-ostirus, theusualsuspects-vavra, theusualsuspects-xenia, theusualsuspects-nodalred2x, theusualsuspects-je8086, theusualsuspects-88emu, theusualsuspects-jade, theusualsuspects-candyverb, theusualsuspects-digispace, theusualsuspects-ol3s, theusualsuspects-triplexd330, theusualsuspects-triplexr330, theusualsuspects-triplexx330
+Binary: theusualsuspects-osirus, theusualsuspects-ostirus, theusualsuspects-vavra, theusualsuspects-xenia, theusualsuspects-nodalred2x, theusualsuspects-je8086, theusualsuspects-88emu, theusualsuspects-jade, theusualsuspects-soniqvx, theusualsuspects-candyverb, theusualsuspects-digispace, theusualsuspects-ol3s, theusualsuspects-triplexd330, theusualsuspects-triplexr330, theusualsuspects-triplexx330
 Maintainer: The Usual Suspects <dsp56300@protonmail.com>
 Architecture: any
 Build-Depends: debhelper (>= 12), cmake (>= 3.15), g++, pkg-config,

@@ -34,6 +34,7 @@ At the moment, the following devices are supported:
 * JE-8086: Roland JP-8000
 * 88emu: Roland MT-32 (both boards), CM-32L, CM-32P, CM-64, MV-30 and Sound Canvas family (SC-55, SC-88, SC-88pro, SC-8820, SC-8850 and variants)
 * Jade: Roland JD-990
+* SoniqVX: Ensoniq VFX, VFX-SD, SD-1 and SD-1/32
 * CandyVerb: Roland DEP-5
 * DigiSpace: Roland RE-3
 * OL-3S: Roland SE-70
@@ -66,6 +67,7 @@ Additional options to select which devices to build:
 | gearmulator_SYNTH_JE8086 | Build JE-8086 | on |
 | gearmulator_SYNTH_88EMU | Build 88emu | on |
 | gearmulator_SYNTH_JADE | Build Jade | on |
+| gearmulator_SYNTH_SONIQVX | Build SoniqVX | on |
 | gearmulator_SYNTH_CANDYVERB | Build CandyVerb | on |
 | gearmulator_SYNTH_DIGISPACE | Build DigiSpace | on |
 | gearmulator_SYNTH_OL3S | Build OL-3S | on |

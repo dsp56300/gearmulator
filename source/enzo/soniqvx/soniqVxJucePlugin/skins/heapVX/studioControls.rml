@@ -1,0 +1,167 @@
+<template name="studioControls">
+	<head></head>
+	<body>
+		<div class="abs" tabgroup="main" tabpage="0">
+			<!-- Decorative keys. Only the VFD is live. -->
+			<div class="abs hlayout softKeys upper"><div class="softKey"/><div class="softKey"/><div class="softKey"/></div>
+			<div class="abs hlayout softKeys lower"><div class="softKey"/><div class="softKey"/><div class="softKey"/></div>
+			<div id="hardwareVfdGrid" class="abs" style="left: 247dp; top: 166dp; width: 480dp; height: 42dp;"/>
+			<div id="PatchName" class="abs patchNameText"></div>
+			<div data-model="plugin" class="abs hlayout program">
+				<button id="Prev" class="panelKey" aria-label="Prev"/>
+				<button id="Next" class="panelKey" aria-label="Next"/>
+				<button id="Load" class="panelKey" aria-label="Load"/>
+				<button id="Save" class="panelKey" aria-label="Save"/>
+				<button id="Menu" class="panelKey" aria-label="Menu"/>
+			</div>
+			<div class="abs hlayout patchKeys">
+				<button id="hwBtnPatchSelectLeft" class="panelKey" aria-label="Patch Select Left"/>
+				<button id="hwBtnPatchSelectRight" class="panelKey" aria-label="Patch Select Right"/>
+				<button id="hwBtnPatchSelectBoth" class="panelKey" aria-label="Patch Select Both"/>
+			</div>
+			<input class="abs sliderV" data-model="plugin" param="MasterVolume" id="MasterVolume" type="range" orientation="vertical" style="left: 44dp; top: 130dp;"/>
+			<div id="globalBar" data-model="part0">
+				<input class="abs sliderV" param="MasterTune" id="MasterTune" type="range" orientation="vertical" style="left: 104dp; top: 130dp;"/>
+				<combo param="SystemBendRange" id="SystemBendRange" class="abs mainCombo"><combotext/></combo>
+				<input class="abs sliderV mix" param="EffectFx1Mix" id="EffectFx1Mix" type="range" orientation="vertical" style="left: 279dp;"/>
+				<input class="abs sliderV mix" param="EffectFx2Mix" id="EffectFx2Mix" type="range" orientation="vertical" style="left: 346dp;"/>
+				<div class="abs programControls">
+					<div class="hlayout modeKeys">
+						<button class="panelKey" id="programMode0" aria-label="Off"/>
+						<button class="panelKey" id="programMode1" aria-label="Pitch Table"/>
+						<button class="panelKey" id="programMode2" aria-label="Drum Map"/>
+					</div>
+					<div class="pcRow"><span>Bend Range</span><combo id="programBend" class="pcField" param="ProgramBendRange"><combotext/></combo></div>
+					<div class="pcRow"><span>Delay Multiplier</span><combo id="programDelay" class="pcField" param="DelayMultiplier"><combotext/></combo></div>
+					<div class="pcRow"><span>Restrike Delay</span><knob id="programRestrike" class="pcNumber" param="ProgramRestrikeDelayTime"><div>{{ProgramRestrikeDelayTime_text}}</div></knob></div>
+					<div class="pcRow"><span>Glide Time</span><knob id="programGlide" class="pcNumber" param="ProgramGlideTime"><div>{{ProgramGlideTime_text}}</div></knob></div>
+					<div class="modeHint">** uses the global bend range</div>
+					<button id="editProgramTable" class="panelKey"/>
+				</div>
+				<template src="studioEffects"/>
+			</div>
+		</div>
+
+		<div data-model="partCurrent" class="abs studioBrowser" tabgroup="main" tabpage="1">
+			<template src="patchmanager"/>
+		</div>
+		<template src="studioVoice"/>
+
+		<button aria-label="Main" tabbutton="0" tabgroup="main" class="abs btTab btTabMain"/>
+		<button aria-label="Browser" tabbutton="1" tabgroup="main" class="abs btTab btTabPatchManager"/>
+
+		<!-- Sibling switches let the whole tab select the voice without toggling it. A double click on a switch solos its
+		     voice, shift-click adds a voice to the edit, a tab dragged onto another copies its voice. -->
+		<div class="abs hlayout voices" data-model="part0">
+			<div class="voiceTab">
+				<button id="voiceSel0" aria-label="Voice 1" tabbutton="2" tabgroup="main" class="btVoiceTab">
+					<div id="voiceTabLabel0" class="voiceTabLabel" data-class-muted="Voice1Status_value == 0"/>
+				</button>
+				<button id="voicePower0" aria-label="Voice 1 power" param="Voice1Status" class="abs panelKey voicePower" isToggle="1" valueOn="1" valueOff="0"><div class="lamp"/></button>
+			</div>
+			<div class="voiceTab">
+				<button id="voiceSel1" aria-label="Voice 2" tabbutton="2" tabgroup="main" class="btVoiceTab">
+					<div id="voiceTabLabel1" class="voiceTabLabel" data-class-muted="Voice2Status_value == 0"/>
+				</button>
+				<button id="voicePower1" aria-label="Voice 2 power" param="Voice2Status" class="abs panelKey voicePower" isToggle="1" valueOn="1" valueOff="0"><div class="lamp"/></button>
+			</div>
+			<div class="voiceTab">
+				<button id="voiceSel2" aria-label="Voice 3" tabbutton="2" tabgroup="main" class="btVoiceTab">
+					<div id="voiceTabLabel2" class="voiceTabLabel" data-class-muted="Voice3Status_value == 0"/>
+				</button>
+				<button id="voicePower2" aria-label="Voice 3 power" param="Voice3Status" class="abs panelKey voicePower" isToggle="1" valueOn="1" valueOff="0"><div class="lamp"/></button>
+			</div>
+			<div class="voiceTab">
+				<button id="voiceSel3" aria-label="Voice 4" tabbutton="2" tabgroup="main" class="btVoiceTab">
+					<div id="voiceTabLabel3" class="voiceTabLabel" data-class-muted="Voice4Status_value == 0"/>
+				</button>
+				<button id="voicePower3" aria-label="Voice 4 power" param="Voice4Status" class="abs panelKey voicePower" isToggle="1" valueOn="1" valueOff="0"><div class="lamp"/></button>
+			</div>
+			<div class="voiceTab reserved">
+				<button id="voiceSel4" aria-label="Voice 5" tabbutton="2" tabgroup="main" class="btVoiceTab reserved">
+					<div id="voiceTabLabel4" class="voiceTabLabel" data-class-muted="Voice5Status_value == 0"/>
+				</button>
+				<button id="voicePower4" aria-label="Voice 5 power" param="Voice5Status" class="abs panelKey voicePower reserved" isToggle="1" valueOn="1" valueOff="0"><div class="lamp"/></button>
+			</div>
+			<div class="voiceTab reserved">
+				<button id="voiceSel5" aria-label="Voice 6" tabbutton="2" tabgroup="main" class="btVoiceTab reserved">
+					<div id="voiceTabLabel5" class="voiceTabLabel" data-class-muted="Voice6Status_value == 0"/>
+				</button>
+				<button id="voicePower5" aria-label="Voice 6 power" param="Voice6Status" class="abs panelKey voicePower reserved" isToggle="1" valueOn="1" valueOff="0"><div class="lamp"/></button>
+			</div>
+		</div>
+
+		<button class="abs" id="tableTab"/>
+		<div id="voiceDragTip" style="display: none;"/>
+
+		<div data-model="plugin" class="abs bottomBar">
+			<div class="bottomGroup">
+				<div class="bottomLabel">VERSION</div>
+				<div class="bottomLabel bottomValue">{{versionString}}</div>
+				<div class="bottomLabel bottomSep">|</div>
+				<div class="bottomLabel">MODEL</div>
+				<div id="deviceModel" class="bottomLabel bottomValue"/>
+				<div class="bottomLabel bottomSep">|</div>
+				<div class="bottomLabel">ROM</div>
+				<combo id="romselector" class="bottomLabel bottomValue bottomCombo"><combotext/></combo>
+			</div>
+			<div class="bottomGroup focus">
+				<div class="bottomLabel" id="FocusedParameterName"/>
+				<div class="bottomLabel" id="FocusedParameterValue"/>
+			</div>
+			<div class="bottomGroup">
+				<div class="bottomLabel">DONATE <span class="donateUrl" url="https://paypal.me/dsp56300">paypal.me/dsp56300</span></div>
+				<div class="bottomLabel bottomSep">|</div>
+				<div class="bottomLabel">THE USUAL SUSPECTS</div>
+				<div class="bottomLabel bottomSep">|</div>
+				<div class="bottomLabel">OPEN SOURCE PROJECT</div>
+			</div>
+		</div>
+		<div id="tableSheet" class="abs programShade">
+			<div class="abs tableDeck">
+				<div class="sheetHeader">
+					<div id="tableTitle"/>
+					<div id="tableSelection"/>
+					<span class="drumWarning">Playback requires an SD-1 ROM</span>
+					<button class="panelKey" id="cancelTable" aria-label="Cancel"/>
+					<button class="panelKey" id="applyTable" aria-label="Apply"/>
+				</div>
+				<div class="pitchTools">
+					<div class="tableTools">
+						<div class="tuningGroup">
+							<combo id="temperament" class="tableChoice"><combotext/></combo>
+							<span>Root</span><combo id="tonic" class="tableChoice"><combotext/></combo>
+							<button class="panelKey" id="loadTuning" aria-label="Load tuning"/>
+						</div>
+						<button class="panelKey" id="allOctaves" aria-label="All octaves"/>
+						<button class="panelKey" id="selectAllPitch" aria-label="Select all"/>
+						<button class="panelKey" id="equalPitch" aria-label="Reset to equal"/>
+					</div>
+					<div class="abs pitchSurface">
+						<div id="pitchGrid"/>
+						<input type="text" id="pitchCents" maxlength="12"/>
+					</div>
+				</div>
+				<div class="drumTools">
+					<div class="tableTools">
+						<span>Sound</span><combo id="drumSound" class="tableChoice" items-per-column="16"><combotext/></combo>
+						<span>Voice</span><combo id="drumVoice" class="tableChoice"><combotext/></combo>
+						<span>Volume</span><combo id="drumVolume" class="tableChoice"><combotext/></combo>
+						<span>Pitch</span><combo id="drumPitch" class="tableChoice" items-per-column="16"><combotext/></combo>
+						<span>Pan</span><combo id="drumPan" class="tableChoice"><combotext/></combo>
+						<button class="panelKey" id="resetMap" aria-label="Factory map"/>
+					</div>
+					<div id="drumGrid" class="abs"/>
+					<div class="abs" id="drumKeys"/>
+				</div>
+			</div>
+		</div>
+		<div id="modeSheet" class="abs programShade">
+			<div class="abs modeCard">
+				<div id="modeTitle"/>
+				<div id="modeMessage"/>
+				<div class="hlayout"><button class="panelKey" id="cancelMode" aria-label="Cancel"/><button class="panelKey" id="confirmMode" aria-label="Replace"/></div>
+			</div>
+		</div>
+	</body>
+</template>

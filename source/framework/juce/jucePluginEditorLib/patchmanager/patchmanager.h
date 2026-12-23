@@ -97,6 +97,8 @@ namespace jucePluginEditorLib::patchManager
 		virtual std::string verifyDropOntoPart(const pluginLib::patchDB::PatchPtr& _patch, uint32_t _part) const { return {}; }
 
 	protected:
+		bool sendMidiMessages(const pluginLib::patchDB::DataList& _messages) const;
+
 		void startLoaderThread(const juce::File& _migrateFromDir = {}) override;
 
 		void onErrors(const std::vector<std::string>& _errors) const override;
@@ -104,8 +106,6 @@ namespace jucePluginEditorLib::patchManager
 		bool canLoadProgramChangeDirectly(uint32_t _part) const override;
 
 	private:
-		bool sendMidiMessages(const pluginLib::patchDB::DataList& _messages) const;
-
 		Processor& m_processor;
 		const std::vector<GroupType> m_groupTypes;
 		const LayoutType m_defaultLayout;

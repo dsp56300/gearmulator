@@ -37,6 +37,7 @@ Add a `<script>` block in your RML file's `<head>` section:
 | Global | Type | Description |
 |--------|------|-------------|
 | `document` | ElementDocument | The current RML document. Available in `<script>` blocks and event handlers. |
+| `controls` | table | Dynamic parameter binding, combo choices, tab selection and one-shot redraws. |
 | `params` | table | Parameter API for reading/writing synth parameters and subscribing to changes. |
 | `midi` | table | Live note on/off events, the current pitch bend and channel pressure. |
 | `audio` | table | Levels of the output channels, for meters. |
@@ -149,6 +150,28 @@ params.removeListener(id)
 A region that is not known raises a Lua error. Some regions combine others, such as `filters`:
 locking it locks the parameters of its subregions, but `isRegionLocked("filterA")` stays false,
 the same way the menu shows it.
+
+## Dynamic controls (`controls`)
+
+Keep a fixed parameter on the RML element with `param="..."`. When a control edits a different parameter after a selection change, rebind it from Lua. The framework handles gestures, host automation, MIDI Learn, reset and fine drag.
+
+```lua
+function controls.onReady()
+    controls.options("note", {"36", "37", "38"})
+    controls.bind("pitch", "Note36Pitch", 0)
+    document:GetElementById("note"):AddEventListener("change", function(ev)
+        local note = 36 + math.floor(ev.parameters.value)
+        controls.bind("pitch", "Note"..note.."Pitch", 0)
+    end)
+end
+```
+
+- `controls.onReady(nowMs)` runs once before the first update with a loaded document. Install listeners here. The first layout may still be pending.
+- `controls.bind(id, parameter[, part])` replaces the binding on a control in the main document. Parts start at zero. Omitting the part follows the current part. Set the element's `parammin` and `parammax` attributes before binding to narrow a gesture range.
+- `controls.options(id, entries)` fills a combo. Plain strings have values starting at zero. Use pairs such as `{{"Off", 0}, {"Card A", 5}}` for sparse values. Changing a bound list preserves the parameter range, including values absent from the list.
+- `controls.selectTab(id)` selects the framework tab containing the specified element and returns whether selection succeeded.
+
+Use `controls.requestFrame()` for intermittent changes. Define `controls.onFrame(nowMs)` to apply pending DOM changes before the next update. Multiple immediate requests share a callback. A positive integer delay in milliseconds schedules a one-shot wakeup. The earliest pending deadline wins. Request another frame from the callback if work remains. For a continuous animation, see frame events below.
 
 ## Frame Events (Animation)
 

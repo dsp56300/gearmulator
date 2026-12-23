@@ -1,0 +1,718 @@
+body { width: 1020dp; height: 579dp; font-size: 14dp; }
+.abs { position: absolute; }
+.background { position: absolute; left: 0dp; top: 0dp; width: 100%; height: 100%; }
+button { flex: 0 0 auto; }
+.hlayout { display: flex; flex-direction: row; }
+
+/* The selected key extends to the page. */
+.btTab, .voices { top: 8dp; height: 80dp; }
+.btTab, .btVoiceTab { width: 95dp; height: 80dp; }
+.btTabMain { left: 223.5dp; }
+.btTabPatchManager { left: 318.5dp; }
+.voices { left: 418.5dp; }
+.voiceTab { position: relative; width: 95dp; height: 80dp; flex: 0 0 auto; }
+.btVoiceTab { drag: clone; display: block; }
+.btTab:hover, .btVoiceTab:hover { cursor: pointer; }
+.voiceTabLabel
+{
+	position: absolute;
+	left: 10dp;
+	top: 37dp;
+	width: 75dp;
+	height: 20dp;
+	line-height: 20dp;
+	text-align: center;
+	font-size: 11.5dp;
+	pointer-events: none;
+}
+.voicePower { left: 65dp; top: 11.5dp; }
+/* The diffuser is rendered on the cap. Only the light spill is live. */
+.lamp { position: absolute; left: 7.5dp; top: 8dp; width: 8dp; height: 5dp; pointer-events: none; }
+.voicePower:checked .lamp { box-shadow: 0dp 0dp 5dp 1dp #aaff39ae; }
+.voicePower.soloed .lamp { box-shadow: 0dp 0dp 5dp 1dp #ffaa29ba; }
+/* a voice dragged over another */
+.btVoiceTab.copyTarget { box-shadow: inset 0dp 0dp 0dp 2px #0f0; background-color: #aaff3926; }
+/* "Copy Voice 1 into Voice 3" below the voice a dragged voice would be copied onto */
+#voiceDragTip
+{
+	position: absolute;
+	z-index: 100;
+	transform: translate(-50%, 0%);
+	margin-top: 4dp;
+	padding: 4dp 9dp;
+	background-color: #050807f0;
+	border: 1dp #90ffe7;
+	border-radius: 4dp;
+	color: #90ffe7;
+	font-size: 11dp;
+	white-space: nowrap;
+	pointer-events: none;
+}
+.program { left: 766.5dp; top: 177dp; gap: 4dp; }
+.patchKeys { left: 766.5dp; top: 229.5dp; gap: 7.5dp; }
+.softKeys { left: 314dp; gap: 116dp; pointer-events: none; }
+.softKeys.upper { top: 120.5dp; }
+.softKeys.lower { top: 236.5dp; }
+.softKey { flex: 0 0 auto; pointer-events: none; box-shadow: 0.6dp 1.2dp 2dp #000000a0; }
+
+.patchNameText
+{
+	left: 771dp;
+	top: 140dp;
+	width: 207dp;
+	height: 24dp;
+	line-height: 24dp;
+	font-size: 16dp;
+	text-align: center;
+}
+.sliderV { width: 26dp; height: 114dp; }
+.sliderV.mix { top: 344dp; height: 154dp; }
+.sliderV sliderbar { width: 26dp; height: 20dp; decorator: image(studioFader.png contain); }
+.mainCombo { padding: 0dp 16dp 0dp 6dp; box-sizing: border-box; font-size: 15dp; }
+#SystemBendRange { left: 155dp; top: 186dp; width: 50dp; height: 22dp; line-height: 22dp; }
+.fxEditor { left: 414dp; top: 334dp; width: 578dp; height: 200dp; }
+.fxType { left: 86dp; top: 0dp; width: 234dp; height: 26dp; line-height: 26dp; }
+.fxgrp { display: block; }
+.fxgrp.fxHidden { display: none; }
+.fxKnobs, .fxCombos { left: 0dp; width: 578dp; display: flex; justify-content: space-around; }
+.fxKnobs { top: 46dp; }
+.fxCell { display: flex; flex-direction: column; align-items: center; flex: 1 1 0; }
+.fxLabel { height: 16dp; line-height: 16dp; font-style: italic; font-size: 11dp; color: #dfdedb; white-space: nowrap; }
+knob.fxKnob { width: 58dp; height: 58dp; margin: 5dp 0dp 3dp 0dp; }
+.fxVal { width: 53dp; height: 20dp; line-height: 20dp; text-align: center; font-size: 13dp; decorator: ninepatch(display, display-inner, 1.0); }
+.fxCombos { top: 155dp; }
+.fxChoice { display: flex; flex-direction: column; width: 175dp; }
+/* FX2 Mode has 18-character choices. These algorithms have room for a wider readout. */
+#fxGroup_hallreverb .fxChoice, #fxGroup_dynreverb .fxChoice,
+#fxGroup_mvchorus .fxChoice, #fxGroup_hallroomreverb .fxChoice { width: 244dp; }
+.fxChoice .fxLabel { margin-bottom: 3dp; }
+.bottomBar { left: 40dp; top: 554dp; width: 940dp; height: 22dp; display: flex; justify-content: space-between; }
+.bottomGroup { display: flex; gap: 9dp; }
+.bottomLabel { height: 22dp; line-height: 22dp; font-size: 10dp; color: #cacac8; white-space: nowrap; }
+.focus { flex: 1 1 0; min-width: 0dp; margin: 0dp 10dp; justify-content: center; }
+#FocusedParameterName { min-width: 0dp; overflow: hidden; }
+#FocusedParameterValue { color: #90ffe7; flex: 0 0 auto; }
+.bottomSep { color: #737778; }
+.bottomCombo
+{
+	display: block;
+	width: 100dp;
+	padding: 0dp 16dp 0dp 0dp;
+	decorator: image(arrow_drop_down.png contain right) content-box;
+	image-color: #dddddd;
+	cursor: pointer;
+}
+.donateUrl { cursor: pointer; }
+.donateUrl:hover { text-decoration: underline; }
+.studioBrowser
+{
+	left: 17dp;
+	top: 79dp;
+	width: 986dp;
+	height: 472dp;
+	padding: 12dp;
+	box-sizing: border-box;
+	background-color: #242526;
+}
+.pm-gridentry, .pm-listentry { background-color: #1d1e20; }
+.pm-gridentry { width: 11em; }
+.pm-gridentry .pm-name, .pm-listentry .pm-name
+{
+	font-family: Roboto;
+	font-size: 11dp;
+	font-weight: 500;
+	color: #e0e1e2;
+}
+.pm-status, .pm-search { border: 1dp #464a4d; background-color: #17181a; font-size: 12dp; }
+.pm-gridentry:selected .pm-name, .pm-listentry:selected .pm-name { color: #ffffff; }
+.pm-count { font-weight: normal; font-style: normal; color: #b7bbbd; }
+.pm-status { color: #d3d5d6; }
+.pm-infotext, .pm-info-empty { font-size: 12dp; }
+.pm-info-name { font-size: 17dp; }
+.pm-info-headline { color: #aaaeb0; padding-bottom: 3dp; }
+/* The color picker is sized in em off a 28dp font, which makes it taller than this 579dp skin */
+.cp-parent .cp-box { font-size: 14dp; }
+.studioBrowser .input-placeholder { font-style: normal; color: #929598; }
+splitter { width: 7dp; background-color: #343536; }
+.grid { padding-bottom: 5dp; }
+#hardwareVfdCanvas { position: absolute; left: 0dp; top: 0dp; width: 100%; height: 100%; display: block; }
+
+/* Voice editor. The panel carries the section legends and dividers. */
+.voiceEditor { left: 0dp; top: 0dp; width: 1020dp; height: 579dp; }
+.editorPlate { left: 17dp; top: 78dp; width: 986dp; height: 473dp; }
+.vgroup { position: absolute; padding: 0dp 11dp; box-sizing: border-box; }
+.vgtitle { display: block; height: 33dp; line-height: 28dp; }
+
+@spritesheet glass
+{
+	src: studioGlass.png;
+	resolution: 2x;
+	display: 0px 0px 64px 44px;
+	display-inner: 8px 8px 48px 28px;
+	choice: 0px 44px 64px 44px;
+	choice-inner: 8px 52px 26px 28px;
+}
+
+/* at the right of a section's title: where an envelope goes (skin script) */
+.vgroute
+{
+	float: right;
+	max-width: 144dp;
+	overflow: hidden;
+	white-space: nowrap;
+	font-size: 10dp;
+	font-weight: normal;
+	color: #59d8c6;
+}
+
+.vgroute.unused, .vgroute .dim
+{
+	color: #94999b;
+}
+
+.vrow
+{
+	display: flex;
+	align-items: center;
+	height: 19dp;
+}
+
+.vlabel
+{
+	flex: 0 0 auto;
+	width: 64dp;
+	font-size: 11dp;
+	font-style: italic;
+	color: #c8cacc;
+}
+
+/* a choice: a display window */
+.vcombo
+{
+	flex: 1 1 0;
+	height: 16dp;
+	line-height: 16dp;
+	font-size: 12dp;
+	padding: 0dp 14dp 0dp 6dp;
+	margin: 0dp 6dp;
+	decorator: ninepatch(choice, choice-inner, 1.0);
+	color: #59d8c6;
+	/* keeps the 168-entry WAVE dropdown to a few columns instead of ~21 */
+	items-per-column: 24;
+}
+
+.vcombo:hover
+{
+	background-color: #3a7069;
+}
+
+.vtoggle { margin-left: 8dp; margin-right: 10dp; }
+
+.vwavemode
+{
+	display: block;
+}
+
+/* Two-class selector beats the single-class .vwavemode above (which is defined
+   after tus_juceskin.rcss), so a class-disabled slot group actually hides. */
+.vwavemode.juceConditionDisabled
+{
+	display: none;
+}
+
+.vwavenote
+{
+	font-size: 9dp;
+	color: #6b7280;
+	height: 14dp;
+	line-height: 14dp;
+}
+
+/* ===================== GRAPHS (envelopes, LFO) ===================== */
+
+/* a display window the skin script paints into (heapVX.lua); the canvas sits inside its edge */
+.envGraph, .lfoGraph
+{
+	position: relative;
+	display: block;
+	decorator: ninepatch(display, display-inner, 1.0);
+}
+
+.envGraph
+{
+	height: 63dp;
+	margin-bottom: 5dp;
+}
+
+.graphCanvas
+{
+	position: absolute;
+	left: 2dp;
+	top: 2dp;
+	right: 2dp;
+	bottom: 2dp;
+}
+
+/* the stage under the pointer, while hovering or dragging a point */
+.graphTip
+{
+	display: none;
+	position: absolute;
+	right: 8dp;
+	top: 5dp;
+	padding: 1dp 6dp;
+	background-color: #06090ad8;
+	font-size: 10dp;
+	color: #d8f4ee;
+	pointer-events: none;
+}
+
+/* readouts in the corners of a graph */
+.graphLabel
+{
+	position: absolute;
+	font-size: 11dp;
+	color: #59d8c6;
+	pointer-events: none;
+	white-space: nowrap;
+}
+
+.graphLabelTL { left: 7dp; top: 5dp; }
+.graphLabelTR { right: 7dp; top: 5dp; text-align: right; }
+.graphLabelBR { right: 7dp; bottom: 4dp; text-align: right; color: #3f9a8e; }
+
+/* the envelope's stages as numbers: drag up and down, scroll, double-click for the default */
+.envRow
+{
+	display: flex;
+	height: 33dp;
+}
+
+.envCell
+{
+	flex: 1 1 0;
+}
+
+.envHead
+{
+	height: 14dp;
+	line-height: 14dp;
+	font-size: 10dp;
+	font-style: italic;
+	color: #d7d6d3;
+	text-align: center;
+	white-space: nowrap;
+}
+
+knob.envNum
+{
+	display: block;
+	height: 16dp;
+	margin: 0dp 2dp;
+	decorator: ninepatch(display, display-inner, 1.0);
+	speed: 400;
+	cursor: ns-resize;
+}
+
+knob.envNum:hover
+{
+	background-color: #3a7069;
+}
+
+.envNumText
+{
+	display: block;
+	height: 16dp;
+	line-height: 16dp;
+	font-size: 12dp;
+	text-align: center;
+	color: #59d8c6;
+	pointer-events: none;
+}
+
+.lfoGraph
+{
+	height: 58dp;
+	margin-bottom: 4dp;
+}
+
+
+/* ===================== VOICE EDITOR CONTROLS ===================== */
+
+/* a sub-section's heading, a silkscreen line under it */
+.vsub
+{
+	display: block;
+	height: 12dp;
+	line-height: 12dp;
+	margin: 7dp 0dp 3dp 0dp;
+	font-size: 10dp;
+	font-weight: bold;
+	color: #c8cacc;
+	border-bottom: 1dp #3c3e41;
+}
+
+.pitchTable
+{
+	border-bottom: 1dp #3c3e41;
+	padding-bottom: 2dp;
+	margin-bottom: 2dp;
+}
+
+.pitchTable .vlabel
+{
+	font-size: 10dp;
+	font-style: normal;
+	font-weight: bold;
+}
+
+/* Each stack needs 12dp for the label, 26dp for the dial and 12dp for its value. */
+.krow
+{
+	display: flex;
+	justify-content: space-around;
+	align-items: flex-start;
+	height: 56dp;
+	margin-top: 2dp;
+}
+
+.krowWave, .krowPitch
+{
+	height: 54dp;
+}
+
+.krowCombos
+{
+	height: 39dp;
+}
+
+/* a knob: its label above, its value under it */
+.kc
+{
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	flex: 0 0 45dp;
+	width: 45dp;
+}
+
+/* takes the row's room left over; min-width 0 lets it shrink below its text */
+.kcWide
+{
+	flex: 1 1 0dp;
+	min-width: 0dp;
+	align-items: stretch;
+	margin: 0dp 2dp;
+}
+
+.kl
+{
+	height: 12dp;
+	line-height: 12dp;
+	font-size: 10dp;
+	font-style: italic;
+	color: #d7d6d3;
+	text-align: center;
+	white-space: nowrap;
+}
+
+knob.knobSmall
+{
+	margin: 1dp 0dp 0dp 0dp;
+}
+
+.kv
+{
+	height: 12dp;
+	line-height: 12dp;
+	font-size: 12dp;
+	color: #59d8c6;
+	text-align: center;
+	white-space: nowrap;
+}
+
+.kc .vtoggle
+{
+	margin: 3dp 0dp 3dp 0dp;
+}
+
+/* a list in a display window inside a cell */
+combo.kcombo
+{
+	display: block;
+	flex: 0 0 auto;
+	margin: 3dp 0dp 0dp 0dp;
+	height: 16dp;
+	line-height: 16dp;
+	padding: 0dp 14dp 0dp 5dp;
+	box-sizing: border-box;
+	width: 100%;
+	overflow: hidden;
+	font-size: 11.5dp;
+}
+
+/* the class's own controls sit in the row after DELAY */
+.krowWave .vwavemode
+{
+	display: flex;
+	flex: 1 1 auto;
+	justify-content: space-around;
+	align-items: flex-start;
+}
+
+.krowWave .vwavemode.juceConditionDisabled
+{
+	display: none;
+}
+
+/* one LED key per choice */
+.seg
+{
+	display: flex;
+	gap: 2dp;
+	height: 17dp;
+}
+
+.segRow
+{
+	flex: 1 1 0;
+	margin: 0dp 6dp;
+}
+
+.segFull
+{
+	margin: 2dp 0dp 3dp 0dp;
+}
+
+.segCell
+{
+	margin-top: 3dp;
+	height: 16dp;
+}
+
+.seg .sb { flex: 1 1 0; }
+.sb, .vtoggle { cursor: pointer; }
+.sb:hover, .vtoggle:hover { background-color: #ffffff10; }
+
+/* Compact dropdown menus (incl. the long WAVE list) so they fit on screen */
+.menubox
+{
+	font-size: 11dp;
+}
+
+.menuitem
+{
+	height: 1.05em;
+	padding: 2dp;
+	padding-left: 1.1em;
+	padding-right: 1.4em;
+}
+
+
+/* Scale the (shared) Settings dialog down — everything inside is em-relative to
+   #settings-root, and the id selector outranks tus_settings.rcss's .settings-root. */
+#settings-root
+{
+	font-size: 10dp;
+}
+
+
+combo.fxCombo { display: block; flex: 0 0 auto; margin: 0dp; height: 23dp; line-height: 23dp; font-size: 13dp; }
+.envRow:last-child .envCell:last-child .envNumText { font-size: 10.5dp; }
+.krowWave .kc, .krowPitch .kc { flex-basis: 49dp; width: 49dp; }
+.krowPitch .kcWide, .krowWave .kcWide { flex: 1 1 0dp; width: auto; }
+
+.voiceTabLabel, .patchNameText, .mainCombo, .fxVal, .vcombo, .kv, .envNumText, .vgroute, .graphLabel
+{
+	font-family: Soniq Studio;
+	font-weight: normal;
+	font-style: normal;
+	color: #90ffe7;
+	white-space: nowrap;
+	overflow: hidden;
+}
+.voiceTabLabel.muted { color: #53b8aa; }
+.patchNameText, .mainCombo combotext, .voiceTabLabel
+{
+	filter: drop-shadow(#40f9cf5c 0dp 0dp 1.5dp);
+}
+
+.background { decorator: image(vfxPanel.png); }
+.editorPlate { decorator: image(vfxEditor.png); }
+.donateUrl { color: #70c8d2; }
+.sd1 .background { decorator: image(sd1Panel.png); }
+.sd1 .editorPlate { decorator: image(sd1Editor.png); }
+.sd1 .donateUrl { color: #ec5670; }
+
+/* Program control and program-owned tables */
+.programControls { left: 38dp; top: 334dp; width: 200dp; }
+.panelKey
+{
+	display: block;
+	box-shadow: 0.6dp 1.2dp 2dp #000000a0;
+	cursor: pointer;
+}
+.panelKey:hover { background-color: #ffffff0a; }
+.panelKey:active, .panelKey:checked, .panelKey.lit { box-shadow: 0dp 0.4dp 1dp #00000080; }
+.panelKey:active { image-color: #cacaca; }
+.panelKey.latched { box-shadow: 0dp 0.4dp 1dp #00000080; }
+#hwBtnPatchSelectLeft.latched { decorator: image(hwBtnPatchSelectLeftDown); }
+#hwBtnPatchSelectRight.latched { decorator: image(hwBtnPatchSelectRightDown); }
+#hwBtnPatchSelectBoth.latched { decorator: image(hwBtnPatchSelectBothDown); }
+.modeKeys { gap: 3dp; margin-bottom: 8dp; }
+.pcRow span, .tableTools span { display: block; }
+.pcRow { display: flex; justify-content: space-between; align-items: center; height: 33dp; font-style: italic; font-size: 11.5dp; color: #dfdedb; }
+.pcField, knob.pcNumber
+{
+	display: block;
+	width: 70dp;
+	height: 22dp;
+	line-height: 22dp;
+	font-size: 13dp;
+	font-family: Soniq Studio;
+	font-style: normal;
+	color: #90ffe7;
+	box-sizing: border-box;
+}
+.pcField { decorator: ninepatch(choice, choice-inner, 1.0); padding: 0dp 18dp 0dp 8dp; }
+knob.pcNumber { position: relative; decorator: ninepatch(display, display-inner, 1.0); cursor: ns-resize; }
+.pcNumber div { display: block; position: absolute; left: 0dp; top: 0dp; pointer-events: none; text-align: center; width: 100%; }
+.modeHint { margin-top: 10dp; font-size: 10.5dp; color: #bcbdbf; }
+#editProgramTable { margin-top: 8dp; }
+#editProgramTable, #tableTab, #editDrums, .keyPitchTableType2 { display: none; }
+.pitchMode .keyPitchTableType2, .hasTable #editProgramTable, .drumMode #editDrums { display: block; }
+.hasTable .modeHint, .hasTable .reserved,
+.drumMode .normalWaves, .drumMode .krowWave .vwavemode { display: none; }
+#WaveClassSelect[disabled] { opacity: 0.68; cursor: default; }
+#WaveClassSelect[disabled], #WaveClassSelect[disabled] combotext { pointer-events: none; }
+.hasTable #tableTab
+{
+	display: block;
+	left: 798.5dp;
+	top: 8dp;
+	width: 190dp;
+	height: 70dp;
+	cursor: pointer;
+}
+#tableTab:hover { background-color: #ffffff0a; }
+#tableTab:active { image-color: #c5c5c5; }
+#modeTitle, #modeMessage, .tableCell .keyData { display: block; }
+.programShade
+{
+	display: none;
+	left: 0dp;
+	top: 0dp;
+	width: 1020dp;
+	height: 579dp;
+	background-color: #06070ac4;
+	font-family: Roboto;
+	color: #e6e5e3;
+	font-size: 12dp;
+}
+.programShade.shown { display: block; }
+.modeCard, .tableDeck
+{
+	background-color: #252629;
+	border: 1dp #08090a;
+	border-top-color: #66676a;
+	box-shadow: 0dp 6dp 20dp #000000bd;
+	box-sizing: border-box;
+}
+.modeCard { left: 290dp; top: 200dp; width: 440dp; padding: 22dp; }
+#modeTitle { font-weight: bold; font-size: 16dp; }
+#modeMessage { margin: 12dp 0dp 20dp; line-height: 18dp; color: #d3d5d7; }
+.modeCard .hlayout { justify-content: flex-end; gap: 10dp; }
+.tableDeck { left: 17dp; top: 78dp; width: 986dp; height: 473dp; }
+.sheetHeader, .tableTools, .tuningGroup { display: flex; align-items: center; gap: 8dp; }
+.sheetHeader { height: 46dp; border-bottom: 2dp #6bcad4; margin: 0dp 19dp; }
+.sd1 .sheetHeader { border-bottom-color: #fa5464; }
+#tableTitle { font-size: 17dp; font-weight: bold; width: 201dp; }
+#tableSelection { flex: 1; color: #bbded9; font-size: 13dp; }
+.tableTools { margin: 0dp 19dp; height: 48dp; justify-content: space-between; font-size: 11.5dp; color: #dddcd9; }
+.tableChoice { display: block; width: 72dp; height: 25dp; line-height: 25dp; padding: 0dp 16dp 0dp 8dp; box-sizing: border-box; decorator: ninepatch(choice, choice-inner, 1.0); color: #9af9e7; font-size: 12dp; }
+.tableChoice:hover, .pcField:hover, knob.pcNumber:hover { background-color: #30605c; }
+#temperament { width: 205dp; }
+.drumMode #tableSelection { display: none; }
+.drumMode #tableTitle { flex: 1; }
+.pitchTools .tableTools { height: 62dp; justify-content: flex-end; gap: 10dp; }
+.tuningGroup
+{
+	margin-right: auto;
+	padding: 6dp 8dp;
+	background-color: #191a1c;
+	border: 1dp #101113;
+	border-bottom-color: #46484b;
+	border-radius: 3dp;
+}
+.tuningGroup span { margin-left: 6dp; }
+#drumSound { width: 146dp; }
+#drumPan, #drumVoice { width: 90dp; }
+.pitchTools, .drumTools { display: none; }
+.drumWarning { display: none; }
+.noDrumWave.drumMode .drumWarning { display: block; color: #ffcd91; white-space: nowrap; }
+.pitchMode .pitchTools, .drumMode .drumTools { display: block; }
+.pitchSurface { left: 19dp; top: 111dp; width: 948dp; height: 344dp; }
+#drumGrid { left: 19dp; top: 99dp; width: 948dp; height: 294dp; }
+.tableCell
+{
+	position: absolute;
+	box-sizing: border-box;
+	background-color: #313337;
+	border: 1dp #131416;
+	padding: 1dp 6dp;
+	text-align: right;
+	font-weight: bold;
+	font-size: 11dp;
+	line-height: 15dp;
+	cursor: pointer;
+}
+.pitchCell { drag: drag; width: 76dp; height: 40dp; padding-top: 3dp; font-size: 12dp; cursor: ns-resize; }
+.drumCell { width: 102dp; height: 39dp; padding-top: 3dp; border-left-width: 3dp; }
+.tableCell * { pointer-events: none; }
+.tableCell.sharp { background-color: #1a1b1e; }
+.tableCell .keyName { float: left; font-weight: normal; color: #c9caca; }
+.tableCell .keyData { position: absolute; top: 15dp; left: 6dp; right: 6dp; text-align: left; font-weight: normal; color: #9eeadb; white-space: nowrap; }
+.drumCell .keyData { top: 18dp; }
+.pitchCell .keyData { text-align: right; top: 20dp; }
+#pitchCents
+{
+	display: none;
+	position: absolute;
+	z-index: 1;
+	pointer-events: none;
+	width: 76dp;
+	height: 20dp;
+	box-sizing: border-box;
+	padding: 0dp 5dp;
+	border: 1dp #9eeadb;
+	background-color: #0a1112;
+	color: #c6fff7;
+	font-family: Roboto;
+	font-size: 12dp;
+	line-height: 18dp;
+	text-align: right;
+}
+#pitchCents.editing { display: block; }
+.tableCell.mutedDrum .keyData { color: #98989c; }
+.tableCell:hover { background-color: #46494d; }
+.tableCell.chosen { background-color: #235154; border-color: #71d4d7; }
+.sd1 .tableCell.chosen { background-color: #61323d; border-color: #f66a7a; }
+.tableCell.focusedKey { border-color: #ffffff; }
+.tableCell.chosen .keyName, .tableCell.chosen .keyData { color: #ffffff; }
+#drumKeys { left: 24dp; top: 404dp; height: 50dp; width: 940dp; }
+.piano { position: absolute; text-align: center; font-size: 10dp; font-weight: bold; cursor: pointer; border: 1dp #141517; border-bottom-width: 4dp; box-sizing: border-box; }
+.piano.white { width: 24dp; height: 50dp; background-color: #dfddda; color: #222328; padding-top: 31dp; }
+.piano.black { width: 15dp; height: 29dp; background-color: #161719; z-index: 1; }
+.piano.tail { width: 45dp; height: 50dp; padding-top: 16dp; background-color: #36383b; }
+.piano:hover, .piano.chosen { background-color: #83d8da; color: #182529; }
+.sd1 .piano.chosen { background-color: #ff8591; }
+.drumCell.romVoice { border-left-color: #90949a; }
+.piano.romVoice { border-bottom-color: #90949a; }
+.drumCell.route0 { border-left-color: #7ae2ce; }
+.drumCell.route1 { border-left-color: #f0bf78; }
+.drumCell.route2 { border-left-color: #9faefa; }
+.drumCell.route3 { border-left-color: #ee8aac; }
+.piano.route0 { border-bottom-color: #7ae2ce; }
+.piano.route1 { border-bottom-color: #f0bf78; }
+.piano.route2 { border-bottom-color: #9faefa; }
+.piano.route3 { border-bottom-color: #ee8aac; }

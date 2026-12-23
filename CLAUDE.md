@@ -67,7 +67,8 @@ source/
 ├── axel/         Access
 ├── waldi/        Waldorf — common/, microq/, xt/
 ├── claudia/      Clavia
-└── ronaldo/      Roland — common/, custom_chips/, je8086/, 88emu/
+├── ronaldo/      Roland — common/, custom_chips/, je8086/, 88emu/
+└── enzo/         Ensoniq — common/, soniqvx/
 ```
 
 The rule for placing something new: `<maker>/<family>/<target-dir>`, plus
@@ -94,6 +95,7 @@ includes like `../../foo/bar.h` — they break the next time anything moves.
 | Xenia | Waldorf MW II/XT | `waldi/xt/xtLib/` | `waldi/xt/xtJucePlugin/` |
 | Nodal Red 2x | Nord Lead/Rack 2x | `claudia/n2x/n2xLib/` | `claudia/n2x/n2xJucePlugin/` |
 | JE-8086 | Roland JP-8000 / JP-8080 | `ronaldo/je8086/jeLib/` | `ronaldo/je8086/jeJucePlugin/` |
+| SoniqVX | Ensoniq VFX / VFX-SD / SD-1 | `enzo/soniqvx/soniqVxLib/` | `enzo/soniqvx/soniqVxJucePlugin/` |
 | DSPBridge | Network bridge | `framework/tools/bridge/` | — |
 
 Shared per-manufacturer code: `waldi/common/wLib/` (microQ + XT), `ronaldo/common/` and `ronaldo/custom_chips/` (Roland).

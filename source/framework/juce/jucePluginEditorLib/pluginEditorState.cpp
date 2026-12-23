@@ -492,6 +492,7 @@ void PluginEditorState::openMenu(const Rml::Event& _event)
 		if(auto* pm = editor->getPatchManager())
 		{
 			menu.addSeparator();
+			editor->addPatchMenuEntries(menu);
 
 #ifdef JUCE_MAC
 			const std::string ctrlName = "Cmd";

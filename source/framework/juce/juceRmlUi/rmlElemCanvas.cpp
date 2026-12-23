@@ -46,8 +46,8 @@ namespace juceRmlUi
 		auto* comp = RmlComponent::fromElement(this);
 		if (comp)
 			comp->enqueueUpdate();
-		else
-			GetContext()->RequestNextUpdate(0);
+		else if (auto* context = GetContext())	// none once removed from its document
+			context->RequestNextUpdate(0);
 	}
 
 	void ElemCanvas::repaint(const std::vector<uint8_t>& _key)

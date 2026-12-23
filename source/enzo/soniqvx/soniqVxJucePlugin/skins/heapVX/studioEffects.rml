@@ -1,0 +1,235 @@
+<template name="studioEffects">
+	<head></head>
+	<body>
+		<!-- EFFECT EDITOR: only the current effect type's group is shown (skin script) -->
+		<div class="abs fxEditor">
+			<combo param="EffectType" id="EffectType" class="abs mainCombo fxType"><combotext></combotext></combo>
+			<div id="fxGroup_hallreverb" class="fxgrp">
+				<div class="abs fxKnobs">
+					<div class="fxCell"><div class="fxLabel">Decay</div><knob class="knobBig fxKnob" param="FxHallDecay"/><div class="fxVal">{{FxHallDecay_text}}</div></div>
+					<div class="fxCell"><div class="fxLabel">Pre-Delay</div><knob class="knobBig fxKnob" param="FxHallPredelay"/><div class="fxVal">{{FxHallPredelay_text}}</div></div>
+					<div class="fxCell"><div class="fxLabel">Early Refl</div><knob class="knobBig fxKnob" param="FxHallEarlyRefl"/><div class="fxVal">{{FxHallEarlyRefl_text}}</div></div>
+					<div class="fxCell"><div class="fxLabel">HF Damp</div><knob class="knobBig fxKnob" param="HighFrequencyDamping"/><div class="fxVal">{{HighFrequencyDamping_text}}</div></div>
+				</div>
+				<div class="abs fxCombos">
+					<div class="fxChoice"><div class="fxLabel">FX2 Mode</div><combo class="vcombo fxCombo" param="Fx2Mode"><combotext></combotext></combo></div>
+				</div>
+			</div>
+			<div id="fxGroup_dynreverb" class="fxgrp">
+				<div class="abs fxKnobs">
+					<div class="fxCell"><div class="fxLabel">Decay</div><knob class="knobBig fxKnob" param="FxHallDecay"/><div class="fxVal">{{FxHallDecay_text}}</div></div>
+					<div class="fxCell"><div class="fxLabel">Decay Mod</div><knob class="knobBig fxKnob" param="FxDynDecayMod"/><div class="fxVal">{{FxDynDecayMod_text}}</div></div>
+					<div class="fxCell"><div class="fxLabel">Pre-Delay</div><knob class="knobBig fxKnob" param="FxDynPredelay"/><div class="fxVal">{{FxDynPredelay_text}}</div></div>
+					<div class="fxCell"><div class="fxLabel">Early Refl</div><knob class="knobBig fxKnob" param="FxDynEarlyRefl"/><div class="fxVal">{{FxDynEarlyRefl_text}}</div></div>
+					<div class="fxCell"><div class="fxLabel">HF Damp</div><knob class="knobBig fxKnob" param="HighFrequencyDamping"/><div class="fxVal">{{HighFrequencyDamping_text}}</div></div>
+				</div>
+				<div class="abs fxCombos">
+					<div class="fxChoice"><div class="fxLabel">Mod Source</div><combo class="vcombo fxCombo" param="FxDynDecaySrc"><combotext></combotext></combo></div>
+					<div class="fxChoice"><div class="fxLabel">FX2 Mode</div><combo class="vcombo fxCombo" param="Fx2Mode"><combotext></combotext></combo></div>
+				</div>
+			</div>
+			<div id="fxGroup_mvchorus" class="fxgrp">
+				<div class="abs fxKnobs">
+					<div class="fxCell"><div class="fxLabel">Rate</div><knob class="knobBig fxKnob" param="FxMvcRate"/><div class="fxVal">{{FxMvcRate_text}}</div></div>
+					<div class="fxCell"><div class="fxLabel">Depth</div><knob class="knobBig fxKnob" param="FxMvcDepth"/><div class="fxVal">{{FxMvcDepth_text}}</div></div>
+					<div class="fxCell"><div class="fxLabel">Delay</div><knob class="knobBig fxKnob" param="FxMvcDlyTime"/><div class="fxVal">{{FxMvcDlyTime_text}}</div></div>
+					<div class="fxCell"><div class="fxLabel">Feedbk</div><knob class="knobBig fxKnob" param="FxMvcFeedbk"/><div class="fxVal">{{FxMvcFeedbk_text}}</div></div>
+				</div>
+				<div class="abs fxCombos">
+					<div class="fxChoice"><div class="fxLabel">FX2 Mode</div><combo class="vcombo fxCombo" param="Fx2Mode"><combotext></combotext></combo></div>
+				</div>
+			</div>
+			<div id="fxGroup_chorusrev" class="fxgrp">
+				<div class="abs fxKnobs">
+					<div class="fxCell"><div class="fxLabel">Decay</div><knob class="knobBig fxKnob" param="FxHallDecay"/><div class="fxVal">{{FxHallDecay_text}}</div></div>
+					<div class="fxCell"><div class="fxLabel">Rate</div><knob class="knobBig fxKnob" param="FxChoRate"/><div class="fxVal">{{FxChoRate_text}}</div></div>
+					<div class="fxCell"><div class="fxLabel">Depth</div><knob class="knobBig fxKnob" param="FxChoDepth"/><div class="fxVal">{{FxChoDepth_text}}</div></div>
+					<div class="fxCell"><div class="fxLabel">Delay Time</div><knob class="knobBig fxKnob" param="FxChoDlyTime"/><div class="fxVal">{{FxChoDlyTime_text}}</div></div>
+					<div class="fxCell"><div class="fxLabel">Rate Mod</div><knob class="knobBig fxKnob" param="FxChoRateMod"/><div class="fxVal">{{FxChoRateMod_text}}</div></div>
+					<div class="fxCell"><div class="fxLabel">Depth Mod</div><knob class="knobBig fxKnob" param="FxChoDepthMod"/><div class="fxVal">{{FxChoDepthMod_text}}</div></div>
+					<div class="fxCell"><div class="fxLabel">Chorus Mix</div><knob class="knobBig fxKnob" param="FxChoMix"/><div class="fxVal">{{FxChoMix_text}}</div></div>
+				</div>
+				<div class="abs fxCombos">
+					<div class="fxChoice"><div class="fxLabel">LFO Shape</div><combo class="vcombo fxCombo" param="FxChoLfoShape"><combotext></combotext></combo></div>
+					<div class="fxChoice"><div class="fxLabel">Mod Source</div><combo class="vcombo fxCombo" param="FxChoModSrc"><combotext></combotext></combo></div>
+					<div class="fxChoice"><div class="fxLabel">Reverb HF Cut</div><combo class="vcombo fxCombo" param="FxChoHfCut"><combotext></combotext></combo></div>
+				</div>
+			</div>
+			<div id="fxGroup_chorusrevdist" class="fxgrp">
+				<div class="abs fxKnobs">
+					<div class="fxCell"><div class="fxLabel">Decay</div><knob class="knobBig fxKnob" param="FxHallDecay"/><div class="fxVal">{{FxHallDecay_text}}</div></div>
+					<div class="fxCell"><div class="fxLabel">Rate</div><knob class="knobBig fxKnob" param="FxChoRate"/><div class="fxVal">{{FxChoRate_text}}</div></div>
+					<div class="fxCell"><div class="fxLabel">Depth</div><knob class="knobBig fxKnob" param="FxChoDepth"/><div class="fxVal">{{FxChoDepth_text}}</div></div>
+					<div class="fxCell"><div class="fxLabel">Delay Time</div><knob class="knobBig fxKnob" param="FxChoDlyTime"/><div class="fxVal">{{FxChoDlyTime_text}}</div></div>
+					<div class="fxCell"><div class="fxLabel">Rate Mod</div><knob class="knobBig fxKnob" param="FxChoRateMod"/><div class="fxVal">{{FxChoRateMod_text}}</div></div>
+					<div class="fxCell"><div class="fxLabel">Depth Mod</div><knob class="knobBig fxKnob" param="FxChoDepthMod"/><div class="fxVal">{{FxChoDepthMod_text}}</div></div>
+					<div class="fxCell"><div class="fxLabel">Chorus Mix</div><knob class="knobBig fxKnob" param="FxChoMix"/><div class="fxVal">{{FxChoMix_text}}</div></div>
+					<div class="fxCell"><div class="fxLabel">Overdrive</div><knob class="knobBig fxKnob" param="FxChodOvr"/><div class="fxVal">{{FxChodOvr_text}}</div></div>
+				</div>
+				<div class="abs fxCombos">
+					<div class="fxChoice"><div class="fxLabel">Mod Source</div><combo class="vcombo fxCombo" param="FxChoModSrc"><combotext></combotext></combo></div>
+					<div class="fxChoice"><div class="fxLabel">Reverb HF Cut</div><combo class="vcombo fxCombo" param="FxChoHfCut"><combotext></combotext></combo></div>
+				</div>
+			</div>
+			<div id="fxGroup_flangerrev" class="fxgrp">
+				<div class="abs fxKnobs">
+					<div class="fxCell"><div class="fxLabel">Decay</div><knob class="knobBig fxKnob" param="FxHallDecay"/><div class="fxVal">{{FxHallDecay_text}}</div></div>
+					<div class="fxCell"><div class="fxLabel">Rate</div><knob class="knobBig fxKnob" param="FxFlgRate"/><div class="fxVal">{{FxFlgRate_text}}</div></div>
+					<div class="fxCell"><div class="fxLabel">Min</div><knob class="knobBig fxKnob" param="FxFlgMin"/><div class="fxVal">{{FxFlgMin_text}}</div></div>
+					<div class="fxCell"><div class="fxLabel">Max</div><knob class="knobBig fxKnob" param="FxFlgMax"/><div class="fxVal">{{FxFlgMax_text}}</div></div>
+					<div class="fxCell"><div class="fxLabel">Min Mod</div><knob class="knobBig fxKnob" param="FxFlgMinMod"/><div class="fxVal">{{FxFlgMinMod_text}}</div></div>
+					<div class="fxCell"><div class="fxLabel">Max Mod</div><knob class="knobBig fxKnob" param="FxFlgMaxMod"/><div class="fxVal">{{FxFlgMaxMod_text}}</div></div>
+					<div class="fxCell"><div class="fxLabel">Mix Lvl</div><knob class="knobBig fxKnob" param="FxFlgMixLvl"/><div class="fxVal">{{FxFlgMixLvl_text}}</div></div>
+					<div class="fxCell"><div class="fxLabel">Feedbk</div><knob class="knobBig fxKnob" param="FxFlgFeedbk"/><div class="fxVal">{{FxFlgFeedbk_text}}</div></div>
+				</div>
+				<div class="abs fxCombos">
+					<div class="fxChoice"><div class="fxLabel">Mod Source</div><combo class="vcombo fxCombo" param="FxFlgRateSrc"><combotext></combotext></combo></div>
+					<div class="fxChoice"><div class="fxLabel">Reverb HF Cut</div><combo class="vcombo fxCombo" param="FxFlgHfCut"><combotext></combotext></combo></div>
+				</div>
+			</div>
+			<div id="fxGroup_delayrev" class="fxgrp">
+				<div class="abs fxKnobs">
+					<div class="fxCell"><div class="fxLabel">Decay</div><knob class="knobBig fxKnob" param="FxHallDecay"/><div class="fxVal">{{FxHallDecay_text}}</div></div>
+					<div class="fxCell"><div class="fxLabel">Time</div><knob class="knobBig fxKnob" param="FxDlyTime"/><div class="fxVal">{{FxDlyTime_text}}</div></div>
+					<div class="fxCell"><div class="fxLabel">Regen</div><knob class="knobBig fxKnob" param="FxDlyRegen"/><div class="fxVal">{{FxDlyRegen_text}}</div></div>
+					<div class="fxCell"><div class="fxLabel">Time Mod</div><knob class="knobBig fxKnob" param="FxDlyTimeMod"/><div class="fxVal">{{FxDlyTimeMod_text}}</div></div>
+					<div class="fxCell"><div class="fxLabel">Regen Mod</div><knob class="knobBig fxKnob" param="FxDlyRegenMod"/><div class="fxVal">{{FxDlyRegenMod_text}}</div></div>
+					<div class="fxCell"><div class="fxLabel">Mix</div><knob class="knobBig fxKnob" param="FxDlyMix"/><div class="fxVal">{{FxDlyMix_text}}</div></div>
+				</div>
+				<div class="abs fxCombos">
+					<div class="fxChoice"><div class="fxLabel">Mod Source</div><combo class="vcombo fxCombo" param="FxDlyModSrc"><combotext></combotext></combo></div>
+					<div class="fxChoice"><div class="fxLabel">Reverb HF Cut</div><combo class="vcombo fxCombo" param="FxDlyHfCut"><combotext></combotext></combo></div>
+				</div>
+			</div>
+			<div id="fxGroup_flangerdelayrev" class="fxgrp">
+				<div class="abs fxKnobs">
+					<div class="fxCell"><div class="fxLabel">Decay</div><knob class="knobBig fxKnob" param="FxHallDecay"/><div class="fxVal">{{FxHallDecay_text}}</div></div>
+					<div class="fxCell"><div class="fxLabel">Flg Rate</div><knob class="knobBig fxKnob" param="FxFdrFlgRate"/><div class="fxVal">{{FxFdrFlgRate_text}}</div></div>
+					<div class="fxCell"><div class="fxLabel">Flg Min</div><knob class="knobBig fxKnob" param="FxFdrFlgMin"/><div class="fxVal">{{FxFdrFlgMin_text}}</div></div>
+					<div class="fxCell"><div class="fxLabel">Flg Max</div><knob class="knobBig fxKnob" param="FxFdrFlgMax"/><div class="fxVal">{{FxFdrFlgMax_text}}</div></div>
+					<div class="fxCell"><div class="fxLabel">Flg FB</div><knob class="knobBig fxKnob" param="FxFdrFlgFeedbk"/><div class="fxVal">{{FxFdrFlgFeedbk_text}}</div></div>
+					<div class="fxCell"><div class="fxLabel">Delay Time</div><knob class="knobBig fxKnob" param="FxFdrDlyTime"/><div class="fxVal">{{FxFdrDlyTime_text}}</div></div>
+					<div class="fxCell"><div class="fxLabel">Dly Regen</div><knob class="knobBig fxKnob" param="FxFdrDlyRegen"/><div class="fxVal">{{FxFdrDlyRegen_text}}</div></div>
+					<div class="fxCell"><div class="fxLabel">Delay Mix</div><knob class="knobBig fxKnob" param="FxFdrDlyMix"/><div class="fxVal">{{FxFdrDlyMix_text}}</div></div>
+				</div>
+				<div class="abs fxCombos">
+					<div class="fxChoice"><div class="fxLabel">Reverb HF Cut</div><combo class="vcombo fxCombo" param="FxFdrHfCut"><combotext></combotext></combo></div>
+				</div>
+			</div>
+			<div id="fxGroup_rotary" class="fxgrp">
+				<div class="abs fxKnobs">
+					<div class="fxCell"><div class="fxLabel">Delay</div><knob class="knobBig fxKnob" param="FxRotDelay"/><div class="fxVal">{{FxRotDelay_text}}</div></div>
+					<div class="fxCell"><div class="fxLabel">Slow</div><knob class="knobBig fxKnob" param="FxRotSpdLow"/><div class="fxVal">{{FxRotSpdLow_text}}</div></div>
+					<div class="fxCell"><div class="fxLabel">Fast</div><knob class="knobBig fxKnob" param="FxRotSpdHigh"/><div class="fxVal">{{FxRotSpdHigh_text}}</div></div>
+					<div class="fxCell"><div class="fxLabel">FB Lag</div><knob class="knobBig fxKnob" param="FxRotFbLag"/><div class="fxVal">{{FxRotFbLag_text}}</div></div>
+					<div class="fxCell"><div class="fxLabel">Repeats</div><knob class="knobBig fxKnob" param="FxRotRepeats"/><div class="fxVal">{{FxRotRepeats_text}}</div></div>
+					<div class="fxCell"><div class="fxLabel">FB Lag Amt</div><knob class="knobBig fxKnob" param="FxRotFbLagAmt"/><div class="fxVal">{{FxRotFbLagAmt_text}}</div></div>
+					<div class="fxCell"><div class="fxLabel">Width</div><knob class="knobBig fxKnob" param="FxRotWidth"/><div class="fxVal">{{FxRotWidth_text}}</div></div>
+				</div>
+				<div class="abs fxCombos">
+					<div class="fxChoice"><div class="fxLabel">Lo-Rotor</div><combo class="vcombo fxCombo" param="FxRotLoRotor"><combotext></combotext></combo></div>
+					<div class="fxChoice"><div class="fxLabel">Spd Source</div><combo class="vcombo fxCombo" param="FxRotSpdSrc"><combotext></combotext></combo></div>
+					<div class="fxChoice"><div class="fxLabel">Motor</div><combo class="vcombo fxCombo" param="MotorMode"><combotext></combotext></combo></div>
+				</div>
+			</div>
+			<div id="fxGroup_hallroomreverb" class="fxgrp">
+				<div class="abs fxKnobs">
+					<div class="fxCell"><div class="fxLabel">Decay</div><knob class="knobBig fxKnob" param="FxHallDecay"/><div class="fxVal">{{FxHallDecay_text}}</div></div>
+					<div class="fxCell"><div class="fxLabel">Diffusion</div><knob class="knobBig fxKnob" param="FxHrrDiff"/><div class="fxVal">{{FxHrrDiff_text}}</div></div>
+					<div class="fxCell"><div class="fxLabel">Pre-Delay</div><knob class="knobBig fxKnob" param="FxHrrPredelay"/><div class="fxVal">{{FxHrrPredelay_text}}</div></div>
+					<div class="fxCell"><div class="fxLabel">Early Lvl</div><knob class="knobBig fxKnob" param="FxHrrEarlyLvl"/><div class="fxVal">{{FxHrrEarlyLvl_text}}</div></div>
+					<div class="fxCell"><div class="fxLabel">Early Time</div><knob class="knobBig fxKnob" param="FxHrrEarlyTime"/><div class="fxVal">{{FxHrrEarlyTime_text}}</div></div>
+					<div class="fxCell"><div class="fxLabel">LF Decay</div><knob class="knobBig fxKnob" param="FxHrrLfDecay"/><div class="fxVal">{{FxHrrLfDecay_text}}</div></div>
+					<div class="fxCell"><div class="fxLabel">HF Damp</div><knob class="knobBig fxKnob" param="HighFrequencyDamping"/><div class="fxVal">{{HighFrequencyDamping_text}}</div></div>
+				</div>
+				<div class="abs fxCombos">
+					<div class="fxChoice"><div class="fxLabel">FX2 Mode</div><combo class="vcombo fxCombo" param="Fx2Mode"><combotext></combotext></combo></div>
+				</div>
+			</div>
+			<div id="fxGroup_gatedroomreverb" class="fxgrp">
+				<div class="abs fxKnobs">
+					<div class="fxCell"><div class="fxLabel">Decay</div><knob class="knobBig fxKnob" param="FxHallDecay"/><div class="fxVal">{{FxHallDecay_text}}</div></div>
+					<div class="fxCell"><div class="fxLabel">Gate Time</div><knob class="knobBig fxKnob" param="FxGatTime"/><div class="fxVal">{{FxGatTime_text}}</div></div>
+					<div class="fxCell"><div class="fxLabel">Slope</div><knob class="knobBig fxKnob" param="FxGatSlope"/><div class="fxVal">{{FxGatSlope_text}}</div></div>
+					<div class="fxCell"><div class="fxLabel">Threshold</div><knob class="knobBig fxKnob" param="FxGatThresh"/><div class="fxVal">{{FxGatThresh_text}}</div></div>
+					<div class="fxCell"><div class="fxLabel">Pre-Delay</div><knob class="knobBig fxKnob" param="FxGatPredelay"/><div class="fxVal">{{FxGatPredelay_text}}</div></div>
+					<div class="fxCell"><div class="fxLabel">Release</div><knob class="knobBig fxKnob" param="FxGatRelease"/><div class="fxVal">{{FxGatRelease_text}}</div></div>
+					<div class="fxCell"><div class="fxLabel">Rev Predly</div><knob class="knobBig fxKnob" param="FxGatPredelay2"/><div class="fxVal">{{FxGatPredelay2_text}}</div></div>
+					<div class="fxCell"><div class="fxLabel">HF Damp</div><knob class="knobBig fxKnob" param="HighFrequencyDamping"/><div class="fxVal">{{HighFrequencyDamping_text}}</div></div>
+				</div>
+				<div class="abs fxCombos">
+				</div>
+			</div>
+			<div id="fxGroup_rotarydist" class="fxgrp">
+				<div class="abs fxKnobs">
+					<div class="fxCell"><div class="fxLabel">Delay</div><knob class="knobBig fxKnob" param="FxRotdDelay"/><div class="fxVal">{{FxRotdDelay_text}}</div></div>
+					<div class="fxCell"><div class="fxLabel">Slow</div><knob class="knobBig fxKnob" param="FxRotdSpdLow"/><div class="fxVal">{{FxRotdSpdLow_text}}</div></div>
+					<div class="fxCell"><div class="fxLabel">Fast</div><knob class="knobBig fxKnob" param="FxRotdSpdHigh"/><div class="fxVal">{{FxRotdSpdHigh_text}}</div></div>
+					<div class="fxCell"><div class="fxLabel">Overdrive</div><knob class="knobBig fxKnob" param="FxRotdOvr"/><div class="fxVal">{{FxRotdOvr_text}}</div></div>
+					<div class="fxCell"><div class="fxLabel">FB Lag</div><knob class="knobBig fxKnob" param="FxRotdFbLag"/><div class="fxVal">{{FxRotdFbLag_text}}</div></div>
+					<div class="fxCell"><div class="fxLabel">Repeats</div><knob class="knobBig fxKnob" param="FxRotdRepeats"/><div class="fxVal">{{FxRotdRepeats_text}}</div></div>
+					<div class="fxCell"><div class="fxLabel">FB Lag Amt</div><knob class="knobBig fxKnob" param="FxRotdFbLagAmt"/><div class="fxVal">{{FxRotdFbLagAmt_text}}</div></div>
+					<div class="fxCell"><div class="fxLabel">Lo-Rot Vol</div><knob class="knobBig fxKnob" param="FxRotdLoVol"/><div class="fxVal">{{FxRotdLoVol_text}}</div></div>
+				</div>
+				<div class="abs fxCombos">
+					<div class="fxChoice"><div class="fxLabel">Spd Source</div><combo class="vcombo fxCombo" param="FxRotdSpdSrc"><combotext></combotext></combo></div>
+					<div class="fxChoice"><div class="fxLabel">Motor</div><combo class="vcombo fxCombo" param="MotorMode"><combotext></combotext></combo></div>
+				</div>
+			</div>
+			<div id="fxGroup_phaserrev" class="fxgrp">
+				<div class="abs fxKnobs">
+					<div class="fxCell"><div class="fxLabel">Decay</div><knob class="knobBig fxKnob" param="FxPhaDecay"/><div class="fxVal">{{FxPhaDecay_text}}</div></div>
+					<div class="fxCell"><div class="fxLabel">Rate</div><knob class="knobBig fxKnob" param="FxPhaRate"/><div class="fxVal">{{FxPhaRate_text}}</div></div>
+					<div class="fxCell"><div class="fxLabel">Depth</div><knob class="knobBig fxKnob" param="FxPhaDepth"/><div class="fxVal">{{FxPhaDepth_text}}</div></div>
+					<div class="fxCell"><div class="fxLabel">Center</div><knob class="knobBig fxKnob" param="FxPhaCenter"/><div class="fxVal">{{FxPhaCenter_text}}</div></div>
+					<div class="fxCell"><div class="fxLabel">Feedbk</div><knob class="knobBig fxKnob" param="FxPhaFeedbk"/><div class="fxVal">{{FxPhaFeedbk_text}}</div></div>
+					<div class="fxCell"><div class="fxLabel">Detune</div><knob class="knobBig fxKnob" param="FxPhaDetune"/><div class="fxVal">{{FxPhaDetune_text}}</div></div>
+					<div class="fxCell"><div class="fxLabel">HF Bandw</div><knob class="knobBig fxKnob" param="FxPhaHfBw"/><div class="fxVal">{{FxPhaHfBw_text}}</div></div>
+					<div class="fxCell"><div class="fxLabel">HF Damp</div><knob class="knobBig fxKnob" param="HighFrequencyDamping"/><div class="fxVal">{{HighFrequencyDamping_text}}</div></div>
+				</div>
+				<div class="abs fxCombos">
+				</div>
+			</div>
+			<div id="fxGroup_filterdistchorusrev" class="fxgrp">
+				<div class="abs fxKnobs">
+					<div class="fxCell"><div class="fxLabel">Decay</div><knob class="knobBig fxKnob" param="FxFdcDecay"/><div class="fxVal">{{FxFdcDecay_text}}</div></div>
+					<div class="fxCell"><div class="fxLabel">LPF Reson</div><knob class="knobBig fxKnob" param="FxFdcReson"/><div class="fxVal">{{FxFdcReson_text}}</div></div>
+					<div class="fxCell"><div class="fxLabel">Dist Vol</div><knob class="knobBig fxKnob" param="FxFdcDist"/><div class="fxVal">{{FxFdcDist_text}}</div></div>
+					<div class="fxCell"><div class="fxLabel">LPF Cutoff</div><knob class="knobBig fxKnob" param="FxFdcCutoff"/><div class="fxVal">{{FxFdcCutoff_text}}</div></div>
+					<div class="fxCell"><div class="fxLabel">Cut Mod</div><knob class="knobBig fxKnob" param="FxFdcCutMod"/><div class="fxVal">{{FxFdcCutMod_text}}</div></div>
+					<div class="fxCell"><div class="fxLabel">Cho Rate</div><knob class="knobBig fxKnob" param="FxFdcChoRate"/><div class="fxVal">{{FxFdcChoRate_text}}</div></div>
+					<div class="fxCell"><div class="fxLabel">Dist/Cho</div><knob class="knobBig fxKnob" param="FxFdcDistCho"/><div class="fxVal">{{FxFdcDistCho_text}}</div></div>
+					<div class="fxCell"><div class="fxLabel">Cho Depth</div><knob class="knobBig fxKnob" param="FxFdcChoDepth"/><div class="fxVal">{{FxFdcChoDepth_text}}</div></div>
+					<div class="fxCell"><div class="fxLabel">Rev HF BW</div><knob class="knobBig fxKnob" param="FxFdcHfBw"/><div class="fxVal">{{FxFdcHfBw_text}}</div></div>
+				</div>
+				<div class="abs fxCombos">
+					<div class="fxChoice"><div class="fxLabel">Cut Source</div><combo class="vcombo fxCombo" param="FxFdcCutSrc"><combotext></combotext></combo></div>
+				</div>
+			</div>
+			<div id="fxGroup_detunedhall" class="fxgrp">
+				<div class="abs fxKnobs">
+					<div class="fxCell"><div class="fxLabel">Decay</div><knob class="knobBig fxKnob" param="FxHallDecay"/><div class="fxVal">{{FxHallDecay_text}}</div></div>
+					<div class="fxCell"><div class="fxLabel">Diffusion</div><knob class="knobBig fxKnob" param="FxDetDiff"/><div class="fxVal">{{FxDetDiff_text}}</div></div>
+					<div class="fxCell"><div class="fxLabel">Pre-Delay</div><knob class="knobBig fxKnob" param="FxDetPredelay"/><div class="fxVal">{{FxDetPredelay_text}}</div></div>
+					<div class="fxCell"><div class="fxLabel">LF Decay</div><knob class="knobBig fxKnob" param="FxDetLfDecay"/><div class="fxVal">{{FxDetLfDecay_text}}</div></div>
+					<div class="fxCell"><div class="fxLabel">Detune</div><knob class="knobBig fxKnob" param="FxDetDetune"/><div class="fxVal">{{FxDetDetune_text}}</div></div>
+					<div class="fxCell"><div class="fxLabel">HF Bandw</div><knob class="knobBig fxKnob" param="FxDetHfBw"/><div class="fxVal">{{FxDetHfBw_text}}</div></div>
+					<div class="fxCell"><div class="fxLabel">HF Damp</div><knob class="knobBig fxKnob" param="HighFrequencyDamping"/><div class="fxVal">{{HighFrequencyDamping_text}}</div></div>
+				</div>
+				<div class="abs fxCombos">
+				</div>
+			</div>
+			<div id="fxGroup_platereverb" class="fxgrp">
+				<div class="abs fxKnobs">
+					<div class="fxCell"><div class="fxLabel">Decay</div><knob class="knobBig fxKnob" param="FxPltDecay"/><div class="fxVal">{{FxPltDecay_text}}</div></div>
+					<div class="fxCell"><div class="fxLabel">Diffusion</div><knob class="knobBig fxKnob" param="FxPltDiff"/><div class="fxVal">{{FxPltDiff_text}}</div></div>
+					<div class="fxCell"><div class="fxLabel">Pre-Delay</div><knob class="knobBig fxKnob" param="FxPltPredelay"/><div class="fxVal">{{FxPltPredelay_text}}</div></div>
+					<div class="fxCell"><div class="fxLabel">HF Bandw</div><knob class="knobBig fxKnob" param="FxPltHfBw"/><div class="fxVal">{{FxPltHfBw_text}}</div></div>
+					<div class="fxCell"><div class="fxLabel">HF Damp</div><knob class="knobBig fxKnob" param="HighFrequencyDamping"/><div class="fxVal">{{HighFrequencyDamping_text}}</div></div>
+				</div>
+				<div class="abs fxCombos">
+				</div>
+			</div>
+		</div>
+	</body>
+</template>

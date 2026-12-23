@@ -156,6 +156,8 @@ namespace jucePluginEditorLib
 		pluginLib::Parameter* getMidiLearnSelectedParam() const { return m_midiLearnSelectedParam; }
 		void setMidiLearnSelectedParam(pluginLib::Parameter* _param) { m_midiLearnSelectedParam = _param; }
 
+		// Entries of the product's own, above those that copy and replace the current patch
+		virtual void addPatchMenuEntries(juceRmlUi::Menu&) {}
 		juceRmlUi::Menu createExportFileTypeMenu(const std::function<void(pluginLib::FileType)>& _func) const;
 		virtual void createExportFileTypeMenu(juceRmlUi::Menu& _menu, const std::function<void(pluginLib::FileType)>& _func) const;
 

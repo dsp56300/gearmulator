@@ -23,6 +23,7 @@ pipeline {
 		booleanParam(name: 'SynthJe8086', defaultValue: true, description: '')
 		booleanParam(name: 'SynthSxx330', defaultValue: true, description: 'SRV-330, SDE-330 and SDX-330 - one family, one flag')
 		booleanParam(name: 'SynthJade', defaultValue: true, description: '')
+		booleanParam(name: 'SynthSoniqVX', defaultValue: true, description: '')
 		booleanParam(name: 'SynthDigiSpace', defaultValue: true, description: '')
 		booleanParam(name: 'SynthOL3S', defaultValue: true, description: '')
 		booleanParam(name: 'SynthCandyVerb', defaultValue: true, description: '')
@@ -58,6 +59,7 @@ pipeline {
 					if(params.SynthJe8086)              env.childDisplayName += " Sje"
 					if(params.SynthSxx330)              env.childDisplayName += " Sxx3"
 					if(params.SynthJade)                env.childDisplayName += " Sjade"
+					if(params.SynthSoniqVX)             env.childDisplayName += " Ssvx"
 					if(params.SynthDigiSpace)           env.childDisplayName += " Sdgs"
 					if(params.SynthOL3S)                env.childDisplayName += " Sol3"
 					if(params.SynthCandyVerb)           env.childDisplayName += " Scv"
@@ -75,6 +77,7 @@ pipeline {
                         " -Dgearmulator_SYNTH_JE8086=" + (params.SynthJe8086 ? "on" : "off") +
                         " -Dgearmulator_SYNTH_SXX330=" + (params.SynthSxx330 ? "on" : "off") +
                         " -Dgearmulator_SYNTH_JADE=" + (params.SynthJade ? "on" : "off") +
+                        " -Dgearmulator_SYNTH_SONIQVX=" + (params.SynthSoniqVX ? "on" : "off") +
                         " -Dgearmulator_SYNTH_DIGISPACE=" + (params.SynthDigiSpace ? "on" : "off") +
                         " -Dgearmulator_SYNTH_OL3S=" + (params.SynthOL3S ? "on" : "off") +
                         " -Dgearmulator_SYNTH_CANDYVERB=" + (params.SynthCandyVerb ? "on" : "off") +

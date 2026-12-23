@@ -2,6 +2,8 @@
 
 #include "baseLib/event.h"
 
+#include <functional>
+
 namespace juceRmlUi
 {
 	class ElemComboBox;
@@ -37,7 +39,10 @@ namespace jucePluginEditorLib
 
 		static void createMidiInputMenu(juceRmlUi::Menu& _menu, pluginLib::MidiPorts&);
 		static void createMidiOutputMenu(juceRmlUi::Menu& _menu, pluginLib::MidiPorts&);
-		static void createMidiPortsMenu(juceRmlUi::Menu& _menu, pluginLib::MidiPorts&);
+		// The "MIDI Ports" submenu: the plugin's own input and output, for a hardware unit. A product that
+		// can exchange patches with one adds its entries with _addEntries, below a separator.
+		static void createMidiPortsMenu(juceRmlUi::Menu& _menu, pluginLib::MidiPorts&,
+			const std::function<void(juceRmlUi::Menu&)>& _addEntries = {});
 
 		static void initInputComboBox(Processor& _processor, juceRmlUi::ElemComboBox* _combo);
 		static void initOutputComboBox(Processor& _processor, juceRmlUi::ElemComboBox* _combo);
