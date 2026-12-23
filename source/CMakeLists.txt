@@ -14,6 +14,7 @@ option(${CMAKE_PROJECT_NAME}_SYNTH_CANDYVERB "Build CandyVerb" on)
 option(${CMAKE_PROJECT_NAME}_SYNTH_DIGISPACE "Build DigiSpace" on)
 option(${CMAKE_PROJECT_NAME}_SYNTH_JADE "Build Jade and Jade FX" on)
 option(${CMAKE_PROJECT_NAME}_SYNTH_SONIQVX "Build SoniqVX" on)
+option(${CMAKE_PROJECT_NAME}_SYNTH_NOVA "Build Nova" on)
 option(${CMAKE_PROJECT_NAME}_COMPONENT_DSPBRIDGE "Build the DSPBridge server" on)
 
 # ----------------- Add our cmake scripts to IDE
@@ -88,6 +89,7 @@ add_subdirectory(waldi)
 add_subdirectory(claudia)
 add_subdirectory(ronaldo)
 add_subdirectory(enzo)
+add_subdirectory(nova)
 
 # ----------------- Installer
 

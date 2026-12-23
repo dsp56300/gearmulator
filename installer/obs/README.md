@@ -7,8 +7,8 @@ Arch. OBS picks the recipe per target from the same package.
 
 One build per target produces one package per product, holding that product's
 VST2, VST3, CLAP and LV2 plugins: `theusualsuspects-osirus`, `-ostirus`,
-`-vavra`, `-goldfinger`, `-xenia`, `-nodalred2x`, `-je8086`, `-jade`, `-soniqvx`, `-candyverb`,
-`-digispace`, `-ol3s`, `-triplexd330`, `-triplexr330` and `-triplexx330`.
+`-vavra`, `-goldfinger`, `-xenia`, `-nodalred2x`, `-je8086`, `-bluegiant`, `-jade`, `-soniqvx`,
+`-candyverb`, `-digispace`, `-ol3s`, `-triplexd330`, `-triplexr330` and `-triplexx330`.
 `theusualsuspects-88emu` is the exception, holding the `88emuPlayer` and
 `88EmuCli` programs, which is why the build turns standalones on; the plugins'
 standalones are built with them but not installed.

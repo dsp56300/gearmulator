@@ -82,6 +82,7 @@ namespace synthLib
 		TMidiVec m_midiIn;
 
 		TMidiVec m_midiOut;
+		TMidiVec m_chunkMidiOut;	// per-feedOutput-chunk scratch buffer (accumulated into m_midiOut)
 
 		uint32_t m_inputLatency = 0;
 		uint32_t m_outputLatency = 0;

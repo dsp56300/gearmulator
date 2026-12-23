@@ -97,6 +97,14 @@ Summary:        Roland JP-8000 emulation
 JE-8086 emulates the Roland JP-8000, as VST2, VST3, CLAP and LV2 plugins. It
 needs a firmware ROM image from the hardware, which is not included.
 
+%package -n theusualsuspects-bluegiant
+Summary:        Novation Supernova II and Nova II emulation
+
+%description -n theusualsuspects-bluegiant
+BlueGiant emulates the Novation Supernova II and Nova II, as VST2, VST3, CLAP
+and LV2 plugins. It needs a firmware ROM image from the hardware, which is not
+included.
+
 %package -n theusualsuspects-88emu
 Summary:        Roland Sound Canvas, MT-32 and CM emulation
 
@@ -285,6 +293,17 @@ find %{buildroot}%{_prefix}/lib -name '*.so' ! -perm -0100 -exec chmod 0755 {} +
 %{_prefix}/lib/vst3/JE8086.vst3
 %{_prefix}/lib/clap/JE8086.clap
 %{_prefix}/lib/lv2/JE8086.lv2
+
+%files -n theusualsuspects-bluegiant
+%license LICENSE.md
+%dir %{_prefix}/lib/vst
+%dir %{_prefix}/lib/vst3
+%dir %{_prefix}/lib/clap
+%dir %{_prefix}/lib/lv2
+%{_prefix}/lib/vst/BlueGiant.so
+%{_prefix}/lib/vst3/BlueGiant.vst3
+%{_prefix}/lib/clap/BlueGiant.clap
+%{_prefix}/lib/lv2/BlueGiant.lv2
 
 %files -n theusualsuspects-88emu
 %license LICENSE.md

@@ -1,0 +1,1187 @@
+{
+	"parameterdescriptiondefaults":
+	{
+		"isPublic":true,
+		"isBipolar":false,
+		"toText":"unsignedZero",
+		"name":"",
+		"class":"",
+		"min":0,
+		"max":127,
+		"isBool":false,
+		"isDiscrete":false,
+		"page":0,
+		"step":0
+	},
+ 	"parameterdescriptions":
+ 	[
+ 		{"index":0, "name":"Version", "max":1, "isPublic":false, "isDiscrete":true, "step":1},
+
+
+		// Osc 1
+ 		{"index":1, "name":"Osc1Type", "max":4, "isDiscrete":true, "toText":"oscType", "step":1},
+
+ 		{"index":2, "name":"Osc1Octave", "max":4, "isDiscrete":true, "toText":"oscOctave", "step":1, "default":2},
+
+ 		{"index":3, "name":"Osc1Semitone", "max":24, "isDiscrete":true, "toText":"semitone", "step":1, "default":12},
+
+ 		{"index":4, "name":"Osc1FineTune", "isBipolar":true, "toText":"signed"},
+ 		{"index":5, "name":"Osc1MixLevel", "default":100},
+ 		{"index":6, "name":"Osc1MixEnv2", "isBipolar":true, "toText":"signed"},
+ 		{"index":7, "name":"Osc1ModKnobEnv3Mix", "isBipolar":true, "toText":"signed"},
+ 		{"index":8, "name":"Osc1ModKnobLFO1Mix", "isBipolar":true, "toText":"signed"},
+ 		{"index":9, "name":"Osc1ModKnobLFO2Mix", "isBipolar":true, "toText":"signed"},
+ 		{"index":10, "name":"Osc1ModKnobWhMix", "isBipolar":true, "toText":"signed"},
+ 		{"index":11, "name":"Osc1PitchEnv2", "isBipolar":true, "toText":"signed"},
+ 		{"index":12, "name":"Osc1PitchEnv3", "isBipolar":true, "toText":"signed"},
+ 		{"index":13, "name":"Osc1PitchLFO1", "isBipolar":true, "toText":"signed"},
+ 		{"index":14, "name":"Osc1ModKnobLFO2Pitch", "isBipolar":true, "toText":"signed"},
+ 		{"index":15, "name":"Osc1ModKnobWhPitch", "isBipolar":true, "toText":"signed"},
+ 		{"index":16, "name":"Osc1ManKnobPitch", "isBipolar":true, "toText":"signed"},
+ 		{"index":17, "name":"Osc1PulseWidth", "default":64},
+ 		{"index":18, "name":"Osc1WidthEnv2", "isBipolar":true, "toText":"signed"},
+ 		{"index":19, "name":"Osc1WidthLFO1", "isBipolar":true, "toText":"signed"},
+ 		{"index":20, "name":"Osc1WidthLFO2", "isBipolar":true, "toText":"signed"},
+ 		{"index":21, "name":"Osc1ModKnobEnv3Width", "isBipolar":true, "toText":"signed"},
+ 		{"index":22, "name":"Osc1ModKnobWhWidth", "isBipolar":true, "toText":"signed"},
+ 		{"index":23, "name":"Osc1ModKnobEnv3Sync", "isBipolar":true, "toText":"signed"},
+ 		{"index":24, "name":"Osc1ModKnobLFO2Sync", "isBipolar":true, "toText":"signed"},
+ 		{"index":25, "name":"Osc1ModKnobWhSync", "isBipolar":true, "toText":"signed"},
+ 		{"index":26, "name":"Osc1ModKnobEnv3Hardness", "isBipolar":true, "toText":"signed"},
+ 		{"index":27, "name":"Osc1ModKnobLFO1Hardness", "isBipolar":true, "toText":"signed"},
+ 		{"index":28, "name":"Osc1ModKnobLFO2Hardness", "isBipolar":true, "toText":"signed"},
+ 		{"index":29, "name":"Osc1ModKnobWhHardness", "isBipolar":true, "toText":"signed"},
+ 		{"index":30, "name":"Osc1WhLFO1Intensity", "isBipolar":true, "toText":"signed"},
+ 		{"index":31, "name":"Osc1AftertouchLFO1Intensity", "isBipolar":true, "toText":"signed"},
+ 		{"index":32, "name":"Osc1Sync"},
+ 		{"index":33, "name":"Osc1SyncEnv2", "isBipolar":true, "toText":"signed"},
+ 		{"index":34, "name":"Osc1SyncLFO1", "isBipolar":true, "toText":"signed"},
+ 		{"index":35, "name":"Osc1KeySync"},
+ 		{"index":36, "name":"Osc1SyncSkew"},
+ 		{"index":37, "name":"Osc1SyncFormantWidth"},
+ 		{"index":38, "name":"Osc1Soften", "default":127},
+ 		{"index":39, "name":"Osc1SoftenEnv2", "isBipolar":true, "toText":"signed"},
+ 		{"index":40, "name":"Osc1BendRange", "max":24, "isDiscrete":true, "toText":"bendRange", "default":14},
+
+		// Osc 2
+ 		{"index":41, "name":"Osc2Type", "max":4, "isDiscrete":true, "toText":"oscType", "step":1},
+
+ 		{"index":42, "name":"Osc2Octave", "max":4, "isDiscrete":true, "toText":"oscOctave", "step":1, "default":2},
+
+ 		{"index":43, "name":"Osc2Semitone", "max":24, "isDiscrete":true, "toText":"semitone", "step":1, "default":12},
+
+ 		{"index":44, "name":"Osc2FineTune", "isBipolar":true, "toText":"signed"},
+ 		{"index":45, "name":"Osc2MixLevel", "default":100},
+ 		{"index":46, "name":"Osc2MixEnv2", "isBipolar":true, "toText":"signed"},
+ 		{"index":47, "name":"Osc2ModKnobEnv3Mix", "isBipolar":true, "toText":"signed"},
+ 		{"index":48, "name":"Osc2ModKnobLFO1Mix", "isBipolar":true, "toText":"signed"},
+ 		{"index":49, "name":"Osc2ModKnobLFO2Mix", "isBipolar":true, "toText":"signed"},
+ 		{"index":50, "name":"Osc2ModKnobWhMix", "isBipolar":true, "toText":"signed"},
+ 		{"index":51, "name":"Osc2PitchEnv2", "isBipolar":true, "toText":"signed"},
+ 		{"index":52, "name":"Osc2PitchEnv3", "isBipolar":true, "toText":"signed"},
+ 		{"index":53, "name":"Osc2PitchLFO1", "isBipolar":true, "toText":"signed"},
+ 		{"index":54, "name":"Osc2ModKnobLFO2Pitch", "isBipolar":true, "toText":"signed"},
+ 		{"index":55, "name":"Osc2ModKnobWhPitch", "isBipolar":true, "toText":"signed"},
+ 		{"index":56, "name":"Osc2ManKnobPitch", "isBipolar":true, "toText":"signed"},
+ 		{"index":57, "name":"Osc2PulseWidth", "default":64},
+ 		{"index":58, "name":"Osc2WidthEnv2", "isBipolar":true, "toText":"signed"},
+ 		{"index":59, "name":"Osc2WidthLFO1", "isBipolar":true, "toText":"signed"},
+ 		{"index":60, "name":"Osc2WidthLFO2", "isBipolar":true, "toText":"signed"},
+ 		{"index":61, "name":"Osc2ModKnobEnv3Width", "isBipolar":true, "toText":"signed"},
+ 		{"index":62, "name":"Osc2ModKnobWhWidth", "isBipolar":true, "toText":"signed"},
+ 		{"index":63, "name":"Osc2ModKnobEnv3Sync", "isBipolar":true, "toText":"signed"},
+ 		{"index":64, "name":"Osc2ModKnobLFO2Sync", "isBipolar":true, "toText":"signed"},
+ 		{"index":65, "name":"Osc2ModKnobWhSync", "isBipolar":true, "toText":"signed"},
+ 		{"index":66, "name":"Osc2ModKnobEnv3Hardness", "isBipolar":true, "toText":"signed"},
+ 		{"index":67, "name":"Osc2ModKnobLFO1Hardness", "isBipolar":true, "toText":"signed"},
+ 		{"index":68, "name":"Osc2ModKnobLFO2Hardness", "isBipolar":true, "toText":"signed"},
+ 		{"index":69, "name":"Osc2ModKnobWhHardness", "isBipolar":true, "toText":"signed"},
+ 		{"index":70, "name":"Osc2WhLFO1Intensity", "isBipolar":true, "toText":"signed"},
+ 		{"index":71, "name":"Osc2AftertouchLFO1Intensity", "isBipolar":true, "toText":"signed"},
+ 		{"index":72, "name":"Osc2Sync"},
+ 		{"index":73, "name":"Osc2SyncEnv2", "isBipolar":true, "toText":"signed"},
+ 		{"index":74, "name":"Osc2SyncLFO1", "isBipolar":true, "toText":"signed"},
+ 		{"index":75, "name":"Osc2KeySync"},
+ 		{"index":76, "name":"Osc2SyncSkew"},
+ 		{"index":77, "name":"Osc2SyncFormantWidth"},
+ 		{"index":78, "name":"Osc2Soften", "default":127},
+ 		{"index":79, "name":"Osc2SoftenEnv2", "isBipolar":true, "toText":"signed"},
+ 		{"index":80, "name":"Osc2BendRange", "max":24, "isDiscrete":true, "toText":"bendRange", "default":14},
+
+		// Osc 3
+ 		{"index":81, "name":"Osc3Type", "max":4, "isDiscrete":true, "toText":"oscType", "step":1},
+
+ 		{"index":82, "name":"Osc3Octave", "max":4, "isDiscrete":true, "toText":"oscOctave", "step":1, "default":2},
+
+ 		{"index":83, "name":"Osc3Semitone", "max":24, "isDiscrete":true, "toText":"semitone", "step":1, "default":12},
+
+ 		{"index":84, "name":"Osc3FineTune", "isBipolar":true, "toText":"signed"},
+ 		{"index":85, "name":"Osc3MixLevel", "default":100},
+ 		{"index":86, "name":"Osc3MixEnv2", "isBipolar":true, "toText":"signed"},
+ 		{"index":87, "name":"Osc3ModKnobEnv3Mix", "isBipolar":true, "toText":"signed"},
+ 		{"index":88, "name":"Osc3ModKnobLFO1Mix", "isBipolar":true, "toText":"signed"},
+ 		{"index":89, "name":"Osc3ModKnobLFO2Mix", "isBipolar":true, "toText":"signed"},
+ 		{"index":90, "name":"Osc3ModKnobWhMix", "isBipolar":true, "toText":"signed"},
+ 		{"index":91, "name":"Osc3PitchEnv2", "isBipolar":true, "toText":"signed"},
+ 		{"index":92, "name":"Osc3PitchEnv3", "isBipolar":true, "toText":"signed"},
+ 		{"index":93, "name":"Osc3PitchLFO1", "isBipolar":true, "toText":"signed"},
+ 		{"index":94, "name":"Osc3ModKnobLFO2Pitch", "isBipolar":true, "toText":"signed"},
+ 		{"index":95, "name":"Osc3ModKnobWhPitch", "isBipolar":true, "toText":"signed"},
+ 		{"index":96, "name":"Osc3ManKnobPitch", "isBipolar":true, "toText":"signed"},
+ 		{"index":97, "name":"Osc3PulseWidth", "default":64},
+ 		{"index":98, "name":"Osc3WidthEnv2", "isBipolar":true, "toText":"signed"},
+ 		{"index":99, "name":"Osc3WidthLFO1", "isBipolar":true, "toText":"signed"},
+ 		{"index":100, "name":"Osc3WidthLFO2", "isBipolar":true, "toText":"signed"},
+ 		{"index":101, "name":"Osc3ModKnobEnv3Width", "isBipolar":true, "toText":"signed"},
+ 		{"index":102, "name":"Osc3ModKnobWhWidth", "isBipolar":true, "toText":"signed"},
+ 		{"index":103, "name":"Osc3ModKnobEnv3Sync", "isBipolar":true, "toText":"signed"},
+ 		{"index":104, "name":"Osc3ModKnobLFO2Sync", "isBipolar":true, "toText":"signed"},
+ 		{"index":105, "name":"Osc3ModKnobWhSync", "isBipolar":true, "toText":"signed"},
+ 		{"index":106, "name":"Osc3ModKnobEnv3Hardness", "isBipolar":true, "toText":"signed"},
+ 		{"index":107, "name":"Osc3ModKnobLFO1Hardness", "isBipolar":true, "toText":"signed"},
+ 		{"index":108, "name":"Osc3ModKnobLFO2Hardness", "isBipolar":true, "toText":"signed"},
+ 		{"index":109, "name":"Osc3ModKnobWhHardness", "isBipolar":true, "toText":"signed"},
+ 		{"index":110, "name":"Osc3WhLFO1Intensity", "isBipolar":true, "toText":"signed"},
+ 		{"index":111, "name":"Osc3AftertouchLFO1Intensity", "isBipolar":true, "toText":"signed"},
+ 		{"index":112, "name":"Osc3Sync"},
+ 		{"index":113, "name":"Osc3SyncEnv2", "isBipolar":true, "toText":"signed"},
+ 		{"index":114, "name":"Osc3SyncLFO1", "isBipolar":true, "toText":"signed"},
+ 		{"index":115, "name":"Osc3KeySync"},
+ 		{"index":116, "name":"Osc3SyncSkew"},
+ 		{"index":117, "name":"Osc3SyncFormantWidth"},
+ 		{"index":118, "name":"Osc3Soften", "default":127},
+ 		{"index":119, "name":"Osc3SoftenEnv2", "isBipolar":true, "toText":"signed"},
+ 		{"index":120, "name":"Osc3BendRange", "max":24, "isDiscrete":true, "toText":"bendRange", "default":14},
+ 		{"index":121, "name":"OSCsStartPhase", "toText":"oscStartPhase"},
+
+		// Noise
+ 		{"index":122, "name":"NoiseSoften", "default":127},
+ 		{"index":123, "name":"NoiseMixLevel"},
+ 		{"index":124, "name":"NoiseMixEnv2", "isBipolar":true, "toText":"signed"},
+ 		{"index":125, "name":"NoiseModKnobEnv2Hardness", "isBipolar":true, "toText":"signed"},
+ 		{"index":126, "name":"NoiseModKnobEnv3Hardness", "isBipolar":true, "toText":"signed"},
+ 		{"index":127, "name":"NoiseModKnobLFO1Hardness", "isBipolar":true, "toText":"signed"},
+ 		{"index":128, "name":"NoiseModKnobLFO2Hardness", "isBipolar":true, "toText":"signed"},
+ 		{"index":129, "name":"NoiseModKnobWhHardness", "isBipolar":true, "toText":"signed"},
+ 		{"index":130, "name":"NoiseModKnobEnv3Mix", "isBipolar":true, "toText":"signed"},
+ 		{"index":131, "name":"NoiseModKnobLFO1Mix", "isBipolar":true, "toText":"signed"},
+ 		{"index":132, "name":"NoiseModKnobLFO2Mix", "isBipolar":true, "toText":"signed"},
+ 		{"index":133, "name":"NoiseModKnobWhMix", "isBipolar":true, "toText":"signed"},
+
+		// Ring Mods
+ 		{"index":134, "name":"RingMod1x3MixLevel"},
+ 		{"index":135, "name":"ModKnobEnv2Mix1x3", "isBipolar":true, "toText":"signed"},
+ 		{"index":136, "name":"ModKnobEnv3Mix1x3", "isBipolar":true, "toText":"signed"},
+ 		{"index":137, "name":"ModKnobLFO1Mix1x3", "isBipolar":true, "toText":"signed"},
+ 		{"index":138, "name":"ModKnobLFO2Mix1x3", "isBipolar":true, "toText":"signed"},
+ 		{"index":139, "name":"ModKnobWhMix1x3", "isBipolar":true, "toText":"signed"},
+ 		{"index":140, "name":"RingMod2x3MixLevel"},
+ 		{"index":141, "name":"ModKnobEnv2Mix2x3", "isBipolar":true, "toText":"signed"},
+ 		{"index":142, "name":"ModKnobEnv3Mix2x3", "isBipolar":true, "toText":"signed"},
+ 		{"index":143, "name":"ModKnobLFO1Mix2x3", "isBipolar":true, "toText":"signed"},
+ 		{"index":144, "name":"ModKnobLFO2Mix2x3", "isBipolar":true, "toText":"signed"},
+ 		{"index":145, "name":"ModKnobWhMix2x3", "isBipolar":true, "toText":"signed"},
+ 		{"index":146, "name":"FM1x3", "max":1, "isBool":true},
+
+		// LFO 1
+ 		{"index":147, "name":"LFO1Speed"},
+ 		{"index":148, "name":"LFO1Delay"},
+ 		{"index":149, "name":"LFO1SpeedEnv3", "isBipolar":true, "toText":"signed"},
+ 		{"index":150, "name":"LFO1Offset", "isBipolar":true, "toText":"signed"},
+ 		{"index":151, "name":"LFO1SpeedAftertouchDepth", "isBipolar":true, "toText":"signed"},
+ 		{"index":152, "name":"LFO1SpeedWhDepth", "isBipolar":true, "toText":"signed"},
+ 		{"index":153, "name":"LFO1SoftenAmount", "displayName":"LFO1SlewAmount"},
+ 		{"index":154, "name":"LFO1FadeMode", "displayName":"LFO1DelayFade", "max":1, "isDiscrete":true, "toText":"lfoDelayFade", "step":1},
+ 		{"index":155, "name":"LFO1DelayMode", "max":1, "isDiscrete":true, "toText":"lfoDelayMode", "step":1},
+ 		{"index":156, "name":"LFO1DelayTrigger", "max":1, "isDiscrete":true, "toText":"lfoDelayTrigger", "step":1},
+
+ 		{"index":157, "name":"LFO1Type", "max":3, "isDiscrete":true, "toText":"lfoType", "step":1},
+
+ 		{"index":158, "name":"LFO1Trigger", "max":1, "isDiscrete":true, "toText":"lfoTriggering", "step":1},
+
+ 		{"index":159, "name":"LFO1Range", "max":2, "isDiscrete":true, "toText":"lfoRange", "step":1},
+
+ 		{"index":160, "name":"LFO1Sync", "max":34, "isDiscrete":true, "toText":"lfoSync"},
+
+		// LFO 2
+ 		{"index":161, "name":"LFO2Speed"},
+ 		{"index":162, "name":"LFO2Delay"},
+ 		{"index":163, "name":"LFO2SpeedEnv3", "isBipolar":true, "toText":"signed"},
+ 		{"index":164, "name":"LFO2Offset", "isBipolar":true, "toText":"signed"},
+ 		{"index":165, "name":"LFO2SpeedAftertouchDepth", "isBipolar":true, "toText":"signed"},
+ 		{"index":166, "name":"LFO2SpeedWhDepth", "isBipolar":true, "toText":"signed"},
+ 		{"index":167, "name":"LFO2SoftenAmount", "displayName":"LFO2SlewAmount"},
+ 		{"index":168, "name":"LFO2FadeMode", "displayName":"LFO2DelayFade", "max":1, "isDiscrete":true, "toText":"lfoDelayFade", "step":1},
+ 		{"index":169, "name":"LFO2DelayMode", "max":1, "isDiscrete":true, "toText":"lfoDelayMode", "step":1},
+ 		{"index":170, "name":"LFO2DelayTrigger", "max":1, "isDiscrete":true, "toText":"lfoDelayTrigger", "step":1},
+
+ 		{"index":171, "name":"LFO2Type", "max":3, "isDiscrete":true, "toText":"lfoType", "step":1},
+
+ 		{"index":172, "name":"LFO2Trigger", "max":1, "isDiscrete":true, "toText":"lfoTriggering", "step":1},
+
+ 		{"index":173, "name":"LFO2Range", "max":2, "isDiscrete":true, "toText":"lfoRange", "step":1},
+
+ 		{"index":174, "name":"LFO2Sync", "max":34, "isDiscrete":true, "toText":"lfoSync"},
+
+		// Filter
+ 		{"index":175, "name":"FilterTracking", "isBipolar":true, "toText":"signed"},
+ 		{"index":176, "name":"FilterFreqLFO2", "isBipolar":true, "toText":"signed"},
+ 		{"index":177, "name":"FilterFreqEnv3", "isBipolar":true, "toText":"signed"},
+ 		{"index":178, "name":"FilterFreqLFO1", "isBipolar":true, "toText":"signed"},
+ 		{"index":179, "name":"FilterResEnv2", "isBipolar":true, "toText":"signed"},
+ 		{"index":180, "name":"FilterResLFO1", "isBipolar":true, "toText":"signed"},
+ 		{"index":181, "name":"FilterResEnv3", "isBipolar":true, "toText":"signed"},
+ 		{"index":182, "name":"FilterResLFO2", "isBipolar":true, "toText":"signed"},
+ 		{"index":183, "name":"FilterOverdrive"},
+ 		{"index":184, "name":"FilterCutoffFreq", "default":127},
+ 		{"index":185, "name":"FilterResonance"},
+ 		{"index":186, "name":"FilterFreqEnv2", "isBipolar":true, "toText":"signed"},
+ 		{"index":187, "name":"FilterModKnobWhFrequency", "isBipolar":true, "toText":"signed"},
+ 		{"index":188, "name":"FilterModKnobWhResonance", "isBipolar":true, "toText":"signed"},
+ 		{"index":189, "name":"FilterFrequencyWhLFO2Intensity", "isBipolar":true, "toText":"signed"},
+ 		{"index":190, "name":"FilterResonanceWhLFO2Intensity", "isBipolar":true, "toText":"signed"},
+ 		{"index":191, "name":"FilterFrequencyAftertouchLFO2Intensity", "isBipolar":true, "toText":"signed"},
+ 		{"index":192, "name":"FilterResonanceAftertouchLFO2Intensity", "isBipolar":true, "toText":"signed"},
+ 		{"index":193, "name":"FilterAftertouchFrequency", "isBipolar":true, "toText":"signed"},
+ 		{"index":194, "name":"FilterAftertouchResonance", "isBipolar":true, "toText":"signed"},
+ 		{"index":195, "name":"FilterQNormalise"},
+ 		{"index":196, "name":"SpecialFilterWidth"},
+ 		{"index":197, "name":"FilterOverdriveCurve"},
+ 		{"index":198, "name":"FilterOSCsBypass"},
+ 		{"index":199, "name":"FilterSlope", "max":2, "isDiscrete":true, "toText":"filterSlope", "step":1},
+
+ 		{"index":200, "name":"FilterType", "max":11, "isDiscrete":true, "toText":"filterType", "step":1},
+
+
+		// Env 1
+ 		{"index":201, "name":"Env1Attack"},
+ 		{"index":202, "name":"Env1Decay"},
+ 		{"index":203, "name":"Env1Sustain", "default":127},
+ 		{"index":204, "name":"Env1Release"},
+ 		{"index":205, "name":"Env1Velocity"},
+ 		{"index":206, "name":"Env1Wh", "isBipolar":true, "toText":"signed"},
+ 		{"index":207, "name":"Env1Aftertouch", "isBipolar":true, "toText":"signed"},
+ 		{"index":208, "name":"Env1KeyTracking"},
+ 		{"index":209, "name":"Env1ADRepeat", "toText":"adRepeat"},
+ 		{"index":210, "name":"Env1SustainTime"},
+ 		{"index":211, "name":"Env1LevelTrack"},
+ 		{"index":212, "name":"Env1SustainRate", "isBipolar":true, "toText":"signed"},
+ 		{"index":213, "name":"Env1LevelNote", "toText":"midiNote"},
+
+		// Env 2
+ 		{"index":214, "name":"Env2Attack"},
+ 		{"index":215, "name":"Env2Decay"},
+ 		{"index":216, "name":"Env2Sustain", "default":127},
+ 		{"index":217, "name":"Env2Release"},
+ 		{"index":218, "name":"Env2Velocity"},
+ 		{"index":219, "name":"Env2Delay"},
+ 		{"index":220, "name":"Env2KeyTracking"},
+ 		{"index":221, "name":"Env2ADRepeat", "toText":"adRepeat"},
+ 		{"index":222, "name":"Env2SustainTime"},
+ 		{"index":223, "name":"Env2LevelTrack"},
+ 		{"index":224, "name":"Env2SustainRate", "isBipolar":true, "toText":"signed"},
+ 		{"index":225, "name":"Env2LevelNote", "toText":"midiNote"},
+
+		// Env 3
+ 		{"index":226, "name":"Env3Attack"},
+ 		{"index":227, "name":"Env3Decay"},
+ 		{"index":228, "name":"Env3Sustain", "default":127},
+ 		{"index":229, "name":"Env3Release"},
+ 		{"index":230, "name":"Env3Velocity"},
+ 		{"index":231, "name":"Env3Delay"},
+ 		{"index":232, "name":"Env3KeyTracking"},
+ 		{"index":233, "name":"Env3ADRepeat", "toText":"adRepeat"},
+ 		{"index":234, "name":"Env3SustainTime"},
+ 		{"index":235, "name":"Env3LevelTrack"},
+ 		{"index":236, "name":"Env3SustainRate", "isBipolar":true, "toText":"signed"},
+ 		{"index":237, "name":"Env3LevelNote", "toText":"midiNote"},
+
+		// Envs
+ 		{"index":238, "name":"EnvsTriggering", "max":7, "isDiscrete":true, "toText":"envsTriggering", "step":1},
+
+
+		// Arp
+ 		{"index":239, "name":"ArpPatternSelect"},
+ 		{"index":240, "name":"ArpSpeed", "toText":"arpBpm"},
+ 		{"index":241, "name":"ArpLatch"},
+ 		{"index":242, "name":"ArpGateTime"},
+ 		{"index":243, "name":"ArpSync", "max":33, "isDiscrete":true, "toText":"arpSync"},
+ 		{"index":244, "name":"ArpOutputRanging", "max":1, "isDiscrete":true, "toText":"arpOutputRanging", "step":1},
+
+ 		{"index":245, "name":"ArpEnabled", "max":1, "isDiscrete":true, "toText":"arpEnabled", "step":1},
+
+ 		{"index":246, "name":"ArpKeysync", "max":1, "isDiscrete":true, "toText":"arpKeysync", "step":1},
+
+ 		{"index":247, "name":"ArpPatternBank", "max":2, "isDiscrete":true, "toText":"arpPatternBank", "step":1},
+
+ 		{"index":248, "name":"ArpLatchType", "max":1, "isDiscrete":true, "toText":"arpLatchType", "step":1},
+
+ 		{"index":249, "name":"ArpQuantize", "max":4, "isDiscrete":true, "toText":"arpQuantize", "step":1},
+
+ 		{"index":250, "name":"ArpVelocity", "max":3, "isDiscrete":true, "toText":"arpVelocity", "step":1},
+
+ 		{"index":251, "name":"ArpMute", "max":1, "isDiscrete":true, "toText":"arpMute", "step":1},
+
+ 		{"index":252, "name":"ArpRealtimeTranspose", "max":1, "isDiscrete":true, "toText":"arpRealtimeTranspose", "step":1},
+
+ 		{"index":253, "name":"ArpEditGate", "max":3, "isDiscrete":true, "toText":"arpEditGate", "step":1},
+
+ 		{"index":254, "name":"ArpOutput", "max":2, "isDiscrete":true, "toText":"arpOutput", "step":1},
+
+ 		{"index":255, "name":"ArpFillInNoteOrdering", "max":5, "isDiscrete":true, "toText":"arpFillInNoteOrdering", "step":1},
+
+ 		{"index":256, "name":"ArpOctaveRange", "max":3, "isDiscrete":true, "toText":"arpOctaveRange", "step":1},
+
+ 		{"index":257, "name":"ArpPartEditViaKlot", "max":4, "isDiscrete":true, "toText":"arpPartEditViaKbd", "step":1},
+
+ 		{"index":258, "name":"ArpConstantPitch", "max":1, "isDiscrete":true, "toText":"arpConstantPitch", "step":1},
+
+
+		// Amp
+ 		{"index":259, "name":"Pan", "isBipolar":true, "toText":"signed"},
+ 		{"index":260, "name":"PanType", "max":3, "isDiscrete":true, "toText":"panType", "step":1},
+
+ 		{"index":261, "name":"PanEffects", "max":1, "isDiscrete":true, "toText":"panEffects", "step":1},
+
+ 		{"index":262, "name":"MasterVolumeLevel", "class":"Global", "default":127},
+ 		{"index":263, "name":"PartProgramVolume", "default":127},
+ 		{"index":264, "name":"PanningSpeed"},
+ 		{"index":265, "name":"PanningDepth"},
+
+		// Voice
+ 		{"index":266, "name":"UnisonDetune"},
+ 		{"index":267, "name":"UnisonVoices", "max":8, "isDiscrete":true, "toText":"unisonVoices", "step":1},
+
+ 		{"index":268, "name":"PortamentoType", "max":1, "isDiscrete":true, "toText":"portamentoType", "step":1},
+
+ 		{"index":269, "name":"PortamentoGlide", "max":1, "isDiscrete":true, "toText":"portamentoGlide", "step":1},
+
+ 		{"index":270, "name":"OscTriggerMode", "max":1, "isDiscrete":true, "toText":"oscTriggerMode", "step":1},
+
+ 		{"index":271, "name":"PolyMode", "max":1, "isDiscrete":true, "toText":"polyMode", "step":1},
+
+ 		{"index":272, "name":"PortamentoTime"},
+ 		{"index":273, "name":"DistortionLevel"},
+ 		{"index":274, "name":"VCODrift"},
+ 		{"index":275, "name":"DrumMapDetune"},
+ 		{"index":276, "name":"GlideType", "max":9, "isDiscrete":true, "toText":"glideType", "step":1},
+
+
+		// FX
+ 		{"index":277, "name":"EffectsConfigMorphAmount"},
+ 		{"index":278, "name":"EffectsDryLevel", "default":127},
+ 		{"index":279, "name":"EffectsBypass"},
+
+		// Chorus
+ 		{"index":280, "name":"ChorusSpeed"},
+ 		{"index":281, "name":"ChorusModDepth"},
+ 		{"index":282, "name":"ChorusFeedback"},
+ 		{"index":283, "name":"ChorusSendLevel"},
+ 		{"index":284, "name":"ChorusModWheelDepth"},
+ 		{"index":285, "name":"ChorusDelay"},
+ 		{"index":286, "name":"ChorusLFOWave"},
+ 		{"index":287, "name":"ChorusSpeed2"},
+ 		{"index":288, "name":"ChorusInertia"},
+ 		{"index":289, "name":"ChorusStereoWidth"},
+ 		{"index":290, "name":"ChorusWheelMode"},
+ 		{"index":291, "name":"ExtraChorusTypes"},
+ 		{"index":292, "name":"ChorusType", "max":2, "isDiscrete":true, "toText":"chorusType", "step":1},
+
+
+		// Distortion
+ 		{"index":293, "name":"DistortionModWheelDepth", "isBipolar":true, "toText":"signed"},
+ 		{"index":294, "name":"DistortionOutputLevel"},
+ 		{"index":295, "name":"DistortionGainCompensation", "isBipolar":true, "toText":"signed"},
+ 		{"index":296, "name":"DistortionCurve", "isBipolar":true, "toText":"signed"},
+
+		// EQ
+ 		{"index":297, "name":"EQBass"},
+ 		{"index":298, "name":"EQTreble"},
+
+		// Comb Filter
+ 		{"index":299, "name":"CombFilterFrequency"},
+ 		{"index":300, "name":"CombFilterBoost"},
+ 		{"index":301, "name":"CombFilterFrequencyWh", "isBipolar":true, "toText":"signed"},
+ 		{"index":302, "name":"CombFilterSpeed"},
+ 		{"index":303, "name":"CombFilterDepth"},
+ 		{"index":304, "name":"CombFilterSpread"},
+ 		{"index":305, "name":"CombFilterBoostWh", "isBipolar":true, "toText":"signed"},
+
+		// Reverb
+ 		{"index":306, "name":"ReverbModWheelDepth"},
+ 		{"index":307, "name":"ReverbSendLevel"},
+ 		{"index":308, "name":"ReverbDecay"},
+ 		{"index":309, "name":"ReverbHFDamp"},
+ 		{"index":310, "name":"ReverbEarlyRefLevel", "max":7},
+
+		// Delay
+ 		{"index":311, "name":"DelaySendLevel"},
+ 		{"index":312, "name":"DelayTime"},
+ 		{"index":313, "name":"DelayFeedback"},
+ 		{"index":314, "name":"DelayHFDamp"},
+ 		{"index":315, "name":"DelayModWheelDepth"},
+ 		{"index":316, "name":"DelayWidth"},
+ 		{"index":317, "name":"DelaySync", "max":34, "isDiscrete":true, "toText":"delaySync"},
+
+ 		{"index":319, "name":"DelayRatio", "max":12, "isDiscrete":true, "toText":"delayRatio", "step":1},
+
+
+		// Vocoder
+ 		{"index":320, "name":"VocoderBalance"},
+ 		{"index":321, "name":"VocSibilanceType", "max":1, "isDiscrete":true, "toText":"vocSibilanceType", "step":1},
+
+ 		{"index":322, "name":"VocoderInputAudioInput", "max":1, "isDiscrete":true, "toText":"vocoderInputAudioInput", "step":1},
+
+ 		{"index":323, "name":"VocoderSibilanceLevel", "max":15, "isDiscrete":true, "toText":"vocSibilanceLevel", "step":1},
+
+ 		{"index":324, "name":"VocoderWidth", "max":15, "isDiscrete":true, "toText":"vocoderWidth", "step":1},
+
+ 		{"index":325, "name":"VocoderInputPart", "max":7, "isDiscrete":true, "toText":"vocoderInputPart", "step":1},
+
+ 		{"index":326, "name":"VocoderInsertPart", "max":7, "isDiscrete":true, "toText":"vocoderInsertPart", "step":1},
+
+
+		// Voice
+ 		{"index":327, "name":"ConstantGate", "max":1, "isDiscrete":true, "toText":"constantGate", "step":1},
+
+ 		{"index":328, "name":"DrumOneShot", "max":1, "isDiscrete":true, "toText":"drumOneShot", "step":1},
+
+
+		// Dump-only (no real-time MIDI, stored in sysex dump)
+ 		{"index":329, "name":"ProgramCategory"},
+ 		{"index":330, "name":"KbdTranspose"},
+ 		{"index":331, "name":"ArpTransAreaHi"},
+ 		{"index":332, "name":"ArpTransAreaLo"},
+ 		{"index":333, "name":"ArpTransAreaTune"},
+ 		{"index":334, "name":"Osc1DigitalWave"},
+ 		{"index":335, "name":"Osc2DigitalWave"},
+ 		{"index":336, "name":"Osc3DigitalWave"},
+ 		{"index":337, "name":"VocoderDigitalMod"},
+ 		{"index":338, "name":"SourceSelect"},
+ 		{"index":339, "name":"OscModSelect"},
+ 		{"index":340, "name":"FilterModSelect"},
+ 		{"index":341, "name":"MiscSelect"},
+ 		{"index":342, "name":"FxDigitalRouting"},
+
+		// Program's own voice mode (Mono/Poly), program dump byte 238. Distinct from the performance
+		// per-part PartPolyphony (page 2). Index 344 dodges the folded-single/PartMute collision at page-2 87.
+ 		{"index":344, "name":"Polyphony", "max":3, "isDiscrete":true, "toText":"partPolyphony", "step":1},
+
+		// Reverb Type: 16 packed types in program byte 269 bits 3-6 (bits 0-2 are ReverbEarlyRefLevel).
+		// Appended at the end of the single list so existing parameter positions are unchanged.
+ 		{"index":345, "name":"ReverbType", "max":15, "isDiscrete":true, "toText":"reverbType", "step":1},
+
+ 		// Single-mode twin of the performance EffectsConfig (page 2), so the FX routing/order is
+ 		// editable and saved in Program mode too. Same program byte 284 and value list. version:1
+ 		// appends it after the base parameters so existing VST2 projects keep their parameter indices.
+ 		{"index":346, "name":"FxOrder", "max":18, "isDiscrete":true, "toText":"effectsConfig", "step":1, "version":1},
+
+		// FM on/off, one per button. The three share program-ext byte 3 (bits 0-2, NRPN 7/120); the device
+		// merges them in sendParameterChange. version:1 so existing VST2 parameter indices stay unchanged.
+		{"index":347, "name":"FM2x3", "max":1, "isBool":true, "version":1},
+		{"index":348, "name":"FMNoise", "max":1, "isBool":true, "version":1},
+
+		// Multi / Performance
+ 		{"page":2, "index":0, "name":"PartSemitoneDetune", "isBipolar":true, "toText":"signed", "class":"MultiOrSingle"},
+ 		{"page":2, "index":1, "name":"PartCentsDetune", "isBipolar":true, "toText":"signed", "class":"MultiOrSingle"},
+ 		{"page":2, "index":2, "name":"PartRangeHighestNote", "toText":"midiNote", "class":"MultiOrSingle", "default":127},
+ 		{"page":2, "index":3, "name":"PartRangeLowestNote", "toText":"midiNote", "class":"MultiOrSingle"},
+ 		{"page":2, "index":4, "name":"ProgramLevelInPerformanceMode", "class":"MultiOrSingle", "default":127},
+ 		{"page":2, "index":5, "name":"PartPolyphony", "max":3, "isDiscrete":true, "toText":"partPolyphony", "class":"MultiOrSingle", "step":1},
+
+ 		{"page":2, "index":6, "name":"PartOutputs", "max":3, "isDiscrete":true, "toText":"partOutputs", "class":"MultiOrSingle", "step":1},
+
+ 		{"page":2, "index":7, "name":"PartEffectsUsed", "max":1, "isDiscrete":true, "toText":"partEffectsUsed", "class":"MultiOrSingle", "step":1},
+
+ 		{"page":2, "index":8, "name":"EffectsConfig", "max":18, "isDiscrete":true, "toText":"effectsConfig", "class":"MultiOrSingle"},
+ 		{"page":2, "index":9, "name":"PassToEffects", "max":4, "isDiscrete":true, "toText":"passToEffects", "class":"MultiOrSingle", "step":1},
+
+ 		{"page":2, "index":10, "name":"PartSustainRxOption84", "max":6, "isDiscrete":true, "toText":"partSustainRxOption84", "class":"MultiOrSingle", "step":1},
+
+ 		{"page":2, "index":11, "name":"PartVelocityCurve", "max":15, "isDiscrete":true, "toText":"partVelocityCurve", "class":"MultiOrSingle", "step":1},
+
+ 		{"page":2, "index":12, "name":"PartProgChangeFilter", "max":1, "isDiscrete":true, "toText":"partProgChangeFilter", "class":"MultiOrSingle", "step":1},
+
+ 		{"page":2, "index":13, "name":"PartControllerFilter", "max":1, "isDiscrete":true, "toText":"partControllerFilter", "class":"MultiOrSingle", "step":1},
+
+ 		{"page":2, "index":14, "name":"PartPedalBreath", "max":1, "isDiscrete":true, "toText":"partPedalBreath", "class":"MultiOrSingle", "step":1},
+
+ 		{"page":2, "index":15, "name":"PartSustainRxOption110", "max":1, "isDiscrete":true, "toText":"partSustainRxOption110", "class":"MultiOrSingle", "step":1},
+
+ 		{"page":2, "index":16, "name":"PartFootswitch1MIDIRxOption", "class":"MultiOrSingle"},
+ 		{"page":2, "index":17, "name":"PartFootswitch3MIDIRxOption", "class":"MultiOrSingle"},
+ 		{"page":2, "index":18, "name":"PartPedalBreathMIDIRxOption", "class":"MultiOrSingle"},
+ 		{"page":2, "index":19, "name":"PartFootswitchesAndPedalEnableDisable", "class":"MultiOrSingle"},
+ 		{"page":2, "index":20, "name":"Footswitch1Data", "class":"MultiOrSingle"},
+ 		{"page":2, "index":21, "name":"Footswitch3Data", "class":"MultiOrSingle"},
+ 		{"page":2, "index":22, "name":"ArpOutputMIDIChannel", "class":"MultiOrSingle"},
+ 		{"page":2, "index":23, "name":"PartArpBankAndPatternUsed", "class":"MultiOrSingle"},
+ 		{"page":2, "index":24, "name":"ExtraArpUserPatternBankSelect", "class":"MultiOrSingle"},
+ 		{"page":2, "index":25, "name":"PartLevel", "class":"MultiOrSingle", "default":127},
+
+		// PartMute: performance per-part mute, recalled from the perf header part_mutes bitmask (offset 19).
+		// index 87 (not 26): the program param list folds onto page 2 up to index ~86 (the loader does
+		// index>=128 -> page+1), so a new page-2 param must use >=87 to avoid a {page,index} collision.
+		// Editing (the PackedNRPN113 part+state mute selector, Part1MuteOff=55..Part8MuteOn=70) is a follow-up.
+ 		{"page":2, "index":87, "name":"PartMute", "max":1, "isDiscrete":true, "toText":"arpMute", "class":"MultiOrSingle", "step":1},
+
+		// Per-part MIDI receive channel (performance per-part offset 2; byte 17 = Global). Edited via a full
+		// performance dump (no usable NRPN). Index 89 dodges the folded-single/Polyphony slots at page-2 88.
+ 		{"page":2, "index":89, "name":"PartMidiChannel", "max":17, "isDiscrete":true, "toText":"partMidiChannel", "class":"MultiOrSingle", "step":1},
+
+		// Global
+ 		{"page":3, "index":0, "name":"GlobalMasterTune", "class":"Global", "default":64},
+ 		{"page":3, "index":1, "name":"BreathPedalCC02RemapOption", "class":"Global"},
+ 		{"page":3, "index":2, "name":"BreathSensing", "max":10, "isDiscrete":true, "toText":"breathSensing", "class":"Global", "step":1},
+
+ 		{"page":3, "index":3, "name":"BreathMode", "max":2, "isDiscrete":true, "toText":"breathMode", "class":"Global", "step":1},
+
+ 		{"page":3, "index":4, "name":"PedalSw3", "max":3, "isDiscrete":true, "toText":"pedalSw3", "class":"Global", "step":1},
+
+ 		{"page":3, "index":5, "name":"MIDIClock", "max":1, "isDiscrete":true, "toText":"midiClock", "class":"Global", "step":1},
+
+ 		{"page":3, "index":6, "name":"MemoryProtect", "max":1, "isDiscrete":true, "toText":"memoryProtect", "class":"Global", "step":1, "isPublic":false},
+
+ 		{"page":3, "index":7, "name":"GlobalMidiChannel", "max":15, "isDiscrete":true, "toText":"globalMidiChannel", "class":"Global", "step":1},
+
+ 		{"page":3, "index":8, "name":"GlobalVelocitySensing", "max":1, "isDiscrete":true, "toText":"globalVelocitySensing", "class":"Global", "step":1},
+
+ 		{"page":3, "index":9, "name":"KnobMode", "max":1, "isDiscrete":true, "toText":"knobMode", "class":"Global", "step":1},
+
+ 		{"page":3, "index":10, "name":"GlobalProgramChangeTx", "max":1, "isDiscrete":true, "toText":"globalProgramChangeTx", "class":"Global", "step":1},
+
+ 		{"page":3, "index":11, "name":"GlobalControllersTx", "max":1, "isDiscrete":true, "toText":"globalControllersTx", "class":"Global", "step":1},
+
+ 		{"page":3, "index":12, "name":"GlobalRxProgCh", "max":2, "isDiscrete":true, "toText":"globalRxProgCh", "class":"Global", "step":1},
+
+ 		{"page":3, "index":13, "name":"GlobalRxControllers", "max":1, "isDiscrete":true, "toText":"globalRxControllers", "class":"Global", "step":1},
+
+ 		{"page":3, "index":14, "name":"GlobalAftertouchTxOption", "class":"Global", "isPublic":false},
+ 		{"page":3, "index":15, "name":"GlobalKeyVelocityTxOption", "class":"Global", "isPublic":false},
+ 		{"page":3, "index":16, "name":"GlobalArpKbdNoteTxOption", "class":"Global", "isPublic":false},
+ 		{"page":3, "index":17, "name":"SysexTx", "max":39, "isDiscrete":true, "toText":"sysexTx", "class":"Global"},
+ 		{"page":3, "index":18, "name":"SysexRx", "max":13, "isDiscrete":true, "toText":"sysexRx", "class":"Global", "step":1},
+
+ 		{"page":3, "index":19, "name":"ExtraSysexRxOptions", "class":"Global", "isPublic":false},
+ 		{"page":3, "index":20, "name":"ExtraSysexTxOptions", "class":"Global", "isPublic":false},
+ 		{"page":3, "index":21, "name":"SysexTransmissionDelay", "class":"Global"},
+ 		{"page":3, "index":22, "name":"FavouritesMapEditLocation", "class":"Global"},
+ 		{"page":3, "index":23, "name":"FavouritesMapProgramNumber", "class":"Global"},
+ 		{"page":3, "index":24, "name":"FavouritesEdit", "max":12, "isDiscrete":true, "toText":"favouritesEdit", "class":"Global", "step":1},
+
+ 		{"page":3, "index":25, "name":"ExtraFavouritesBankOptions", "class":"Global", "isPublic":false},
+ 		{"page":3, "index":26, "name":"FavesEditBank", "max":2, "isDiscrete":true, "toText":"favesEditBank", "class":"Global", "step":1},
+
+ 		{"page":3, "index":27, "name":"FinderDemos", "max":1, "isDiscrete":true, "toText":"finderDemos", "class":"Global", "step":1},
+
+ 		{"page":3, "index":28, "name":"UserPatternNumberEditSelect", "class":"Global"},
+ 		{"page":3, "index":29, "name":"UserPatternEditStep", "class":"Global", "isPublic":false},
+ 		{"page":3, "index":30, "name":"UserPatternEditNoteValue", "class":"Global", "isPublic":false},
+ 		{"page":3, "index":31, "name":"UserPatternEditVelocityValue", "class":"Global", "isPublic":false},
+ 		{"page":3, "index":32, "name":"UserPatternEditNumberOfSteps", "class":"Global", "isPublic":false},
+ 		{"page":3, "index":33, "name":"UserArpPatternEditBank", "class":"Global", "isPublic":false},
+ 		{"page":3, "index":34, "name":"ArpRealtimeTransposeChannel", "class":"Global", "isPublic":false},
+ 		{"page":3, "index":35, "name":"ArpRealtimeTransposeRefNote", "class":"Global"},
+ 		{"page":3, "index":36, "name":"ArpTransZoneLowestNote", "class":"Global", "isPublic":false},
+ 		{"page":3, "index":37, "name":"ArpTransZoneHighestNote", "class":"Global", "isPublic":false},
+ 		{"page":3, "index":38, "name":"ArpTransZoneActive", "class":"Global", "isPublic":false},
+ 		{"page":3, "index":39, "name":"ArpTransZoneAreaSemitoneDetune", "class":"Global", "isPublic":false},
+ 		{"page":3, "index":40, "name":"AudioInput1GainLevel", "class":"Global", "isPublic":false},
+ 		{"page":3, "index":41, "name":"AudioInput2GainLevel", "class":"Global", "isPublic":false},
+ 		{"page":3, "index":42, "name":"AudioSwitch1JackAssignment", "class":"Global", "isPublic":false},
+ 		{"page":3, "index":43, "name":"AudioSwitch2JackAssignment", "class":"Global", "isPublic":false},
+ 		{"page":3, "index":44, "name":"PerformanceExtSongSelectEnable", "class":"Global", "isPublic":false},
+ 		{"page":3, "index":45, "name":"PerformanceExtSongSelectSong", "class":"Global", "isPublic":false},
+ 		{"page":3, "index":46, "name":"TemporaryDisplayDuration", "class":"Global"},
+ 		{"page":3, "index":47, "name":"ExternalPart1SemitoneTranspose", "class":"Global"},
+ 		{"page":3, "index":48, "name":"ExternalPart2SemitoneTranspose", "class":"Global"},
+ 		{"page":3, "index":49, "name":"ExternalPart3SemitoneTranspose", "class":"Global"},
+ 		{"page":3, "index":50, "name":"ExternalPart4SemitoneTranspose", "class":"Global"},
+ 		{"page":3, "index":51, "name":"ExternalPart5SemitoneTranspose", "class":"Global"},
+ 		{"page":3, "index":52, "name":"ExternalPart6SemitoneTranspose", "class":"Global"},
+ 		{"page":3, "index":53, "name":"ExternalPart7SemitoneTranspose", "class":"Global"},
+ 		{"page":3, "index":54, "name":"ExternalPart8SemitoneTranspose", "class":"Global"},
+ 		{"page":3, "index":55, "name":"ExternalPart1VelocityLowestValue", "class":"Global"},
+ 		{"page":3, "index":56, "name":"ExternalPart2VelocityLowestValue", "class":"Global"},
+ 		{"page":3, "index":57, "name":"ExternalPart3VelocityLowestValue", "class":"Global"},
+ 		{"page":3, "index":58, "name":"ExternalPart4VelocityLowestValue", "class":"Global"},
+ 		{"page":3, "index":59, "name":"ExternalPart5VelocityLowestValue", "class":"Global"},
+ 		{"page":3, "index":60, "name":"ExternalPart6VelocityLowestValue", "class":"Global"},
+ 		{"page":3, "index":61, "name":"ExternalPart7VelocityLowestValue", "class":"Global"},
+ 		{"page":3, "index":62, "name":"ExternalPart8VelocityLowestValue", "class":"Global"},
+ 		{"page":3, "index":63, "name":"ExternalPart1VelocityHighestValue", "class":"Global"},
+ 		{"page":3, "index":64, "name":"ExternalPart2VelocityHighestValue", "class":"Global"},
+ 		{"page":3, "index":65, "name":"ExternalPart3VelocityHighestValue", "class":"Global"},
+ 		{"page":3, "index":66, "name":"ExternalPart4VelocityHighestValue", "class":"Global"},
+ 		{"page":3, "index":67, "name":"ExternalPart5VelocityHighestValue", "class":"Global"},
+ 		{"page":3, "index":68, "name":"ExternalPart6VelocityHighestValue", "class":"Global"},
+ 		{"page":3, "index":69, "name":"ExternalPart7VelocityHighestValue", "class":"Global"},
+ 		{"page":3, "index":70, "name":"ExternalPart8VelocityHighestValue", "class":"Global"},
+ 		{"page":3, "index":71, "name":"ExternalPart1Channel", "max":17, "isDiscrete":true, "toText":"partMidiChannel", "class":"Global", "step":1},
+ 		{"page":3, "index":72, "name":"ExternalPart2Channel", "max":17, "isDiscrete":true, "toText":"partMidiChannel", "class":"Global", "step":1},
+ 		{"page":3, "index":73, "name":"ExternalPart3Channel", "max":17, "isDiscrete":true, "toText":"partMidiChannel", "class":"Global", "step":1},
+ 		{"page":3, "index":74, "name":"ExternalPart4Channel", "max":17, "isDiscrete":true, "toText":"partMidiChannel", "class":"Global", "step":1},
+ 		{"page":3, "index":75, "name":"ExternalPart5Channel", "max":17, "isDiscrete":true, "toText":"partMidiChannel", "class":"Global", "step":1},
+ 		{"page":3, "index":76, "name":"ExternalPart6Channel", "max":17, "isDiscrete":true, "toText":"partMidiChannel", "class":"Global", "step":1},
+ 		{"page":3, "index":77, "name":"ExternalPart7Channel", "max":17, "isDiscrete":true, "toText":"partMidiChannel", "class":"Global", "step":1},
+ 		{"page":3, "index":78, "name":"ExternalPart8Channel", "max":17, "isDiscrete":true, "toText":"partMidiChannel", "class":"Global", "step":1},
+ 		{"page":3, "index":79, "name":"ExternalPart1RangeHighestNote", "class":"Global"},
+ 		{"page":3, "index":80, "name":"ExternalPart2RangeHighestNote", "class":"Global"},
+ 		{"page":3, "index":81, "name":"ExternalPart3RangeHighestNote", "class":"Global"},
+ 		{"page":3, "index":82, "name":"ExternalPart4RangeHighestNote", "class":"Global"},
+ 		{"page":3, "index":83, "name":"ExternalPart5RangeHighestNote", "class":"Global"},
+ 		{"page":3, "index":84, "name":"ExternalPart6RangeHighestNote", "class":"Global"},
+ 		{"page":3, "index":85, "name":"ExternalPart7RangeHighestNote", "class":"Global"},
+ 		{"page":3, "index":86, "name":"ExternalPart8RangeHighestNote", "class":"Global"},
+ 		{"page":3, "index":87, "name":"ExternalPart1RangeLowestNote", "class":"Global"},
+ 		{"page":3, "index":88, "name":"ExternalPart2RangeLowestNote", "class":"Global"},
+ 		{"page":3, "index":89, "name":"ExternalPart3RangeLowestNote", "class":"Global"},
+ 		{"page":3, "index":90, "name":"ExternalPart4RangeLowestNote", "class":"Global"},
+ 		{"page":3, "index":91, "name":"ExternalPart5RangeLowestNote", "class":"Global"},
+ 		{"page":3, "index":92, "name":"ExternalPart6RangeLowestNote", "class":"Global"},
+ 		{"page":3, "index":93, "name":"ExternalPart7RangeLowestNote", "class":"Global"},
+ 		{"page":3, "index":94, "name":"ExternalPart8RangeLowestNote", "class":"Global"},
+ 		{"page":3, "index":95, "name":"ExternalPart1MIDITxOptions", "class":"Global"},
+ 		{"page":3, "index":96, "name":"ExternalPart2MIDITxOptions", "class":"Global"},
+ 		{"page":3, "index":97, "name":"ExternalPart3MIDITxOptions", "class":"Global"},
+ 		{"page":3, "index":98, "name":"ExternalPart4MIDITxOptions", "class":"Global"},
+ 		{"page":3, "index":99, "name":"ExternalPart5MIDITxOptions", "class":"Global"},
+ 		{"page":3, "index":100, "name":"ExternalPart6MIDITxOptions", "class":"Global"},
+ 		{"page":3, "index":101, "name":"ExternalPart7MIDITxOptions", "class":"Global"},
+ 		{"page":3, "index":102, "name":"ExternalPart8MIDITxOptions", "class":"Global"},
+ 		{"page":3, "index":103, "name":"ExternalPart1ProgramNumber", "class":"Global"},
+ 		{"page":3, "index":104, "name":"ExternalPart2ProgramNumber", "class":"Global"},
+ 		{"page":3, "index":105, "name":"ExternalPart3ProgramNumber", "class":"Global"},
+ 		{"page":3, "index":106, "name":"ExternalPart4ProgramNumber", "class":"Global"},
+ 		{"page":3, "index":107, "name":"ExternalPart5ProgramNumber", "class":"Global"},
+ 		{"page":3, "index":108, "name":"ExternalPart6ProgramNumber", "class":"Global"},
+ 		{"page":3, "index":109, "name":"ExternalPart7ProgramNumber", "class":"Global"},
+ 		{"page":3, "index":110, "name":"ExternalPart8ProgramNumber", "class":"Global"},
+ 		{"page":3, "index":111, "name":"ExternalPart1BankLSB", "class":"Global"},
+ 		{"page":3, "index":112, "name":"ExternalPart2BankLSB", "class":"Global"},
+ 		{"page":3, "index":113, "name":"ExternalPart3BankLSB", "class":"Global"},
+ 		{"page":3, "index":114, "name":"ExternalPart4BankLSB", "class":"Global"},
+ 		{"page":3, "index":115, "name":"ExternalPart5BankLSB", "class":"Global"},
+ 		{"page":3, "index":116, "name":"ExternalPart6BankLSB", "class":"Global"},
+ 		{"page":3, "index":117, "name":"ExternalPart7BankLSB", "class":"Global"},
+ 		{"page":3, "index":118, "name":"ExternalPart8BankLSB", "class":"Global"},
+ 		{"page":3, "index":119, "name":"ExternalPart1BankMSB", "class":"Global"},
+ 		{"page":3, "index":120, "name":"ExternalPart2BankMSB", "class":"Global"},
+ 		{"page":3, "index":121, "name":"ExternalPart3BankMSB", "class":"Global"},
+ 		{"page":3, "index":122, "name":"ExternalPart4BankMSB", "class":"Global"},
+ 		{"page":3, "index":123, "name":"ExternalPart5BankMSB", "class":"Global"},
+ 		{"page":3, "index":124, "name":"ExternalPart6BankMSB", "class":"Global"},
+ 		{"page":3, "index":125, "name":"ExternalPart7BankMSB", "class":"Global"},
+ 		{"page":3, "index":126, "name":"ExternalPart8BankMSB", "class":"Global"},
+ 		{"page":3, "index":127, "name":"ExternalPart1Volume", "class":"Global"},
+ 		{"page":3, "index":128, "name":"ExternalPart2Volume", "class":"Global"},
+ 		{"page":3, "index":129, "name":"ExternalPart3Volume", "class":"Global"},
+ 		{"page":3, "index":130, "name":"ExternalPart4Volume", "class":"Global"},
+ 		{"page":3, "index":131, "name":"ExternalPart5Volume", "class":"Global"},
+ 		{"page":3, "index":132, "name":"ExternalPart6Volume", "class":"Global"},
+ 		{"page":3, "index":133, "name":"ExternalPart7Volume", "class":"Global"},
+ 		{"page":3, "index":134, "name":"ExternalPart8Volume", "class":"Global"},
+ 		{"page":3, "index":135, "name":"ExternalPart1WheelAssignment", "class":"Global"},
+ 		{"page":3, "index":136, "name":"ExternalPart2WheelAssignment", "class":"Global"},
+ 		{"page":3, "index":137, "name":"ExternalPart3WheelAssignment", "class":"Global"},
+ 		{"page":3, "index":138, "name":"ExternalPart4WheelAssignment", "class":"Global"},
+ 		{"page":3, "index":139, "name":"ExternalPart5WheelAssignment", "class":"Global"},
+ 		{"page":3, "index":140, "name":"ExternalPart6WheelAssignment", "class":"Global"},
+ 		{"page":3, "index":141, "name":"ExternalPart7WheelAssignment", "class":"Global"},
+ 		{"page":3, "index":142, "name":"ExternalPart8WheelAssignment", "class":"Global"},
+ 		{"page":3, "index":143, "name":"ExternalPart1VelocityTxOption", "class":"Global"},
+ 		{"page":3, "index":144, "name":"ExternalPart2VelocityTxOption", "class":"Global"},
+ 		{"page":3, "index":145, "name":"ExternalPart3VelocityTxOption", "class":"Global"},
+ 		{"page":3, "index":146, "name":"ExternalPart4VelocityTxOption", "class":"Global"},
+ 		{"page":3, "index":147, "name":"ExternalPart5VelocityTxOption", "class":"Global"},
+ 		{"page":3, "index":148, "name":"ExternalPart6VelocityTxOption", "class":"Global"},
+ 		{"page":3, "index":149, "name":"ExternalPart7VelocityTxOption", "class":"Global"},
+ 		{"page":3, "index":150, "name":"ExternalPart8VelocityTxOption", "class":"Global"},
+ 		{"page":3, "index":151, "name":"ExternalPart1DefaultVelocity", "class":"Global"},
+ 		{"page":3, "index":152, "name":"ExternalPart2DefaultVelocity", "class":"Global"},
+ 		{"page":3, "index":153, "name":"ExternalPart3DefaultVelocity", "class":"Global"},
+ 		{"page":3, "index":154, "name":"ExternalPart4DefaultVelocity", "class":"Global"},
+ 		{"page":3, "index":155, "name":"ExternalPart5DefaultVelocity", "class":"Global"},
+ 		{"page":3, "index":156, "name":"ExternalPart6DefaultVelocity", "class":"Global"},
+ 		{"page":3, "index":157, "name":"ExternalPart7DefaultVelocity", "class":"Global"},
+ 		{"page":3, "index":158, "name":"ExternalPart8DefaultVelocity", "class":"Global"},
+ 		{"page":3, "index":159, "name":"ExternalPart1MIDIDataStreamSize", "class":"Global"},
+ 		{"page":3, "index":160, "name":"ExternalPart2MIDIDataStreamSize", "class":"Global"},
+ 		{"page":3, "index":161, "name":"ExternalPart3MIDIDataStreamSize", "class":"Global"},
+ 		{"page":3, "index":162, "name":"ExternalPart4MIDIDataStreamSize", "class":"Global"},
+ 		{"page":3, "index":163, "name":"ExternalPart5MIDIDataStreamSize", "class":"Global"},
+ 		{"page":3, "index":164, "name":"ExternalPart6MIDIDataStreamSize", "class":"Global"},
+ 		{"page":3, "index":165, "name":"ExternalPart7MIDIDataStreamSize", "class":"Global"},
+ 		{"page":3, "index":166, "name":"ExternalPart8MIDIDataStreamSize", "class":"Global"},
+ 		{"page":3, "index":167, "name":"ExternalPart1MIDIStreamEditPosition", "class":"Global"},
+ 		{"page":3, "index":168, "name":"ExternalPart2MIDIStreamEditPosition", "class":"Global"},
+ 		{"page":3, "index":169, "name":"ExternalPart3MIDIStreamEditPosition", "class":"Global"},
+ 		{"page":3, "index":170, "name":"ExternalPart4MIDIStreamEditPosition", "class":"Global"},
+ 		{"page":3, "index":171, "name":"ExternalPart5MIDIStreamEditPosition", "class":"Global"},
+ 		{"page":3, "index":172, "name":"ExternalPart6MIDIStreamEditPosition", "class":"Global"},
+ 		{"page":3, "index":173, "name":"ExternalPart7MIDIStreamEditPosition", "class":"Global"},
+ 		{"page":3, "index":174, "name":"ExternalPart8MIDIStreamEditPosition", "class":"Global"},
+ 		{"page":3, "index":175, "name":"ExternalPart1MIDIStreamValue00_7F", "class":"Global"},
+ 		{"page":3, "index":176, "name":"ExternalPart2MIDIStreamValue00_7F", "class":"Global"},
+ 		{"page":3, "index":177, "name":"ExternalPart3MIDIStreamValue00_7F", "class":"Global"},
+ 		{"page":3, "index":178, "name":"ExternalPart4MIDIStreamValue00_7F", "class":"Global"},
+ 		{"page":3, "index":179, "name":"ExternalPart5MIDIStreamValue00_7F", "class":"Global"},
+ 		{"page":3, "index":180, "name":"ExternalPart6MIDIStreamValue00_7F", "class":"Global"},
+ 		{"page":3, "index":181, "name":"ExternalPart7MIDIStreamValue00_7F", "class":"Global"},
+ 		{"page":3, "index":182, "name":"ExternalPart8MIDIStreamValue00_7F", "class":"Global"},
+ 		{"page":3, "index":183, "name":"ExternalPart1MIDIStreamValue80_FF", "class":"Global"},
+ 		{"page":3, "index":184, "name":"ExternalPart2MIDIStreamValue80_FF", "class":"Global"},
+ 		{"page":3, "index":185, "name":"ExternalPart3MIDIStreamValue80_FF", "class":"Global"},
+ 		{"page":3, "index":186, "name":"ExternalPart4MIDIStreamValue80_FF", "class":"Global"},
+ 		{"page":3, "index":187, "name":"ExternalPart5MIDIStreamValue80_FF", "class":"Global"},
+ 		{"page":3, "index":188, "name":"ExternalPart6MIDIStreamValue80_FF", "class":"Global"},
+ 		{"page":3, "index":189, "name":"ExternalPart7MIDIStreamValue80_FF", "class":"Global"},
+ 		{"page":3, "index":190, "name":"ExternalPart8MIDIStreamValue80_FF", "class":"Global"}
+ 	],
+	"regions":
+	[
+	],
+	"controllerMap":
+	[
+		{"cc":  3, "param":"ArpPatternSelect"},
+		{"cc":  4, "param":"RingMod2x3MixLevel"},
+		{"cc":  5, "param":"PortamentoTime"},
+		{"cc":  7, "param":"PartLevel"},
+		{"cc":  7, "param":"PartProgramVolume"},
+		{"cc":  8, "param":"EffectsConfigMorphAmount"},
+		{"cc":  9, "param":"ArpSpeed"},
+		{"cc": 10, "param":"Pan"},
+		{"cc": 11, "param":"Osc1FineTune"},
+		{"cc": 12, "param":"Osc3FineTune"},
+		{"cc": 13, "param":"Osc1Soften"},
+		{"cc": 14, "param":"Osc2Soften"},
+		{"cc": 15, "param":"Osc3Soften"},
+		{"cc": 16, "param":"LFO1Speed"},
+		{"cc": 17, "param":"LFO1Delay"},
+		{"cc": 18, "param":"LFO2Speed"},
+		{"cc": 19, "param":"LFO2Delay"},
+		{"cc": 20, "param":"Osc1PitchEnv2"},
+		{"cc": 21, "param":"Osc1PitchLFO1"},
+		{"cc": 22, "param":"Osc1PulseWidth"},
+		{"cc": 23, "param":"Osc2FineTune"},
+		{"cc": 24, "param":"NoiseSoften"},
+		{"cc": 25, "param":"Osc2PitchEnv2"},
+		{"cc": 26, "param":"Osc2PitchLFO1"},
+		{"cc": 27, "param":"Osc2PulseWidth"},
+		{"cc": 28, "param":"Osc1MixLevel"},
+		{"cc": 29, "param":"Osc2MixLevel"},
+		{"cc": 30, "param":"NoiseMixLevel"},
+		{"cc": 31, "param":"RingMod1x3MixLevel"},
+		{"cc": 33, "param":"Osc3MixLevel"},
+		{"cc": 34, "param":"FilterTracking"},
+		{"cc": 35, "param":"FilterFreqLFO2"},
+		{"cc": 36, "param":"Osc1MixEnv2"},
+		{"cc": 37, "param":"Osc2MixEnv2"},
+		{"cc": 38, "param":"Osc3MixEnv2"},
+		{"cc": 39, "param":"NoiseMixEnv2"},
+		{"cc": 40, "param":"Osc3PitchEnv2"},
+		{"cc": 41, "param":"Osc3PitchLFO1"},
+		{"cc": 42, "param":"Osc3PulseWidth"},
+		{"cc": 43, "param":"Osc1WidthEnv2"},
+		{"cc": 44, "param":"Osc2WidthEnv2"},
+		{"cc": 45, "param":"Osc3WidthEnv2"},
+		{"cc": 46, "param":"Osc1WidthLFO1"},
+		{"cc": 47, "param":"Osc2WidthLFO1"},
+		{"cc": 48, "param":"Osc3WidthLFO1"},
+		{"cc": 49, "param":"Osc1Sync"},
+		{"cc": 50, "param":"Osc2Sync"},
+		{"cc": 51, "param":"Osc3Sync"},
+		{"cc": 52, "param":"Osc1SyncEnv2"},
+		{"cc": 53, "param":"Osc2SyncEnv2"},
+		{"cc": 54, "param":"Osc3SyncEnv2"},
+		{"cc": 55, "param":"Osc1SyncLFO1"},
+		{"cc": 56, "param":"Osc2SyncLFO1"},
+		{"cc": 57, "param":"Osc3SyncLFO1"},
+		{"cc": 58, "param":"DistortionModWheelDepth"},
+		{"cc": 59, "param":"FilterFreqEnv3"},
+		{"cc": 60, "param":"FilterFreqLFO1"},
+		{"cc": 61, "param":"Osc1SoftenEnv2"},
+		{"cc": 62, "param":"Osc2SoftenEnv2"},
+		{"cc": 63, "param":"Osc3SoftenEnv2"},
+		{"cc": 65, "param":"ArpLatch"},
+		{"cc": 66, "param":"Osc1PitchEnv3"},
+		{"cc": 67, "param":"Osc2PitchEnv3"},
+		{"cc": 68, "param":"Osc3PitchEnv3"},
+		{"cc": 69, "param":"Osc1WidthLFO2"},
+		{"cc": 70, "param":"Osc2WidthLFO2"},
+		{"cc": 71, "param":"Osc3WidthLFO2"},
+		{"cc": 72, "param":"FilterResEnv2"},
+		{"cc": 73, "param":"FilterResLFO1"},
+		{"cc": 74, "param":"Env3Delay"},
+		{"cc": 75, "param":"Env3Attack"},
+		{"cc": 76, "param":"Env3Decay"},
+		{"cc": 77, "param":"Env3Sustain"},
+		{"cc": 78, "param":"Env3Release"},
+		{"cc": 79, "param":"Env3Velocity"},
+		{"cc": 80, "param":"LFO1SpeedEnv3"},
+		{"cc": 81, "param":"LFO2SpeedEnv3"},
+		{"cc": 82, "param":"LFO1Offset"},
+		{"cc": 83, "param":"LFO2Offset"},
+		{"cc": 84, "param":"ReverbModWheelDepth"},
+		{"cc": 85, "param":"FilterResEnv3"},
+		{"cc": 86, "param":"FilterResLFO2"},
+		{"cc": 87, "param":"ChorusSpeed"},
+		{"cc": 88, "param":"ChorusModDepth"},
+		{"cc": 89, "param":"ChorusFeedback"},
+		{"cc": 90, "param":"DistortionLevel"},
+		{"cc": 91, "param":"ReverbSendLevel"},
+		{"cc": 92, "param":"DelaySendLevel"},
+		{"cc": 93, "param":"ChorusSendLevel"},
+		{"cc": 94, "param":"ChorusModWheelDepth"},
+		{"cc": 95, "param":"ReverbDecay"},
+		{"cc": 96, "param":"ReverbHFDamp"},
+		{"cc": 97, "param":"MasterVolumeLevel"},
+		{"cc":100, "param":"ReverbEarlyRefLevel"},
+		{"cc":101, "param":"DelayTime"},
+		{"cc":102, "param":"DelayFeedback"},
+		{"cc":103, "param":"DelayHFDamp"},
+		{"cc":104, "param":"FilterOverdrive"},
+		{"cc":105, "param":"FilterCutoffFreq"},
+		{"cc":106, "param":"FilterResonance"},
+		{"cc":107, "param":"FilterFreqEnv2"},
+		{"cc":108, "param":"Env1Attack"},
+		{"cc":109, "param":"Env1Decay"},
+		{"cc":110, "param":"Env1Sustain"},
+		{"cc":111, "param":"Env1Release"},
+		{"cc":112, "param":"Env1Velocity"},
+		{"cc":113, "param":"Env2Delay"},
+		{"cc":114, "param":"Env2Attack"},
+		{"cc":115, "param":"Env2Decay"},
+		{"cc":116, "param":"Env2Sustain"},
+		{"cc":117, "param":"Env2Release"},
+		{"cc":118, "param":"Env2Velocity"},
+		{"cc":119, "param":"DelayModWheelDepth"}
+	],
+ 	"valuelists":
+ 	{
+ 		"adRepeat":
+ 		[
+			"Off",	"1",	"2",	"3",	"4",	"5",	"6",	"7",	"8",	"9",
+			"10",	"11",	"12",	"13",	"14",	"15",	"16",	"17",	"18",	"19",
+			"20",	"21",	"22",	"23",	"24",	"25",	"26",	"27",	"28",	"29",
+			"30",	"31",	"32",	"33",	"34",	"35",	"36",	"37",	"38",	"39",
+			"40",	"41",	"42",	"43",	"44",	"45",	"46",	"47",	"48",	"49",
+			"50",	"51",	"52",	"53",	"54",	"55",	"56",	"57",	"58",	"59",
+			"60",	"61",	"62",	"63",	"64",	"65",	"66",	"67",	"68",	"69",
+			"70",	"71",	"72",	"73",	"74",	"75",	"76",	"77",	"78",	"79",
+			"80",	"81",	"82",	"83",	"84",	"85",	"86",	"87",	"88",	"89",
+			"90",	"91",	"92",	"93",	"94",	"95",	"96",	"97",	"98",	"99",
+			"100",	"101",	"102",	"103",	"104",	"105",	"106",	"107",	"108",	"109",
+			"110",	"111",	"112",	"113",	"114",	"115",	"116",	"117",	"118",	"119",
+			"120",	"121",	"122",	"123",	"124",	"125",	"126",	"Inf"
+ 		],
+ 		"unsignedZero":
+ 		[
+			"0",	"1",	"2",	"3",	"4",	"5",	"6",	"7",	"8",	"9",
+			"10",	"11",	"12",	"13",	"14",	"15",	"16",	"17",	"18",	"19",
+			"20",	"21",	"22",	"23",	"24",	"25",	"26",	"27",	"28",	"29",
+			"30",	"31",	"32",	"33",	"34",	"35",	"36",	"37",	"38",	"39",
+			"40",	"41",	"42",	"43",	"44",	"45",	"46",	"47",	"48",	"49",
+			"50",	"51",	"52",	"53",	"54",	"55",	"56",	"57",	"58",	"59",
+			"60",	"61",	"62",	"63",	"64",	"65",	"66",	"67",	"68",	"69",
+			"70",	"71",	"72",	"73",	"74",	"75",	"76",	"77",	"78",	"79",
+			"80",	"81",	"82",	"83",	"84",	"85",	"86",	"87",	"88",	"89",
+			"90",	"91",	"92",	"93",	"94",	"95",	"96",	"97",	"98",	"99",
+			"100",	"101",	"102",	"103",	"104",	"105",	"106",	"107",	"108",	"109",
+			"110",	"111",	"112",	"113",	"114",	"115",	"116",	"117",	"118",	"119",
+			"120",	"121",	"122",	"123",	"124",	"125",	"126",	"127"
+ 		],
+ 		"unsignedOne":
+ 		[
+			"1",	"2",	"3",	"4",	"5",	"6",	"7",	"8",	"9",	"10",
+			"11",	"12",	"13",	"14",	"15",	"16",	"17",	"18",	"19",	"20",
+			"21",	"22",	"23",	"24",	"25",	"26",	"27",	"28",	"29",	"30",
+			"31",	"32",	"33",	"34",	"35",	"36",	"37",	"38",	"39",	"40",
+			"41",	"42",	"43",	"44",	"45",	"46",	"47",	"48",	"49",	"50",
+			"51",	"52",	"53",	"54",	"55",	"56",	"57",	"58",	"59",	"60",
+			"61",	"62",	"63",	"64",	"65",	"66",	"67",	"68",	"69",	"70",
+			"71",	"72",	"73",	"74",	"75",	"76",	"77",	"78",	"79",	"80",
+			"81",	"82",	"83",	"84",	"85",	"86",	"87",	"88",	"89",	"90",
+			"91",	"92",	"93",	"94",	"95",	"96",	"97",	"98",	"99",	"100",
+			"101",	"102",	"103",	"104",	"105",	"106",	"107",	"108",	"109",	"110",
+			"111",	"112",	"113",	"114",	"115",	"116",	"117",	"118",	"119",	"120",
+			"121",	"122",	"123",	"124",	"125",	"126",	"127",	"128"
+ 		],
+ 		"signed":
+ 		[
+			"-64",	"-63",	"-62",	"-61",	"-60",	"-59",	"-58",	"-57",	"-56",	"-55",
+			"-54",	"-53",	"-52",	"-51",	"-50",	"-49",	"-48",	"-47",	"-46",	"-45",
+			"-44",	"-43",	"-42",	"-41",	"-40",	"-39",	"-38",	"-37",	"-36",	"-35",
+			"-34",	"-33",	"-32",	"-31",	"-30",	"-29",	"-28",	"-27",	"-26",	"-25",
+			"-24",	"-23",	"-22",	"-21",	"-20",	"-19",	"-18",	"-17",	"-16",	"-15",
+			"-14",	"-13",	"-12",	"-11",	"-10",	"-9",	"-8",	"-7",	"-6",	"-5",
+			"-4",	"-3",	"-2",	"-1",	"0",	"+1",	"+2",	"+3",	"+4",	"+5",
+			"+6",	"+7",	"+8",	"+9",	"+10",	"+11",	"+12",	"+13",	"+14",	"+15",
+			"+16",	"+17",	"+18",	"+19",	"+20",	"+21",	"+22",	"+23",	"+24",	"+25",
+			"+26",	"+27",	"+28",	"+29",	"+30",	"+31",	"+32",	"+33",	"+34",	"+35",
+			"+36",	"+37",	"+38",	"+39",	"+40",	"+41",	"+42",	"+43",	"+44",	"+45",
+			"+46",	"+47",	"+48",	"+49",	"+50",	"+51",	"+52",	"+53",	"+54",	"+55",
+			"+56",	"+57",	"+58",	"+59",	"+60",	"+61",	"+62",	"+63"
+ 		],
+ 		"oscType": ["Square", "Saw", "Audio In 1", "Audio In 2", "Double Saw"],
+ 		"oscOctave": ["-2", "-1", "0", "+1", "+2"],
+		"oscStartPhase":
+		[
+			"0°",	"3°",	"6°",	"8°",	"11°",	"14°",	"17°",	"20°",	"22°",	"25°",
+			"28°",	"31°",	"34°",	"37°",	"39°",	"42°",	"45°",	"48°",	"51°",	"53°",
+			"56°",	"59°",	"62°",	"65°",	"68°",	"70°",	"73°",	"76°",	"79°",	"82°",
+			"84°",	"87°",	"90°",	"93°",	"96°",	"98°",	"101°",	"104°",	"107°",	"110°",
+			"112°",	"115°",	"118°",	"121°",	"124°",	"127°",	"129°",	"132°",	"135°",	"138°",
+			"141°",	"143°",	"146°",	"149°",	"152°",	"155°",	"158°",	"160°",	"163°",	"166°",
+			"169°",	"172°",	"174°",	"177°",	"180°",	"183°",	"186°",	"188°",	"191°",	"194°",
+			"197°",	"200°",	"202°",	"205°",	"208°",	"211°",	"214°",	"217°",	"219°",	"222°",
+			"225°",	"228°",	"231°",	"233°",	"236°",	"239°",	"242°",	"245°",	"248°",	"250°",
+			"253°",	"256°",	"259°",	"262°",	"264°",	"267°",	"270°",	"273°",	"276°",	"278°",
+			"281°",	"284°",	"287°",	"290°",	"292°",	"295°",	"298°",	"301°",	"304°",	"307°",
+			"309°",	"312°",	"315°",	"318°",	"321°",	"323°",	"326°",	"329°",	"332°",	"335°",
+			"338°",	"340°",	"343°",	"346°",	"349°",	"352°",	"354°",	"357°"
+		],
+ 		"semitone":
+ 		[
+			"-12",	"-11",	"-10",	"-9",	"-8",	"-7",	"-6",	"-5",	"-4",	"-3",
+			"-2",	"-1",	"0",	"+1",	"+2",	"+3",	"+4",	"+5",	"+6",	"+7",
+			"+8",	"+9",	"+10",	"+11",	"+12"
+ 		],
+ 		"bendRange":
+ 		[
+			"-12",	"-11",	"-10",	"-9",	"-8",	"-7",	"-6",	"-5",	"-4",	"-3",
+			"-2",	"-1",	"0",	"+1",	"+2",	"+3",	"+4",	"+5",	"+6",	"+7",
+			"+8",	"+9",	"+10",	"+11",	"+12"
+ 		],
+ 		"portamentoType": ["Portamento", "Glissando"],
+ 		"portamentoGlide": ["Linear", "Exponential"],
+ 		"lfoDelayTrigger": ["Multi", "Single"],
+		"lfoDelayMode": ["Fade", "Gate"],
+		"lfoDelayFade": ["In", "Out"],
+ 		"filterSlope": ["12dB", "18dB", "24dB"],
+ 		"filterType":
+ 		[
+			"LPF",	"BPF",	"HPF",	"Res LPF",	"Res BPF",	"Res HPF",	"Notch",	"LPF+LPF",	"BPF+BPF",	"HPF+HPF",
+			"LPF+BPF",	"BPF+HPF"
+ 		],
+ 		"lfoType": ["Square", "Saw", "Triangle", "S/H"],
+ 		"lfoTriggering": ["Freewheel", "Keysync"],
+ 		"lfoRange": ["Slow", "Normal", "Fast"],
+ 		"envsTriggering":
+ 		[
+			"M/M/M",	"M/M/S",	"M/S/M",	"M/S/S",	"S/M/M",	"S/M/S",	"S/S/M",	"S/S/S"
+ 		],
+ 		"glideType":
+ 		[
+			"Normal",	"Auto",	"2 Semi Down",	"2 Semi Up",	"5 Semi Down",	"5 Semi Up",	"7 Semi Down",	"7 Semi Up",	"12 Semi Down",	"12 Semi Up"
+ 		],
+ 		"chorusType": ["Quad Chorus", "Chorus/Flanger", "Phaser"],
+ 		"panType": ["Autopan", "Tremolo", "L-R", "R-L"],
+ 		"breathSensing":
+ 		[
+			"-5",	"-4",	"-3",	"-2",	"-1",	"Norm",	"+1",	"+2",	"+3",	"+4",
+			"+5"
+ 		],
+		"arpBpm":
+		[
+			"64 BPM",	"65 BPM",	"66 BPM",	"67 BPM",	"68 BPM",	"69 BPM",	"70 BPM",	"71 BPM",	"72 BPM",	"73 BPM",	"74 BPM",	"75 BPM",	"76 BPM",	"77 BPM",	"78 BPM",	"79 BPM",
+			"80 BPM",	"81 BPM",	"82 BPM",	"83 BPM",	"84 BPM",	"85 BPM",	"86 BPM",	"87 BPM",	"88 BPM",	"89 BPM",	"90 BPM",	"91 BPM",	"92 BPM",	"93 BPM",	"94 BPM",	"95 BPM",
+			"96 BPM",	"97 BPM",	"98 BPM",	"99 BPM",	"100 BPM",	"101 BPM",	"102 BPM",	"103 BPM",	"104 BPM",	"105 BPM",	"106 BPM",	"107 BPM",	"108 BPM",	"109 BPM",	"110 BPM",	"111 BPM",
+			"112 BPM",	"113 BPM",	"114 BPM",	"115 BPM",	"116 BPM",	"117 BPM",	"118 BPM",	"119 BPM",	"120 BPM",	"121 BPM",	"122 BPM",	"123 BPM",	"124 BPM",	"125 BPM",	"126 BPM",	"127 BPM",
+			"128 BPM",	"129 BPM",	"130 BPM",	"131 BPM",	"132 BPM",	"133 BPM",	"134 BPM",	"135 BPM",	"136 BPM",	"137 BPM",	"138 BPM",	"139 BPM",	"140 BPM",	"141 BPM",	"142 BPM",	"143 BPM",
+			"144 BPM",	"145 BPM",	"146 BPM",	"147 BPM",	"148 BPM",	"149 BPM",	"150 BPM",	"151 BPM",	"152 BPM",	"153 BPM",	"154 BPM",	"155 BPM",	"156 BPM",	"157 BPM",	"158 BPM",	"159 BPM",
+			"160 BPM",	"161 BPM",	"162 BPM",	"163 BPM",	"164 BPM",	"165 BPM",	"166 BPM",	"167 BPM",	"168 BPM",	"169 BPM",	"170 BPM",	"171 BPM",	"172 BPM",	"173 BPM",	"174 BPM",	"175 BPM",
+			"176 BPM",	"177 BPM",	"178 BPM",	"179 BPM",	"180 BPM",	"181 BPM",	"182 BPM",	"183 BPM",	"184 BPM",	"185 BPM",	"186 BPM",	"187 BPM",	"188 BPM",	"189 BPM",	"190 BPM",	"191 BPM"
+		],
+ 		"midiClock": ["Internal", "External"],
+ 		"offOn": ["Off", "On"],
+ 		"arpPatternBank": ["Mono", "Poly", "User(U)"],
+ 		"reverbType": ["Gated Reverse", "Gated Rising", "Gated Gentle", "Gated Falling", "Dry Chamber", "Echo Chamber", "Small Room", "Big Room", "Medium 1", "Medium 2", "Medium Plate 1", "Medium Plate 2", "Large 1", "Large 2", "Large Plate 1", "Large Plate 2"],
+ 		"arpLatchType": ["Constant", "Pattern"],
+ 		"arpQuantize": ["Off", "Mode 1", "Mode 2", "Mode 3", "Mode 4"],
+ 		"arpVelocity": ["Played", "Full", "Half", "Programmed"],
+ 		"arpEditGate": ["Norm", "Tie", "Rest", "Glide"],
+ 		"arpOutput": ["Program Only", "Program & MIDI", "MIDI Only"],
+ 		"arpFillInNoteOrdering": ["Off/Up", "On/Up", "Off/Down", "On/Down", "Off/Played", "On/Played"],
+ 		"arpOctaveRange": ["1", "2", "3", "4"],
+ 		"partOutputs": ["1 & 2", "3 & 4", "5 & 6", "7 & 8"],
+ 		"delaySync":
+ 		[
+			"Off",	"32nd T",	"32nd",	"16th T",	"16th",	"8th T",	"16th .",	"8th",	"4th T",	"8th .",
+			"4th",	"2nd T",	"4th .",	"2nd",	"1 Bar T",	"2nd .",	"1 Bar",	"2 Bar T",	"1 Bar .",	"2 Bars",
+			"4 Bar T",	"3 Bars",	"5 Bar T",	"4 Bars",	"3 Bar .",	"7 Bar T",	"5 Bars",	"8 Bar T",	"6 Bars",	"7 Bars",
+			"5 Bar .",	"8 Bars",	"6 Bar .",	"7 Bar .",	"8 Bar ."
+ 		],
+ 		"lfoSync":
+ 		[
+			"Off",	"32nd T",	"32nd",	"16th T",	"16th",	"8th T",	"16th .",	"8th",	"4th T",	"8th .",
+			"4th",	"2nd T",	"4th .",	"2nd",	"1 Bar T",	"2nd .",	"1 Bar",	"2 Bar T",	"1 Bar .",	"2 Bars",
+			"4 Bar T",	"3 Bars",	"5 Bar T",	"4 Bars",	"3 Bar .",	"7 Bar T",	"5 Bars",	"8 Bar T",	"6 Bars",	"7 Bars",
+			"5 Bar .",	"8 Bars",	"6 Bar .",	"7 Bar .",	"8 Bar ."
+ 		],
+ 		"arpSync":
+ 		[
+			"32nd T",	"32nd",	"16th T",	"16th",	"8th T",	"16th .",	"8th",	"4th T",	"8th .",	"4th",
+			"2nd T",	"4th .",	"2nd",	"1 Bar T",	"2nd .",	"1 Bar",	"2 Bar T",	"1 Bar .",	"2 Bars",	"4 Bar T",
+			"3 Bars",	"5 Bar T",	"4 Bars",	"3 Bar .",	"7 Bar T",	"5 Bars",	"8 Bar T",	"6 Bars",	"7 Bars",	"5 Bar .",
+			"8 Bars",	"6 Bar .",	"7 Bar .",	"8 Bar ."
+ 		],
+ 		"unisonVoices": ["Off", "On", "2", "3", "4", "5", "6", "7", "8"],
+ 		"midiNote":
+ 		[
+			"C-2","C#-2","D-2","D#-2","E-2","F-2","F#-2","G-2","G#-2","A-2","A#-2","B-2",
+			"C-1","C#-1","D-1","D#-1","E-1","F-1","F#-1","G-1","G#-1","A-1","A#-1","B-1",
+			"C0", "C#0", "D0", "D#0", "E0", "F0", "F#0", "G0", "G#0", "A0", "A#0", "B0",
+			"C1", "C#1", "D1", "D#1", "E1", "F1", "F#1", "G1", "G#1", "A1", "A#1", "B1",
+			"C2", "C#2", "D2", "D#2", "E2", "F2", "F#2", "G2", "G#2", "A2", "A#2", "B2",
+			"C3", "C#3", "D3", "D#3", "E3", "F3", "F#3", "G3", "G#3", "A3", "A#3", "B3",
+			"C4", "C#4", "D4", "D#4", "E4", "F4", "F#4", "G4", "G#4", "A4", "A#4", "B4",
+			"C5", "C#5", "D5", "D#5", "E5", "F5", "F#5", "G5", "G#5", "A5", "A#5", "B5",
+			"C6", "C#6", "D6", "D#6", "E6", "F6", "F#6", "G6", "G#6", "A6", "A#6", "B6",
+			"C7", "C#7", "D7", "D#7", "E7", "F7", "F#7", "G7", "G#7", "A7", "A#7", "B7",
+			"C8", "C#8", "D8", "D#8", "E8", "F8", "F#8", "G8"
+ 		],
+ 		"oscTriggerMode": ["Percussive", "Ensemble"],
+ 		"polyMode": ["Mode 1", "Mode 2"],
+ 		"delayRatio":
+ 		[
+			"1:1",	"1:0.75",	"0.75:1",	"1:0.66",	"0.66:1",	"1:0.5",	"0.5:1",	"1:0.33",	"0.33:1",	"1:0.25",
+			"0.25:1",	"1:Off",	"Off:1"
+ 		],
+ 		"partEffectsUsed": ["Part", "Program"],
+ 		"partSustainRxOption84":
+ 		[
+			"Enable",	"Arp Latch",	"Arp Mute",	"Enable(I)",	"Arp Latch(I)",	"Arp Mute(I)",	"Off"
+ 		],
+ 		"partPolyphony": ["Off", "Mono", "Poly", "Prog"],
+ 		"pedalSw3": ["Pedal-R", "Pedal-T", "Switch", "Switch-I"],
+ 		"breathMode": ["Absolute", "Mod+", "Mod-"],
+ 		"vocSibilanceType": ["Hpass", "Noise"],
+ 		"effectsConfig":
+ 		[
+			"D+R+C",	"D>R>C",	"D>C>R",	"R>D>C",	"R>C>D",	"C>D>R",	"C>R>D",	"D+[R>C]",	"D+[C>R]",	"R+[D>C]",
+			"R+[C>D]",	"C+[D>R]",	"C+[R>D]",	"D>[R+C]",	"R>[D+C]",	"C>[D+R]",	"[R+C]>D",	"[D+C]>R",	"[D+R]>C"
+ 		],
+ 		"passToEffects": ["Program Only", "Audio In 1 Only", "Program & In 1", "Audio In 2 Only", "Program & In 2"],
+ 		"partVelocityCurve":
+ 		[
+			"Normal",	"Inverse",	"XFade Hi",	"XFade Lo",	"To 60",	"From 61",	"To 70",	"From 71",	"To 80",	"From 81",
+			"To 90",	"From 91",	"To 100",	"From 101",	"To 110",	"From 111"
+ 		],
+ 		"arpPartEditViaKbd": ["Off", "On", "Note Only", "Vel Only", "Gate Only"],
+ 		"panEffects": ["No", "Yes"],
+ 		"arpOutputRanging": ["On", "Off"],
+ 		"vocoderWidth":
+ 		[
+			"0",	"1",	"2",	"3",	"4",	"5",	"6",	"7",	"8",	"9",
+			"10",	"11",	"12",	"13",	"14",	"15"
+ 		],
+ 		"vocSibilanceLevel":
+ 		[
+			"0",	"1",	"2",	"3",	"4",	"5",	"6",	"7",	"8",	"9",
+			"10",	"11",	"12",	"13",	"14",	"15"
+ 		],
+ 		"vocoderInputAudioInput": ["Audio In 1", "Audio In 3"],
+ 		"vocoderInputPart":
+ 		[
+			"Part 1",	"Part 2",	"Part 3",	"Part 4",	"Part 5",	"Part 6",	"Part 7",	"Part 8"
+ 		],
+ 		"vocoderInsertPart":
+ 		[
+			"Part 1",	"Part 2",	"Part 3",	"Part 4",	"Part 5",	"Part 6",	"Part 7",	"Part 8"
+ 		],
+ 		"midiChannel":
+ 		[
+			"1",	"2",	"3",	"4",	"5",	"6",	"7",	"8",	"9",	"10",
+			"11",	"12",	"13",	"14",	"15",	"16"
+ 		],
+ 		"partMidiChannel":
+ 		[
+			"1",	"2",	"3",	"4",	"5",	"6",	"7",	"8",	"9",	"10",
+			"11",	"12",	"13",	"14",	"15",	"16",	"Omni",	"Global"
+ 		],
+ 		"globalMidiChannel":
+ 		[
+			"1",	"2",	"3",	"4",	"5",	"6",	"7",	"8",	"9",	"10",
+			"11",	"12",	"13",	"14",	"15",	"16"
+ 		],
+ 		"noteValue":
+ 		[
+			"C-2",	"C#-2",	"D-2",	"D#-2",	"E-2",	"F-2",	"F#-2",	"G-2",	"G#-2",	"A-2",
+			"A#-2",	"B-2",	"C-1",	"C#-1",	"D-1",	"D#-1",	"E-1",	"F-1",	"F#-1",	"G-1",
+			"G#-1",	"A-1",	"A#-1",	"B-1",	"C0",	"C#0",	"D0",	"D#0",	"E0",	"F0",
+			"F#0",	"G0",	"G#0",	"A0",	"A#0",	"B0",	"C1",	"C#1",	"D1",	"D#1",
+			"E1",	"F1",	"F#1",	"G1",	"G#1",	"A1",	"A#1",	"B1",	"C2",	"C#2",
+			"D2",	"D#2",	"E2",	"F2",	"F#2",	"G2",	"G#2",	"A2",	"A#2",	"B2",
+			"C3",	"C#3",	"D3",	"D#3",	"E3",	"F3",	"F#3",	"G3",	"G#3",	"A3",
+			"A#3",	"B3",	"C4",	"C#4",	"D4",	"D#4",	"E4",	"F4",	"F#4",	"G4",
+			"G#4",	"A4",	"A#4",	"B4",	"C5",	"C#5",	"D5",	"D#5",	"E5",	"F5",
+			"F#5",	"G5",	"G#5",	"A5",	"A#5",	"B5",	"C6",	"C#6",	"D6",	"D#6",
+			"E6",	"F6",	"F#6",	"G6",	"G#6",	"A6",	"A#6",	"B6",	"C7",	"C#7",
+			"D7",	"D#7",	"E7",	"F7",	"F#7",	"G7",	"G#7",	"A7",	"A#7",	"B7",
+			"C8",	"C#8",	"D8",	"D#8",	"E8",	"F8",	"F#8",	"G8"
+ 		],
+ 		"sysexTx":
+ 		[
+			"Single Program",	"All Programs",	"Single Prog Request",	"All Progs Request",	"Single Performance",	"All Performances",	"Single Perf Request",	"All Perfs Request",	"Single Arp Pattern",	"All Arp Patterns",
+			"Single Arp Patt Request",	"All Arp Patts Request",	"Global Parameters",	"Global Parameters Req",	"Total Data",	"Total Data Request",	"Prog Bank A",	"Prog Bank B",	"Prog Bank C",	"Prog Bank D",
+			"Prog Bank A Request",	"Prog Bank B Request",	"Prog Bank C Request",	"Prog Bank D Request",	"Perf Bank A",	"Perf Bank B",	"Perf Bank A Request",	"Perf Bank B Request",	"Prog Bank E",	"Prog Bank F",
+			"Prog Bank G",	"Prog Bank H",	"Prog Bank E Request",	"Prog Bank F Request",	"Prog Bank G Request",	"Prog Bank H Request",	"Perf Bank C",	"Perf Bank D",	"Perf Bank C Request",	"Perf Bank D Request"
+ 		],
+ 		"sysexRx":
+ 		[
+			"Disabled",	"Normal",	"All Progs to Bank A",	"All Progs to Bank B",	"All Progs to Bank C",	"All Progs to Bank D",	"All Perfs to Bank A",	"All Perfs to Bank B",	"All Progs to Bank E",	"All Progs to Bank F",
+			"All Progs to Bank G",	"All Progs to Bank H",	"All Perfs to Bank C",	"All Perfs to Bank D"
+ 		],
+ 		"globalVelocitySensing": ["Hard", "Soft"],
+ 		"knobMode": ["Normal", "Pickup"],
+ 		"globalProgramChangeTx": ["On", "Off"],
+ 		"globalControllersTx": ["On", "Off"],
+ 		"globalRxProgCh": ["Enabled", "Faves", "Disabled"],
+ 		"globalRxControllers": ["Enabled", "Disabled"],
+ 		"memoryProtect": ["On", "Off"],
+ 		"favouritesEdit":
+ 		[
+			"Current Bank",	"Perf Bank A",	"Perf Bank B",	"Prog Bank A",	"Prog Bank B",	"Prog Bank C",	"Prog Bank D",	"Perf Bank C",	"Perf Bank D",	"Prog Bank E",
+			"Prog Bank F",	"Prog Bank G",	"Prog Bank H"
+ 		],
+ 		"favesEditBank": ["Arp Mono", "Arp Poly", "Arp User"],
+ 		"finderDemos": ["On", "Off"],
+ 		"constantGate": ["Off", "On"],
+ 		"drumOneShot": ["Off", "On"],
+ 		"arpEnabled": ["On", "Off"],
+ 		"arpKeysync": ["On", "Off"],
+ 		"arpMute": ["Off", "On"],
+ 		"arpRealtimeTranspose": ["On", "Off"],
+ 		"arpConstantPitch": ["Off", "On"],
+ 		"partProgChangeFilter": ["Off", "On"],
+ 		"partControllerFilter": ["Off", "On"],
+ 		"partPedalBreath": ["Off", "On"],
+ 		"partSustainRxOption110": ["Part Mute", "Part Mute (F)"]
+ 	},
+ 	"midipackets":
+ 	{
+		"requestsingle": [
+			{"type": "byte", "value": "f0"},
+			{"type": "byte", "value": "00"},
+			{"type": "byte", "value": "20"},
+			{"type": "byte", "value": "29"},
+			{"type": "byte", "value": "01"},
+			{"type": "deviceid"},
+			{"type": "deviceid"},
+			{"type": "byte", "value": "03"},
+			{"type": "byte", "value": "f7"}
+		],
+		"requestglobal": [
+			{"type": "byte", "value": "f0"},
+			{"type": "byte", "value": "00"},
+			{"type": "byte", "value": "20"},
+			{"type": "byte", "value": "29"},
+			{"type": "byte", "value": "01"},
+			{"type": "deviceid"},
+			{"type": "deviceid"},
+			{"type": "byte", "value": "10"},
+			{"type": "byte", "value": "f7"}
+		]
+	}
+}

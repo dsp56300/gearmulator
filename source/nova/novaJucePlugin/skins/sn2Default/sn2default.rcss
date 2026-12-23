@@ -1,0 +1,895 @@
+/* ===== Spritesheets ===== */
+
+@spritesheet sync-38x38
+{
+	src: sync-38x38.png;
+	sync-38x38_default: 0px 38px 38px 38px;
+	sync-38x38_active: 0px 0px 38px 38px;
+	sync-38x38_checked: 0px 0px 38px 38px;
+	sync-38x38_checked-active: 0px 38px 38px 38px;
+}
+
+/* ===== Global ===== */
+
+body
+{
+	font-size: 24dp;
+	background-color: #000000;
+	color: #c0c8d8;
+	font-family: Roboto;
+	display: flex;
+	flex-direction: column;
+	gap: 12dp;
+	padding: 12dp;
+}
+
+/* ===== Tab Bar ===== */
+
+.tabBar
+{
+	display: flex;
+	flex-direction: row;
+	gap: 12dp;
+}
+
+.tabButton
+{
+	width: 200dp;
+	padding: 8dp 16dp;
+	background-color: #253060;
+	color: #606880;
+	font-size: 26dp;
+	text-align: center;
+	border-radius: 6dp;
+	decorator: image(section_noise.png repeat);
+}
+
+.tabButton:hover
+{
+	color: #a0a8c0;
+}
+
+.tabButton:checked
+{
+	background-color: #304080;
+	color: #ffffff;
+}
+
+.tabBarSpacer
+{
+	flex: 1;
+	background-color: #253060;
+	border-radius: 6dp;
+	decorator: image(section_noise.png repeat);
+
+	/* Holds the ROM / version / donate info: anchored to the right edge, growing to the left */
+	display: flex;
+	flex-direction: row;
+	justify-content: flex-end;
+	align-items: center;
+	padding-right: 18dp;
+}
+
+.topInfoText
+{
+	margin-left: 60dp;
+	font-size: 20dp;
+	color: #7d87a6;
+}
+.topInfoText.hidden { display: none; }
+
+/* Takes the place of the ROM name when more than one ROM is found, the Editor shows it */
+.topInfoCombo
+{
+	display: none;
+	margin-left: 60dp;
+	font-size: 20dp;
+	width: 900dp;	/* the ROM file names are long, and the bar has the room */
+}
+.topInfoCombo.visible { display: block; }
+
+.topInfoLink
+{
+	color: #8fb0e8;
+}
+
+.topInfoLink:hover
+{
+	color: #ffffff;
+}
+
+/* ===== Tab Pages ===== */
+
+.tabPage
+{
+	flex: 1;
+	display: flex;
+	flex-direction: column;
+	gap: 12dp;
+}
+
+/* ===== Layout ===== */
+
+.topRow
+{
+	display: flex;
+	flex-direction: row;
+	height: 340dp;
+	gap: 12dp;
+	/* deliberately NOT position:relative — the top row is only 340dp tall, so its sections'
+	   "More" overlays fall back to the document as containing block and use the full window height. */
+}
+
+.bottomRow
+{
+	display: flex;
+	flex-direction: row;
+	flex: 1;
+	gap: 12dp;
+	position: relative;   /* containing block for the "More" overlay, so it covers only the lower row */
+	/* Keeps the z-indexes inside the row - its "More" overlays and the mode overlay above them - in the row. Without
+	   it they compete with everything in the document: the "Drum Mode" overlay lay over the top row's "More"
+	   panels, whose Close button it then took the clicks of (BUG-10547), and over the framework's dialogs. */
+	z-index: 0;
+}
+
+/* ===== Sections ===== */
+
+.section
+{
+	background-color: #253060;
+	border: 1dp #35408000;
+	border-radius: 6dp;
+	padding: 6dp 8dp;
+	display: flex;
+	flex-direction: column;
+	decorator: image(section_noise.png repeat);
+}
+
+.sectionLabel
+{
+	font-size: 22dp;
+	color: #ffffff;
+	margin-bottom: 4dp;
+	font-weight: bold;
+}
+
+.subSection
+{
+	margin-bottom: 6dp;
+	flex: 1;
+}
+
+.subLabel
+{
+	font-size: 18dp;
+	color: #b0b8c8;
+	margin-bottom: 2dp;
+	text-align: center;
+}
+
+/* ===== Section Color Coding (SN2 hardware scheme) ===== */
+
+.sectionOsc .sectionLabel, .sectionOsc .subLabel, .sectionOsc .modLabel
+{
+	color: #e09040;
+}
+
+.sectionFilter .sectionLabel, .sectionFilter .subLabel, .sectionFilter .modLabel
+{
+	color: #80c0e0;
+}
+
+.sectionLfoEnv .sectionLabel, .sectionLfoEnv .subLabel
+{
+	color: #70c070;
+}
+
+.sectionEffects .sectionLabel, .sectionEffects .subLabel
+{
+	color: #d070a0;
+}
+
+/* The Effects panel stacks five sub-sections (Reverb, Delay, Chorus, Distortion/EQ, FX Mix) in a
+   fixed-height column. Tighten the vertical rhythm here only - shrink the gap above each sub-label
+   and pull each label onto its controls - so the Reverb Type drop-down fits without clipping FX Mix. */
+.sectionEffects .subSection
+{
+	margin-bottom: 1dp;
+}
+
+.sectionEffects .subLabel
+{
+	margin-bottom: 0dp;
+}
+
+/* The knob rows carry a tall 24dp label underneath; with five sub-sections stacked, the default
+   4dp row gap is what tips FX Mix past the panel. Drop it here so every section lifts a little. */
+.sectionEffects .paramRow
+{
+	margin-bottom: 0dp;
+}
+
+/* Five sub-sections make the Effects column the densest in the UI. A slightly smaller knob label
+   here (vs the 24dp used elsewhere) shortens each knob row's min-height just enough that the whole
+   stack - including the FX Mix knobs and their labels - fits without clipping at the window edge. */
+.sectionEffects .paramName
+{
+	font-size: 20dp;
+}
+
+/* ===== Parameter Groups ===== */
+
+.paramRow
+{
+	display: flex;
+	flex-direction: row;
+	gap: 2dp;
+	margin-bottom: 4dp;
+	flex-wrap: wrap;
+	justify-content: space-evenly;
+}
+
+/* Parameter overlays (MIDI-learn / lock / link) are sized from the bound control's offset within
+   its offset-parent and appended to that offset-parent (see ParameterOverlay::toggleOverlay). Give
+   every control cell its own positioned box so the overlay anchors over the control; otherwise the
+   offset-parent walks up to the rootScale-transformed body and the overlay collapses to the corner. */
+.paramGroup,
+.switchGroup,
+.comboRow
+{
+	position: relative;
+}
+
+.paramGroup
+{
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	/* Slot grows to its label so a label wider than the 96dp knob still centres on the knob:
+	   align-items:center cannot centre a fixed-width child whose text overflows it, but it can
+	   centre both knob and label once the slot is sized to the (widest) label. */
+	width: auto;
+	min-width: 96dp;
+}
+
+.paramName
+{
+	font-size: 24dp;
+	color: #d0d8e8;
+	text-align: center;
+	margin-top: 2dp;
+	overflow: visible;       /* show full label even if wider than the knob; don't truncate */
+	white-space: nowrap;
+	width: auto;             /* size to text so it centers on the knob (overflowing both sides) */
+}
+
+/* ===== Switch / Toggle Rows ===== */
+
+.switchRow
+{
+	display: flex;
+	flex-direction: row;
+	gap: 4dp;
+	margin-bottom: 4dp;
+	flex-wrap: wrap;
+	justify-content: space-evenly;
+}
+
+.switchGroup
+{
+	display: flex;
+	flex-direction: row;
+	align-items: center;
+	gap: 6dp;
+}
+
+.switchGroup .paramName
+{
+	width: auto;
+	min-width: 60dp;
+	overflow: visible;
+	font-size: 22dp;
+	text-align: left;
+}
+
+/* The mixer's three Solo buttons share one line under Osc and Mix, and at the default spacing they needed up to 6%
+   more width than it has, depending on how the labels round at the GUI scale. "Solo 2*3" then wrapped onto a
+   second line, below the bottom of the window (BUG-10541). Tighter, with smaller labels, they fit at every scale,
+   and the line never wraps. */
+.mixSoloRow
+{
+	flex-wrap: nowrap;
+	gap: 0dp;
+	justify-content: space-between;
+}
+
+.mixSoloRow .switchGroup { gap: 2dp; }
+.mixSoloRow .paramName { font-size: 20dp; min-width: 0dp; }
+
+/* The oscillator Solo buttons work in program mode only: in performance mode the firmware would solo a source of its
+   own current part, which is not necessarily the part the editor shows. */
+.perfMode .soloGroup { display: none; }
+
+/* Filter type grid table */
+.filterTypeGrid
+{
+	margin-bottom: 4dp;
+}
+
+.filterTypeGrid td
+{
+	padding: 1dp 2dp;
+}
+
+/* ===== Knob ===== */
+
+.knob
+{
+	width: 96dp;
+	height: 96dp;
+	frames: 128;
+	spriteprefix: sn2knob_;
+}
+
+/* ===== Toggle Button ===== */
+
+.toggle
+{
+	width: 38dp;
+	height: 38dp;
+	decorator: image(sync-38x38_default scale-none left top);
+}
+
+.toggle:checked
+{
+	decorator: image(sync-38x38_checked scale-none left top);
+}
+
+.toggle:active
+{
+	decorator: image(sync-38x38_active scale-none left top);
+}
+
+.toggle:checked:active
+{
+	decorator: image(sync-38x38_checked-active scale-none left top);
+}
+
+/* ===== LCD Placeholder ===== */
+
+.lcdSection
+{
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	justify-content: center;
+}
+
+.brandTitle
+{
+	font-family: Orbitron;
+	font-size: 53dp;
+	font-weight: bold;
+	color: #ffffff;
+	text-align: center;
+	margin-top: 8dp;
+	text-transform: uppercase;
+}
+
+.brandSubtitle
+{
+	font-family: Orbitron;
+	font-size: 30dp;
+	color: #8090b0;
+	text-align: center;
+	margin-bottom: 8dp;
+	text-transform: lowercase;
+	letter-spacing: 0.6em;
+}
+
+.lcdSidePanel
+{
+	flex: 1;
+	text-align: center;
+}
+
+.lcdCenter
+{
+	min-width: 640dp;
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+}
+
+.lcdButtonGrid
+{
+	margin: auto;
+}
+
+.lcdButtonGrid td
+{
+	padding: 2dp 4dp;
+	width: 60dp;
+}
+
+.lcdFrame
+{
+	position: relative;
+	background-color: #000000;
+	border-radius: 6dp;
+	border: 12dp #000000;
+	width: 600dp;
+	height: 100dp;
+}
+
+/* ===== Osc Column Separator ===== */
+
+.oscColumn
+{
+	flex: 1;
+}
+
+/* ===== Osc Type Row ===== */
+
+.oscTypeRow
+{
+	display: flex;
+	flex-direction: row;
+	gap: 4dp;
+	height: 144dp;
+	flex-wrap: wrap;
+	align-content: flex-start;
+}
+
+/* ===== Vertical Switch Column ===== */
+
+.switchCol
+{
+	display: flex;
+	flex-direction: column;
+	gap: 4dp;
+}
+
+/* Tab page that needs to act as a flex column container */
+.tabPageFlex
+{
+	display: flex;
+	flex-direction: column;
+	flex: 1;
+}
+
+/* ===== Mod Matrix ===== */
+
+.modMatrix
+{
+	background-color: #00000033;
+	border-radius: 6dp;
+	padding: 8dp;
+	margin-top: 4dp;
+}
+
+.modColumn
+{
+	display: flex;
+	flex-direction: column;
+}
+
+.modLabel
+{
+	font-size: 18dp;
+	color: #90a0c0;
+	margin-bottom: 4dp;
+}
+
+/* ===== Part Select ===== */
+
+.partRow
+{
+	display: flex;
+	flex-direction: row;
+	gap: 6dp;
+	justify-content: space-evenly;
+	margin-bottom: 4dp;
+}
+
+.partGroup
+{
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+}
+
+/* Parts 7 and 8 do not exist on the six-part Nova II (deviceModel binding). tus_juceskin's
+   .juceConditionDisabled alone loses to .partGroup's display: flex, so hide with a selector that outranks it. */
+.partGroup.juceConditionDisabled,
+.perfPartPair.juceConditionDisabled
+{
+	display: none;
+}
+
+/* Holds the part 7 and 8 performance columns. The 12dp basis stands in for the gap between them, so all
+   eight columns come out the same width. */
+.perfPartPair
+{
+	flex: 2 2 12dp;
+	display: flex;
+	flex-direction: row;
+	gap: 12dp;
+}
+
+.partLabel
+{
+	font-size: 20dp;
+	color: #d0d8e8;
+	text-align: center;
+	margin-top: 4dp;
+}
+
+.partSelect
+{
+	position: relative;
+	width: 38dp;
+	height: 38dp;
+}
+
+/* Program mode: part switching is unavailable, so the buttons are dimmed. Dim via image-color (the sprite's
+   own alpha) instead of opacity: the MIDI-activity ring is a child of the button, and opacity would dim the
+   whole subtree - the ring must stay at full opacity. image-color only affects this element's own decorator. */
+.partSelect.disabled
+{
+	image-color: #ffffff4d;
+	pointer-events: none;
+}
+
+/* Per-part MIDI activity ring. It is a child of the part-select button and fills it (100% of the button's
+   box, in the button's own scaled coordinate space) so the ring lines up exactly with the button's knob
+   regardless of the rootScale transform. scale-none matches how the button draws its own sprite. Hidden by
+   default; the Parts driver toggles its visibility (display) on incoming MIDI for the listening part(s). */
+.midiActive
+{
+	position: absolute;
+	top: 0;
+	left: 0;
+	width: 100%;
+	height: 100%;
+	decorator: image(midiactive.png scale-none left top);
+	image-color: #ffffff;
+	pointer-events: none;
+}
+
+/* ===== "More" Overlay =====
+   A "More" toggle activates tabpage 1, styled here as a full-canvas dimmed backdrop holding a
+   centered panel — so the extra controls get as much room as they need, independent of the section
+   size. Pure RML/RCSS: reuses the generic TabGroup (the toggle shows/hides the page), and the Close
+   button is just another tab button (tabbutton="0") that switches back to the compact page 0. */
+
+/* The More overlays used to appear as a jump cut. Fade the dimming plane in and let the panel rise into
+   place. Both are keyed off .tabpage-active, which the tab group sets when it shows the page: RmlUi only
+   (re)starts an animation when the 'animation' property changes, so an animation sitting on .moreOverlay
+   itself would play once at load - while hidden - and never again.
+   Closing reverses it. The tab group keeps the page displayed while .tabpage-leaving is set and takes it
+   out of the layout when the animation reports it has ended, which is what the tabhideanim attribute on
+   each overlay opts into. Slightly quicker than the open, so dismissing feels immediate. */
+@keyframes moreOverlayFade
+{
+	0%   { opacity: 0; }
+	100% { opacity: 1; }
+}
+
+@keyframes moreOverlayPanelIn
+{
+	0%   { opacity: 0; transform: translateY(-24dp) scale(0.96); }
+	100% { opacity: 1; transform: translateY(0dp) scale(1.0); }
+}
+
+.moreOverlay
+{
+	position: absolute;
+	left: 0dp;
+	top: 0dp;
+	right: 0dp;
+	bottom: 0dp;
+	z-index: 50;   /* above the page content but BELOW menus / popups / parameter overlays (framework uses z-index 100) */
+	background-color: #00060ecc;   /* darkening plane over the rest of the UI */
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	justify-content: center;
+}
+
+.moreOverlayPanel
+{
+	background-color: #253060;
+	decorator: image(section_noise.png repeat);
+	border: 12dp #000000;        /* black border = the 12dp gap between sections on the main page */
+	padding: 12dp 16dp 16dp 16dp;
+	display: flex;
+	flex-direction: column;
+	width: 720dp;                /* default; wide sections override via .wide / .xwide below */
+	max-width: 96%;              /* never wider than the area it sits in */
+	max-height: 100%;            /* never taller than that area; scroll if content exceeds it */
+	overflow-y: auto;
+}
+
+@keyframes moreOverlayFadeOut
+{
+	0%   { opacity: 1; }
+	100% { opacity: 0; }
+}
+
+@keyframes moreOverlayPanelOut
+{
+	0%   { opacity: 1; transform: translateY(0dp) scale(1.0); }
+	100% { opacity: 0; transform: translateY(-16dp) scale(0.98); }
+}
+
+.moreOverlay.tabpage-active                     { animation: 0.12s ease-out moreOverlayFade; }
+.moreOverlay.tabpage-active .moreOverlayPanel   { animation: 0.16s ease-out moreOverlayPanelIn; }
+.moreOverlay.tabpage-leaving                    { animation: 0.10s ease-in moreOverlayFadeOut; pointer-events: none; }  /* fading out: clicks go to the page underneath */
+.moreOverlay.tabpage-leaving .moreOverlayPanel  { animation: 0.10s ease-in moreOverlayPanelOut; }
+
+/* Per-section panel widths (RmlUi flex won't auto-grow a column to its wrapping content). */
+.moreOverlayPanel.wide   { width: 1408dp; }  /* oscillators / LFOs */
+.moreOverlayPanel.envwide { width: 1600dp; } /* envelopes: all params of one env on a line */
+.moreOverlayPanel.fxwide { width: 1500dp; }  /* effects: ~2x, fits the FX sub-sections in 4 columns */
+.moreOverlayPanel.xwide  { width: 2400dp; }  /* performance parts: 8 columns side by side */
+
+/* ===== Mode overlays =====
+   A dimmed plane over a page whose controls do not apply in the device's current mode:
+   - "Drum Mode" over the program page. A drum map's sound parameters can't be edited per drum in a way that
+     survives switching drums (the firmware recalls each slot on a Program Change) and can't be automated (a
+     drum is a note, not a MIDI channel), so rather than expose broken editing the page is covered.
+   - "Program Mode" over the Performance page: part settings do not exist in program mode (BUG-10392).
+   Each sits inside the (position:relative) .bottomRow of its page; the Editor toggles .visible from the
+   controller's drum-mode and performance-mode state. */
+.modeOverlay
+{
+	position: absolute;
+	left: 0dp; top: 0dp; right: 0dp; bottom: 0dp;
+	z-index: 60;   /* above the "More" overlay (50), below framework menus/popups (100) */
+	background-color: #00060ef2;   /* near-opaque: the page reads as disabled behind it */
+	display: none;
+	flex-direction: column;
+	align-items: center;
+	justify-content: center;
+}
+.modeOverlay.visible { display: flex; }
+
+.modeOverlayText
+{
+	color: #60b0ff;
+	font-size: 96dp;
+}
+
+.modeOverlaySubtext
+{
+	color: #8aa4cc;
+	font-size: 30dp;
+	margin-top: 20dp;
+}
+
+/* Sub-sections stacked directly in a panel (e.g. Effects: Reverb/Delay/Chorus/...) must take their
+   natural height; the base .subSection uses flex:1, which collapses to nothing in this column. */
+.moreOverlayPanel > .subSection { flex: 0 0 auto; }
+
+/* Effects overlay: tile the FX sub-sections into two columns so the panel doesn't need to scroll. */
+.fxGrid
+{
+	display: flex;
+	flex-direction: row;
+	flex-wrap: wrap;
+	align-content: flex-start;
+	gap: 4dp 24dp;
+}
+
+.fxGrid > .subSection
+{
+	flex: 0 0 auto;
+	width: 460dp;   /* 3 columns across the fxwide panel */
+}
+
+/* keep the FX knob grid solid: equal-width slots (labels don't stretch them), left-aligned columns */
+.fxGrid .paramGroup
+{
+	width: 130dp;
+}
+
+.fxGrid .paramRow
+{
+	justify-content: flex-start;
+}
+
+/* ===== Performance page: combo (dropdown) + radio rows ===== */
+
+/* a label followed by its dropdown */
+.comboRow
+{
+	display: flex;
+	flex-direction: row;
+	align-items: center;
+	gap: 6dp;
+	margin-bottom: 4dp;
+}
+
+/* fixed-width label so the values line up directly after it (no big gap);
+   also used as the heading above a radio-button group (Poly / Out) */
+.comboLabel
+{
+	font-size: 20dp;
+	color: #d0d8e8;
+	margin-top: 4dp;
+	width: 88dp;
+}
+
+/* dropdown control */
+.sn2combo
+{
+	background-color: #00000080;   /* 50% black behind the value */
+	color: #ffffff;                /* value text, distinct (brighter) from the label */
+	padding: 2dp 8dp;
+	border-radius: 4dp;
+}
+
+.sn2combo combotext
+{
+	pointer-events: none;
+}
+
+/* radio-button groups: Out and Poly side by side, each option list stacked vertically */
+.radioPair
+{
+	display: flex;
+	flex-direction: row;
+	gap: 12dp;
+	margin-bottom: 4dp;
+}
+
+.radioCol
+{
+	flex: 1;
+}
+
+.moreOverlayHeader
+{
+	display: flex;
+	flex-direction: row;
+	justify-content: space-between;
+	align-items: center;
+	margin-bottom: 14dp;
+}
+
+.moreOverlayTitle
+{
+	font-size: 30dp;
+	font-weight: bold;
+	color: #ffffff;
+}
+
+.overlayClose
+{
+	padding: 4dp 20dp;
+	margin-left: 40dp;
+	background-color: #304080;
+	border-radius: 6dp;
+	color: #ffffff;
+	font-size: 24dp;
+	text-align: center;
+	decorator: image(section_noise.png repeat);
+}
+
+.overlayClose:hover
+{
+	background-color: #4060a0;
+	color: #ffffff;
+}
+
+/* aligned dropdown grid (Voice / Arp): fixed-width vertical cells so columns line up */
+.comboGrid
+{
+	display: flex;
+	flex-direction: row;
+	flex-wrap: wrap;
+	justify-content: flex-start;
+	gap: 8dp;
+	margin-top: 12dp;
+}
+.comboGrid .comboCell
+{
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	width: 150dp;
+	gap: 4dp;
+}
+.comboGrid .comboCell .sn2combo { min-width: 132dp; }
+.comboGrid .comboCell .paramName { font-size: 20dp; text-align: center; width: auto; }
+
+/* darkening plane on alternating (odd) performance parts for clearer separation */
+.partAlt
+{
+	background-color: #00000033;
+	border-radius: 6dp;
+}
+
+/* breathing room between the part label and the darkening box edge */
+.perfPart .subLabel
+{
+	margin-left: 8dp;
+	text-align: left;
+}
+
+/* same indent for the dropdown rows and the Out/Poly radio pair, so their left-edge
+   labels don't touch the darkening box. Whole row/pair is shifted (not just the label)
+   to keep each label aligned with its control/options. */
+.perfPart .comboRow,
+.perfPart .radioPair
+{
+	margin-left: 8dp;
+}
+
+/* Per-part program-name field (performance page): shows the part's current program name, double-click
+   to rename it in place, and acts as a PartButton (drag/drop copy-paste of the part patch). Styled as a
+   subtle, clearly-interactive text strip just under the "Part N" label. */
+.partProgName
+{
+	margin: 0dp 8dp 6dp 8dp;
+	padding: 0dp 8dp;
+	height: 30dp;
+	line-height: 30dp;
+	font-size: 22dp;
+	color: #8fd0ff;
+	background-color: #00000055;
+	border-radius: 4dp;
+	text-align: left;
+	white-space: nowrap;
+	overflow: hidden;
+	cursor: pointer;
+}
+
+.partProgName:hover
+{
+	background-color: #ffffff22;
+}
+
+/* While being dragged, the name field is cloned and positioned absolutely, which collapses its flex
+   width to the text. Give the drag ghost a sensible minimum width + a more solid background. */
+.partProgName:drag
+{
+	min-width: 200dp;
+	background-color: #143a5aee;
+}
+
+
+
+/* Patch manager: scale its text ~30% larger than the built-in tus_patchmanager.rcss defaults
+   (done here in the skin, not in the shared builtin stylesheet). The tree/list/search/status text
+   inherits from #patchmanager (skin body is 24dp -> 31dp); the info-panel sizes are explicit and
+   overridden below. Order matters: .pm-info-name must follow .pm-infotext (equal specificity). */
+#patchmanager
+{
+	font-size: 31dp;	/* 24dp x 1.3 */
+	/* the patch manager area is otherwise plain black: lay our section texture over it at 50% */
+	decorator: image(section_noise.png repeat);
+	image-color: #ffffff80;
+}
+#patchmanager .pm-infotext
+{
+	font-size: 42dp;	/* 32dp x 1.3 */
+}
+#patchmanager .pm-info-name
+{
+	font-size: 68dp;	/* 52dp x 1.3 */
+}
+#patchmanager .pm-info-empty
+{
+	font-size: 42dp;	/* 32dp x 1.3 */
+}
+
+/* Oscillator Width is only used by the Square and Double Saw waveforms (see BUG-10247). For Saw / In 1 /
+   In 2 the knob has no function, so it is dimmed - the editor sets this class from the osc's waveform. */
+.paramGroup.inactive
+{
+	opacity: 0.3;
+	pointer-events: none;	/* dimmed means it does nothing - don't let it be turned either */
+}

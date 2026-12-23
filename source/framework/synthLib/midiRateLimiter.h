@@ -24,7 +24,12 @@ namespace synthLib
 
 		void setSamplerate(float _samplerate);
 
+		// Set the rate limit in bytes per second. A value <= 0 means "no limit" (zero delay) for that
+		// traffic. The single-argument form applies the same limit to both categories. The two-argument
+		// form limits sysex and non-sysex traffic (channel + system messages, including system realtime)
+		// independently - e.g. pace long sysex dumps while letting live playing through untouched.
 		bool setRateLimit(float _bytesPerSecond);
+		bool setRateLimit(float _sysexBytesPerSecond, float _nonSysexBytesPerSecond);
 		void setDefaultRateLimit();
 		void disableRateLimit();
 
@@ -79,6 +84,9 @@ namespace synthLib
 		void setSysexPause(float _seconds);
 		void setSysexPauseLengthThreshold(uint32_t _size);
 
+		// Diagnostics: device-bound sysex bytes still waiting to be clocked out at the configured rate.
+		size_t pendingSysexBytes() const;
+
 		// Nothing written is still waiting to go out, for example so that a device reads its state back only once
 		// the MIDI that changes it has arrived
 		bool idle() const
@@ -122,8 +130,10 @@ namespace synthLib
 		float m_samplerate = 44100.0f;
 		float m_samplerateInv = 1.0f / 44100.0f;
 
-		float m_bytesPerSecond = 0.0f;
+		float m_bytesPerSecondSysex = 0.0f;
+		float m_bytesPerSecondNonSysex = 0.0f;
 		float m_remainingBytes = 0.0f;
+		bool m_currentIsSysex = false;	// category of the bytes currently queued in m_pendingBytes (selects the rate)
 
 		std::deque<uint8_t> m_pendingBytes;
 		std::deque<SMidiEvent> m_pendingSysex;

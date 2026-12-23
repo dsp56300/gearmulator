@@ -12,6 +12,7 @@ pkgname=(
   theusualsuspects-xenia
   theusualsuspects-nodalred2x
   theusualsuspects-je8086
+  theusualsuspects-bluegiant
   theusualsuspects-88emu
   theusualsuspects-jade
   theusualsuspects-soniqvx
@@ -108,6 +109,11 @@ package_theusualsuspects-nodalred2x() {
 package_theusualsuspects-je8086() {
   pkgdesc='Roland JP-8000 emulation (VST2, VST3, CLAP, LV2)'
   _package_synth JE8086
+}
+
+package_theusualsuspects-bluegiant() {
+  pkgdesc='Novation Supernova II and Nova II emulation (VST2, VST3, CLAP, LV2)'
+  _package_synth BlueGiant
 }
 
 package_theusualsuspects-88emu() {

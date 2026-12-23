@@ -4,6 +4,7 @@ project(hardwareLib)
 add_library(hardwareLib STATIC)
 
 set(SOURCES
+	atmelFlash.cpp atmelFlash.h
 	am29f.cpp am29f.h
 	cs8420.cpp cs8420.h
 	floppyImage.cpp floppyImage.h

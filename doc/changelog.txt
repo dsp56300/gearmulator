@@ -54,6 +54,54 @@ Goldfinger:
 - [Fix] The plugin hung while loading when the ROM folder held a 512 KB flash
         image of the microQ. It took that for the ROM of a Q.
 
+BlueGiant:
+
+- [Imp] BUG-10588 The Patch Manager loads programs saved by the Nova Control
+        editor (.txt files in "Preset Table Format"). Settings it does not
+        save, or that belong to a performance or the MIDI setup, are those of
+        an init program.
+
+- [Fix] BUG-10641 The Level Note of the three envelopes shows a note, C-2 to
+        G8, as on the synth, instead of 0 to 127.
+
+- [Fix] BUG-10642 The LFO slew amount was labelled Hardness and shown as
+        LFO1SoftenAmount / LFO2SoftenAmount. It is called Slew and LFO1SlewAmount
+        / LFO2SlewAmount now.
+
+- [Fix] BUG-10643 The LFO Delay Fade, shown as LFO1FadeMode / LFO2FadeMode with
+        values 0 to 127, is called LFO1DelayFade / LFO2DelayFade and is In or
+        Out, as on the synth. Its switch is labelled Fade Out. The LFO Delay
+        Mode next to it is Fade or Gate instead of 0 to 127.
+
+- [Fix] A project saved in Program mode could be silent when it was opened
+        again, until Prog was pressed: notes went by the MIDI channels of the
+        last performance, which does not play in Program mode.
+
+- [Fix] Edits and program changes made while a project was still loading
+        were lost in the synth, although the editor showed them. Edits made
+        while the host did not process the plugin were missing in a project
+        saved then.
+
+- [Fix] A user bank or a file with performances and programs lost the
+        programs that stood behind a performance: they became part of it.
+
+- [Fix] A patch renamed to something with an umlaut or another special
+        character no longer loaded. Such a character is a question mark on
+        the synth now.
+
+- [Fix] The dumps the synth sends the editor also went to the host and to the
+        MIDI output selected in the settings.
+
+- [Fix] The plugin stopped reacting after about 30 hours of playing.
+
+- [Fix] A ROM of the first Supernova or Nova, which are not supported, or an
+        incomplete OS file is ignored now. The plugin took minutes to give up
+        on one, or hung.
+
+- [Fix] Possible crashes when a parameter was automated while a patch loaded,
+        and when the editor or the plugin was closed right after a click on
+        Prog, Perf, Demo or Solo.
+
 SoniqVX:
 
 - [Imp] The display draws its characters with the shapes of the small
@@ -1188,6 +1236,40 @@ Goldfinger:
         up and slow down: the MIDI clock from the DAW waited behind every
         pattern the plugin sent.
 
+BlueGiant:
+
+- [Fix] BUG-10496 A performance loaded while the synth was in program mode, the
+        first one after the plugin started for example, could leave it in
+        program mode: the performance did not play, and the arpeggiator it
+        switches on went off again a moment later. The same happened to a
+        performance loaded while a project was still being restored.
+
+- [Fix] BUG-10547 With a drum map playing, a "More" panel of the Arp, Voice or
+        Part section could not be closed again, and the plugin had to be
+        removed: the "Drum Mode" cover of the Program page lay over the panel
+        and took its clicks. The "Program Mode" cover of the Performance page
+        did the same, and the covers also lay over the Settings dialog.
+
+- [Fix] BUG-10560 macOS: BlueGiant took more than twice the time it needs from
+        the host's audio thread, with spikes that could cause dropouts. Unlike
+        the other emulators, it did not run its emulation as part of the
+        host's audio work, so Apple Silicon often left it on the efficiency
+        cores.
+
+- [Fix] BUG-10541 At most window sizes, the "Solo 2*3" button below the mixer
+        was pushed onto a second line and cut off at the bottom of the window.
+        The three Solo buttons stay on one line now.
+
+- [Fix] BUG-10540 Saving a preset in the host reloaded the whole sound into the
+        synth, which took seconds and could fail: Logic loads an AU preset
+        right after saving it. A state the synth holds already is not loaded
+        again now.
+
+- [Fix] BUG-10579 After a drum map was loaded in Program mode, switching to
+        Performance and back to Program left the editor in Performance mode:
+        it showed Perf, no program could be loaded and the drum map kept
+        playing.
+
 2.2.27:
 
 Framework:
@@ -2073,6 +2155,129 @@ OL-3S:
 - [Imp] The plugin starts on the play screen, ready to process audio, instead of
         showing the unit's start-up screens for three seconds first.
 
+BlueGiant:
+
+- [Fix] BUG-10331 Switching FM 1*3, FM 2*3 or FM Noise in the editor while the
+        arpeggiator played made it repeat a single note, then fall silent
+        until the keys were played again. The editor reloaded the whole
+        program for these buttons. It now switches them the way the synth's
+        own FM keys do, and the arpeggio keeps playing.
+
+- [Fix] BUG-10374 The Prev and Next buttons did nothing until a patch had been
+        picked in the patch manager, for example after the plugin was opened or
+        a project reloaded. They now go on from the program, performance or
+        drum map the display shows, through its factory bank.
+
+- [Fix] EMU-112 Nova II: while the factory demo played, a third part button was
+        offered as a demo track, but the Nova II has two demos.
+
+- [Fix] EMU-214 A drum map loaded onto a part of a performance reached that part
+        only if the performance had its parts on MIDI channels 1-8 in order,
+        which 2 of the 256 factory performances do. Otherwise it landed on
+        another part or on none, and on part 1 it never worked. A normal program
+        loaded onto a part that played a drum map left the drum map playing.
+
+- [Fix] BUG-10448 A drum map played in program mode was not restored with a saved
+        project: reopened, the synth played only the drum sound shown on the
+        display, transposed across the keyboard. The drum map is selected again
+        now. Drum maps on the parts of a performance were restored already.
+
+- [Fix] BUG-10431 Opening the plugin took half a minute and more on a Mac, long
+        enough for Logic to give up while scanning it, so BlueGiant did not
+        show up in its instrument menu. The emulation now starts in about a
+        second, on Windows too, and stays quick while a host opens several
+        plugins at once.
+
+- [Fix] EMU-169 Every display and LED update went out of the MIDI output port
+        selected in the settings, and to the host, as sysex that is not even
+        valid MIDI. They now only reach the editor. The same kind of sysex sent
+        from the host or a MIDI input no longer presses keys on the front
+        panel either.
+
+- [Fix] Supernova II keyboard: the Prog/Perf, Demo and part buttons sent the
+        key codes of the rack's front panel, which the keyboard firmware reads
+        as entirely different keys - performance mode could not be entered at
+        all. The 5-octave keyboard is now recognized as its own variant and has
+        its own key mapping.
+
+- [Fix] BUG-10427 Performance banks - what a "send all performances" dump is, and
+        with it most downloadable performance sets and complete backups - were
+        not found by the patch manager at all, while the programs in the same
+        file loaded. Every performance in such a file is imported now, for the
+        Supernova II, the Supernova and the Nova II alike.
+
+- [Fix] BUG-10427 A performance loaded from a file now brings the programs of its
+        parts. They come from the file where it has them - a complete backup
+        holds every program, and a performance dump carries the programs of its
+        parts along - and from the synth's own memory otherwise, the way the
+        hardware does when it recalls a performance. The parts used to keep
+        whatever they played before, so the performance did not sound like
+        itself and was not multitimbral.
+
+- [Fix] BUG-10427 Names entered on the synth itself lost their spaces in the patch
+        manager, in the editor and, once loaded, on the display - "Blaster
+        Master!" became "BlasterMaster!" and a search with the space did not
+        find it. The name editor of the Supernova and the Nova writes a space
+        of its own, which is read as a space now.
+
+- [Fix] BUG-10403 BUG-10408 Loading performances one after another could fail
+        part way: the performance name changed, but parts kept the programs of
+        the previous performance - from the third part on, or all of them - and
+        the editor went back to showing the previous parts. When the device
+        was answering one of the editor's requests and the answer took long,
+        the next performance was sent before the answer was complete, and the
+        device takes nothing in while it is sending.
+
+- [Fix] BUG-10406 BUG-10399 With a ROM in place, the plugin could hang while it
+        was being created and never come up - most often in Logic Pro, where the
+        plugin then stayed greyed out or did not start at all. Starting the
+        emulated DSPs could wait for one of them for ever.
+
+- [Fix] BUG-10392 The Performance page could be edited in program mode, where
+        its part settings do not apply - Part Level of the first part changed
+        the program's volume instead. As on the hardware, the page is disabled
+        in program mode now. Pass FX belongs to the program and is also found
+        under Effects - More on the Program page.
+
+- [Fix] BUG-10417 Factory performances from the ROM banks lost the settings
+        they keep for each of their parts, such as the distortion output and
+        the chorus, and played those parts with defaults instead. 36 of the
+        256 factory performances were affected, most of them the ones that
+        play arpeggiated drum and bass patterns. Part 8 also played in a
+        performance that mutes it.
+
+- [Fix] BUG-10417 Programs from the ROM's program banks A-D came out with
+        some of their values changed, the delay's tempo sync among them,
+        both on their own and in the parts of a performance.
+
+- [Fix] BUG-10363 A filter slope selected while a special filter type (Res LP,
+        Res BP, Res HP, Notch or a dual filter) was active switches the filter
+        to a plain LPF, as the hardware does - the slope does not apply to the
+        special types. The panel kept showing the special type, and a saved
+        project restored it. The panel now shows the LPF. The dual types no
+        longer stay either (undoing the 2.2.10 change for BUG-10248), so all
+        special types behave as on the hardware.
+
+- [New] BUG-10375 Solo buttons for the three oscillators, the two ring
+        modulators and the noise, as on the hardware: only the soloed source
+        is heard, and its settings stay as they are. In program mode for now.
+
+- [Fix] A project or preset loaded while audio was running could be saved
+        again with the sounds from before the load. This happened when the
+        editor asked the synth for its sounds before the load had reached it.
+
+- [Fix] BUG-10433 The audio inputs crackled, most audibly as the vocoder's
+        modulator: samples of the inputs were lost or repeated on their way
+        to the part of the synth that plays them, depending on the host's
+        buffer sizes.
+
+- [Fix] BUG-10371 Notes came late, or not at all, while the mod wheel, the
+        pitch bend wheel or another controller was moved. A host can send
+        these far more densely than the Supernova II can take them in, and
+        everything played meanwhile queued up behind them. Controllers now
+        reach it at most 250 times a second each, as from a hardware
+        controller, always ending on the latest value.
+
 2.2.25:
 
 88emuPlayer:
@@ -2134,6 +2339,42 @@ Osirus:
         on the SC-55, SC-55mkII, SC-155, SC-155mkII and SC-88VL.
 
 - [New] Devices: Added experimental support for NU-10B and MIIG5 (GM mode only).
+
+BlueGiant:
+
+- [Fix] BUG-10333 Loading a factory performance left every part on the
+        program it played before, and the editor kept showing those until
+        performance mode was left and re-entered. The factory performances
+        now carry the programs they name for each part, so loading one
+        loads the whole multi, the way selecting it on the device does, and
+        the editor reads the parts back from the device afterwards.
+
+- [Fix] If the device took longer than three minutes to start, for example
+        because the computer was very busy, the plugin could hang the host
+        for good. It now reports that the firmware did not finish booting.
+
+- [Imp] If more than one ROM is found, the ROM name at the top becomes a
+        dropdown to switch between them, for example from a Supernova II to
+        a Nova II. The device restarts with the selected ROM, the patch
+        manager shows the factory presets of that ROM, and the selection is
+        saved with the project.
+
+- [Fix] BUG-10364 In a performance, the Arp button showed the setting of the
+        program loaded into the part, but each part plays its own Arp On/Off,
+        as on the hardware. Many factory performances run the arpeggiator on
+        parts whose program has it off, or the other way round, so the button
+        could be dark while an arpeggio played, or lit while none did, and a
+        project saved after switching it on could reload with it off. The
+        button now shows and switches the part's setting.
+
+- [Fix] BUG-10364 The Latch button went dark whenever the editor read the parts
+        back from the device, for example after loading a performance, even
+        though the arpeggio stayed latched.
+
+- [Fix] A performance loaded right after switching to performance mode could
+        leave parts 3 to 8 on the programs they played before, or not load at
+        all. The device takes nothing in while it is still sending the editor
+        what it asked for, so a performance loaded then now waits for that.
 
 2.2.22:
 
@@ -2551,6 +2792,26 @@ Goldfinger:
         any machine, a race at the end of the boot could leave the audio chain
         waiting forever.
 
+BlueGiant:
+
+- [Fix] BUG-10329 BUG-10234 The FX Src setting of a performance part was the
+        wrong way round: "Program" played the part's own effects and "Part"
+        played those of the program loaded into it. Loading a program into
+        a part set to "Program" therefore kept the old effects, and the
+        Effects section could show the settings of the block that was not
+        playing. A project saved with FX Src changed in an earlier version
+        now plays the effects its setting names, which may differ from what
+        was heard before.
+
+- [Fix] BUG-10328 In a performance, the Mono button in the Voice section
+        showed the setting of the program loaded into the part while the
+        part played its own polyphony setting. Loading a mono preset lit Mono
+        but it kept playing poly, and once Mono had been pressed, a poly
+        preset loaded afterwards showed Mono off but kept playing mono. The
+        button now shows and changes the part's polyphony, as on the
+        hardware. A part set to Prog on the Performance page follows the mono
+        or poly setting of each program loaded into it.
+
 
 2.2.19:
 
@@ -2773,6 +3034,15 @@ Goldfinger:
         the same as the other plugins already had.
 
 
+BlueGiant:
+
+- [Fix] Starting or stopping the host transport could make the synth change
+        program by itself. The marker the host sends on a transport change was
+        passed to the synth as if it were a MIDI byte.
+
+- [Imp] The More pages fade in and out now instead of appearing and vanishing
+        in a jump cut.
+
 2.2.18:
 
 88emuPlayer:
@@ -2793,6 +3063,14 @@ Jade:
 
 - [Fix] Clicking an LCD parameter for the first time on a screen no longer
         causes an audio stutter while discovering the clickable fields.
+
+BlueGiant:
+
+- [Fix] BUG-10266 The FX Config Morph knob showed a signed value from -64 to
+        +63, so its centre position read as "0" although the effects are
+        already half morphed there, and the setting that leaves them alone
+        read as -64. It shows 0 to 127 now, matching the hardware: 0 is the
+        normal D+R+C configuration and 127 is the one picked with FX Config.
 
 2.2.17:
 
@@ -2833,6 +3111,10 @@ Framework:
         between. Such a pair is not a sysex message, but it was read as one,
         after which the importer considered the file parsed and never tried
         the format the file actually is.
+
+- [Fix] Several calculation errors in the emulation core shared by all
+        synths could make an emulated synth behave subtly wrong, and could
+        make it sound different on an Intel computer than on an ARM one.
 
 Osirus:
 
@@ -2944,6 +3226,24 @@ Jade:
 - [Imp] The display texture is a quarter of its previous width and height,
         cutting its video memory use to a sixteenth without changing how the
         dot grid is drawn.
+
+BlueGiant:
+
+- [Fix] BUG-10246 Loud clicking on every note in Mono mode and in Poly
+        mode 2. It stood out most on darker sounds and was largely hidden
+        by a bright, open filter. Note that some clicking on legato notes
+        is intended and remains: Env Trigger set to Multi, LFO Trigger set
+        to Keysync and LFO Delay Trigger set to Multi each restart the
+        envelopes or the LFO on every new note, and a number of factory
+        programs are shipped with those settings.
+
+- [Fix] BUG-10241 The display jumped to the Octave and Semitone page on
+        its own and the master volume dropped and then climbed back up, at
+        irregular intervals of anywhere from a couple of minutes to half
+        an hour.
+
+- [Fix] BUG-10241 The plugin could freeze and stop reacting to anything,
+        notes and the front panel alike, until it was reloaded.
 
 2.2.16:
 
@@ -3100,6 +3400,13 @@ Triplex-X-330:
         from the front panel and from a parameter page that follows the
         selected algorithm.
 
+BlueGiant:
+
+- [Imp] BUG-10274 The FX order is no longer singled out as a separate
+        per-part control on the Performance page. Like every other
+        effects parameter it is edited in the Effects section, which
+        already follows the selected part and its FX source.
+
 2.2.13:
 
 Jade:
@@ -3206,6 +3513,44 @@ Goldfinger:
         part 1 share one hardware edit buffer; the plugin now restores
         the correct sound on each switch.
 
+BlueGiant:
+
+- [New] The effects routing (FX order) can now be set per program in
+        Program mode, not only per part in a Performance. It appears as
+        "FX Order" in the Effects section.
+
+- [New] Each part's effects source ("FX Src": the part's own program
+        effects vs the performance's per-part effects) can now be set
+        directly on the Performance page, instead of only in the part's
+        "More" panel.
+
+- [New] FM on/off is now switchable per oscillator: separate FM 1*3,
+        FM 2*3 and FM Noise buttons sit next to each oscillator's Sync
+        knob and switch that pair from Ring Modulation to FM.
+
+- [Fix] BUG-10244 Envelope Sustain Rate now displays as a signed value
+        (-64..+63) instead of 0..127.
+
+- [Fix] BUG-10249 The Oscillator Trigger LED now lights for the
+        percussive (retriggering) mode it selects, instead of for
+        ensemble mode.
+
+- [Fix] BUG-10243 Envelope AD Repeat is a knob now, not an on/off
+        button - the full range (Off, 1..126, Inf) is reachable and
+        displayed by name.
+
+- [Imp] BUG-10247 The oscillator Width knob is dimmed for the waveforms
+        that have no pulse width (Saw, In 1, In 2) and shown normally
+        for Square and Double Saw.
+
+- [Fix] BUG-10248 Changing the filter slope no longer drops a special
+        (dual) filter type such as LP+LP - the type is re-applied, so
+        the filter keeps the setting the panel shows.
+
+- [New] The loaded firmware ROM and the plugin version are displayed
+        next to the tab buttons, along with a donate link, as in the
+        other synths.
+
 2.2.9:
 
 Framework:
@@ -3233,6 +3578,12 @@ Framework:
         strokeRect, beginPath, moveTo, lineTo, rect, arc, ellipse, fill,
         stroke). Skin scripts can draw custom graphics on a canvas.
 
+- [Fix] Fixed a rare permanent freeze of the audio pipeline and a rare
+        crash, most likely with several plugin instances loading or running
+        at once. An internal semaphore posted too many wakeups when audio
+        frames were pushed in batches, letting a consumer read a frame that
+        had not been produced yet.
+
 Jade:
 
 - [New] Initial Build
@@ -3254,6 +3605,110 @@ Goldfinger:
         a Phoenix edition. Each has its own panel print, knob indicator
         and display colors.
 
+BlueGiant:
+
+- [Fix] The arpeggiator Latch switch now holds the arpeggio when you release
+        the keys. It was sending a controller value too low to register as
+        "on", so it never latched.
+
+- [Fix] macOS and Linux: the plugin could take a couple of minutes to appear,
+        or hang on load entirely (Apple Silicon especially). The emulated
+        microcontroller that boots the firmware was starved by the nine DSP
+        emulation threads, which ran at a higher scheduling priority; on
+        Apple Silicon they were additionally confined to the efficiency
+        cores. Boot now completes in a few seconds.
+
+- [Fix] Loading a project could leave some parts on the wrong (default)
+        patch while the UI showed the right name, most often with several
+        instances loading at once. The saved state was pushed to the
+        emulated hardware in one burst; if its firmware was busy, its
+        receive buffer overflowed, it reported "Missing data packet" and
+        the remaining programs of the restore were never loaded. The
+        restore is now delivered one dump at a time, waiting for the
+        firmware to accept each one.
+
+2.2.8:
+
+BlueGiant:
+
+- [New] Factory Drum Maps now appear in the Patch Manager. Each is a bank
+        of 50 drum programs (one sound per key); the factory maps are
+        listed "Drum Map A" ... "Drum Map H".
+
+- [New] The factory demo track can now be picked from the plugin. While a
+        demo plays, the first three part buttons switch between the three
+        demos (as on the hardware), and the playing demo's button lights up.
+
+- [New] Per-part MIDI activity indicators: a ring lights up around a part
+        button when MIDI arrives on that part's channel.
+
+- [Fix] BUG-10231 Note timing is now tight and lands where the host
+        expects it. Chords were strummed, notes drifted under CPU load, and
+        offline exports played about a tenth of a second early. The emulated
+        microcontroller no longer stops to wait on a voice DSP while routing
+        notes (a non-blocking queue), the plugin now reports its true
+        latency to the host, and redundant MIDI bytes are trimmed. Exported
+        notes now sit on the beat within a millisecond, where they were over
+        10ms late and wandered by 12ms. Realtime playback is unaffected.
+
+- [Fix] All 1024 factory programs are now available in the Patch Manager:
+        each Program bank holds its full 128 presets (only 64 were shown),
+        and banks E-H, previously missing, are included. Performance banks
+        likewise hold 128 each.
+
+- [Fix] Factory programs now load their own effect settings (chorus,
+        distortion, EQ, reverb, delay and more) instead of a shared default;
+        the per-program effects data in the factory flash was not read.
+
+- [Fix] BUG-10234 The Part FX button now selects the effects you actually
+        hear, and the Effects section shows them. The flag was saved
+        inverted; editing an effect changed the part's and the program's
+        copy at once (which could pan a sound hard left on reload); and the
+        section showed the wrong block. Toggling now updates the section, and
+        DAW/front-panel changes are picked up. (A project saved by an earlier
+        version loads with the button inverted once - toggle it twice to
+        store it correctly.)
+
+- [Fix] BUG-10230 The reverb type can now be chosen from its 16 named
+        algorithms (Small Room, Large Plate, the Gated types and more) via a
+        new Effects drop-down. It and the early-reflection level - which
+        shared one byte as a single combined knob - are now separate
+        controls.
+
+- [Fix] Loading a performance from the Patch Manager no longer leaves the
+        plugin believing the device is in program mode, so edits are no
+        longer remembered against the wrong sound and a part's MIDI channel
+        can be changed.
+
+- [Fix] Loading a factory performance now transfers the complete dump, so
+        performances load reliably. Previously every second load failed with
+        "Missing data packet" and the performance name did not update.
+
+- [Fix] Third-party soundset files now load in the Patch Manager. Bank
+        dumps store each program as a "dump to a memory slot" (a different
+        sysex type than an edit-buffer dump), which was silently skipped, so
+        soundset .syx/.mid files showed nothing.
+
+- [Fix] Reverb Type and Early Ref Level are now sent as a normal controller
+        instead of by re-uploading a sound dump, so changing them no longer
+        reloads the rest of a performance.
+
+- [Fix] Dense multi-part playing is no longer smeared by the MIDI throttle:
+        the 31250-baud pacing is applied only to bulk sysex dumps; notes,
+        controllers and other live traffic are sent without delay.
+
+- [Fix] Loud mixes no longer clip harshly - the combined voice+FX DSP
+        output is saturated to the signed 24-bit range instead of wrapping
+        at full scale.
+
+- [Fix] The oscillator bend range is now recalled correctly when a patch
+        loads. It was read with the wrong offset, so a loaded program forced
+        the bend range to a wrong value (usually the maximum) on all three
+        oscillators instead of the value stored in the patch.
+
+- [Fix] Master Volume is now a single global control instead of behaving as a
+        per-part parameter.
+
 2.2.7:
 
 Framework:
@@ -3269,6 +3724,10 @@ Osirus:
 - [Change] Osirus now ships with the Galaxpel skin only. The Hoverland
         and Trancy skins have been removed from the build. Existing users
         of those skins will fall back to Galaxpel.
+
+BlueGiant:
+
+- [New] Initial Build
 
 2.2.6:
 

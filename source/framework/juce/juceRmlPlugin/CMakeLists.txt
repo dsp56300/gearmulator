@@ -44,7 +44,10 @@ target_include_directories(juceRmlPlugin PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/..)
 
 ####################
 
-if(MSVC)
+# knobConverter is a Windows-only dev tool that regenerates the committed sn2knob RCSS/PNG assets. It
+# links juceRmlUi's OpenGL rendering, which only resolves against JUCE's GL libs on Windows; Linux/mac
+# use the committed assets as-is, so the tool is not built there (avoids unresolved juce::gl symbols).
+if(WIN32 AND NOT CMAKE_CROSSCOMPILING)
 	add_executable(knobConverter)
 
 	set(SOURCES

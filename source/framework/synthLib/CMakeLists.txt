@@ -29,6 +29,7 @@ set(SOURCES
 	midiControllerThinner.cpp midiControllerThinner.h
 	midiInputQueue.h
 	midiRateLimiter.cpp midiRateLimiter.h
+	midiRunningStatus.cpp midiRunningStatus.h
 	midiRoutingMatrix.cpp midiRoutingMatrix.h
 	midiToSysex.cpp midiToSysex.h
 	midiTranslator.cpp midiTranslator.h

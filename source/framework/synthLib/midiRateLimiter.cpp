@@ -23,7 +23,13 @@ namespace synthLib
 
 	bool MidiRateLimiter::setRateLimit(const float _bytesPerSecond)
 	{
-		m_bytesPerSecond = _bytesPerSecond;
+		return setRateLimit(_bytesPerSecond, _bytesPerSecond);
+	}
+
+	bool MidiRateLimiter::setRateLimit(const float _sysexBytesPerSecond, const float _nonSysexBytesPerSecond)
+	{
+		m_bytesPerSecondSysex = _sysexBytesPerSecond;
+		m_bytesPerSecondNonSysex = _nonSysexBytesPerSecond;
 		return true;
 	}
 
@@ -34,7 +40,8 @@ namespace synthLib
 
 	void MidiRateLimiter::disableRateLimit()
 	{
-		m_bytesPerSecond = 0.0f;
+		m_bytesPerSecondSysex = 0.0f;
+		m_bytesPerSecondNonSysex = 0.0f;
 	}
 
 	void MidiRateLimiter::write(SMidiEvent&& _event)
@@ -180,7 +187,7 @@ namespace synthLib
 		if (m_remainingSysexPause > 0.0f)
 			m_remainingSysexPause = std::max(0.0f, m_remainingSysexPause - m_samplerateInv);
 
-		if (m_bytesPerSecond <= 0.0f || m_samplerate <= 0.0f)
+		if (m_samplerate <= 0.0f || (m_bytesPerSecondSysex <= 0.0f && m_bytesPerSecondNonSysex <= 0.0f))
 		{
 			// No rate limit: drain both the byte-level message in flight and the
 			// event-level queues introduced for running status/transport control.
@@ -209,13 +216,24 @@ namespace synthLib
 		if (m_pendingBytes.empty())
 			return;
 
+		// Sysex and non-sysex traffic have independent rate limits; pick the one for the bytes
+		// currently queued. A rate <= 0 means no limit for that category.
+		const float bytesPerSecond = m_currentIsSysex ? m_bytesPerSecondSysex : m_bytesPerSecondNonSysex;
+
+		if (bytesPerSecond <= 0.0f)
+		{
+			while (!m_pendingBytes.empty())
+				sendByte();
+			return;
+		}
+
 		// if the next byte is a sysex start, we might need to pause first
-		auto b = m_pendingBytes.front();
+		const auto b = m_pendingBytes.front();
 
 		if (b == 0xf0 && (m_remainingSysexPause > 0.0f || !currentSysexReady()))
 			return;
 
-		m_remainingBytes += m_bytesPerSecond * m_samplerateInv;
+		m_remainingBytes += bytesPerSecond * m_samplerateInv;
 
 		while (m_remainingBytes >= 1.0f && !m_pendingBytes.empty())
 		{
@@ -247,6 +265,8 @@ namespace synthLib
 		m_currentObsolete = false;
 		const auto& event = *m_currentEvent;
 
+		m_currentIsSysex = !event.sysex.empty();
+
 		if (!event.sysex.empty())
 		{
 			m_pendingBytes.insert(m_pendingBytes.end(), event.sysex.begin(), event.sysex.end());
@@ -263,6 +283,16 @@ namespace synthLib
 
 		if (m_pendingBytes.empty())
 			completeCurrentEvent();
+	}
+
+	size_t MidiRateLimiter::pendingSysexBytes() const
+	{
+		// Bytes of the message currently being clocked out (only if that message is sysex) plus everything
+		// still queued behind it.
+		size_t n = m_currentIsSysex ? m_pendingBytes.size() : 0;
+		for (const auto& e : m_pendingSysex)
+			n += e.sysex.size();
+		return n;
 	}
 
 	void MidiRateLimiter::setSysexPause(const float _seconds)

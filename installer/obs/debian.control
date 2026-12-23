@@ -62,6 +62,14 @@ Description: Roland JP-8000 emulation
  JE-8086 emulates the Roland JP-8000, as VST2, VST3, CLAP and LV2 plugins. It
  needs a firmware ROM image from the hardware, which is not included.
 
+Package: theusualsuspects-bluegiant
+Architecture: amd64 arm64
+Depends: ${shlibs:Depends}, ${misc:Depends}
+Description: Novation Supernova II and Nova II emulation
+ BlueGiant emulates the Novation Supernova II and Nova II, as VST2, VST3, CLAP
+ and LV2 plugins. It needs a firmware ROM image from the hardware, which is not
+ included.
+
 Package: theusualsuspects-88emu
 Architecture: amd64 arm64
 Depends: ${shlibs:Depends}, ${misc:Depends}

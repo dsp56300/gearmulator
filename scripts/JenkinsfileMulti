@@ -28,6 +28,7 @@ pipeline {
 		booleanParam(name: 'SynthDigiSpace', defaultValue: true, description: '')
 		booleanParam(name: 'SynthOL3S', defaultValue: true, description: '')
 		booleanParam(name: 'SynthCandyVerb', defaultValue: true, description: '')
+		booleanParam(name: 'SynthNova', defaultValue: true, description: '')
 		booleanParam(name: 'DSPBridge', defaultValue: true, description: '')
 		booleanParam(name: 'PluginManager', defaultValue: true, description: '')
 	}
@@ -65,6 +66,7 @@ pipeline {
 					if(params.SynthDigiSpace)           env.childDisplayName += " Sdgs"
 					if(params.SynthOL3S)                env.childDisplayName += " Sol3"
 					if(params.SynthCandyVerb)           env.childDisplayName += " Scv"
+					if(params.SynthNova)                env.childDisplayName += " Snova"
 					if(params.DSPBridge)	    	    env.childDisplayName += " Net"
 					if(params.PluginManager)            env.childDisplayName += " PM"
 
@@ -84,6 +86,7 @@ pipeline {
                         " -Dgearmulator_SYNTH_DIGISPACE=" + (params.SynthDigiSpace ? "on" : "off") +
                         " -Dgearmulator_SYNTH_OL3S=" + (params.SynthOL3S ? "on" : "off") +
                         " -Dgearmulator_SYNTH_CANDYVERB=" + (params.SynthCandyVerb ? "on" : "off") +
+                        " -Dgearmulator_SYNTH_NOVA=" + (params.SynthNova ? "on" : "off") +
                         " -Dgearmulator_COMPONENT_DSPBRIDGE=" + (params.DSPBridge ? "on" : "off") +
                         " -Dgearmulator_BUILD_INSTALLER=" + (params.PluginManager ? "on" : "off")
 

@@ -47,10 +47,11 @@ int main(int _argc, char** _argv)
 		return 1;
 	}
 
-	out << "@spritesheet ";
-
 	for (auto& [key, spritesheet] : spriteSheets)
 	{
+		if(spritesheet.properties.size() <= 1)
+			continue;
+		out << "@spritesheet ";
 		spritesheet.write(out, key, 0);
 		out << '\n';
 	}

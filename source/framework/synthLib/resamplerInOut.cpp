@@ -364,6 +364,8 @@ namespace synthLib
 			}
 		};
 
+		uint32_t processedSamples = 0;	// device-rate samples accumulated across feedOutput chunks this block
+
 		auto feedOutput = [&](const TAudioOutputs& _outs, const uint32_t _numProcessedSamples)
 		{
 			if(m_channelCountIn)
@@ -390,7 +392,20 @@ namespace synthLib
 				inputs.fill(nullptr);
 			}
 
-			_processFunc(inputs, _outs, _numProcessedSamples, m_processedMidiIn, m_midiOut);
+			// Device::process() clears its _midiOut at the start of every call, so if the output resampler
+			// invokes this lambda more than once per block, passing the shared accumulator would leave only
+			// the last chunk's MIDI output - earlier chunks (e.g. a dump request answered in chunk 0) get
+			// wiped. Collect each chunk into a scratch buffer and append it, shifting offsets onto the full
+			// device-rate timeline of this block so the host-rate scaling below preserves the timing.
+			m_chunkMidiOut.clear();
+			_processFunc(inputs, _outs, _numProcessedSamples, m_processedMidiIn, m_chunkMidiOut);
+
+			for(auto& e : m_chunkMidiOut)
+			{
+				e.offset += processedSamples;
+				m_midiOut.push_back(std::move(e));
+			}
+			processedSamples += _numProcessedSamples;
 
 			if(m_channelCountIn)
 			{
@@ -399,6 +414,7 @@ namespace synthLib
 			}
 		};
 
+		m_midiOut.clear();
 		const auto outputSize = m_out->process(_outputs, m_channelCountOut, _numSamples, false, feedOutput);
 
 		scaleMidiEvents(_midiOut, m_midiOut, hostDivDev);

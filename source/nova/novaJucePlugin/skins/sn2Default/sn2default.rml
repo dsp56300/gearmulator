@@ -1,0 +1,1269 @@
+<rml>
+	<head>
+		<link type="text/template" href="tus_colorpicker.rml"/>
+		<link type="text/template" href="tus_patchmanager.rml"/>
+		<link type="text/rcss" href="tus_default.rcss"/>
+		<link type="text/rcss" href="tus_juceskin.rcss"/>
+		<link type="text/rcss" href="sn2knob.rcss"/>
+		<link type="text/rcss" href="sn2default.rcss"/>
+	</head>
+	<body id="Root" rootScale="0.5" style="left: 0dp; top: 0dp; width: 2800dp; height: 1400dp;">
+
+		<!-- Tab buttons -->
+		<div id="tabBar" class="tabBar">
+			<button id="tabProgram" class="tabButton" isToggle="1" tabbutton="0" tabgroup="Root">Program</button>
+			<button id="tabPerformance" class="tabButton" isToggle="1" tabbutton="1" tabgroup="Root">Performance</button>
+			<button id="tabBrowse" class="tabButton" isToggle="1" tabbutton="2" tabgroup="Root">Browse</button>
+			<div class="tabBarSpacer">
+				<!-- Loaded ROM (a dropdown if there is more than one), plugin version and the donate link,
+				     right aligned so they grow to the left -->
+				<div id="RomName" class="topInfoText"/>
+				<combo id="RomSelector" class="sn2combo topInfoCombo"><combotext></combotext></combo>
+				<div id="VersionNumber" class="topInfoText"/>
+				<div id="DonateInfo" class="topInfoText topInfoLink juceHyperlinkButton" url="https://paypal.me/dsp56300">Donate</div>
+			</div>
+		</div>
+
+		<!-- ===== TOP ROW (always visible) ===== -->
+			<div class="topRow">
+
+				<!-- Arp + Voice -->
+				<div class="section" style="flex: 1.8;">
+					<div class="sectionLabel" style="display: flex; flex-direction: row; justify-content: space-between; align-items: center;"><span>Arp</span><div class="switchGroup"><button class="toggle" isToggle="1" tabbutton="1" taboffpage="0" tabgroup="arp"/><div class="paramName">More</div></div></div>
+					<div tabgroup="arp" tabpage="0"></div><div>
+						<div class="paramRow">
+							<div class="paramGroup"><knob class="knob" data-model="partCurrent" param="ArpSpeed"/><div class="paramName">Speed</div></div>
+							<div class="paramGroup"><knob class="knob" data-model="partCurrent" param="ArpPatternSelect"/><div class="paramName">Pattern</div></div>
+							<div class="paramGroup"><knob class="knob" data-model="partCurrent" param="ArpGateTime"/><div class="paramName">Gate</div></div>
+						</div>
+						<div class="switchRow" style="margin-top: 12dp;">
+							<div class="switchGroup"><button class="toggle" data-model="partCurrent" isToggle="1" param="ArpEnabled" valueOn="0" valueOff="1"/><div class="paramName">Arp</div></div>
+							<div class="switchGroup"><button class="toggle" data-model="partCurrent" isToggle="1" param="ArpLatch" valueOn="127" valueOff="0"/><div class="paramName">Latch</div></div>
+							<div class="switchGroup"><button class="toggle" data-model="partCurrent" isToggle="1" param="ArpKeysync" valueOn="0" valueOff="1"/><div class="paramName">Key Sync</div></div>
+						</div>
+						<div class="comboGrid">
+							<div class="comboCell"><combo class="sn2combo" data-model="partCurrent" param="ArpSync"><combotext></combotext></combo><div class="paramName">Sync</div></div>
+							<div class="comboCell"><combo class="sn2combo" data-model="partCurrent" param="ArpVelocity"><combotext></combotext></combo><div class="paramName">Velocity</div></div>
+							<div class="comboCell"><combo class="sn2combo" data-model="partCurrent" param="ArpQuantize"><combotext></combotext></combo><div class="paramName">Quant</div></div>
+						</div>
+					</div>
+					<div tabgroup="arp" tabpage="1" class="moreOverlay" tabhideanim="1"><div class="moreOverlayPanel"><div class="moreOverlayHeader"><span class="moreOverlayTitle">Arp - More</span><button class="overlayClose" tabbutton="0" tabgroup="arp">Close</button></div>
+						<div class="switchRow">
+							<div class="switchGroup"><button class="toggle" data-model="partCurrent" isToggle="1" param="ArpMute"/><div class="paramName">Mute</div></div>
+							<div class="switchGroup"><button class="toggle" data-model="partCurrent" isToggle="1" param="ArpRealtimeTranspose"/><div class="paramName">RT Trans</div></div>
+							<div class="switchGroup"><button class="toggle" data-model="partCurrent" isToggle="1" param="ArpConstantPitch"/><div class="paramName">Cst Pitch</div></div>
+						</div>
+						<div class="paramRow">
+							<div class="paramGroup"><knob class="knob" data-model="partCurrent" param="ArpPatternBank"/><div class="paramName">Bank</div></div>
+							<div class="paramGroup"><knob class="knob" data-model="partCurrent" param="ArpOctaveRange"/><div class="paramName">Oct Rng</div></div>
+							<div class="paramGroup"><knob class="knob" data-model="partCurrent" param="ArpEditGate"/><div class="paramName">Ed Gate</div></div>
+							<div class="paramGroup"><knob class="knob" data-model="partCurrent" param="ArpOutput"/><div class="paramName">Output</div></div>
+						</div>
+						<div class="switchRow">
+							<div class="switchGroup"><combo class="sn2combo" data-model="partCurrent" param="ArpFillInNoteOrdering"><combotext></combotext></combo><div class="paramName">Fill</div></div>
+							<div class="switchGroup"><button class="toggle" data-model="partCurrent" isToggle="1" param="ArpOutputRanging"/><div class="paramName">Out Rng</div></div>
+							<div class="switchGroup"><button class="toggle" data-model="partCurrent" isToggle="1" param="ArpLatchType"/><div class="paramName">Latch Tp</div></div>
+							<div class="switchGroup"><combo class="sn2combo" data-model="partCurrent" param="ArpPartEditViaKlot"><combotext></combotext></combo><div class="paramName">Kbt Edt</div></div>
+						</div>
+					</div></div>
+				</div>
+				<div class="section" style="flex: 1.7;">
+					<div class="sectionLabel" style="display: flex; flex-direction: row; justify-content: space-between; align-items: center;"><span>Voice</span><div class="switchGroup"><button class="toggle" isToggle="1" tabbutton="1" taboffpage="0" tabgroup="voice"/><div class="paramName">More</div></div></div>
+					<div tabgroup="voice" tabpage="0"></div><div>
+						<div class="paramRow">
+							<div class="paramGroup"><knob class="knob" data-model="partCurrent" param="PortamentoTime"/><div class="paramName">Portamento</div></div>
+							<div class="paramGroup"><knob class="knob" data-model="partCurrent" param="UnisonDetune"/><div class="paramName">Uni Detune</div></div>
+							<div class="paramGroup"><knob class="knob" data-model="partCurrent" param="UnisonVoices"/><div class="paramName">Unison</div></div>
+						</div>
+						<div class="comboGrid" style="justify-content: center;">
+							<div class="comboCell"><button class="toggle" data-model="partCurrent" isToggle="1" param="Polyphony" valueOn="1" valueOff="2"/><div class="paramName">Mono</div></div>
+							<div class="comboCell"><combo class="sn2combo" data-model="partCurrent" param="PolyMode"><combotext></combotext></combo><div class="paramName">Poly Mode</div></div>
+							<div class="comboCell"><combo class="sn2combo" data-model="partCurrent" param="PortamentoGlide"><combotext></combotext></combo><div class="paramName">Glide</div></div>
+							<div class="comboCell"><combo class="sn2combo" data-model="partCurrent" param="GlideType"><combotext></combotext></combo><div class="paramName">Glide Type</div></div>
+						</div>
+					</div>
+					<div tabgroup="voice" tabpage="1" class="moreOverlay" tabhideanim="1"><div class="moreOverlayPanel" style="width: 920dp;"><div class="moreOverlayHeader"><span class="moreOverlayTitle">Voice - More</span><button class="overlayClose" tabbutton="0" tabgroup="voice">Close</button></div>
+						<div class="switchRow">
+							<div class="switchGroup"><button class="toggle" data-model="partCurrent" isToggle="1" param="PortamentoType"/><div class="paramName">Portamento Type</div></div>
+							<div class="switchGroup"><button class="toggle" data-model="partCurrent" isToggle="1" param="OscTriggerMode" valueOn="0" valueOff="1"/><div class="paramName">Oscillator Trigger</div></div>
+							<div class="switchGroup"><button class="toggle" data-model="partCurrent" isToggle="1" param="ConstantGate"/><div class="paramName">Constant Gate</div></div>
+						</div>
+					</div></div>
+				</div>
+
+				<!-- LCD -->
+				<div class="section lcdSection" style="flex: 3.5; flex-direction: row;">
+					<!-- Left buttons -->
+					<div class="lcdSidePanel">
+						<table class="lcdButtonGrid">
+							<tr>
+								<td><div class="partGroup"><button id="btnDemo" class="toggle" isToggle="1"/><div class="partLabel">Demo</div></div></td>
+							</tr>
+						</table>
+					</div>
+					<!-- Center: branding + LCD -->
+					<div class="lcdCenter">
+						<div class="brandTitle">Blue Giant</div>
+						<div class="brandSubtitle">The Usual Suspects</div>
+						<div class="lcdFrame">
+							<div id="lcd" style="position: relative; width: 600dp; height: 100dp;" lcdBackgroundColor="102840" lcdTextColor="60b0ff"> </div>
+						</div>
+					</div>
+					<!-- Right buttons -->
+					<div class="lcdSidePanel">
+						<table class="lcdButtonGrid">
+							<tr>
+								<td><div class="partGroup"><button id="btnPrev" class="toggle"/><div class="partLabel">Prev</div></div></td>
+								<td><div class="partGroup"><button id="btnNext" class="toggle"/><div class="partLabel">Next</div></div></td>
+							</tr>
+							<tr>
+								<td><div class="partGroup"><button id="btnProg" class="toggle"/><div class="partLabel">Prog</div></div></td>
+								<td><div class="partGroup"><button id="btnPerf" class="toggle"/><div class="partLabel">Perf</div></div></td>
+							</tr>
+							<tr>
+								<td><div class="partGroup"><button id="btnWrite" class="toggle"/><div class="partLabel">Write</div></div></td>
+							</tr>
+						</table>
+					</div>
+				</div>
+
+				<!-- Part Select + Global -->
+				<div class="section" style="flex: 2;">
+					<div class="sectionLabel" style="display: flex; flex-direction: row; justify-content: space-between; align-items: center;"><span>Part</span><div class="switchGroup"><button class="toggle" isToggle="1" tabbutton="1" taboffpage="0" tabgroup="part"/><div class="paramName">More</div></div></div>
+					<div tabgroup="part" tabpage="0"></div><div>
+						<div class="partRow">
+							<div class="partGroup"><button id="partSelect0" class="toggle partSelect" isToggle="1"><div id="partMidiActive0" class="midiActive"/></button><div class="partLabel">1</div></div>
+							<div class="partGroup"><button id="partSelect1" class="toggle partSelect" isToggle="1"><div id="partMidiActive1" class="midiActive"/></button><div class="partLabel">2</div></div>
+							<div class="partGroup"><button id="partSelect2" class="toggle partSelect" isToggle="1"><div id="partMidiActive2" class="midiActive"/></button><div class="partLabel">3</div></div>
+							<div class="partGroup"><button id="partSelect3" class="toggle partSelect" isToggle="1"><div id="partMidiActive3" class="midiActive"/></button><div class="partLabel">4</div></div>
+							<div class="partGroup"><button id="partSelect4" class="toggle partSelect" isToggle="1"><div id="partMidiActive4" class="midiActive"/></button><div class="partLabel">5</div></div>
+							<div class="partGroup"><button id="partSelect5" class="toggle partSelect" isToggle="1"><div id="partMidiActive5" class="midiActive"/></button><div class="partLabel">6</div></div>
+							<div class="partGroup" data-model="plugin" data-class-juceConditionDisabled="deviceModel=='Nova2'"><button id="partSelect6" class="toggle partSelect" isToggle="1"><div id="partMidiActive6" class="midiActive"/></button><div class="partLabel">7</div></div>
+							<div class="partGroup" data-model="plugin" data-class-juceConditionDisabled="deviceModel=='Nova2'"><button id="partSelect7" class="toggle partSelect" isToggle="1"><div id="partMidiActive7" class="midiActive"/></button><div class="partLabel">8</div></div>
+						</div>
+						<div class="paramRow" style="margin-top: 16dp;">
+							<div class="paramGroup"><knob class="knob" data-model="partCurrent" param="PartProgramVolume"/><div class="paramName">Volume</div></div>
+							<div class="paramGroup"><knob class="knob" data-model="partCurrent" param="Pan"/><div class="paramName">Pan</div></div>
+							<div class="paramGroup"><knob class="knob" data-model="partCurrent" param="PanningSpeed"/><div class="paramName">Pan Speed</div></div>
+							<div class="paramGroup"><knob class="knob" data-model="partCurrent" param="PanningDepth"/><div class="paramName">Pan Depth</div></div>
+						</div>
+					</div>
+					<div tabgroup="part" tabpage="1" class="moreOverlay" tabhideanim="1"><div class="moreOverlayPanel"><div class="moreOverlayHeader"><span class="moreOverlayTitle">Part - More</span><button class="overlayClose" tabbutton="0" tabgroup="part">Close</button></div>
+						<div class="switchRow">
+							<div class="switchGroup"><combo class="sn2combo" data-model="partCurrent" param="PanType"><combotext></combotext></combo><div class="paramName">Pan Type</div></div>
+							<div class="switchGroup"><button class="toggle" data-model="partCurrent" isToggle="1" param="PanEffects"/><div class="paramName">Pan FX</div></div>
+							<div class="switchGroup"><button class="toggle" data-model="partCurrent" isToggle="1" param="DrumOneShot"/><div class="paramName">1-Shot</div></div>
+							<div class="switchGroup"><button class="toggle" data-model="partCurrent" isToggle="1" param="DrumMapDetune"/><div class="paramName">Drum Det</div></div>
+						</div>
+					</div></div>
+				</div>
+				<div class="section" style="flex: 1;">
+					<div class="sectionLabel">Global</div>
+					<div class="paramRow">
+						<div class="paramGroup"><knob class="knob" data-model="part0" param="MasterVolumeLevel"/><div class="paramName">Master</div></div>
+						<div class="paramGroup"><knob class="knob" data-model="part0" param="GlobalMasterTune"/><div class="paramName">Tune</div></div>
+					</div>
+					<div class="switchRow" style="margin-top: 12dp;">
+						<div class="switchGroup"><combo class="sn2combo" data-model="part0" param="MIDIClock"><combotext></combotext></combo><div class="paramName">Clock</div></div>
+						<div class="switchGroup"><button class="toggle" data-model="part0" isToggle="1" param="GlobalVelocitySensing"/><div class="paramName">Vel Sens</div></div>
+					</div>
+				</div>
+			</div>
+
+		<!-- Program page -->
+		<div id="pageProgram" tabgroup="Root" tabpage="0" class="tabPage">
+
+			<!-- ===== BOTTOM ROW ===== -->
+			<div class="bottomRow">
+
+				<!-- Drum-mode overlay: a drum map's sound parameters can't be edited per drum in a way that
+				     survives switching drums (the firmware recalls each slot) and can't be automated (a drum is a
+				     note, not a channel), so cover the program page in drum mode. Toggled by the Editor from the
+				     controller's drum-mode state (Controller::isDrumMode / evDrumModeChanged). -->
+				<div id="drumModeOverlay" class="modeOverlay">
+					<div class="modeOverlayText">Drum Mode</div>
+					<div class="modeOverlaySubtext">Sound editing is disabled for drum maps</div>
+				</div>
+
+				<!-- Oscillators + Mod Matrix -->
+				<div class="section sectionOsc" style="flex: 5;">
+					<div class="sectionLabel">Oscillators</div>
+
+					<!-- Osc controls + Mix column -->
+					<div style="display: flex; flex-direction: row; gap: 30dp; flex: 4;">
+						<!-- Three oscs stacked in their own column -->
+						<div style="flex: 5; display: flex; flex-direction: row; gap: 30dp;">
+							<div class="subSection">
+								<div class="subLabel" style="display: flex; flex-direction: row; justify-content: space-between; align-items: center;">
+									Osc 1
+									<div style="display: flex; flex-direction: row; gap: 12dp;">
+										<div class="switchGroup soloGroup"><button id="soloOsc1" class="toggle"/><div class="paramName">Solo</div></div>
+										<div class="switchGroup"><button class="toggle" isToggle="1" tabbutton="1" taboffpage="0" tabgroup="osc1"/><div class="paramName">More</div></div>
+									</div>
+								</div>
+								<div class="oscTypeRow">
+									<div class="switchGroup"><button class="toggle" data-model="partCurrent" isToggle="1" param="Osc1Type" valueOn="0"/><div class="paramName">Square</div></div>
+									<div class="switchGroup"><button class="toggle" data-model="partCurrent" isToggle="1" param="Osc1Type" valueOn="1"/><div class="paramName">Saw</div></div>
+									<div class="switchGroup"><button class="toggle" data-model="partCurrent" isToggle="1" param="Osc1Type" valueOn="2"/><div class="paramName">In 1</div></div>
+									<div class="switchGroup"><button class="toggle" data-model="partCurrent" isToggle="1" param="Osc1Type" valueOn="3"/><div class="paramName">In 2</div></div>
+									<div class="switchGroup"><button class="toggle" data-model="partCurrent" isToggle="1" param="Osc1Type" valueOn="4"/><div class="paramName">Double Saw</div></div>
+								</div>
+									<div class="paramRow">
+										<div class="paramGroup"><knob class="knob" data-model="partCurrent" param="Osc1Octave"/><div class="paramName">Octave</div></div>
+										<div class="paramGroup"><knob class="knob" data-model="partCurrent" param="Osc1Semitone"/><div class="paramName">Semi</div></div>
+										<div class="paramGroup"><knob class="knob" data-model="partCurrent" param="Osc1FineTune"/><div class="paramName">Fine</div></div>
+									</div>
+									<div class="paramRow">
+										<div class="paramGroup" id="osc1Width"><knob class="knob" data-model="partCurrent" param="Osc1PulseWidth"/><div class="paramName">Width</div></div>
+										<div class="paramGroup"><knob class="knob" data-model="partCurrent" param="Osc1MixLevel"/><div class="paramName">Level</div></div>
+										<div class="paramGroup"><knob class="knob" data-model="partCurrent" param="Osc1Soften"/><div class="paramName">Hardness</div></div>
+										<div class="paramGroup"><knob class="knob" data-model="partCurrent" param="Osc1Sync"/><div class="paramName">Sync</div></div>
+										<div class="switchGroup"><button class="toggle" data-model="partCurrent" isToggle="1" param="FM1x3"/><div class="paramName">FM 1*3</div></div>
+									</div>
+								<div tabgroup="osc1" tabpage="0"></div>
+								<div tabgroup="osc1" tabpage="1" class="moreOverlay" tabhideanim="1"><div class="moreOverlayPanel wide"><div class="moreOverlayHeader"><span class="moreOverlayTitle">Osc 1 - More</span><button class="overlayClose" tabbutton="0" tabgroup="osc1">Close</button></div>
+									<div class="paramRow">
+										<div class="paramGroup"><knob class="knob" data-model="partCurrent" param="Osc1BendRange"/><div class="paramName">Bend</div></div>
+										<div class="paramGroup"><knob class="knob" data-model="partCurrent" param="Osc1SyncSkew"/><div class="paramName">Skew</div></div>
+										<div class="paramGroup"><knob class="knob" data-model="partCurrent" param="Osc1SyncFormantWidth"/><div class="paramName">Formant</div></div>
+										<div class="switchGroup"><button class="toggle" data-model="partCurrent" isToggle="1" param="Osc1KeySync"/><div class="paramName">Key Sync</div></div>
+										<div class="paramGroup"><knob class="knob" data-model="partCurrent" param="Osc1ManKnobPitch"/><div class="paramName">Man Pitch</div></div>
+									</div>
+									<div class="subLabel">LFO Mod</div>
+									<div class="paramRow">
+										<div class="paramGroup"><knob class="knob" data-model="partCurrent" param="Osc1WhLFO1Intensity"/><div class="paramName">Wheel LFO 1</div></div>
+										<div class="paramGroup"><knob class="knob" data-model="partCurrent" param="Osc1AftertouchLFO1Intensity"/><div class="paramName">AT LFO 1</div></div>
+									</div>
+								</div></div>
+							</div>
+							<div class="subSection">
+								<div class="subLabel" style="display: flex; flex-direction: row; justify-content: space-between; align-items: center;">
+									Osc 2
+									<div style="display: flex; flex-direction: row; gap: 12dp;">
+										<div class="switchGroup soloGroup"><button id="soloOsc2" class="toggle"/><div class="paramName">Solo</div></div>
+										<div class="switchGroup"><button class="toggle" isToggle="1" tabbutton="1" taboffpage="0" tabgroup="osc2"/><div class="paramName">More</div></div>
+									</div>
+								</div>
+								<div class="oscTypeRow">
+									<div class="switchGroup"><button class="toggle" data-model="partCurrent" isToggle="1" param="Osc2Type" valueOn="0"/><div class="paramName">Square</div></div>
+									<div class="switchGroup"><button class="toggle" data-model="partCurrent" isToggle="1" param="Osc2Type" valueOn="1"/><div class="paramName">Saw</div></div>
+									<div class="switchGroup"><button class="toggle" data-model="partCurrent" isToggle="1" param="Osc2Type" valueOn="2"/><div class="paramName">In 1</div></div>
+									<div class="switchGroup"><button class="toggle" data-model="partCurrent" isToggle="1" param="Osc2Type" valueOn="3"/><div class="paramName">In 2</div></div>
+									<div class="switchGroup"><button class="toggle" data-model="partCurrent" isToggle="1" param="Osc2Type" valueOn="4"/><div class="paramName">Double Saw</div></div>
+								</div>
+								<div tabgroup="osc2" tabpage="0"></div><div>
+									<div class="paramRow">
+										<div class="paramGroup"><knob class="knob" data-model="partCurrent" param="Osc2Octave"/><div class="paramName">Octave</div></div>
+										<div class="paramGroup"><knob class="knob" data-model="partCurrent" param="Osc2Semitone"/><div class="paramName">Semi</div></div>
+										<div class="paramGroup"><knob class="knob" data-model="partCurrent" param="Osc2FineTune"/><div class="paramName">Fine</div></div>
+									</div>
+									<div class="paramRow">
+										<div class="paramGroup" id="osc2Width"><knob class="knob" data-model="partCurrent" param="Osc2PulseWidth"/><div class="paramName">Width</div></div>
+										<div class="paramGroup"><knob class="knob" data-model="partCurrent" param="Osc2MixLevel"/><div class="paramName">Level</div></div>
+										<div class="paramGroup"><knob class="knob" data-model="partCurrent" param="Osc2Soften"/><div class="paramName">Hardness</div></div>
+										<div class="paramGroup"><knob class="knob" data-model="partCurrent" param="Osc2Sync"/><div class="paramName">Sync</div></div>
+										<div class="switchGroup"><button class="toggle" data-model="partCurrent" isToggle="1" param="FM2x3"/><div class="paramName">FM 2*3</div></div>
+									</div>
+								</div>
+								<div tabgroup="osc2" tabpage="1" class="moreOverlay" tabhideanim="1"><div class="moreOverlayPanel wide"><div class="moreOverlayHeader"><span class="moreOverlayTitle">Osc 2 - More</span><button class="overlayClose" tabbutton="0" tabgroup="osc2">Close</button></div>
+									<div class="paramRow">
+										<div class="paramGroup"><knob class="knob" data-model="partCurrent" param="Osc2BendRange"/><div class="paramName">Bend</div></div>
+										<div class="paramGroup"><knob class="knob" data-model="partCurrent" param="Osc2SyncSkew"/><div class="paramName">Skew</div></div>
+										<div class="paramGroup"><knob class="knob" data-model="partCurrent" param="Osc2SyncFormantWidth"/><div class="paramName">Formant</div></div>
+										<div class="switchGroup"><button class="toggle" data-model="partCurrent" isToggle="1" param="Osc2KeySync"/><div class="paramName">Key Sync</div></div>
+										<div class="paramGroup"><knob class="knob" data-model="partCurrent" param="Osc2ManKnobPitch"/><div class="paramName">Man Pitch</div></div>
+									</div>
+									<div class="subLabel">LFO Mod</div>
+									<div class="paramRow">
+										<div class="paramGroup"><knob class="knob" data-model="partCurrent" param="Osc2WhLFO1Intensity"/><div class="paramName">Wheel LFO 1</div></div>
+										<div class="paramGroup"><knob class="knob" data-model="partCurrent" param="Osc2AftertouchLFO1Intensity"/><div class="paramName">AT LFO 1</div></div>
+									</div>
+								</div></div>
+							</div>
+							<div class="subSection">
+								<div class="subLabel" style="display: flex; flex-direction: row; justify-content: space-between; align-items: center;">
+									Osc 3
+									<div style="display: flex; flex-direction: row; gap: 12dp;">
+										<div class="switchGroup soloGroup"><button id="soloOsc3" class="toggle"/><div class="paramName">Solo</div></div>
+										<div class="switchGroup"><button class="toggle" isToggle="1" tabbutton="1" taboffpage="0" tabgroup="osc3"/><div class="paramName">More</div></div>
+									</div>
+								</div>
+								<div class="oscTypeRow">
+									<div class="switchGroup"><button class="toggle" data-model="partCurrent" isToggle="1" param="Osc3Type" valueOn="0"/><div class="paramName">Square</div></div>
+									<div class="switchGroup"><button class="toggle" data-model="partCurrent" isToggle="1" param="Osc3Type" valueOn="1"/><div class="paramName">Saw</div></div>
+									<div class="switchGroup"><button class="toggle" data-model="partCurrent" isToggle="1" param="Osc3Type" valueOn="2"/><div class="paramName">In 1</div></div>
+									<div class="switchGroup"><button class="toggle" data-model="partCurrent" isToggle="1" param="Osc3Type" valueOn="3"/><div class="paramName">In 2</div></div>
+									<div class="switchGroup"><button class="toggle" data-model="partCurrent" isToggle="1" param="Osc3Type" valueOn="4"/><div class="paramName">Double Saw</div></div>
+								</div>
+								<div tabgroup="osc3" tabpage="0"></div><div>
+									<div class="paramRow">
+										<div class="paramGroup"><knob class="knob" data-model="partCurrent" param="Osc3Octave"/><div class="paramName">Octave</div></div>
+										<div class="paramGroup"><knob class="knob" data-model="partCurrent" param="Osc3Semitone"/><div class="paramName">Semi</div></div>
+										<div class="paramGroup"><knob class="knob" data-model="partCurrent" param="Osc3FineTune"/><div class="paramName">Fine</div></div>
+									</div>
+									<div class="paramRow">
+										<div class="paramGroup" id="osc3Width"><knob class="knob" data-model="partCurrent" param="Osc3PulseWidth"/><div class="paramName">Width</div></div>
+										<div class="paramGroup"><knob class="knob" data-model="partCurrent" param="Osc3MixLevel"/><div class="paramName">Level</div></div>
+										<div class="paramGroup"><knob class="knob" data-model="partCurrent" param="Osc3Soften"/><div class="paramName">Hardness</div></div>
+										<div class="paramGroup"><knob class="knob" data-model="partCurrent" param="Osc3Sync"/><div class="paramName">Sync</div></div>
+										<div class="switchGroup"><button class="toggle" data-model="partCurrent" isToggle="1" param="FMNoise"/><div class="paramName">FM Noise</div></div>
+									</div>
+								</div>
+								<div tabgroup="osc3" tabpage="1" class="moreOverlay" tabhideanim="1"><div class="moreOverlayPanel wide"><div class="moreOverlayHeader"><span class="moreOverlayTitle">Osc 3 - More</span><button class="overlayClose" tabbutton="0" tabgroup="osc3">Close</button></div>
+									<div class="paramRow">
+										<div class="paramGroup"><knob class="knob" data-model="partCurrent" param="Osc3BendRange"/><div class="paramName">Bend</div></div>
+										<div class="paramGroup"><knob class="knob" data-model="partCurrent" param="Osc3SyncSkew"/><div class="paramName">Skew</div></div>
+										<div class="paramGroup"><knob class="knob" data-model="partCurrent" param="Osc3SyncFormantWidth"/><div class="paramName">Formant</div></div>
+										<div class="switchGroup"><button class="toggle" data-model="partCurrent" isToggle="1" param="Osc3KeySync"/><div class="paramName">Key Sync</div></div>
+										<div class="paramGroup"><knob class="knob" data-model="partCurrent" param="Osc3ManKnobPitch"/><div class="paramName">Man Pitch</div></div>
+									</div>
+									<div class="subLabel">LFO Mod</div>
+									<div class="paramRow">
+										<div class="paramGroup"><knob class="knob" data-model="partCurrent" param="Osc3WhLFO1Intensity"/><div class="paramName">Wheel LFO 1</div></div>
+										<div class="paramGroup"><knob class="knob" data-model="partCurrent" param="Osc3AftertouchLFO1Intensity"/><div class="paramName">AT LFO 1</div></div>
+									</div>
+								</div></div>
+							</div>
+						</div>
+					</div>
+
+					<!-- Mod Matrix + Mix -->
+					<div style="display: flex; flex-direction: row; flex: 2.3; gap: 8dp;">
+					<div class="modMatrix" style="flex: 2.5;">
+						<div class="subLabel">Mod Matrix</div>
+						<div style="display: flex; flex-direction: row; gap: 16dp; align-items: flex-start;">
+							<!-- Osc select vertical -->
+							<div class="modColumn" style="flex: 1;">
+								<div class="modLabel">Osc</div>
+								<div class="switchCol">
+									<div class="switchGroup"><button id="modOsc1" class="toggle" isToggle="1"/><div class="paramName">1</div></div>
+									<div class="switchGroup"><button id="modOsc2" class="toggle" isToggle="1"/><div class="paramName">2</div></div>
+									<div class="switchGroup"><button id="modOsc3" class="toggle" isToggle="1"/><div class="paramName">3</div></div>
+									<div class="switchGroup"><button id="modNoise" class="toggle" isToggle="1"/><div class="paramName">Noise</div></div>
+									<div class="switchGroup"><button id="modRing1" class="toggle" isToggle="1"/><div class="paramName">Ring 1*3</div></div>
+									<div class="switchGroup"><button id="modRing2" class="toggle" isToggle="1"/><div class="paramName">Ring 2*3</div></div>
+								</div>
+							</div>
+							<!-- Dest select vertical -->
+							<div class="modColumn" style="flex: 1;">
+								<div class="modLabel">Dest</div>
+								<div class="switchCol">
+									<div class="switchGroup"><button id="modDestMix" class="toggle" isToggle="1"/><div class="paramName">Mix</div></div>
+									<div class="switchGroup"><button id="modDestPitch" class="toggle" isToggle="1"/><div class="paramName">Pitch</div></div>
+									<div class="switchGroup"><button id="modDestWidth" class="toggle" isToggle="1"/><div class="paramName">Width</div></div>
+									<div class="switchGroup"><button id="modDestSync" class="toggle" isToggle="1"/><div class="paramName">Sync</div></div>
+									<div class="switchGroup"><button id="modDestHard" class="toggle" isToggle="1"/><div class="paramName">Hard</div></div>
+								</div>
+							</div>
+							<!-- Mod knobs -->
+							<div class="modColumn" style="flex: 1;">
+								<div class="modLabel">Amount</div>
+								<div class="switchCol">
+									<div style="display: flex; flex-direction: column; align-items: center; width: 96dp; height: 120dp;">
+										<knob id="modLevel" class="knob"/>
+										<div class="paramName">Level</div>
+									</div>
+									<div style="display: flex; flex-direction: column; align-items: center; width: 96dp; height: 120dp;">
+										<knob id="modDepth" class="knob"/>
+										<div class="paramName">Depth</div>
+									</div>
+								</div>
+							</div>
+							<!-- Source select vertical -->
+							<div class="modColumn" style="flex: 1;">
+								<div class="modLabel">Source</div>
+								<div class="switchCol">
+									<div class="switchGroup"><button id="modSrcEnv2" class="toggle" isToggle="1"/><div class="paramName">Env 2</div></div>
+									<div class="switchGroup"><button id="modSrcEnv3" class="toggle" isToggle="1"/><div class="paramName">Env 3</div></div>
+									<div class="switchGroup"><button id="modSrcLFO1" class="toggle" isToggle="1"/><div class="paramName">LFO 1</div></div>
+									<div class="switchGroup"><button id="modSrcLFO2" class="toggle" isToggle="1"/><div class="paramName">LFO 2</div></div>
+									<div class="switchGroup"><button id="modSrcWh" class="toggle" isToggle="1"/><div class="paramName">Wheel</div></div>
+								</div>
+							</div>
+						</div>
+					</div>
+
+					<!-- Osc behaviour + Mix, with the Solo buttons of the mixer sources below both -->
+					<div style="flex: 1.8; display: flex; flex-direction: column;">
+					<div style="display: flex; flex-direction: row;">
+					<!-- Osc behaviour (Phase / Drift) -->
+					<div class="subSection" style="flex: 0.8; align-items: center;">
+						<div class="subLabel">Osc</div>
+						<div>
+							<div class="paramRow"><div class="paramGroup"><knob class="knob" data-model="partCurrent" param="OSCsStartPhase"/><div class="paramName">Start Phase</div></div></div>
+							<div class="paramRow"><div class="paramGroup"><knob class="knob" data-model="partCurrent" param="VCODrift"/><div class="paramName">VCO Drift</div></div></div>
+						</div>
+					</div>
+
+					<!-- Mix vertical column -->
+					<div class="subSection" style="flex: 1; align-items: center;">
+						<div class="subLabel">Mix</div>
+						<div>
+							<div class="paramRow">
+								<div class="paramGroup"><knob class="knob" data-model="partCurrent" param="NoiseMixLevel"/><div class="paramName">Noise</div></div>
+								<div class="paramGroup"><knob class="knob" data-model="partCurrent" param="NoiseSoften"/><div class="paramName">Hardness</div></div>
+							</div>
+							<div class="paramRow">
+								<div class="paramGroup"><knob class="knob" data-model="partCurrent" param="RingMod1x3MixLevel"/><div class="paramName">Ring 1*3</div></div>
+								<div class="paramGroup"><knob class="knob" data-model="partCurrent" param="RingMod2x3MixLevel"/><div class="paramName">Ring 2*3</div></div>
+							</div>
+						</div>
+					</div>
+					</div>
+					<div class="switchRow mixSoloRow">
+						<div class="switchGroup soloGroup"><button id="soloNoise" class="toggle"/><div class="paramName">Solo Noise</div></div>
+						<div class="switchGroup soloGroup"><button id="soloRing13" class="toggle"/><div class="paramName">Solo 1*3</div></div>
+						<div class="switchGroup soloGroup"><button id="soloRing23" class="toggle"/><div class="paramName">Solo 2*3</div></div>
+					</div>
+					</div>
+					</div>
+				</div>
+
+				<!-- Filter -->
+				<div class="section sectionFilter" style="flex: 3;">
+					<div class="sectionLabel" style="display: flex; flex-direction: row; justify-content: space-between; align-items: center;">
+						<span>Filter</span>
+						<div class="switchGroup"><button class="toggle" isToggle="1" tabbutton="1" taboffpage="0" tabgroup="filter"/><div class="paramName">More</div></div>
+					</div>
+					<div tabgroup="filter" tabpage="0"></div><div class="tabPageFlex">
+						<!-- Type + Main -->
+						<div style="flex: 1.2;">
+							<table class="filterTypeGrid">
+								<tr>
+									<td><div class="switchGroup"><button class="toggle" data-model="partCurrent" isToggle="1" param="FilterType" valueOn="0"/><div class="paramName">LP</div></div></td>
+									<td><div class="switchGroup"><button class="toggle" data-model="partCurrent" isToggle="1" param="FilterType" valueOn="1"/><div class="paramName">BP</div></div></td>
+									<td><div class="switchGroup"><button class="toggle" data-model="partCurrent" isToggle="1" param="FilterType" valueOn="2"/><div class="paramName">HP</div></div></td>
+									<td><div class="switchGroup"><button class="toggle" data-model="partCurrent" isToggle="1" param="FilterType" valueOn="6"/><div class="paramName">Notch</div></div></td>
+								</tr>
+								<tr>
+									<td><div class="switchGroup"><button class="toggle" data-model="partCurrent" isToggle="1" param="FilterType" valueOn="3"/><div class="paramName">ResLP</div></div></td>
+									<td><div class="switchGroup"><button class="toggle" data-model="partCurrent" isToggle="1" param="FilterType" valueOn="4"/><div class="paramName">ResBP</div></div></td>
+									<td><div class="switchGroup"><button class="toggle" data-model="partCurrent" isToggle="1" param="FilterType" valueOn="5"/><div class="paramName">ResHP</div></div></td>
+									<td><div class="switchGroup"><button class="toggle" data-model="partCurrent" isToggle="1" param="FilterType" valueOn="7"/><div class="paramName">LP+LP</div></div></td>
+								</tr>
+								<tr>
+									<td><div class="switchGroup"><button class="toggle" data-model="partCurrent" isToggle="1" param="FilterType" valueOn="8"/><div class="paramName">BP+BP</div></div></td>
+									<td><div class="switchGroup"><button class="toggle" data-model="partCurrent" isToggle="1" param="FilterType" valueOn="9"/><div class="paramName">HP+HP</div></div></td>
+									<td><div class="switchGroup"><button class="toggle" data-model="partCurrent" isToggle="1" param="FilterType" valueOn="10"/><div class="paramName">LP+BP</div></div></td>
+									<td><div class="switchGroup"><button class="toggle" data-model="partCurrent" isToggle="1" param="FilterType" valueOn="11"/><div class="paramName">BP+HP</div></div></td>
+								</tr>
+							</table>
+							<div style="display: block; height: 12dp;"> </div>
+							<div class="switchRow">
+								<div class="switchGroup"><button class="toggle" data-model="partCurrent" isToggle="1" param="FilterSlope" valueOn="0"/><div class="paramName">12dB</div></div>
+								<div class="switchGroup"><button class="toggle" data-model="partCurrent" isToggle="1" param="FilterSlope" valueOn="1"/><div class="paramName">18dB</div></div>
+								<div class="switchGroup"><button class="toggle" data-model="partCurrent" isToggle="1" param="FilterSlope" valueOn="2"/><div class="paramName">24dB</div></div>
+							</div>
+							<div class="paramRow">
+								<div class="paramGroup"><knob class="knob" data-model="partCurrent" param="FilterCutoffFreq"/><div class="paramName">Cutoff</div></div>
+								<div class="paramGroup"><knob class="knob" data-model="partCurrent" param="FilterResonance"/><div class="paramName">Resonance</div></div>
+								<div class="paramGroup"><knob class="knob" data-model="partCurrent" param="FilterOverdrive"/><div class="paramName">Drive</div></div>
+							</div>
+						</div>
+						<!-- Mods (bottom two thirds) -->
+						<div class="modMatrix" style="flex: 2;">
+							<div class="subLabel">Freq Mod</div>
+							<div class="paramRow">
+								<div class="paramGroup"><knob class="knob" data-model="partCurrent" param="FilterFreqEnv2"/><div class="paramName">Env 2</div></div>
+								<div class="paramGroup"><knob class="knob" data-model="partCurrent" param="FilterFreqEnv3"/><div class="paramName">Env 3</div></div>
+								<div class="paramGroup"><knob class="knob" data-model="partCurrent" param="FilterFreqLFO1"/><div class="paramName">LFO 1</div></div>
+								<div class="paramGroup"><knob class="knob" data-model="partCurrent" param="FilterFreqLFO2"/><div class="paramName">LFO 2</div></div>
+							</div>
+							<div class="paramRow">
+								<div class="paramGroup"><knob class="knob" data-model="partCurrent" param="FilterTracking"/><div class="paramName">Track</div></div>
+								<div class="paramGroup"><knob class="knob" data-model="partCurrent" param="FilterQNormalise"/><div class="paramName">Q Norm</div></div>
+								<div class="paramGroup"><knob class="knob" data-model="partCurrent" param="SpecialFilterWidth"/><div class="paramName">Width</div></div>
+								<div class="paramGroup" style="visibility: hidden;"><knob class="knob"/><div class="paramName"> </div></div>
+							</div>
+							<div style="display: block; height: 16dp;"> </div>
+							<div class="subLabel">Wheel / AT</div>
+							<div class="paramRow">
+								<div class="paramGroup"><knob class="knob" data-model="partCurrent" param="FilterModKnobWhFrequency"/><div class="paramName">Wheel Freq</div></div>
+								<div class="paramGroup"><knob class="knob" data-model="partCurrent" param="FilterModKnobWhResonance"/><div class="paramName">Wheel Reso</div></div>
+								<div class="paramGroup"><knob class="knob" data-model="partCurrent" param="FilterAftertouchFrequency"/><div class="paramName">AT Freq</div></div>
+								<div class="paramGroup"><knob class="knob" data-model="partCurrent" param="FilterAftertouchResonance"/><div class="paramName">AT Reso</div></div>
+							</div>
+						</div>
+					</div>
+					<div tabgroup="filter" tabpage="1" class="moreOverlay" tabhideanim="1"><div class="moreOverlayPanel"><div class="moreOverlayHeader"><span class="moreOverlayTitle">Filter - More</span><button class="overlayClose" tabbutton="0" tabgroup="filter">Close</button></div>
+						<div class="subLabel">Resonance Mod</div>
+						<div class="paramRow">
+							<div class="paramGroup"><knob class="knob" data-model="partCurrent" param="FilterResEnv2"/><div class="paramName">Res E2</div></div>
+							<div class="paramGroup"><knob class="knob" data-model="partCurrent" param="FilterResEnv3"/><div class="paramName">Res E3</div></div>
+							<div class="paramGroup"><knob class="knob" data-model="partCurrent" param="FilterResLFO1"/><div class="paramName">Res L1</div></div>
+							<div class="paramGroup"><knob class="knob" data-model="partCurrent" param="FilterResLFO2"/><div class="paramName">Res L2</div></div>
+						</div>
+						<div class="subLabel">Wh/AT LFO2</div>
+						<div class="paramRow">
+							<div class="paramGroup"><knob class="knob" data-model="partCurrent" param="FilterFrequencyWhLFO2Intensity"/><div class="paramName">FrWh L2</div></div>
+							<div class="paramGroup"><knob class="knob" data-model="partCurrent" param="FilterFrequencyAftertouchLFO2Intensity"/><div class="paramName">FrAT L2</div></div>
+							<div class="paramGroup"><knob class="knob" data-model="partCurrent" param="FilterResonanceWhLFO2Intensity"/><div class="paramName">RsWh L2</div></div>
+							<div class="paramGroup"><knob class="knob" data-model="partCurrent" param="FilterResonanceAftertouchLFO2Intensity"/><div class="paramName">RsAT L2</div></div>
+						</div>
+						<div class="subLabel">Options</div>
+						<div class="paramRow">
+							<div class="paramGroup"><knob class="knob" data-model="partCurrent" param="FilterOverdriveCurve"/><div class="paramName">OD Curve</div></div>
+						</div>
+						<div class="switchRow">
+							<div class="switchGroup"><button class="toggle" data-model="partCurrent" isToggle="1" param="FilterOSCsBypass"/><div class="paramName">Osc Byp</div></div>
+						</div>
+					</div></div>
+				</div>
+
+				<!-- LFOs + Envelopes stacked -->
+				<div style="flex: 3.9; display: flex; flex-direction: column; gap: 12dp;">
+
+					<!-- LFOs -->
+					<div class="section sectionLfoEnv" style="flex: 2;">
+				<div class="sectionLabel" style="display: flex; flex-direction: row; justify-content: space-between; align-items: center;"><span>LFOs</span>
+					<div class="switchGroup"><button class="toggle" isToggle="1" tabbutton="1" taboffpage="0" tabgroup="lfos"/><div class="paramName">More</div></div>
+				</div>
+				<div style="display: flex; flex-direction: row; gap: 8dp;">
+				<div class="subSection">
+					<div class="subLabel">LFO 1</div>
+					<div class="switchRow">
+						<div class="switchGroup"><button class="toggle" data-model="partCurrent" isToggle="1" param="LFO1Type" valueOn="0"/><div class="paramName">Square</div></div>
+						<div class="switchGroup"><button class="toggle" data-model="partCurrent" isToggle="1" param="LFO1Type" valueOn="1"/><div class="paramName">Saw</div></div>
+					</div>
+					<div class="switchRow">
+						<div class="switchGroup"><button class="toggle" data-model="partCurrent" isToggle="1" param="LFO1Type" valueOn="2"/><div class="paramName">Tri</div></div>
+						<div class="switchGroup"><button class="toggle" data-model="partCurrent" isToggle="1" param="LFO1Type" valueOn="3"/><div class="paramName">S&H</div></div>
+					</div>
+					<div class="paramRow">
+						<div class="paramGroup"><knob class="knob" data-model="partCurrent" param="LFO1Speed"/><div class="paramName">Speed</div></div>
+						<div class="paramGroup"><knob class="knob" data-model="partCurrent" param="LFO1Delay"/><div class="paramName">Delay</div></div>
+						<div class="paramGroup"><knob class="knob" data-model="partCurrent" param="LFO1Offset"/><div class="paramName">Offset</div></div>
+					</div>
+				</div>
+				<div class="subSection">
+					<div class="subLabel">LFO 2</div>
+					<div class="switchRow">
+						<div class="switchGroup"><button class="toggle" data-model="partCurrent" isToggle="1" param="LFO2Type" valueOn="0"/><div class="paramName">Square</div></div>
+						<div class="switchGroup"><button class="toggle" data-model="partCurrent" isToggle="1" param="LFO2Type" valueOn="1"/><div class="paramName">Saw</div></div>
+					</div>
+					<div class="switchRow">
+						<div class="switchGroup"><button class="toggle" data-model="partCurrent" isToggle="1" param="LFO2Type" valueOn="2"/><div class="paramName">Tri</div></div>
+						<div class="switchGroup"><button class="toggle" data-model="partCurrent" isToggle="1" param="LFO2Type" valueOn="3"/><div class="paramName">S&H</div></div>
+					</div>
+					<div class="paramRow">
+						<div class="paramGroup"><knob class="knob" data-model="partCurrent" param="LFO2Speed"/><div class="paramName">Speed</div></div>
+						<div class="paramGroup"><knob class="knob" data-model="partCurrent" param="LFO2Delay"/><div class="paramName">Delay</div></div>
+						<div class="paramGroup"><knob class="knob" data-model="partCurrent" param="LFO2Offset"/><div class="paramName">Offset</div></div>
+					</div>
+				</div>
+				</div>
+				<div tabgroup="lfos" tabpage="0"></div>
+				<div tabgroup="lfos" tabpage="1" class="moreOverlay" tabhideanim="1"><div class="moreOverlayPanel wide"><div class="moreOverlayHeader"><span class="moreOverlayTitle">LFOs - More</span><button class="overlayClose" tabbutton="0" tabgroup="lfos">Close</button></div>
+					<div class="subLabel">LFO 1</div>
+					<div class="switchRow">
+						<div class="switchGroup"><button class="toggle" data-model="partCurrent" isToggle="1" param="LFO1Type" valueOn="0"/><div class="paramName">Square</div></div>
+						<div class="switchGroup"><button class="toggle" data-model="partCurrent" isToggle="1" param="LFO1Type" valueOn="1"/><div class="paramName">Saw</div></div>
+						<div class="switchGroup"><button class="toggle" data-model="partCurrent" isToggle="1" param="LFO1Type" valueOn="2"/><div class="paramName">Tri</div></div>
+						<div class="switchGroup"><button class="toggle" data-model="partCurrent" isToggle="1" param="LFO1Type" valueOn="3"/><div class="paramName">S&H</div></div>
+						<div class="switchGroup"><combo class="sn2combo" data-model="partCurrent" param="LFO1Range"><combotext></combotext></combo><div class="paramName">Range</div></div>
+						<div class="switchGroup"><button class="toggle" data-model="partCurrent" isToggle="1" param="LFO1Trigger"/><div class="paramName">Trig</div></div>
+						<div class="switchGroup"><combo class="sn2combo" data-model="partCurrent" param="LFO1Sync"><combotext></combotext></combo><div class="paramName">Sync</div></div>
+						<div class="switchGroup"><button class="toggle" data-model="partCurrent" isToggle="1" param="LFO1DelayTrigger"/><div class="paramName">Dly Trg</div></div>
+						<div class="switchGroup"><button class="toggle" data-model="partCurrent" isToggle="1" param="LFO1DelayMode"/><div class="paramName">Dly Mode</div></div>
+						<div class="switchGroup"><button class="toggle" data-model="partCurrent" isToggle="1" param="LFO1FadeMode"/><div class="paramName">Fade Out</div></div>
+					</div>
+					<div class="paramRow">
+						<div class="paramGroup"><knob class="knob" data-model="partCurrent" param="LFO1Speed"/><div class="paramName">Speed</div></div>
+						<div class="paramGroup"><knob class="knob" data-model="partCurrent" param="LFO1Delay"/><div class="paramName">Delay</div></div>
+						<div class="paramGroup"><knob class="knob" data-model="partCurrent" param="LFO1Offset"/><div class="paramName">Offset</div></div>
+						<div class="paramGroup"><knob class="knob" data-model="partCurrent" param="LFO1SoftenAmount"/><div class="paramName">Slew</div></div>
+						<div class="paramGroup"><knob class="knob" data-model="partCurrent" param="LFO1SpeedEnv3"/><div class="paramName">Spd E3</div></div>
+						<div class="paramGroup"><knob class="knob" data-model="partCurrent" param="LFO1SpeedWhDepth"/><div class="paramName">Spd Wheel</div></div>
+						<div class="paramGroup"><knob class="knob" data-model="partCurrent" param="LFO1SpeedAftertouchDepth"/><div class="paramName">Spd AT</div></div>
+					</div>
+					<div class="subLabel">LFO 2</div>
+					<div class="switchRow">
+						<div class="switchGroup"><button class="toggle" data-model="partCurrent" isToggle="1" param="LFO2Type" valueOn="0"/><div class="paramName">Square</div></div>
+						<div class="switchGroup"><button class="toggle" data-model="partCurrent" isToggle="1" param="LFO2Type" valueOn="1"/><div class="paramName">Saw</div></div>
+						<div class="switchGroup"><button class="toggle" data-model="partCurrent" isToggle="1" param="LFO2Type" valueOn="2"/><div class="paramName">Tri</div></div>
+						<div class="switchGroup"><button class="toggle" data-model="partCurrent" isToggle="1" param="LFO2Type" valueOn="3"/><div class="paramName">S&H</div></div>
+						<div class="switchGroup"><combo class="sn2combo" data-model="partCurrent" param="LFO2Range"><combotext></combotext></combo><div class="paramName">Range</div></div>
+						<div class="switchGroup"><button class="toggle" data-model="partCurrent" isToggle="1" param="LFO2Trigger"/><div class="paramName">Trig</div></div>
+						<div class="switchGroup"><combo class="sn2combo" data-model="partCurrent" param="LFO2Sync"><combotext></combotext></combo><div class="paramName">Sync</div></div>
+						<div class="switchGroup"><button class="toggle" data-model="partCurrent" isToggle="1" param="LFO2DelayTrigger"/><div class="paramName">Dly Trg</div></div>
+						<div class="switchGroup"><button class="toggle" data-model="partCurrent" isToggle="1" param="LFO2DelayMode"/><div class="paramName">Dly Mode</div></div>
+						<div class="switchGroup"><button class="toggle" data-model="partCurrent" isToggle="1" param="LFO2FadeMode"/><div class="paramName">Fade Out</div></div>
+					</div>
+					<div class="paramRow">
+						<div class="paramGroup"><knob class="knob" data-model="partCurrent" param="LFO2Speed"/><div class="paramName">Speed</div></div>
+						<div class="paramGroup"><knob class="knob" data-model="partCurrent" param="LFO2Delay"/><div class="paramName">Delay</div></div>
+						<div class="paramGroup"><knob class="knob" data-model="partCurrent" param="LFO2Offset"/><div class="paramName">Offset</div></div>
+						<div class="paramGroup"><knob class="knob" data-model="partCurrent" param="LFO2SoftenAmount"/><div class="paramName">Slew</div></div>
+						<div class="paramGroup"><knob class="knob" data-model="partCurrent" param="LFO2SpeedEnv3"/><div class="paramName">Spd E3</div></div>
+						<div class="paramGroup"><knob class="knob" data-model="partCurrent" param="LFO2SpeedWhDepth"/><div class="paramName">Spd Wheel</div></div>
+						<div class="paramGroup"><knob class="knob" data-model="partCurrent" param="LFO2SpeedAftertouchDepth"/><div class="paramName">Spd AT</div></div>
+					</div>
+				</div></div>
+			</div>
+
+					<!-- Envelopes -->
+					<div class="section sectionLfoEnv" style="flex: 3;">
+				<div class="sectionLabel" style="display: flex; flex-direction: row; justify-content: space-between; align-items: center;"><span>Envelopes</span>
+					<div class="switchGroup"><button class="toggle" isToggle="1" tabbutton="1" taboffpage="0" tabgroup="envs"/><div class="paramName">More</div></div>
+				</div>
+				<div class="subSection">
+					<div class="subLabel">Env 1 (Amp)</div>
+					<div class="paramRow">
+						<div class="paramGroup"><knob class="knob" data-model="partCurrent" param="Env1Attack"/><div class="paramName">Attack</div></div>
+						<div class="paramGroup"><knob class="knob" data-model="partCurrent" param="Env1Decay"/><div class="paramName">Decay</div></div>
+						<div class="paramGroup"><knob class="knob" data-model="partCurrent" param="Env1Sustain"/><div class="paramName">Sustain</div></div>
+						<div class="paramGroup"><knob class="knob" data-model="partCurrent" param="Env1Release"/><div class="paramName">Release</div></div>
+						<div class="paramGroup"><knob class="knob" data-model="partCurrent" param="Env1Velocity"/><div class="paramName">Velocity</div></div>
+						<div class="paramGroup" style="visibility: hidden;"><knob class="knob"/><div class="paramName"> </div></div>
+					</div>
+				</div>
+				<div class="subSection">
+					<div class="subLabel">Env 2</div>
+					<div class="paramRow">
+						<div class="paramGroup"><knob class="knob" data-model="partCurrent" param="Env2Attack"/><div class="paramName">Attack</div></div>
+						<div class="paramGroup"><knob class="knob" data-model="partCurrent" param="Env2Decay"/><div class="paramName">Decay</div></div>
+						<div class="paramGroup"><knob class="knob" data-model="partCurrent" param="Env2Sustain"/><div class="paramName">Sustain</div></div>
+						<div class="paramGroup"><knob class="knob" data-model="partCurrent" param="Env2Release"/><div class="paramName">Release</div></div>
+						<div class="paramGroup"><knob class="knob" data-model="partCurrent" param="Env2Velocity"/><div class="paramName">Velocity</div></div>
+						<div class="paramGroup"><knob class="knob" data-model="partCurrent" param="Env2Delay"/><div class="paramName">Delay</div></div>
+					</div>
+				</div>
+				<div class="subSection">
+					<div class="subLabel">Env 3</div>
+					<div class="paramRow">
+						<div class="paramGroup"><knob class="knob" data-model="partCurrent" param="Env3Attack"/><div class="paramName">Attack</div></div>
+						<div class="paramGroup"><knob class="knob" data-model="partCurrent" param="Env3Decay"/><div class="paramName">Decay</div></div>
+						<div class="paramGroup"><knob class="knob" data-model="partCurrent" param="Env3Sustain"/><div class="paramName">Sustain</div></div>
+						<div class="paramGroup"><knob class="knob" data-model="partCurrent" param="Env3Release"/><div class="paramName">Release</div></div>
+						<div class="paramGroup"><knob class="knob" data-model="partCurrent" param="Env3Velocity"/><div class="paramName">Velocity</div></div>
+						<div class="paramGroup"><knob class="knob" data-model="partCurrent" param="Env3Delay"/><div class="paramName">Delay</div></div>
+					</div>
+				</div>
+				<div class="switchRow">
+					<div class="switchGroup"><combo class="sn2combo" data-model="partCurrent" param="EnvsTriggering"><combotext></combotext></combo><div class="paramName">Env Trigger</div></div>
+				</div>
+				<div tabgroup="envs" tabpage="0"></div>
+				<div tabgroup="envs" tabpage="1" class="moreOverlay" tabhideanim="1"><div class="moreOverlayPanel envwide"><div class="moreOverlayHeader"><span class="moreOverlayTitle">Envelopes - More</span><button class="overlayClose" tabbutton="0" tabgroup="envs">Close</button></div>
+					<div class="subLabel">Env 1 (Amp)</div>
+					<div class="paramRow">
+						<div class="paramGroup"><knob class="knob" data-model="partCurrent" param="Env1Attack"/><div class="paramName">Attack</div></div>
+						<div class="paramGroup"><knob class="knob" data-model="partCurrent" param="Env1Decay"/><div class="paramName">Decay</div></div>
+						<div class="paramGroup"><knob class="knob" data-model="partCurrent" param="Env1Sustain"/><div class="paramName">Sustain</div></div>
+						<div class="paramGroup"><knob class="knob" data-model="partCurrent" param="Env1Release"/><div class="paramName">Release</div></div>
+						<div class="paramGroup"><knob class="knob" data-model="partCurrent" param="Env1Velocity"/><div class="paramName">Velocity</div></div>
+						<div class="paramGroup" style="visibility: hidden;"><knob class="knob"/><div class="paramName">Delay</div></div>
+						<div class="paramGroup"><knob class="knob" data-model="partCurrent" param="Env1SustainTime"/><div class="paramName">Sus Time</div></div>
+						<div class="paramGroup"><knob class="knob" data-model="partCurrent" param="Env1SustainRate"/><div class="paramName">Sus Rate</div></div>
+						<div class="paramGroup"><knob class="knob" data-model="partCurrent" param="Env1KeyTracking"/><div class="paramName">Key Track</div></div>
+						<div class="paramGroup"><knob class="knob" data-model="partCurrent" param="Env1LevelTrack"/><div class="paramName">Level Track</div></div>
+						<div class="paramGroup"><knob class="knob" data-model="partCurrent" param="Env1LevelNote"/><div class="paramName">Level Note</div></div>
+						<div class="paramGroup"><knob class="knob" data-model="partCurrent" param="Env1Wh"/><div class="paramName">Wheel</div></div>
+						<div class="paramGroup"><knob class="knob" data-model="partCurrent" param="Env1Aftertouch"/><div class="paramName">Aftertouch</div></div>
+						<div class="paramGroup"><knob class="knob" data-model="partCurrent" param="Env1ADRepeat"/><div class="paramName">AD Repeat</div></div>
+					</div>
+					<div class="subLabel">Env 2</div>
+					<div class="paramRow">
+						<div class="paramGroup"><knob class="knob" data-model="partCurrent" param="Env2Attack"/><div class="paramName">Attack</div></div>
+						<div class="paramGroup"><knob class="knob" data-model="partCurrent" param="Env2Decay"/><div class="paramName">Decay</div></div>
+						<div class="paramGroup"><knob class="knob" data-model="partCurrent" param="Env2Sustain"/><div class="paramName">Sustain</div></div>
+						<div class="paramGroup"><knob class="knob" data-model="partCurrent" param="Env2Release"/><div class="paramName">Release</div></div>
+						<div class="paramGroup"><knob class="knob" data-model="partCurrent" param="Env2Velocity"/><div class="paramName">Velocity</div></div>
+						<div class="paramGroup"><knob class="knob" data-model="partCurrent" param="Env2Delay"/><div class="paramName">Delay</div></div>
+						<div class="paramGroup"><knob class="knob" data-model="partCurrent" param="Env2SustainTime"/><div class="paramName">Sus Time</div></div>
+						<div class="paramGroup"><knob class="knob" data-model="partCurrent" param="Env2SustainRate"/><div class="paramName">Sus Rate</div></div>
+						<div class="paramGroup"><knob class="knob" data-model="partCurrent" param="Env2KeyTracking"/><div class="paramName">Key Track</div></div>
+						<div class="paramGroup"><knob class="knob" data-model="partCurrent" param="Env2LevelTrack"/><div class="paramName">Level Track</div></div>
+						<div class="paramGroup"><knob class="knob" data-model="partCurrent" param="Env2LevelNote"/><div class="paramName">Level Note</div></div>
+						<div class="paramGroup" style="visibility: hidden;"><knob class="knob"/><div class="paramName">Wheel</div></div>
+						<div class="paramGroup" style="visibility: hidden;"><knob class="knob"/><div class="paramName">Aftertouch</div></div>
+						<div class="paramGroup"><knob class="knob" data-model="partCurrent" param="Env2ADRepeat"/><div class="paramName">AD Repeat</div></div>
+					</div>
+					<div class="subLabel">Env 3</div>
+					<div class="paramRow">
+						<div class="paramGroup"><knob class="knob" data-model="partCurrent" param="Env3Attack"/><div class="paramName">Attack</div></div>
+						<div class="paramGroup"><knob class="knob" data-model="partCurrent" param="Env3Decay"/><div class="paramName">Decay</div></div>
+						<div class="paramGroup"><knob class="knob" data-model="partCurrent" param="Env3Sustain"/><div class="paramName">Sustain</div></div>
+						<div class="paramGroup"><knob class="knob" data-model="partCurrent" param="Env3Release"/><div class="paramName">Release</div></div>
+						<div class="paramGroup"><knob class="knob" data-model="partCurrent" param="Env3Velocity"/><div class="paramName">Velocity</div></div>
+						<div class="paramGroup"><knob class="knob" data-model="partCurrent" param="Env3Delay"/><div class="paramName">Delay</div></div>
+						<div class="paramGroup"><knob class="knob" data-model="partCurrent" param="Env3SustainTime"/><div class="paramName">Sus Time</div></div>
+						<div class="paramGroup"><knob class="knob" data-model="partCurrent" param="Env3SustainRate"/><div class="paramName">Sus Rate</div></div>
+						<div class="paramGroup"><knob class="knob" data-model="partCurrent" param="Env3KeyTracking"/><div class="paramName">Key Track</div></div>
+						<div class="paramGroup"><knob class="knob" data-model="partCurrent" param="Env3LevelTrack"/><div class="paramName">Level Track</div></div>
+						<div class="paramGroup"><knob class="knob" data-model="partCurrent" param="Env3LevelNote"/><div class="paramName">Level Note</div></div>
+						<div class="paramGroup" style="visibility: hidden;"><knob class="knob"/><div class="paramName">Wheel</div></div>
+						<div class="paramGroup" style="visibility: hidden;"><knob class="knob"/><div class="paramName">Aftertouch</div></div>
+						<div class="paramGroup"><knob class="knob" data-model="partCurrent" param="Env3ADRepeat"/><div class="paramName">AD Repeat</div></div>
+					</div>
+				</div></div>
+			</div>
+
+				</div>
+
+				<!-- Effects -->
+				<div class="section sectionEffects" style="flex: 2.1;">
+					<div class="sectionLabel" style="display: flex; flex-direction: row; justify-content: space-between; align-items: center;"><span>Effects</span>						<div class="switchGroup"><button class="toggle" isToggle="1" tabbutton="1" taboffpage="0" tabgroup="effects"/><div class="paramName">More</div></div>
+					</div>
+					<div tabgroup="effects" tabpage="0"></div><div>
+						<div class="subSection">
+							<div class="subLabel">Reverb</div>
+							<div class="paramRow">
+								<div class="paramGroup"><knob class="knob" data-model="partCurrent" param="ReverbSendLevel"/><div class="paramName">Level</div></div>
+								<div class="paramGroup"><knob class="knob" data-model="partCurrent" param="ReverbDecay"/><div class="paramName">Decay</div></div>
+								<div class="paramGroup"><knob class="knob" data-model="partCurrent" param="ReverbHFDamp"/><div class="paramName">Damp</div></div>
+							</div>
+							<div class="comboRow" style="margin-top: 2dp; margin-bottom: 2dp;"><div class="comboLabel">Type</div><combo class="sn2combo" style="min-width: 192dp;" data-model="partCurrent" param="ReverbType"><combotext></combotext></combo></div>
+						</div>
+						<div class="subSection">
+							<div class="subLabel">Delay</div>
+							<div class="paramRow">
+								<div class="paramGroup"><knob class="knob" data-model="partCurrent" param="DelaySendLevel"/><div class="paramName">Level</div></div>
+								<div class="paramGroup"><knob class="knob" data-model="partCurrent" param="DelayTime"/><div class="paramName">Time</div></div>
+								<div class="paramGroup"><knob class="knob" data-model="partCurrent" param="DelayFeedback"/><div class="paramName">Feedback</div></div>
+							</div>
+							<div class="comboGrid">
+								<div class="comboCell"><combo class="sn2combo" data-model="partCurrent" param="DelaySync"><combotext></combotext></combo><div class="paramName">Sync</div></div>
+								<div class="comboCell"><combo class="sn2combo" data-model="partCurrent" param="DelayRatio"><combotext></combotext></combo><div class="paramName">Ratio</div></div>
+							</div>
+						</div>
+						<div class="subSection">
+							<div class="subLabel">Chorus</div>
+							<div class="paramRow">
+								<div class="paramGroup"><knob class="knob" data-model="partCurrent" param="ChorusSendLevel"/><div class="paramName">Level</div></div>
+								<div class="paramGroup"><knob class="knob" data-model="partCurrent" param="ChorusSpeed"/><div class="paramName">Speed</div></div>
+								<div class="paramGroup"><knob class="knob" data-model="partCurrent" param="ChorusModDepth"/><div class="paramName">Depth</div></div>
+							</div>
+							<div class="comboRow" style="margin-top: 2dp; margin-bottom: 2dp;"><div class="comboLabel">Type</div><combo class="sn2combo" style="min-width: 192dp;" data-model="partCurrent" param="ChorusType"><combotext></combotext></combo></div>
+						</div>
+						<div class="subSection">
+							<div class="subLabel">Distortion / EQ</div>
+							<div class="paramRow">
+								<div class="paramGroup"><knob class="knob" data-model="partCurrent" param="DistortionLevel"/><div class="paramName">Dist</div></div>
+								<div class="paramGroup"><knob class="knob" data-model="partCurrent" param="EQBass"/><div class="paramName">Bass</div></div>
+								<div class="paramGroup"><knob class="knob" data-model="partCurrent" param="EQTreble"/><div class="paramName">Treble</div></div>
+							</div>
+						</div>
+						<div class="subSection">
+							<div class="subLabel">FX Mix</div>
+							<div class="paramRow">
+								<div class="paramGroup"><knob class="knob" data-model="partCurrent" param="EffectsDryLevel"/><div class="paramName">Dry</div></div>
+								<div class="paramGroup"><knob class="knob" data-model="partCurrent" param="EffectsConfigMorphAmount"/><div class="paramName">Morph</div></div>
+								<div class="switchCol">
+									<div class="switchGroup"><button class="toggle" data-model="partCurrent" isToggle="1" param="EffectsBypass" valueOn="1" valueOff="0"/><div class="paramName">Bypass</div></div>
+									<div class="paramGroup" style="min-width: 0dp;"><combo class="sn2combo" data-model="partCurrent" param="FxOrder"><combotext></combotext></combo><div class="paramName">FX Order</div></div>
+								</div>
+							</div>
+						</div>
+					</div>
+					<div tabgroup="effects" tabpage="1" class="moreOverlay" tabhideanim="1"><div class="moreOverlayPanel fxwide"><div class="moreOverlayHeader"><span class="moreOverlayTitle">Effects - More</span><button class="overlayClose" tabbutton="0" tabgroup="effects">Close</button></div>
+						<div class="fxGrid">
+						<div class="subSection">
+							<div class="subLabel">Reverb</div>
+							<div class="paramRow">
+								<div class="paramGroup"><knob class="knob" data-model="partCurrent" param="ReverbModWheelDepth"/><div class="paramName">Wheel Dept</div></div>
+								<div class="paramGroup"><knob class="knob" data-model="partCurrent" param="ReverbEarlyRefLevel"/><div class="paramName">ER Lvl</div></div>
+							</div>
+						</div>
+						<div class="subSection">
+							<div class="subLabel">Delay</div>
+							<div class="paramRow">
+								<div class="paramGroup"><knob class="knob" data-model="partCurrent" param="DelayHFDamp"/><div class="paramName">Damp</div></div>
+								<div class="paramGroup"><knob class="knob" data-model="partCurrent" param="DelayModWheelDepth"/><div class="paramName">Wheel Dept</div></div>
+								<div class="paramGroup"><knob class="knob" data-model="partCurrent" param="DelayWidth"/><div class="paramName">Width</div></div>
+							</div>
+						</div>
+						<div class="subSection">
+							<div class="subLabel">Chorus</div>
+							<div class="paramRow">
+								<div class="paramGroup"><knob class="knob" data-model="partCurrent" param="ChorusFeedback"/><div class="paramName">Feedback</div></div>
+								<div class="paramGroup"><knob class="knob" data-model="partCurrent" param="ChorusDelay"/><div class="paramName">Delay</div></div>
+								<div class="paramGroup"><knob class="knob" data-model="partCurrent" param="ChorusSpeed2"/><div class="paramName">Speed 2</div></div>
+							</div>
+							<div class="paramRow">
+								<div class="paramGroup"><knob class="knob" data-model="partCurrent" param="ChorusInertia"/><div class="paramName">Inertia</div></div>
+								<div class="paramGroup"><knob class="knob" data-model="partCurrent" param="ChorusStereoWidth"/><div class="paramName">Stereo</div></div>
+								<div class="paramGroup"><knob class="knob" data-model="partCurrent" param="ChorusModWheelDepth"/><div class="paramName">Wheel Dept</div></div>
+							</div>
+							<div class="switchRow">
+								<div class="switchGroup"><button class="toggle" data-model="partCurrent" isToggle="1" param="ChorusLFOWave"/><div class="paramName">LFO Wav</div></div>
+								<div class="switchGroup"><button class="toggle" data-model="partCurrent" isToggle="1" param="ChorusWheelMode"/><div class="paramName">Wheel Mode</div></div>
+								<div class="switchGroup"><button class="toggle" data-model="partCurrent" isToggle="1" param="ExtraChorusTypes"/><div class="paramName">Ex Type</div></div>
+							</div>
+						</div>
+						<div class="subSection">
+							<div class="subLabel">Distortion</div>
+							<div class="paramRow">
+								<div class="paramGroup"><knob class="knob" data-model="partCurrent" param="DistortionModWheelDepth"/><div class="paramName">Wheel Dept</div></div>
+								<div class="paramGroup"><knob class="knob" data-model="partCurrent" param="DistortionOutputLevel"/><div class="paramName">OutLvl</div></div>
+								<div class="paramGroup"><knob class="knob" data-model="partCurrent" param="DistortionGainCompensation"/><div class="paramName">Gain Cp</div></div>
+								<div class="paramGroup"><knob class="knob" data-model="partCurrent" param="DistortionCurve"/><div class="paramName">Curve</div></div>
+							</div>
+							<!-- A program setting (the hardware keeps it in the program's Dist/EQ/Config menu), so it has to be
+							     reachable in program mode, where the Performance page is covered. -->
+							<div class="switchRow">
+								<div class="switchGroup"><combo class="sn2combo" data-model="partCurrent" param="PassToEffects"><combotext></combotext></combo><div class="paramName">Pass FX</div></div>
+							</div>
+						</div>
+						<div class="subSection">
+							<div class="subLabel">Comb Filter</div>
+							<div class="paramRow">
+								<div class="paramGroup"><knob class="knob" data-model="partCurrent" param="CombFilterFrequency"/><div class="paramName">Freq</div></div>
+								<div class="paramGroup"><knob class="knob" data-model="partCurrent" param="CombFilterBoost"/><div class="paramName">Boost</div></div>
+								<div class="paramGroup"><knob class="knob" data-model="partCurrent" param="CombFilterFrequencyWh"/><div class="paramName">Freq Wheel</div></div>
+							</div>
+							<div class="paramRow">
+								<div class="paramGroup"><knob class="knob" data-model="partCurrent" param="CombFilterSpeed"/><div class="paramName">Speed</div></div>
+								<div class="paramGroup"><knob class="knob" data-model="partCurrent" param="CombFilterDepth"/><div class="paramName">Depth</div></div>
+								<div class="paramGroup"><knob class="knob" data-model="partCurrent" param="CombFilterSpread"/><div class="paramName">Spread</div></div>
+							</div>
+							<div class="paramRow">
+								<div class="paramGroup"><knob class="knob" data-model="partCurrent" param="CombFilterBoostWh"/><div class="paramName">Boost Wheel</div></div>
+							</div>
+						</div>
+
+						<div class="subSection">
+							<div class="subLabel">Vocoder</div>
+							<div class="paramRow">
+								<div class="paramGroup"><knob class="knob" data-model="partCurrent" param="VocoderBalance"/><div class="paramName">Bal</div></div>
+								<div class="paramGroup"><knob class="knob" data-model="partCurrent" param="VocoderSibilanceLevel"/><div class="paramName">Sib Lvl</div></div>
+								<div class="paramGroup"><knob class="knob" data-model="partCurrent" param="VocoderWidth"/><div class="paramName">Width</div></div>
+							</div>
+							<div class="switchRow">
+								<div class="switchGroup"><button class="toggle" data-model="partCurrent" isToggle="1" param="VocSibilanceType"/><div class="paramName">Sib Typ</div></div>
+								<div class="switchGroup"><button class="toggle" data-model="partCurrent" isToggle="1" param="VocoderInputAudioInput"/><div class="paramName">AudIn</div></div>
+								<div class="switchGroup"><combo class="sn2combo" data-model="partCurrent" param="VocoderInputPart"><combotext></combotext></combo><div class="paramName">In Part</div></div>
+								<div class="switchGroup"><combo class="sn2combo" data-model="partCurrent" param="VocoderInsertPart"><combotext></combotext></combo><div class="paramName">Ins Prt</div></div>
+							</div>
+						</div>
+					</div>
+					</div></div>
+				</div>
+
+			</div>
+		</div>
+
+				<!-- Performance page -->
+		<div id="pagePerformance" tabgroup="Root" tabpage="1" class="tabPage">
+			<div class="bottomRow">
+				<!-- Program-mode overlay: everything on this page belongs to a performance part, and in program mode
+				     there are no parts - one program, outputs 1 & 2, the global MIDI channel, the whole keyboard - so
+				     the hardware disables its part controls there. Left editable, the part 1 row still reaches the
+				     device on the global channel and changes the program instead: Part Level is CC7, which program
+				     mode takes as the program's own level (BUG-10392). Toggled by the Editor on evModeChanged. -->
+				<div id="perfOnlyOverlay" class="modeOverlay">
+					<div class="modeOverlayText">Program Mode</div>
+					<div class="modeOverlaySubtext">Part settings only apply in performance mode</div>
+				</div>
+				<div class="section" style="flex: 1; display: flex; flex-direction: column;">
+					<div class="sectionLabel" style="display: flex; flex-direction: row; justify-content: space-between; align-items: center;"><span>Performance Parts</span>						<div class="switchGroup"><button class="toggle" isToggle="1" tabbutton="1" taboffpage="0" tabgroup="perfparts"/><div class="paramName">More</div></div>
+					</div>
+					<div tabgroup="perfparts" tabpage="0"></div><div style="flex: 1; display: flex; flex-direction: column;"><div style="display: flex; flex-direction: row; gap: 12dp; flex: 1;">
+					<div class="subSection partAlt perfPart" style="flex: 1;" data-model="part0">
+						<div class="subLabel">Part 1</div>
+						<div id="partProgramName0" class="partProgName"> </div>
+						<div class="paramRow"><div class="paramGroup"><knob class="knob" param="PartSemitoneDetune"/><div class="paramName">Semi</div></div><div class="paramGroup"><knob class="knob" param="PartCentsDetune"/><div class="paramName">Detune</div></div></div>
+						<div class="paramRow"><div class="paramGroup"><knob class="knob" param="ProgramLevelInPerformanceMode"/><div class="paramName">Level</div></div><div class="paramGroup"><knob class="knob" param="PartLevel"/><div class="paramName">Part Vol</div></div></div>
+						<div style="display: block; height: 24dp;"> </div>
+						<div class="radioPair"><div class="radioCol"><div class="comboLabel">Out</div><div class="switchCol"><div class="switchGroup"><button class="toggle" isToggle="1" param="PartOutputs" valueOn="0"/><div class="paramName">1 & 2</div></div><div class="switchGroup"><button class="toggle" isToggle="1" param="PartOutputs" valueOn="1"/><div class="paramName">3 & 4</div></div><div class="switchGroup"><button class="toggle" isToggle="1" param="PartOutputs" valueOn="2"/><div class="paramName">5 & 6</div></div><div class="switchGroup"><button class="toggle" isToggle="1" param="PartOutputs" valueOn="3"/><div class="paramName">7 & 8</div></div></div></div><div class="radioCol"><div class="comboLabel">Poly</div><div class="switchCol"><div class="switchGroup"><button class="toggle" isToggle="1" param="PartPolyphony" valueOn="0"/><div class="paramName">Off</div></div><div class="switchGroup"><button class="toggle" isToggle="1" param="PartPolyphony" valueOn="1"/><div class="paramName">Mono</div></div><div class="switchGroup"><button class="toggle" isToggle="1" param="PartPolyphony" valueOn="2"/><div class="paramName">Poly</div></div><div class="switchGroup"><button class="toggle" isToggle="1" param="PartPolyphony" valueOn="3"/><div class="paramName">Prog</div></div></div></div></div>
+						<div style="display: block; height: 24dp;"> </div>
+						<div class="comboRow"><div class="comboLabel">Channel</div><combo class="sn2combo" param="PartMidiChannel"><combotext></combotext></combo></div>
+						<div class="comboRow"><div class="comboLabel">Vel Crv</div><combo class="sn2combo" param="PartVelocityCurve"><combotext></combotext></combo></div>
+						<div class="comboRow"><div class="comboLabel">Lo Key</div><combo class="sn2combo" param="PartRangeLowestNote"><combotext></combotext></combo></div>
+						<div class="comboRow"><div class="comboLabel">Hi Key</div><combo class="sn2combo" param="PartRangeHighestNote"><combotext></combotext></combo></div>
+						<div class="comboRow"><div class="comboLabel">Pass FX</div><combo class="sn2combo" param="PassToEffects"><combotext></combotext></combo></div>
+						<div class="comboRow"><div class="comboLabel">FX Src</div><combo class="sn2combo" param="PartEffectsUsed"><combotext></combotext></combo></div>
+					</div>
+					<div class="subSection perfPart" style="flex: 1;" data-model="part1">
+						<div class="subLabel">Part 2</div>
+						<div id="partProgramName1" class="partProgName"> </div>
+						<div class="paramRow"><div class="paramGroup"><knob class="knob" param="PartSemitoneDetune"/><div class="paramName">Semi</div></div><div class="paramGroup"><knob class="knob" param="PartCentsDetune"/><div class="paramName">Detune</div></div></div>
+						<div class="paramRow"><div class="paramGroup"><knob class="knob" param="ProgramLevelInPerformanceMode"/><div class="paramName">Level</div></div><div class="paramGroup"><knob class="knob" param="PartLevel"/><div class="paramName">Part Vol</div></div></div>
+						<div style="display: block; height: 24dp;"> </div>
+						<div class="radioPair"><div class="radioCol"><div class="comboLabel">Out</div><div class="switchCol"><div class="switchGroup"><button class="toggle" isToggle="1" param="PartOutputs" valueOn="0"/><div class="paramName">1 & 2</div></div><div class="switchGroup"><button class="toggle" isToggle="1" param="PartOutputs" valueOn="1"/><div class="paramName">3 & 4</div></div><div class="switchGroup"><button class="toggle" isToggle="1" param="PartOutputs" valueOn="2"/><div class="paramName">5 & 6</div></div><div class="switchGroup"><button class="toggle" isToggle="1" param="PartOutputs" valueOn="3"/><div class="paramName">7 & 8</div></div></div></div><div class="radioCol"><div class="comboLabel">Poly</div><div class="switchCol"><div class="switchGroup"><button class="toggle" isToggle="1" param="PartPolyphony" valueOn="0"/><div class="paramName">Off</div></div><div class="switchGroup"><button class="toggle" isToggle="1" param="PartPolyphony" valueOn="1"/><div class="paramName">Mono</div></div><div class="switchGroup"><button class="toggle" isToggle="1" param="PartPolyphony" valueOn="2"/><div class="paramName">Poly</div></div><div class="switchGroup"><button class="toggle" isToggle="1" param="PartPolyphony" valueOn="3"/><div class="paramName">Prog</div></div></div></div></div>
+						<div style="display: block; height: 24dp;"> </div>
+						<div class="comboRow"><div class="comboLabel">Channel</div><combo class="sn2combo" param="PartMidiChannel"><combotext></combotext></combo></div>
+						<div class="comboRow"><div class="comboLabel">Vel Crv</div><combo class="sn2combo" param="PartVelocityCurve"><combotext></combotext></combo></div>
+						<div class="comboRow"><div class="comboLabel">Lo Key</div><combo class="sn2combo" param="PartRangeLowestNote"><combotext></combotext></combo></div>
+						<div class="comboRow"><div class="comboLabel">Hi Key</div><combo class="sn2combo" param="PartRangeHighestNote"><combotext></combotext></combo></div>
+						<div class="comboRow"><div class="comboLabel">Pass FX</div><combo class="sn2combo" param="PassToEffects"><combotext></combotext></combo></div>
+						<div class="comboRow"><div class="comboLabel">FX Src</div><combo class="sn2combo" param="PartEffectsUsed"><combotext></combotext></combo></div>
+					</div>
+					<div class="subSection partAlt perfPart" style="flex: 1;" data-model="part2">
+						<div class="subLabel">Part 3</div>
+						<div id="partProgramName2" class="partProgName"> </div>
+						<div class="paramRow"><div class="paramGroup"><knob class="knob" param="PartSemitoneDetune"/><div class="paramName">Semi</div></div><div class="paramGroup"><knob class="knob" param="PartCentsDetune"/><div class="paramName">Detune</div></div></div>
+						<div class="paramRow"><div class="paramGroup"><knob class="knob" param="ProgramLevelInPerformanceMode"/><div class="paramName">Level</div></div><div class="paramGroup"><knob class="knob" param="PartLevel"/><div class="paramName">Part Vol</div></div></div>
+						<div style="display: block; height: 24dp;"> </div>
+						<div class="radioPair"><div class="radioCol"><div class="comboLabel">Out</div><div class="switchCol"><div class="switchGroup"><button class="toggle" isToggle="1" param="PartOutputs" valueOn="0"/><div class="paramName">1 & 2</div></div><div class="switchGroup"><button class="toggle" isToggle="1" param="PartOutputs" valueOn="1"/><div class="paramName">3 & 4</div></div><div class="switchGroup"><button class="toggle" isToggle="1" param="PartOutputs" valueOn="2"/><div class="paramName">5 & 6</div></div><div class="switchGroup"><button class="toggle" isToggle="1" param="PartOutputs" valueOn="3"/><div class="paramName">7 & 8</div></div></div></div><div class="radioCol"><div class="comboLabel">Poly</div><div class="switchCol"><div class="switchGroup"><button class="toggle" isToggle="1" param="PartPolyphony" valueOn="0"/><div class="paramName">Off</div></div><div class="switchGroup"><button class="toggle" isToggle="1" param="PartPolyphony" valueOn="1"/><div class="paramName">Mono</div></div><div class="switchGroup"><button class="toggle" isToggle="1" param="PartPolyphony" valueOn="2"/><div class="paramName">Poly</div></div><div class="switchGroup"><button class="toggle" isToggle="1" param="PartPolyphony" valueOn="3"/><div class="paramName">Prog</div></div></div></div></div>
+						<div style="display: block; height: 24dp;"> </div>
+						<div class="comboRow"><div class="comboLabel">Channel</div><combo class="sn2combo" param="PartMidiChannel"><combotext></combotext></combo></div>
+						<div class="comboRow"><div class="comboLabel">Vel Crv</div><combo class="sn2combo" param="PartVelocityCurve"><combotext></combotext></combo></div>
+						<div class="comboRow"><div class="comboLabel">Lo Key</div><combo class="sn2combo" param="PartRangeLowestNote"><combotext></combotext></combo></div>
+						<div class="comboRow"><div class="comboLabel">Hi Key</div><combo class="sn2combo" param="PartRangeHighestNote"><combotext></combotext></combo></div>
+						<div class="comboRow"><div class="comboLabel">Pass FX</div><combo class="sn2combo" param="PassToEffects"><combotext></combotext></combo></div>
+						<div class="comboRow"><div class="comboLabel">FX Src</div><combo class="sn2combo" param="PartEffectsUsed"><combotext></combotext></combo></div>
+					</div>
+					<div class="subSection perfPart" style="flex: 1;" data-model="part3">
+						<div class="subLabel">Part 4</div>
+						<div id="partProgramName3" class="partProgName"> </div>
+						<div class="paramRow"><div class="paramGroup"><knob class="knob" param="PartSemitoneDetune"/><div class="paramName">Semi</div></div><div class="paramGroup"><knob class="knob" param="PartCentsDetune"/><div class="paramName">Detune</div></div></div>
+						<div class="paramRow"><div class="paramGroup"><knob class="knob" param="ProgramLevelInPerformanceMode"/><div class="paramName">Level</div></div><div class="paramGroup"><knob class="knob" param="PartLevel"/><div class="paramName">Part Vol</div></div></div>
+						<div style="display: block; height: 24dp;"> </div>
+						<div class="radioPair"><div class="radioCol"><div class="comboLabel">Out</div><div class="switchCol"><div class="switchGroup"><button class="toggle" isToggle="1" param="PartOutputs" valueOn="0"/><div class="paramName">1 & 2</div></div><div class="switchGroup"><button class="toggle" isToggle="1" param="PartOutputs" valueOn="1"/><div class="paramName">3 & 4</div></div><div class="switchGroup"><button class="toggle" isToggle="1" param="PartOutputs" valueOn="2"/><div class="paramName">5 & 6</div></div><div class="switchGroup"><button class="toggle" isToggle="1" param="PartOutputs" valueOn="3"/><div class="paramName">7 & 8</div></div></div></div><div class="radioCol"><div class="comboLabel">Poly</div><div class="switchCol"><div class="switchGroup"><button class="toggle" isToggle="1" param="PartPolyphony" valueOn="0"/><div class="paramName">Off</div></div><div class="switchGroup"><button class="toggle" isToggle="1" param="PartPolyphony" valueOn="1"/><div class="paramName">Mono</div></div><div class="switchGroup"><button class="toggle" isToggle="1" param="PartPolyphony" valueOn="2"/><div class="paramName">Poly</div></div><div class="switchGroup"><button class="toggle" isToggle="1" param="PartPolyphony" valueOn="3"/><div class="paramName">Prog</div></div></div></div></div>
+						<div style="display: block; height: 24dp;"> </div>
+						<div class="comboRow"><div class="comboLabel">Channel</div><combo class="sn2combo" param="PartMidiChannel"><combotext></combotext></combo></div>
+						<div class="comboRow"><div class="comboLabel">Vel Crv</div><combo class="sn2combo" param="PartVelocityCurve"><combotext></combotext></combo></div>
+						<div class="comboRow"><div class="comboLabel">Lo Key</div><combo class="sn2combo" param="PartRangeLowestNote"><combotext></combotext></combo></div>
+						<div class="comboRow"><div class="comboLabel">Hi Key</div><combo class="sn2combo" param="PartRangeHighestNote"><combotext></combotext></combo></div>
+						<div class="comboRow"><div class="comboLabel">Pass FX</div><combo class="sn2combo" param="PassToEffects"><combotext></combotext></combo></div>
+						<div class="comboRow"><div class="comboLabel">FX Src</div><combo class="sn2combo" param="PartEffectsUsed"><combotext></combotext></combo></div>
+					</div>
+					<div class="subSection partAlt perfPart" style="flex: 1;" data-model="part4">
+						<div class="subLabel">Part 5</div>
+						<div id="partProgramName4" class="partProgName"> </div>
+						<div class="paramRow"><div class="paramGroup"><knob class="knob" param="PartSemitoneDetune"/><div class="paramName">Semi</div></div><div class="paramGroup"><knob class="knob" param="PartCentsDetune"/><div class="paramName">Detune</div></div></div>
+						<div class="paramRow"><div class="paramGroup"><knob class="knob" param="ProgramLevelInPerformanceMode"/><div class="paramName">Level</div></div><div class="paramGroup"><knob class="knob" param="PartLevel"/><div class="paramName">Part Vol</div></div></div>
+						<div style="display: block; height: 24dp;"> </div>
+						<div class="radioPair"><div class="radioCol"><div class="comboLabel">Out</div><div class="switchCol"><div class="switchGroup"><button class="toggle" isToggle="1" param="PartOutputs" valueOn="0"/><div class="paramName">1 & 2</div></div><div class="switchGroup"><button class="toggle" isToggle="1" param="PartOutputs" valueOn="1"/><div class="paramName">3 & 4</div></div><div class="switchGroup"><button class="toggle" isToggle="1" param="PartOutputs" valueOn="2"/><div class="paramName">5 & 6</div></div><div class="switchGroup"><button class="toggle" isToggle="1" param="PartOutputs" valueOn="3"/><div class="paramName">7 & 8</div></div></div></div><div class="radioCol"><div class="comboLabel">Poly</div><div class="switchCol"><div class="switchGroup"><button class="toggle" isToggle="1" param="PartPolyphony" valueOn="0"/><div class="paramName">Off</div></div><div class="switchGroup"><button class="toggle" isToggle="1" param="PartPolyphony" valueOn="1"/><div class="paramName">Mono</div></div><div class="switchGroup"><button class="toggle" isToggle="1" param="PartPolyphony" valueOn="2"/><div class="paramName">Poly</div></div><div class="switchGroup"><button class="toggle" isToggle="1" param="PartPolyphony" valueOn="3"/><div class="paramName">Prog</div></div></div></div></div>
+						<div style="display: block; height: 24dp;"> </div>
+						<div class="comboRow"><div class="comboLabel">Channel</div><combo class="sn2combo" param="PartMidiChannel"><combotext></combotext></combo></div>
+						<div class="comboRow"><div class="comboLabel">Vel Crv</div><combo class="sn2combo" param="PartVelocityCurve"><combotext></combotext></combo></div>
+						<div class="comboRow"><div class="comboLabel">Lo Key</div><combo class="sn2combo" param="PartRangeLowestNote"><combotext></combotext></combo></div>
+						<div class="comboRow"><div class="comboLabel">Hi Key</div><combo class="sn2combo" param="PartRangeHighestNote"><combotext></combotext></combo></div>
+						<div class="comboRow"><div class="comboLabel">Pass FX</div><combo class="sn2combo" param="PassToEffects"><combotext></combotext></combo></div>
+						<div class="comboRow"><div class="comboLabel">FX Src</div><combo class="sn2combo" param="PartEffectsUsed"><combotext></combotext></combo></div>
+					</div>
+					<div class="subSection perfPart" style="flex: 1;" data-model="part5">
+						<div class="subLabel">Part 6</div>
+						<div id="partProgramName5" class="partProgName"> </div>
+						<div class="paramRow"><div class="paramGroup"><knob class="knob" param="PartSemitoneDetune"/><div class="paramName">Semi</div></div><div class="paramGroup"><knob class="knob" param="PartCentsDetune"/><div class="paramName">Detune</div></div></div>
+						<div class="paramRow"><div class="paramGroup"><knob class="knob" param="ProgramLevelInPerformanceMode"/><div class="paramName">Level</div></div><div class="paramGroup"><knob class="knob" param="PartLevel"/><div class="paramName">Part Vol</div></div></div>
+						<div style="display: block; height: 24dp;"> </div>
+						<div class="radioPair"><div class="radioCol"><div class="comboLabel">Out</div><div class="switchCol"><div class="switchGroup"><button class="toggle" isToggle="1" param="PartOutputs" valueOn="0"/><div class="paramName">1 & 2</div></div><div class="switchGroup"><button class="toggle" isToggle="1" param="PartOutputs" valueOn="1"/><div class="paramName">3 & 4</div></div><div class="switchGroup"><button class="toggle" isToggle="1" param="PartOutputs" valueOn="2"/><div class="paramName">5 & 6</div></div><div class="switchGroup"><button class="toggle" isToggle="1" param="PartOutputs" valueOn="3"/><div class="paramName">7 & 8</div></div></div></div><div class="radioCol"><div class="comboLabel">Poly</div><div class="switchCol"><div class="switchGroup"><button class="toggle" isToggle="1" param="PartPolyphony" valueOn="0"/><div class="paramName">Off</div></div><div class="switchGroup"><button class="toggle" isToggle="1" param="PartPolyphony" valueOn="1"/><div class="paramName">Mono</div></div><div class="switchGroup"><button class="toggle" isToggle="1" param="PartPolyphony" valueOn="2"/><div class="paramName">Poly</div></div><div class="switchGroup"><button class="toggle" isToggle="1" param="PartPolyphony" valueOn="3"/><div class="paramName">Prog</div></div></div></div></div>
+						<div style="display: block; height: 24dp;"> </div>
+						<div class="comboRow"><div class="comboLabel">Channel</div><combo class="sn2combo" param="PartMidiChannel"><combotext></combotext></combo></div>
+						<div class="comboRow"><div class="comboLabel">Vel Crv</div><combo class="sn2combo" param="PartVelocityCurve"><combotext></combotext></combo></div>
+						<div class="comboRow"><div class="comboLabel">Lo Key</div><combo class="sn2combo" param="PartRangeLowestNote"><combotext></combotext></combo></div>
+						<div class="comboRow"><div class="comboLabel">Hi Key</div><combo class="sn2combo" param="PartRangeHighestNote"><combotext></combotext></combo></div>
+						<div class="comboRow"><div class="comboLabel">Pass FX</div><combo class="sn2combo" param="PassToEffects"><combotext></combotext></combo></div>
+						<div class="comboRow"><div class="comboLabel">FX Src</div><combo class="sn2combo" param="PartEffectsUsed"><combotext></combotext></combo></div>
+					</div>
+					<div class="perfPartPair" data-model="plugin" data-class-juceConditionDisabled="deviceModel=='Nova2'">
+					<div class="subSection partAlt perfPart" style="flex: 1;" data-model="part6">
+						<div class="subLabel">Part 7</div>
+						<div id="partProgramName6" class="partProgName"> </div>
+						<div class="paramRow"><div class="paramGroup"><knob class="knob" param="PartSemitoneDetune"/><div class="paramName">Semi</div></div><div class="paramGroup"><knob class="knob" param="PartCentsDetune"/><div class="paramName">Detune</div></div></div>
+						<div class="paramRow"><div class="paramGroup"><knob class="knob" param="ProgramLevelInPerformanceMode"/><div class="paramName">Level</div></div><div class="paramGroup"><knob class="knob" param="PartLevel"/><div class="paramName">Part Vol</div></div></div>
+						<div style="display: block; height: 24dp;"> </div>
+						<div class="radioPair"><div class="radioCol"><div class="comboLabel">Out</div><div class="switchCol"><div class="switchGroup"><button class="toggle" isToggle="1" param="PartOutputs" valueOn="0"/><div class="paramName">1 & 2</div></div><div class="switchGroup"><button class="toggle" isToggle="1" param="PartOutputs" valueOn="1"/><div class="paramName">3 & 4</div></div><div class="switchGroup"><button class="toggle" isToggle="1" param="PartOutputs" valueOn="2"/><div class="paramName">5 & 6</div></div><div class="switchGroup"><button class="toggle" isToggle="1" param="PartOutputs" valueOn="3"/><div class="paramName">7 & 8</div></div></div></div><div class="radioCol"><div class="comboLabel">Poly</div><div class="switchCol"><div class="switchGroup"><button class="toggle" isToggle="1" param="PartPolyphony" valueOn="0"/><div class="paramName">Off</div></div><div class="switchGroup"><button class="toggle" isToggle="1" param="PartPolyphony" valueOn="1"/><div class="paramName">Mono</div></div><div class="switchGroup"><button class="toggle" isToggle="1" param="PartPolyphony" valueOn="2"/><div class="paramName">Poly</div></div><div class="switchGroup"><button class="toggle" isToggle="1" param="PartPolyphony" valueOn="3"/><div class="paramName">Prog</div></div></div></div></div>
+						<div style="display: block; height: 24dp;"> </div>
+						<div class="comboRow"><div class="comboLabel">Channel</div><combo class="sn2combo" param="PartMidiChannel"><combotext></combotext></combo></div>
+						<div class="comboRow"><div class="comboLabel">Vel Crv</div><combo class="sn2combo" param="PartVelocityCurve"><combotext></combotext></combo></div>
+						<div class="comboRow"><div class="comboLabel">Lo Key</div><combo class="sn2combo" param="PartRangeLowestNote"><combotext></combotext></combo></div>
+						<div class="comboRow"><div class="comboLabel">Hi Key</div><combo class="sn2combo" param="PartRangeHighestNote"><combotext></combotext></combo></div>
+						<div class="comboRow"><div class="comboLabel">Pass FX</div><combo class="sn2combo" param="PassToEffects"><combotext></combotext></combo></div>
+						<div class="comboRow"><div class="comboLabel">FX Src</div><combo class="sn2combo" param="PartEffectsUsed"><combotext></combotext></combo></div>
+					</div>
+					<div class="subSection perfPart" style="flex: 1;" data-model="part7">
+						<div class="subLabel">Part 8</div>
+						<div id="partProgramName7" class="partProgName"> </div>
+						<div class="paramRow"><div class="paramGroup"><knob class="knob" param="PartSemitoneDetune"/><div class="paramName">Semi</div></div><div class="paramGroup"><knob class="knob" param="PartCentsDetune"/><div class="paramName">Detune</div></div></div>
+						<div class="paramRow"><div class="paramGroup"><knob class="knob" param="ProgramLevelInPerformanceMode"/><div class="paramName">Level</div></div><div class="paramGroup"><knob class="knob" param="PartLevel"/><div class="paramName">Part Vol</div></div></div>
+						<div style="display: block; height: 24dp;"> </div>
+						<div class="radioPair"><div class="radioCol"><div class="comboLabel">Out</div><div class="switchCol"><div class="switchGroup"><button class="toggle" isToggle="1" param="PartOutputs" valueOn="0"/><div class="paramName">1 & 2</div></div><div class="switchGroup"><button class="toggle" isToggle="1" param="PartOutputs" valueOn="1"/><div class="paramName">3 & 4</div></div><div class="switchGroup"><button class="toggle" isToggle="1" param="PartOutputs" valueOn="2"/><div class="paramName">5 & 6</div></div><div class="switchGroup"><button class="toggle" isToggle="1" param="PartOutputs" valueOn="3"/><div class="paramName">7 & 8</div></div></div></div><div class="radioCol"><div class="comboLabel">Poly</div><div class="switchCol"><div class="switchGroup"><button class="toggle" isToggle="1" param="PartPolyphony" valueOn="0"/><div class="paramName">Off</div></div><div class="switchGroup"><button class="toggle" isToggle="1" param="PartPolyphony" valueOn="1"/><div class="paramName">Mono</div></div><div class="switchGroup"><button class="toggle" isToggle="1" param="PartPolyphony" valueOn="2"/><div class="paramName">Poly</div></div><div class="switchGroup"><button class="toggle" isToggle="1" param="PartPolyphony" valueOn="3"/><div class="paramName">Prog</div></div></div></div></div>
+						<div style="display: block; height: 24dp;"> </div>
+						<div class="comboRow"><div class="comboLabel">Channel</div><combo class="sn2combo" param="PartMidiChannel"><combotext></combotext></combo></div>
+						<div class="comboRow"><div class="comboLabel">Vel Crv</div><combo class="sn2combo" param="PartVelocityCurve"><combotext></combotext></combo></div>
+						<div class="comboRow"><div class="comboLabel">Lo Key</div><combo class="sn2combo" param="PartRangeLowestNote"><combotext></combotext></combo></div>
+						<div class="comboRow"><div class="comboLabel">Hi Key</div><combo class="sn2combo" param="PartRangeHighestNote"><combotext></combotext></combo></div>
+						<div class="comboRow"><div class="comboLabel">Pass FX</div><combo class="sn2combo" param="PassToEffects"><combotext></combotext></combo></div>
+						<div class="comboRow"><div class="comboLabel">FX Src</div><combo class="sn2combo" param="PartEffectsUsed"><combotext></combotext></combo></div>
+					</div>
+					</div>
+					</div></div>
+					<div tabgroup="perfparts" tabpage="1" class="moreOverlay" tabhideanim="1"><div class="moreOverlayPanel xwide"><div class="moreOverlayHeader"><span class="moreOverlayTitle">Performance Parts - More</span><button class="overlayClose" tabbutton="0" tabgroup="perfparts">Close</button></div><div style="display: flex; flex-direction: row; gap: 12dp;">
+					<div class="subSection partAlt perfPart" style="flex: 1;" data-model="part0">
+						<div class="subLabel">Part 1</div>
+										<div class="paramRow">
+											<div class="switchGroup"><button class="toggle" isToggle="1" param="PartProgChangeFilter"/><div class="paramName">PC Filt</div></div>
+										</div>
+										<div class="paramRow">
+											<div class="switchGroup"><button class="toggle" isToggle="1" param="PartControllerFilter"/><div class="paramName">CC Filt</div></div>
+											<div class="paramGroup"><knob class="knob" param="PartSustainRxOption84"/><div class="paramName">Sust</div></div>
+										</div>
+										<div class="paramRow">
+											<div class="switchGroup"><button class="toggle" isToggle="1" param="PartSustainRxOption110"/><div class="paramName">Sus 110</div></div>
+											<div class="switchGroup"><button class="toggle" isToggle="1" param="PartPedalBreath"/><div class="paramName">Pedal</div></div>
+										</div>
+										<div class="paramRow">
+											<div class="paramGroup"><knob class="knob" param="PartFootswitchesAndPedalEnableDisable"/><div class="paramName">FSw Enbl</div></div>
+											<div class="paramGroup"><knob class="knob" param="PartFootswitch1MIDIRxOption"/><div class="paramName">FSw 1</div></div>
+										</div>
+										<div class="paramRow">
+											<div class="paramGroup"><knob class="knob" param="PartFootswitch3MIDIRxOption"/><div class="paramName">FSw 3</div></div>
+											<div class="paramGroup"><knob class="knob" param="PartPedalBreathMIDIRxOption"/><div class="paramName">Pdl Rx</div></div>
+										</div>
+										<div class="paramRow">
+											<div class="paramGroup"><knob class="knob" param="Footswitch1Data"/><div class="paramName">FSw1 Dt</div></div>
+											<div class="paramGroup"><knob class="knob" param="Footswitch3Data"/><div class="paramName">FSw3 Dt</div></div>
+										</div>
+										<div class="paramRow">
+											<div class="paramGroup"><knob class="knob" param="ArpOutputMIDIChannel"/><div class="paramName">Arp Ch</div></div>
+											<div class="paramGroup"><knob class="knob" param="PartArpBankAndPatternUsed"/><div class="paramName">Arp Src</div></div>
+										</div>
+										<div class="paramRow">
+											<div class="paramGroup"><knob class="knob" param="ExtraArpUserPatternBankSelect"/><div class="paramName">Arp Bnk</div></div>
+										</div>
+					</div>
+
+					<div class="subSection perfPart" style="flex: 1;" data-model="part1">
+						<div class="subLabel">Part 2</div>
+										<div class="paramRow">
+											<div class="switchGroup"><button class="toggle" isToggle="1" param="PartProgChangeFilter"/><div class="paramName">PC Filt</div></div>
+										</div>
+										<div class="paramRow">
+											<div class="switchGroup"><button class="toggle" isToggle="1" param="PartControllerFilter"/><div class="paramName">CC Filt</div></div>
+											<div class="paramGroup"><knob class="knob" param="PartSustainRxOption84"/><div class="paramName">Sust</div></div>
+										</div>
+										<div class="paramRow">
+											<div class="switchGroup"><button class="toggle" isToggle="1" param="PartSustainRxOption110"/><div class="paramName">Sus 110</div></div>
+											<div class="switchGroup"><button class="toggle" isToggle="1" param="PartPedalBreath"/><div class="paramName">Pedal</div></div>
+										</div>
+										<div class="paramRow">
+											<div class="paramGroup"><knob class="knob" param="PartFootswitchesAndPedalEnableDisable"/><div class="paramName">FSw Enbl</div></div>
+											<div class="paramGroup"><knob class="knob" param="PartFootswitch1MIDIRxOption"/><div class="paramName">FSw 1</div></div>
+										</div>
+										<div class="paramRow">
+											<div class="paramGroup"><knob class="knob" param="PartFootswitch3MIDIRxOption"/><div class="paramName">FSw 3</div></div>
+											<div class="paramGroup"><knob class="knob" param="PartPedalBreathMIDIRxOption"/><div class="paramName">Pdl Rx</div></div>
+										</div>
+										<div class="paramRow">
+											<div class="paramGroup"><knob class="knob" param="Footswitch1Data"/><div class="paramName">FSw1 Dt</div></div>
+											<div class="paramGroup"><knob class="knob" param="Footswitch3Data"/><div class="paramName">FSw3 Dt</div></div>
+										</div>
+										<div class="paramRow">
+											<div class="paramGroup"><knob class="knob" param="ArpOutputMIDIChannel"/><div class="paramName">Arp Ch</div></div>
+											<div class="paramGroup"><knob class="knob" param="PartArpBankAndPatternUsed"/><div class="paramName">Arp Src</div></div>
+										</div>
+										<div class="paramRow">
+											<div class="paramGroup"><knob class="knob" param="ExtraArpUserPatternBankSelect"/><div class="paramName">Arp Bnk</div></div>
+										</div>
+					</div>
+
+					<div class="subSection partAlt perfPart" style="flex: 1;" data-model="part2">
+						<div class="subLabel">Part 3</div>
+										<div class="paramRow">
+											<div class="switchGroup"><button class="toggle" isToggle="1" param="PartProgChangeFilter"/><div class="paramName">PC Filt</div></div>
+										</div>
+										<div class="paramRow">
+											<div class="switchGroup"><button class="toggle" isToggle="1" param="PartControllerFilter"/><div class="paramName">CC Filt</div></div>
+											<div class="paramGroup"><knob class="knob" param="PartSustainRxOption84"/><div class="paramName">Sust</div></div>
+										</div>
+										<div class="paramRow">
+											<div class="switchGroup"><button class="toggle" isToggle="1" param="PartSustainRxOption110"/><div class="paramName">Sus 110</div></div>
+											<div class="switchGroup"><button class="toggle" isToggle="1" param="PartPedalBreath"/><div class="paramName">Pedal</div></div>
+										</div>
+										<div class="paramRow">
+											<div class="paramGroup"><knob class="knob" param="PartFootswitchesAndPedalEnableDisable"/><div class="paramName">FSw Enbl</div></div>
+											<div class="paramGroup"><knob class="knob" param="PartFootswitch1MIDIRxOption"/><div class="paramName">FSw 1</div></div>
+										</div>
+										<div class="paramRow">
+											<div class="paramGroup"><knob class="knob" param="PartFootswitch3MIDIRxOption"/><div class="paramName">FSw 3</div></div>
+											<div class="paramGroup"><knob class="knob" param="PartPedalBreathMIDIRxOption"/><div class="paramName">Pdl Rx</div></div>
+										</div>
+										<div class="paramRow">
+											<div class="paramGroup"><knob class="knob" param="Footswitch1Data"/><div class="paramName">FSw1 Dt</div></div>
+											<div class="paramGroup"><knob class="knob" param="Footswitch3Data"/><div class="paramName">FSw3 Dt</div></div>
+										</div>
+										<div class="paramRow">
+											<div class="paramGroup"><knob class="knob" param="ArpOutputMIDIChannel"/><div class="paramName">Arp Ch</div></div>
+											<div class="paramGroup"><knob class="knob" param="PartArpBankAndPatternUsed"/><div class="paramName">Arp Src</div></div>
+										</div>
+										<div class="paramRow">
+											<div class="paramGroup"><knob class="knob" param="ExtraArpUserPatternBankSelect"/><div class="paramName">Arp Bnk</div></div>
+										</div>
+					</div>
+
+					<div class="subSection perfPart" style="flex: 1;" data-model="part3">
+						<div class="subLabel">Part 4</div>
+										<div class="paramRow">
+											<div class="switchGroup"><button class="toggle" isToggle="1" param="PartProgChangeFilter"/><div class="paramName">PC Filt</div></div>
+										</div>
+										<div class="paramRow">
+											<div class="switchGroup"><button class="toggle" isToggle="1" param="PartControllerFilter"/><div class="paramName">CC Filt</div></div>
+											<div class="paramGroup"><knob class="knob" param="PartSustainRxOption84"/><div class="paramName">Sust</div></div>
+										</div>
+										<div class="paramRow">
+											<div class="switchGroup"><button class="toggle" isToggle="1" param="PartSustainRxOption110"/><div class="paramName">Sus 110</div></div>
+											<div class="switchGroup"><button class="toggle" isToggle="1" param="PartPedalBreath"/><div class="paramName">Pedal</div></div>
+										</div>
+										<div class="paramRow">
+											<div class="paramGroup"><knob class="knob" param="PartFootswitchesAndPedalEnableDisable"/><div class="paramName">FSw Enbl</div></div>
+											<div class="paramGroup"><knob class="knob" param="PartFootswitch1MIDIRxOption"/><div class="paramName">FSw 1</div></div>
+										</div>
+										<div class="paramRow">
+											<div class="paramGroup"><knob class="knob" param="PartFootswitch3MIDIRxOption"/><div class="paramName">FSw 3</div></div>
+											<div class="paramGroup"><knob class="knob" param="PartPedalBreathMIDIRxOption"/><div class="paramName">Pdl Rx</div></div>
+										</div>
+										<div class="paramRow">
+											<div class="paramGroup"><knob class="knob" param="Footswitch1Data"/><div class="paramName">FSw1 Dt</div></div>
+											<div class="paramGroup"><knob class="knob" param="Footswitch3Data"/><div class="paramName">FSw3 Dt</div></div>
+										</div>
+										<div class="paramRow">
+											<div class="paramGroup"><knob class="knob" param="ArpOutputMIDIChannel"/><div class="paramName">Arp Ch</div></div>
+											<div class="paramGroup"><knob class="knob" param="PartArpBankAndPatternUsed"/><div class="paramName">Arp Src</div></div>
+										</div>
+										<div class="paramRow">
+											<div class="paramGroup"><knob class="knob" param="ExtraArpUserPatternBankSelect"/><div class="paramName">Arp Bnk</div></div>
+										</div>
+					</div>
+
+					<div class="subSection partAlt perfPart" style="flex: 1;" data-model="part4">
+						<div class="subLabel">Part 5</div>
+										<div class="paramRow">
+											<div class="switchGroup"><button class="toggle" isToggle="1" param="PartProgChangeFilter"/><div class="paramName">PC Filt</div></div>
+										</div>
+										<div class="paramRow">
+											<div class="switchGroup"><button class="toggle" isToggle="1" param="PartControllerFilter"/><div class="paramName">CC Filt</div></div>
+											<div class="paramGroup"><knob class="knob" param="PartSustainRxOption84"/><div class="paramName">Sust</div></div>
+										</div>
+										<div class="paramRow">
+											<div class="switchGroup"><button class="toggle" isToggle="1" param="PartSustainRxOption110"/><div class="paramName">Sus 110</div></div>
+											<div class="switchGroup"><button class="toggle" isToggle="1" param="PartPedalBreath"/><div class="paramName">Pedal</div></div>
+										</div>
+										<div class="paramRow">
+											<div class="paramGroup"><knob class="knob" param="PartFootswitchesAndPedalEnableDisable"/><div class="paramName">FSw Enbl</div></div>
+											<div class="paramGroup"><knob class="knob" param="PartFootswitch1MIDIRxOption"/><div class="paramName">FSw 1</div></div>
+										</div>
+										<div class="paramRow">
+											<div class="paramGroup"><knob class="knob" param="PartFootswitch3MIDIRxOption"/><div class="paramName">FSw 3</div></div>
+											<div class="paramGroup"><knob class="knob" param="PartPedalBreathMIDIRxOption"/><div class="paramName">Pdl Rx</div></div>
+										</div>
+										<div class="paramRow">
+											<div class="paramGroup"><knob class="knob" param="Footswitch1Data"/><div class="paramName">FSw1 Dt</div></div>
+											<div class="paramGroup"><knob class="knob" param="Footswitch3Data"/><div class="paramName">FSw3 Dt</div></div>
+										</div>
+										<div class="paramRow">
+											<div class="paramGroup"><knob class="knob" param="ArpOutputMIDIChannel"/><div class="paramName">Arp Ch</div></div>
+											<div class="paramGroup"><knob class="knob" param="PartArpBankAndPatternUsed"/><div class="paramName">Arp Src</div></div>
+										</div>
+										<div class="paramRow">
+											<div class="paramGroup"><knob class="knob" param="ExtraArpUserPatternBankSelect"/><div class="paramName">Arp Bnk</div></div>
+										</div>
+					</div>
+
+					<div class="subSection perfPart" style="flex: 1;" data-model="part5">
+						<div class="subLabel">Part 6</div>
+										<div class="paramRow">
+											<div class="switchGroup"><button class="toggle" isToggle="1" param="PartProgChangeFilter"/><div class="paramName">PC Filt</div></div>
+										</div>
+										<div class="paramRow">
+											<div class="switchGroup"><button class="toggle" isToggle="1" param="PartControllerFilter"/><div class="paramName">CC Filt</div></div>
+											<div class="paramGroup"><knob class="knob" param="PartSustainRxOption84"/><div class="paramName">Sust</div></div>
+										</div>
+										<div class="paramRow">
+											<div class="switchGroup"><button class="toggle" isToggle="1" param="PartSustainRxOption110"/><div class="paramName">Sus 110</div></div>
+											<div class="switchGroup"><button class="toggle" isToggle="1" param="PartPedalBreath"/><div class="paramName">Pedal</div></div>
+										</div>
+										<div class="paramRow">
+											<div class="paramGroup"><knob class="knob" param="PartFootswitchesAndPedalEnableDisable"/><div class="paramName">FSw Enbl</div></div>
+											<div class="paramGroup"><knob class="knob" param="PartFootswitch1MIDIRxOption"/><div class="paramName">FSw 1</div></div>
+										</div>
+										<div class="paramRow">
+											<div class="paramGroup"><knob class="knob" param="PartFootswitch3MIDIRxOption"/><div class="paramName">FSw 3</div></div>
+											<div class="paramGroup"><knob class="knob" param="PartPedalBreathMIDIRxOption"/><div class="paramName">Pdl Rx</div></div>
+										</div>
+										<div class="paramRow">
+											<div class="paramGroup"><knob class="knob" param="Footswitch1Data"/><div class="paramName">FSw1 Dt</div></div>
+											<div class="paramGroup"><knob class="knob" param="Footswitch3Data"/><div class="paramName">FSw3 Dt</div></div>
+										</div>
+										<div class="paramRow">
+											<div class="paramGroup"><knob class="knob" param="ArpOutputMIDIChannel"/><div class="paramName">Arp Ch</div></div>
+											<div class="paramGroup"><knob class="knob" param="PartArpBankAndPatternUsed"/><div class="paramName">Arp Src</div></div>
+										</div>
+										<div class="paramRow">
+											<div class="paramGroup"><knob class="knob" param="ExtraArpUserPatternBankSelect"/><div class="paramName">Arp Bnk</div></div>
+										</div>
+					</div>
+
+					<div class="perfPartPair" data-model="plugin" data-class-juceConditionDisabled="deviceModel=='Nova2'">
+					<div class="subSection partAlt perfPart" style="flex: 1;" data-model="part6">
+						<div class="subLabel">Part 7</div>
+										<div class="paramRow">
+											<div class="switchGroup"><button class="toggle" isToggle="1" param="PartProgChangeFilter"/><div class="paramName">PC Filt</div></div>
+										</div>
+										<div class="paramRow">
+											<div class="switchGroup"><button class="toggle" isToggle="1" param="PartControllerFilter"/><div class="paramName">CC Filt</div></div>
+											<div class="paramGroup"><knob class="knob" param="PartSustainRxOption84"/><div class="paramName">Sust</div></div>
+										</div>
+										<div class="paramRow">
+											<div class="switchGroup"><button class="toggle" isToggle="1" param="PartSustainRxOption110"/><div class="paramName">Sus 110</div></div>
+											<div class="switchGroup"><button class="toggle" isToggle="1" param="PartPedalBreath"/><div class="paramName">Pedal</div></div>
+										</div>
+										<div class="paramRow">
+											<div class="paramGroup"><knob class="knob" param="PartFootswitchesAndPedalEnableDisable"/><div class="paramName">FSw Enbl</div></div>
+											<div class="paramGroup"><knob class="knob" param="PartFootswitch1MIDIRxOption"/><div class="paramName">FSw 1</div></div>
+										</div>
+										<div class="paramRow">
+											<div class="paramGroup"><knob class="knob" param="PartFootswitch3MIDIRxOption"/><div class="paramName">FSw 3</div></div>
+											<div class="paramGroup"><knob class="knob" param="PartPedalBreathMIDIRxOption"/><div class="paramName">Pdl Rx</div></div>
+										</div>
+										<div class="paramRow">
+											<div class="paramGroup"><knob class="knob" param="Footswitch1Data"/><div class="paramName">FSw1 Dt</div></div>
+											<div class="paramGroup"><knob class="knob" param="Footswitch3Data"/><div class="paramName">FSw3 Dt</div></div>
+										</div>
+										<div class="paramRow">
+											<div class="paramGroup"><knob class="knob" param="ArpOutputMIDIChannel"/><div class="paramName">Arp Ch</div></div>
+											<div class="paramGroup"><knob class="knob" param="PartArpBankAndPatternUsed"/><div class="paramName">Arp Src</div></div>
+										</div>
+										<div class="paramRow">
+											<div class="paramGroup"><knob class="knob" param="ExtraArpUserPatternBankSelect"/><div class="paramName">Arp Bnk</div></div>
+										</div>
+					</div>
+
+					<div class="subSection perfPart" style="flex: 1;" data-model="part7">
+						<div class="subLabel">Part 8</div>
+										<div class="paramRow">
+											<div class="switchGroup"><button class="toggle" isToggle="1" param="PartProgChangeFilter"/><div class="paramName">PC Filt</div></div>
+										</div>
+										<div class="paramRow">
+											<div class="switchGroup"><button class="toggle" isToggle="1" param="PartControllerFilter"/><div class="paramName">CC Filt</div></div>
+											<div class="paramGroup"><knob class="knob" param="PartSustainRxOption84"/><div class="paramName">Sust</div></div>
+										</div>
+										<div class="paramRow">
+											<div class="switchGroup"><button class="toggle" isToggle="1" param="PartSustainRxOption110"/><div class="paramName">Sus 110</div></div>
+											<div class="switchGroup"><button class="toggle" isToggle="1" param="PartPedalBreath"/><div class="paramName">Pedal</div></div>
+										</div>
+										<div class="paramRow">
+											<div class="paramGroup"><knob class="knob" param="PartFootswitchesAndPedalEnableDisable"/><div class="paramName">FSw Enbl</div></div>
+											<div class="paramGroup"><knob class="knob" param="PartFootswitch1MIDIRxOption"/><div class="paramName">FSw 1</div></div>
+										</div>
+										<div class="paramRow">
+											<div class="paramGroup"><knob class="knob" param="PartFootswitch3MIDIRxOption"/><div class="paramName">FSw 3</div></div>
+											<div class="paramGroup"><knob class="knob" param="PartPedalBreathMIDIRxOption"/><div class="paramName">Pdl Rx</div></div>
+										</div>
+										<div class="paramRow">
+											<div class="paramGroup"><knob class="knob" param="Footswitch1Data"/><div class="paramName">FSw1 Dt</div></div>
+											<div class="paramGroup"><knob class="knob" param="Footswitch3Data"/><div class="paramName">FSw3 Dt</div></div>
+										</div>
+										<div class="paramRow">
+											<div class="paramGroup"><knob class="knob" param="ArpOutputMIDIChannel"/><div class="paramName">Arp Ch</div></div>
+											<div class="paramGroup"><knob class="knob" param="PartArpBankAndPatternUsed"/><div class="paramName">Arp Src</div></div>
+										</div>
+										<div class="paramRow">
+											<div class="paramGroup"><knob class="knob" param="ExtraArpUserPatternBankSelect"/><div class="paramName">Arp Bnk</div></div>
+										</div>
+					</div>
+					</div>
+					</div></div></div>
+				</div>
+			</div>
+		</div>
+
+			<!-- Browse page -->
+		<div id="pageBrowse" tabgroup="Root" tabpage="2" class="tabPage">
+			<template src="patchmanager"/>
+		</div>
+
+	</body>
+</rml>
