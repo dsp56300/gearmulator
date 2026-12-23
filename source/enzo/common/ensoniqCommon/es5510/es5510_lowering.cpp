@@ -231,7 +231,12 @@ namespace
 
 		NodeId alu(const uint8_t _op, const NodeId _a, const NodeId _b, std::array<Flag, 5> &_flags)
 		{
-			auto &[z, lt, v, c, n] = _flags;
+			// References, not a structured binding: C++17 does not let a lambda capture one (Apple clang refuses)
+			auto &z = _flags[0];
+			auto &lt = _flags[1];
+			auto &v = _flags[2];
+			auto &c = _flags[3];
+			auto &n = _flags[4];
 			const Flag clear{m_zero, 0};
 			// N, V and LT = N ^ V, with N and V both in bit 23
 			auto setSigned = [&](const NodeId _n, const NodeId _v) {
