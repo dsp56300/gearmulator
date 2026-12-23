@@ -27,6 +27,10 @@ namespace Rml
 
 namespace juceRmlUi
 {
+	// RCSS media theme that is toggled automatically from the renderer capabilities, see RmlComponent.
+	// It is not a user selectable theme, UI that lets the user pick a theme has to skip it.
+	static constexpr char g_advancedRendererTheme[] = "advancedrenderer";
+
 	struct RmlInterfaces;
 	class Renderer;
 	class JuceRmlUi;

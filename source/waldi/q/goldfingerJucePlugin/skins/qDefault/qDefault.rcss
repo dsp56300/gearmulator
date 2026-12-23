@@ -1,0 +1,1683 @@
+/* qDefault - Waldorf Q skin
+   Flex-layout rewrite in the mqDefault color scheme (anthracite + Waldorf amber).
+   Knob/button/LED graphics are reused from mqDefault; all texts are real elements,
+   nothing is baked into background images. */
+
+/* ===== Spritesheets (mqDefault graphics) ===== */
+
+@spritesheet button
+{
+	button_active: 0px 128px 128px 128px;
+	button_checked: 0px 128px 128px 128px;
+	button_checked-active: 0px 128px 128px 128px;
+	button_checked-hover: 0px 128px 128px 128px;
+	button_default: 0px 0px 128px 128px;
+	button_hover: 0px 0px 128px 128px;
+	src: button.png;
+}
+@spritesheet led
+{
+	led_active: 0px 128px 128px 128px;
+	led_checked: 0px 128px 128px 128px;
+	led_checked-active: 0px 128px 128px 128px;
+	led_checked-hover: 0px 128px 128px 128px;
+	led_default: 0px 0px 128px 128px;
+	led_hover: 0px 128px 128px 128px;
+	src: led.png;
+}
+@spritesheet toggleWithLED
+{
+	src: toggleWithLED.png;
+	toggleWithLED_active: 0px 128px 128px 128px;
+	toggleWithLED_checked: 0px 128px 128px 128px;
+	toggleWithLED_checked-active: 0px 128px 128px 128px;
+	toggleWithLED_checked-hover: 0px 128px 128px 128px;
+	toggleWithLED_default: 0px 0px 128px 128px;
+	toggleWithLED_hover: 0px 0px 128px 128px;
+}
+@spritesheet encoder_ranged_page0
+{
+	encoder_ranged_000: 0px 0px 128px 128px;
+	encoder_ranged_001: 128px 0px 128px 128px;
+	encoder_ranged_002: 256px 0px 128px 128px;
+	encoder_ranged_003: 384px 0px 128px 128px;
+	encoder_ranged_004: 512px 0px 128px 128px;
+	encoder_ranged_005: 640px 0px 128px 128px;
+	encoder_ranged_006: 768px 0px 128px 128px;
+	encoder_ranged_007: 896px 0px 128px 128px;
+	encoder_ranged_008: 1024px 0px 128px 128px;
+	encoder_ranged_009: 1152px 0px 128px 128px;
+	encoder_ranged_010: 1280px 0px 128px 128px;
+	encoder_ranged_011: 1408px 0px 128px 128px;
+	encoder_ranged_012: 1536px 0px 128px 128px;
+	encoder_ranged_013: 1664px 0px 128px 128px;
+	encoder_ranged_014: 1792px 0px 128px 128px;
+	encoder_ranged_015: 1920px 0px 128px 128px;
+	encoder_ranged_016: 0px 128px 128px 128px;
+	encoder_ranged_017: 128px 128px 128px 128px;
+	encoder_ranged_018: 256px 128px 128px 128px;
+	encoder_ranged_019: 384px 128px 128px 128px;
+	encoder_ranged_020: 512px 128px 128px 128px;
+	encoder_ranged_021: 640px 128px 128px 128px;
+	encoder_ranged_022: 768px 128px 128px 128px;
+	encoder_ranged_023: 896px 128px 128px 128px;
+	encoder_ranged_024: 1024px 128px 128px 128px;
+	encoder_ranged_025: 1152px 128px 128px 128px;
+	encoder_ranged_026: 1280px 128px 128px 128px;
+	encoder_ranged_027: 1408px 128px 128px 128px;
+	encoder_ranged_028: 1536px 128px 128px 128px;
+	encoder_ranged_029: 1664px 128px 128px 128px;
+	encoder_ranged_030: 1792px 128px 128px 128px;
+	encoder_ranged_031: 1920px 128px 128px 128px;
+	encoder_ranged_032: 0px 256px 128px 128px;
+	encoder_ranged_033: 128px 256px 128px 128px;
+	encoder_ranged_034: 256px 256px 128px 128px;
+	encoder_ranged_035: 384px 256px 128px 128px;
+	encoder_ranged_036: 512px 256px 128px 128px;
+	encoder_ranged_037: 640px 256px 128px 128px;
+	encoder_ranged_038: 768px 256px 128px 128px;
+	encoder_ranged_039: 896px 256px 128px 128px;
+	encoder_ranged_040: 1024px 256px 128px 128px;
+	encoder_ranged_041: 1152px 256px 128px 128px;
+	encoder_ranged_042: 1280px 256px 128px 128px;
+	encoder_ranged_043: 1408px 256px 128px 128px;
+	encoder_ranged_044: 1536px 256px 128px 128px;
+	encoder_ranged_045: 1664px 256px 128px 128px;
+	encoder_ranged_046: 1792px 256px 128px 128px;
+	encoder_ranged_047: 1920px 256px 128px 128px;
+	encoder_ranged_048: 0px 384px 128px 128px;
+	encoder_ranged_049: 128px 384px 128px 128px;
+	encoder_ranged_050: 256px 384px 128px 128px;
+	encoder_ranged_051: 384px 384px 128px 128px;
+	encoder_ranged_052: 512px 384px 128px 128px;
+	encoder_ranged_053: 640px 384px 128px 128px;
+	encoder_ranged_054: 768px 384px 128px 128px;
+	encoder_ranged_055: 896px 384px 128px 128px;
+	encoder_ranged_056: 1024px 384px 128px 128px;
+	encoder_ranged_057: 1152px 384px 128px 128px;
+	encoder_ranged_058: 1280px 384px 128px 128px;
+	encoder_ranged_059: 1408px 384px 128px 128px;
+	encoder_ranged_060: 1536px 384px 128px 128px;
+	encoder_ranged_061: 1664px 384px 128px 128px;
+	encoder_ranged_062: 1792px 384px 128px 128px;
+	encoder_ranged_063: 1920px 384px 128px 128px;
+	encoder_ranged_064: 0px 512px 128px 128px;
+	encoder_ranged_065: 128px 512px 128px 128px;
+	encoder_ranged_066: 256px 512px 128px 128px;
+	encoder_ranged_067: 384px 512px 128px 128px;
+	encoder_ranged_068: 512px 512px 128px 128px;
+	encoder_ranged_069: 640px 512px 128px 128px;
+	encoder_ranged_070: 768px 512px 128px 128px;
+	encoder_ranged_071: 896px 512px 128px 128px;
+	encoder_ranged_072: 1024px 512px 128px 128px;
+	encoder_ranged_073: 1152px 512px 128px 128px;
+	encoder_ranged_074: 1280px 512px 128px 128px;
+	encoder_ranged_075: 1408px 512px 128px 128px;
+	encoder_ranged_076: 1536px 512px 128px 128px;
+	encoder_ranged_077: 1664px 512px 128px 128px;
+	encoder_ranged_078: 1792px 512px 128px 128px;
+	encoder_ranged_079: 1920px 512px 128px 128px;
+	encoder_ranged_080: 0px 640px 128px 128px;
+	encoder_ranged_081: 128px 640px 128px 128px;
+	encoder_ranged_082: 256px 640px 128px 128px;
+	encoder_ranged_083: 384px 640px 128px 128px;
+	encoder_ranged_084: 512px 640px 128px 128px;
+	encoder_ranged_085: 640px 640px 128px 128px;
+	encoder_ranged_086: 768px 640px 128px 128px;
+	encoder_ranged_087: 896px 640px 128px 128px;
+	encoder_ranged_088: 1024px 640px 128px 128px;
+	encoder_ranged_089: 1152px 640px 128px 128px;
+	src: encoder_ranged_page0.png;
+}
+
+@spritesheet encoder_ranged_white_page0
+{
+	encoder_ranged_white_000: 0px 0px 128px 128px;
+	encoder_ranged_white_001: 128px 0px 128px 128px;
+	encoder_ranged_white_002: 256px 0px 128px 128px;
+	encoder_ranged_white_003: 384px 0px 128px 128px;
+	encoder_ranged_white_004: 512px 0px 128px 128px;
+	encoder_ranged_white_005: 640px 0px 128px 128px;
+	encoder_ranged_white_006: 768px 0px 128px 128px;
+	encoder_ranged_white_007: 896px 0px 128px 128px;
+	encoder_ranged_white_008: 1024px 0px 128px 128px;
+	encoder_ranged_white_009: 1152px 0px 128px 128px;
+	encoder_ranged_white_010: 1280px 0px 128px 128px;
+	encoder_ranged_white_011: 1408px 0px 128px 128px;
+	encoder_ranged_white_012: 1536px 0px 128px 128px;
+	encoder_ranged_white_013: 1664px 0px 128px 128px;
+	encoder_ranged_white_014: 1792px 0px 128px 128px;
+	encoder_ranged_white_015: 1920px 0px 128px 128px;
+	encoder_ranged_white_016: 0px 128px 128px 128px;
+	encoder_ranged_white_017: 128px 128px 128px 128px;
+	encoder_ranged_white_018: 256px 128px 128px 128px;
+	encoder_ranged_white_019: 384px 128px 128px 128px;
+	encoder_ranged_white_020: 512px 128px 128px 128px;
+	encoder_ranged_white_021: 640px 128px 128px 128px;
+	encoder_ranged_white_022: 768px 128px 128px 128px;
+	encoder_ranged_white_023: 896px 128px 128px 128px;
+	encoder_ranged_white_024: 1024px 128px 128px 128px;
+	encoder_ranged_white_025: 1152px 128px 128px 128px;
+	encoder_ranged_white_026: 1280px 128px 128px 128px;
+	encoder_ranged_white_027: 1408px 128px 128px 128px;
+	encoder_ranged_white_028: 1536px 128px 128px 128px;
+	encoder_ranged_white_029: 1664px 128px 128px 128px;
+	encoder_ranged_white_030: 1792px 128px 128px 128px;
+	encoder_ranged_white_031: 1920px 128px 128px 128px;
+	encoder_ranged_white_032: 0px 256px 128px 128px;
+	encoder_ranged_white_033: 128px 256px 128px 128px;
+	encoder_ranged_white_034: 256px 256px 128px 128px;
+	encoder_ranged_white_035: 384px 256px 128px 128px;
+	encoder_ranged_white_036: 512px 256px 128px 128px;
+	encoder_ranged_white_037: 640px 256px 128px 128px;
+	encoder_ranged_white_038: 768px 256px 128px 128px;
+	encoder_ranged_white_039: 896px 256px 128px 128px;
+	encoder_ranged_white_040: 1024px 256px 128px 128px;
+	encoder_ranged_white_041: 1152px 256px 128px 128px;
+	encoder_ranged_white_042: 1280px 256px 128px 128px;
+	encoder_ranged_white_043: 1408px 256px 128px 128px;
+	encoder_ranged_white_044: 1536px 256px 128px 128px;
+	encoder_ranged_white_045: 1664px 256px 128px 128px;
+	encoder_ranged_white_046: 1792px 256px 128px 128px;
+	encoder_ranged_white_047: 1920px 256px 128px 128px;
+	encoder_ranged_white_048: 0px 384px 128px 128px;
+	encoder_ranged_white_049: 128px 384px 128px 128px;
+	encoder_ranged_white_050: 256px 384px 128px 128px;
+	encoder_ranged_white_051: 384px 384px 128px 128px;
+	encoder_ranged_white_052: 512px 384px 128px 128px;
+	encoder_ranged_white_053: 640px 384px 128px 128px;
+	encoder_ranged_white_054: 768px 384px 128px 128px;
+	encoder_ranged_white_055: 896px 384px 128px 128px;
+	encoder_ranged_white_056: 1024px 384px 128px 128px;
+	encoder_ranged_white_057: 1152px 384px 128px 128px;
+	encoder_ranged_white_058: 1280px 384px 128px 128px;
+	encoder_ranged_white_059: 1408px 384px 128px 128px;
+	encoder_ranged_white_060: 1536px 384px 128px 128px;
+	encoder_ranged_white_061: 1664px 384px 128px 128px;
+	encoder_ranged_white_062: 1792px 384px 128px 128px;
+	encoder_ranged_white_063: 1920px 384px 128px 128px;
+	encoder_ranged_white_064: 0px 512px 128px 128px;
+	encoder_ranged_white_065: 128px 512px 128px 128px;
+	encoder_ranged_white_066: 256px 512px 128px 128px;
+	encoder_ranged_white_067: 384px 512px 128px 128px;
+	encoder_ranged_white_068: 512px 512px 128px 128px;
+	encoder_ranged_white_069: 640px 512px 128px 128px;
+	encoder_ranged_white_070: 768px 512px 128px 128px;
+	encoder_ranged_white_071: 896px 512px 128px 128px;
+	encoder_ranged_white_072: 1024px 512px 128px 128px;
+	encoder_ranged_white_073: 1152px 512px 128px 128px;
+	encoder_ranged_white_074: 1280px 512px 128px 128px;
+	encoder_ranged_white_075: 1408px 512px 128px 128px;
+	encoder_ranged_white_076: 1536px 512px 128px 128px;
+	encoder_ranged_white_077: 1664px 512px 128px 128px;
+	encoder_ranged_white_078: 1792px 512px 128px 128px;
+	encoder_ranged_white_079: 1920px 512px 128px 128px;
+	encoder_ranged_white_080: 0px 640px 128px 128px;
+	encoder_ranged_white_081: 128px 640px 128px 128px;
+	encoder_ranged_white_082: 256px 640px 128px 128px;
+	encoder_ranged_white_083: 384px 640px 128px 128px;
+	encoder_ranged_white_084: 512px 640px 128px 128px;
+	encoder_ranged_white_085: 640px 640px 128px 128px;
+	encoder_ranged_white_086: 768px 640px 128px 128px;
+	encoder_ranged_white_087: 896px 640px 128px 128px;
+	encoder_ranged_white_088: 1024px 640px 128px 128px;
+	encoder_ranged_white_089: 1152px 640px 128px 128px;
+	src: encoder_ranged_white_page0.png;
+}
+
+@spritesheet encoder_ranged_blue_page0
+{
+	encoder_ranged_blue_000: 0px 0px 128px 128px;
+	encoder_ranged_blue_001: 128px 0px 128px 128px;
+	encoder_ranged_blue_002: 256px 0px 128px 128px;
+	encoder_ranged_blue_003: 384px 0px 128px 128px;
+	encoder_ranged_blue_004: 512px 0px 128px 128px;
+	encoder_ranged_blue_005: 640px 0px 128px 128px;
+	encoder_ranged_blue_006: 768px 0px 128px 128px;
+	encoder_ranged_blue_007: 896px 0px 128px 128px;
+	encoder_ranged_blue_008: 1024px 0px 128px 128px;
+	encoder_ranged_blue_009: 1152px 0px 128px 128px;
+	encoder_ranged_blue_010: 1280px 0px 128px 128px;
+	encoder_ranged_blue_011: 1408px 0px 128px 128px;
+	encoder_ranged_blue_012: 1536px 0px 128px 128px;
+	encoder_ranged_blue_013: 1664px 0px 128px 128px;
+	encoder_ranged_blue_014: 1792px 0px 128px 128px;
+	encoder_ranged_blue_015: 1920px 0px 128px 128px;
+	encoder_ranged_blue_016: 0px 128px 128px 128px;
+	encoder_ranged_blue_017: 128px 128px 128px 128px;
+	encoder_ranged_blue_018: 256px 128px 128px 128px;
+	encoder_ranged_blue_019: 384px 128px 128px 128px;
+	encoder_ranged_blue_020: 512px 128px 128px 128px;
+	encoder_ranged_blue_021: 640px 128px 128px 128px;
+	encoder_ranged_blue_022: 768px 128px 128px 128px;
+	encoder_ranged_blue_023: 896px 128px 128px 128px;
+	encoder_ranged_blue_024: 1024px 128px 128px 128px;
+	encoder_ranged_blue_025: 1152px 128px 128px 128px;
+	encoder_ranged_blue_026: 1280px 128px 128px 128px;
+	encoder_ranged_blue_027: 1408px 128px 128px 128px;
+	encoder_ranged_blue_028: 1536px 128px 128px 128px;
+	encoder_ranged_blue_029: 1664px 128px 128px 128px;
+	encoder_ranged_blue_030: 1792px 128px 128px 128px;
+	encoder_ranged_blue_031: 1920px 128px 128px 128px;
+	encoder_ranged_blue_032: 0px 256px 128px 128px;
+	encoder_ranged_blue_033: 128px 256px 128px 128px;
+	encoder_ranged_blue_034: 256px 256px 128px 128px;
+	encoder_ranged_blue_035: 384px 256px 128px 128px;
+	encoder_ranged_blue_036: 512px 256px 128px 128px;
+	encoder_ranged_blue_037: 640px 256px 128px 128px;
+	encoder_ranged_blue_038: 768px 256px 128px 128px;
+	encoder_ranged_blue_039: 896px 256px 128px 128px;
+	encoder_ranged_blue_040: 1024px 256px 128px 128px;
+	encoder_ranged_blue_041: 1152px 256px 128px 128px;
+	encoder_ranged_blue_042: 1280px 256px 128px 128px;
+	encoder_ranged_blue_043: 1408px 256px 128px 128px;
+	encoder_ranged_blue_044: 1536px 256px 128px 128px;
+	encoder_ranged_blue_045: 1664px 256px 128px 128px;
+	encoder_ranged_blue_046: 1792px 256px 128px 128px;
+	encoder_ranged_blue_047: 1920px 256px 128px 128px;
+	encoder_ranged_blue_048: 0px 384px 128px 128px;
+	encoder_ranged_blue_049: 128px 384px 128px 128px;
+	encoder_ranged_blue_050: 256px 384px 128px 128px;
+	encoder_ranged_blue_051: 384px 384px 128px 128px;
+	encoder_ranged_blue_052: 512px 384px 128px 128px;
+	encoder_ranged_blue_053: 640px 384px 128px 128px;
+	encoder_ranged_blue_054: 768px 384px 128px 128px;
+	encoder_ranged_blue_055: 896px 384px 128px 128px;
+	encoder_ranged_blue_056: 1024px 384px 128px 128px;
+	encoder_ranged_blue_057: 1152px 384px 128px 128px;
+	encoder_ranged_blue_058: 1280px 384px 128px 128px;
+	encoder_ranged_blue_059: 1408px 384px 128px 128px;
+	encoder_ranged_blue_060: 1536px 384px 128px 128px;
+	encoder_ranged_blue_061: 1664px 384px 128px 128px;
+	encoder_ranged_blue_062: 1792px 384px 128px 128px;
+	encoder_ranged_blue_063: 1920px 384px 128px 128px;
+	encoder_ranged_blue_064: 0px 512px 128px 128px;
+	encoder_ranged_blue_065: 128px 512px 128px 128px;
+	encoder_ranged_blue_066: 256px 512px 128px 128px;
+	encoder_ranged_blue_067: 384px 512px 128px 128px;
+	encoder_ranged_blue_068: 512px 512px 128px 128px;
+	encoder_ranged_blue_069: 640px 512px 128px 128px;
+	encoder_ranged_blue_070: 768px 512px 128px 128px;
+	encoder_ranged_blue_071: 896px 512px 128px 128px;
+	encoder_ranged_blue_072: 1024px 512px 128px 128px;
+	encoder_ranged_blue_073: 1152px 512px 128px 128px;
+	encoder_ranged_blue_074: 1280px 512px 128px 128px;
+	encoder_ranged_blue_075: 1408px 512px 128px 128px;
+	encoder_ranged_blue_076: 1536px 512px 128px 128px;
+	encoder_ranged_blue_077: 1664px 512px 128px 128px;
+	encoder_ranged_blue_078: 1792px 512px 128px 128px;
+	encoder_ranged_blue_079: 1920px 512px 128px 128px;
+	encoder_ranged_blue_080: 0px 640px 128px 128px;
+	encoder_ranged_blue_081: 128px 640px 128px 128px;
+	encoder_ranged_blue_082: 256px 640px 128px 128px;
+	encoder_ranged_blue_083: 384px 640px 128px 128px;
+	encoder_ranged_blue_084: 512px 640px 128px 128px;
+	encoder_ranged_blue_085: 640px 640px 128px 128px;
+	encoder_ranged_blue_086: 768px 640px 128px 128px;
+	encoder_ranged_blue_087: 896px 640px 128px 128px;
+	encoder_ranged_blue_088: 1024px 640px 128px 128px;
+	encoder_ranged_blue_089: 1152px 640px 128px 128px;
+	src: encoder_ranged_blue_page0.png;
+}
+
+@spritesheet encoder_ranged_phoenix_page0
+{
+	encoder_ranged_phoenix_000: 0px 0px 128px 128px;
+	encoder_ranged_phoenix_001: 128px 0px 128px 128px;
+	encoder_ranged_phoenix_002: 256px 0px 128px 128px;
+	encoder_ranged_phoenix_003: 384px 0px 128px 128px;
+	encoder_ranged_phoenix_004: 512px 0px 128px 128px;
+	encoder_ranged_phoenix_005: 640px 0px 128px 128px;
+	encoder_ranged_phoenix_006: 768px 0px 128px 128px;
+	encoder_ranged_phoenix_007: 896px 0px 128px 128px;
+	encoder_ranged_phoenix_008: 1024px 0px 128px 128px;
+	encoder_ranged_phoenix_009: 1152px 0px 128px 128px;
+	encoder_ranged_phoenix_010: 1280px 0px 128px 128px;
+	encoder_ranged_phoenix_011: 1408px 0px 128px 128px;
+	encoder_ranged_phoenix_012: 1536px 0px 128px 128px;
+	encoder_ranged_phoenix_013: 1664px 0px 128px 128px;
+	encoder_ranged_phoenix_014: 1792px 0px 128px 128px;
+	encoder_ranged_phoenix_015: 1920px 0px 128px 128px;
+	encoder_ranged_phoenix_016: 0px 128px 128px 128px;
+	encoder_ranged_phoenix_017: 128px 128px 128px 128px;
+	encoder_ranged_phoenix_018: 256px 128px 128px 128px;
+	encoder_ranged_phoenix_019: 384px 128px 128px 128px;
+	encoder_ranged_phoenix_020: 512px 128px 128px 128px;
+	encoder_ranged_phoenix_021: 640px 128px 128px 128px;
+	encoder_ranged_phoenix_022: 768px 128px 128px 128px;
+	encoder_ranged_phoenix_023: 896px 128px 128px 128px;
+	encoder_ranged_phoenix_024: 1024px 128px 128px 128px;
+	encoder_ranged_phoenix_025: 1152px 128px 128px 128px;
+	encoder_ranged_phoenix_026: 1280px 128px 128px 128px;
+	encoder_ranged_phoenix_027: 1408px 128px 128px 128px;
+	encoder_ranged_phoenix_028: 1536px 128px 128px 128px;
+	encoder_ranged_phoenix_029: 1664px 128px 128px 128px;
+	encoder_ranged_phoenix_030: 1792px 128px 128px 128px;
+	encoder_ranged_phoenix_031: 1920px 128px 128px 128px;
+	encoder_ranged_phoenix_032: 0px 256px 128px 128px;
+	encoder_ranged_phoenix_033: 128px 256px 128px 128px;
+	encoder_ranged_phoenix_034: 256px 256px 128px 128px;
+	encoder_ranged_phoenix_035: 384px 256px 128px 128px;
+	encoder_ranged_phoenix_036: 512px 256px 128px 128px;
+	encoder_ranged_phoenix_037: 640px 256px 128px 128px;
+	encoder_ranged_phoenix_038: 768px 256px 128px 128px;
+	encoder_ranged_phoenix_039: 896px 256px 128px 128px;
+	encoder_ranged_phoenix_040: 1024px 256px 128px 128px;
+	encoder_ranged_phoenix_041: 1152px 256px 128px 128px;
+	encoder_ranged_phoenix_042: 1280px 256px 128px 128px;
+	encoder_ranged_phoenix_043: 1408px 256px 128px 128px;
+	encoder_ranged_phoenix_044: 1536px 256px 128px 128px;
+	encoder_ranged_phoenix_045: 1664px 256px 128px 128px;
+	encoder_ranged_phoenix_046: 1792px 256px 128px 128px;
+	encoder_ranged_phoenix_047: 1920px 256px 128px 128px;
+	encoder_ranged_phoenix_048: 0px 384px 128px 128px;
+	encoder_ranged_phoenix_049: 128px 384px 128px 128px;
+	encoder_ranged_phoenix_050: 256px 384px 128px 128px;
+	encoder_ranged_phoenix_051: 384px 384px 128px 128px;
+	encoder_ranged_phoenix_052: 512px 384px 128px 128px;
+	encoder_ranged_phoenix_053: 640px 384px 128px 128px;
+	encoder_ranged_phoenix_054: 768px 384px 128px 128px;
+	encoder_ranged_phoenix_055: 896px 384px 128px 128px;
+	encoder_ranged_phoenix_056: 1024px 384px 128px 128px;
+	encoder_ranged_phoenix_057: 1152px 384px 128px 128px;
+	encoder_ranged_phoenix_058: 1280px 384px 128px 128px;
+	encoder_ranged_phoenix_059: 1408px 384px 128px 128px;
+	encoder_ranged_phoenix_060: 1536px 384px 128px 128px;
+	encoder_ranged_phoenix_061: 1664px 384px 128px 128px;
+	encoder_ranged_phoenix_062: 1792px 384px 128px 128px;
+	encoder_ranged_phoenix_063: 1920px 384px 128px 128px;
+	encoder_ranged_phoenix_064: 0px 512px 128px 128px;
+	encoder_ranged_phoenix_065: 128px 512px 128px 128px;
+	encoder_ranged_phoenix_066: 256px 512px 128px 128px;
+	encoder_ranged_phoenix_067: 384px 512px 128px 128px;
+	encoder_ranged_phoenix_068: 512px 512px 128px 128px;
+	encoder_ranged_phoenix_069: 640px 512px 128px 128px;
+	encoder_ranged_phoenix_070: 768px 512px 128px 128px;
+	encoder_ranged_phoenix_071: 896px 512px 128px 128px;
+	encoder_ranged_phoenix_072: 1024px 512px 128px 128px;
+	encoder_ranged_phoenix_073: 1152px 512px 128px 128px;
+	encoder_ranged_phoenix_074: 1280px 512px 128px 128px;
+	encoder_ranged_phoenix_075: 1408px 512px 128px 128px;
+	encoder_ranged_phoenix_076: 1536px 512px 128px 128px;
+	encoder_ranged_phoenix_077: 1664px 512px 128px 128px;
+	encoder_ranged_phoenix_078: 1792px 512px 128px 128px;
+	encoder_ranged_phoenix_079: 1920px 512px 128px 128px;
+	encoder_ranged_phoenix_080: 0px 640px 128px 128px;
+	encoder_ranged_phoenix_081: 128px 640px 128px 128px;
+	encoder_ranged_phoenix_082: 256px 640px 128px 128px;
+	encoder_ranged_phoenix_083: 384px 640px 128px 128px;
+	encoder_ranged_phoenix_084: 512px 640px 128px 128px;
+	encoder_ranged_phoenix_085: 640px 640px 128px 128px;
+	encoder_ranged_phoenix_086: 768px 640px 128px 128px;
+	encoder_ranged_phoenix_087: 896px 640px 128px 128px;
+	encoder_ranged_phoenix_088: 1024px 640px 128px 128px;
+	encoder_ranged_phoenix_089: 1152px 640px 128px 128px;
+	src: encoder_ranged_phoenix_page0.png;
+}
+@spritesheet encoder_ranged_red_page0
+{
+	encoder_ranged_red_000: 0px 0px 128px 128px;
+	encoder_ranged_red_001: 128px 0px 128px 128px;
+	encoder_ranged_red_002: 256px 0px 128px 128px;
+	encoder_ranged_red_003: 384px 0px 128px 128px;
+	encoder_ranged_red_004: 512px 0px 128px 128px;
+	encoder_ranged_red_005: 640px 0px 128px 128px;
+	encoder_ranged_red_006: 768px 0px 128px 128px;
+	encoder_ranged_red_007: 896px 0px 128px 128px;
+	encoder_ranged_red_008: 1024px 0px 128px 128px;
+	encoder_ranged_red_009: 1152px 0px 128px 128px;
+	encoder_ranged_red_010: 1280px 0px 128px 128px;
+	encoder_ranged_red_011: 1408px 0px 128px 128px;
+	encoder_ranged_red_012: 1536px 0px 128px 128px;
+	encoder_ranged_red_013: 1664px 0px 128px 128px;
+	encoder_ranged_red_014: 1792px 0px 128px 128px;
+	encoder_ranged_red_015: 1920px 0px 128px 128px;
+	encoder_ranged_red_016: 0px 128px 128px 128px;
+	encoder_ranged_red_017: 128px 128px 128px 128px;
+	encoder_ranged_red_018: 256px 128px 128px 128px;
+	encoder_ranged_red_019: 384px 128px 128px 128px;
+	encoder_ranged_red_020: 512px 128px 128px 128px;
+	encoder_ranged_red_021: 640px 128px 128px 128px;
+	encoder_ranged_red_022: 768px 128px 128px 128px;
+	encoder_ranged_red_023: 896px 128px 128px 128px;
+	encoder_ranged_red_024: 1024px 128px 128px 128px;
+	encoder_ranged_red_025: 1152px 128px 128px 128px;
+	encoder_ranged_red_026: 1280px 128px 128px 128px;
+	encoder_ranged_red_027: 1408px 128px 128px 128px;
+	encoder_ranged_red_028: 1536px 128px 128px 128px;
+	encoder_ranged_red_029: 1664px 128px 128px 128px;
+	encoder_ranged_red_030: 1792px 128px 128px 128px;
+	encoder_ranged_red_031: 1920px 128px 128px 128px;
+	encoder_ranged_red_032: 0px 256px 128px 128px;
+	encoder_ranged_red_033: 128px 256px 128px 128px;
+	encoder_ranged_red_034: 256px 256px 128px 128px;
+	encoder_ranged_red_035: 384px 256px 128px 128px;
+	encoder_ranged_red_036: 512px 256px 128px 128px;
+	encoder_ranged_red_037: 640px 256px 128px 128px;
+	encoder_ranged_red_038: 768px 256px 128px 128px;
+	encoder_ranged_red_039: 896px 256px 128px 128px;
+	encoder_ranged_red_040: 1024px 256px 128px 128px;
+	encoder_ranged_red_041: 1152px 256px 128px 128px;
+	encoder_ranged_red_042: 1280px 256px 128px 128px;
+	encoder_ranged_red_043: 1408px 256px 128px 128px;
+	encoder_ranged_red_044: 1536px 256px 128px 128px;
+	encoder_ranged_red_045: 1664px 256px 128px 128px;
+	encoder_ranged_red_046: 1792px 256px 128px 128px;
+	encoder_ranged_red_047: 1920px 256px 128px 128px;
+	encoder_ranged_red_048: 0px 384px 128px 128px;
+	encoder_ranged_red_049: 128px 384px 128px 128px;
+	encoder_ranged_red_050: 256px 384px 128px 128px;
+	encoder_ranged_red_051: 384px 384px 128px 128px;
+	encoder_ranged_red_052: 512px 384px 128px 128px;
+	encoder_ranged_red_053: 640px 384px 128px 128px;
+	encoder_ranged_red_054: 768px 384px 128px 128px;
+	encoder_ranged_red_055: 896px 384px 128px 128px;
+	encoder_ranged_red_056: 1024px 384px 128px 128px;
+	encoder_ranged_red_057: 1152px 384px 128px 128px;
+	encoder_ranged_red_058: 1280px 384px 128px 128px;
+	encoder_ranged_red_059: 1408px 384px 128px 128px;
+	encoder_ranged_red_060: 1536px 384px 128px 128px;
+	encoder_ranged_red_061: 1664px 384px 128px 128px;
+	encoder_ranged_red_062: 1792px 384px 128px 128px;
+	encoder_ranged_red_063: 1920px 384px 128px 128px;
+	encoder_ranged_red_064: 0px 512px 128px 128px;
+	encoder_ranged_red_065: 128px 512px 128px 128px;
+	encoder_ranged_red_066: 256px 512px 128px 128px;
+	encoder_ranged_red_067: 384px 512px 128px 128px;
+	encoder_ranged_red_068: 512px 512px 128px 128px;
+	encoder_ranged_red_069: 640px 512px 128px 128px;
+	encoder_ranged_red_070: 768px 512px 128px 128px;
+	encoder_ranged_red_071: 896px 512px 128px 128px;
+	encoder_ranged_red_072: 1024px 512px 128px 128px;
+	encoder_ranged_red_073: 1152px 512px 128px 128px;
+	encoder_ranged_red_074: 1280px 512px 128px 128px;
+	encoder_ranged_red_075: 1408px 512px 128px 128px;
+	encoder_ranged_red_076: 1536px 512px 128px 128px;
+	encoder_ranged_red_077: 1664px 512px 128px 128px;
+	encoder_ranged_red_078: 1792px 512px 128px 128px;
+	encoder_ranged_red_079: 1920px 512px 128px 128px;
+	encoder_ranged_red_080: 0px 640px 128px 128px;
+	encoder_ranged_red_081: 128px 640px 128px 128px;
+	encoder_ranged_red_082: 256px 640px 128px 128px;
+	encoder_ranged_red_083: 384px 640px 128px 128px;
+	encoder_ranged_red_084: 512px 640px 128px 128px;
+	encoder_ranged_red_085: 640px 640px 128px 128px;
+	encoder_ranged_red_086: 768px 640px 128px 128px;
+	encoder_ranged_red_087: 896px 640px 128px 128px;
+	encoder_ranged_red_088: 1024px 640px 128px 128px;
+	encoder_ranged_red_089: 1152px 640px 128px 128px;
+	src: encoder_ranged_red_page0.png;
+}
+
+/* ===== Theme colors: see the "Color roles" section at the end of this file ===== */
+
+body
+{
+	font-size: 26dp;
+	/* Waldorf Q "Halloween edition" panel print: a filled ellipse behind the display,
+	   surrounded by concentric elliptic rings spanning the whole panel. Painted into
+	   the body background so all sections and controls sit on top. */
+	decorator: radial-gradient(ellipse 3350dp 2393dp at 1654dp 174dp, #00000033 0%, #00000033 12.7%, transparent 12.7%, transparent 19.6%, #00000033 19.6%, #00000033 20.3%, transparent 20.3%, transparent 27.9%, #00000033 27.9%, #00000033 29.1%, transparent 29.1%, transparent 36.7%, #00000033 36.7%, #00000033 38.3%, transparent 38.3%), radial-gradient(ellipse 3350dp 2393dp at 1654dp 174dp, transparent 46.2%, #00000033 46.2%, #00000033 48.5%, transparent 48.5%, transparent 56.4%, #00000033 56.4%, #00000033 59.4%, transparent 59.4%, transparent 67.7%, #00000033 67.7%, #00000033 71.6%, transparent 71.6%), radial-gradient(ellipse 3350dp 2393dp at 1654dp 174dp, transparent 79.9%, #00000033 79.9%, #00000033 84.8%, transparent 84.8%);
+	display: flex;
+	flex-direction: column;
+	gap: 16dp;
+	padding: 16dp;
+}
+
+/* ===== Header ===== */
+
+.header
+{
+	display: flex;
+	flex-direction: row;
+	align-items: center;
+	gap: 24dp;
+	height: 320dp;
+}
+
+.tabBar
+{
+	display: flex;
+	flex-direction: row;
+	gap: 18dp;
+	align-items: flex-start;
+}
+
+.tabCell
+{
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	width: 152dp;
+}
+
+.tabCell .paramName
+{
+	font-weight: bold;
+}
+
+/* oval mq button with integrated LED, used for page tabs and header actions */
+.toggle
+{
+	width: 112dp;
+	height: 112dp;
+	decorator: image(toggleWithLED_default fill);
+}
+.toggle:hover { decorator: image(toggleWithLED_hover fill); }
+.toggle:active { decorator: image(toggleWithLED_active fill); }
+.toggle:checked { decorator: image(toggleWithLED_checked fill); }
+.toggle:checked:active { decorator: image(toggleWithLED_checked-active fill); }
+.toggle:checked:hover { decorator: image(toggleWithLED_checked-hover fill); }
+
+/* plain oval button (no LED). The button.png "default" frame is transparent; the amber
+   strip behind it is a separate element (see .partStripBar) in real Q style. */
+.btn
+{
+	width: 128dp;
+	height: 64dp;
+	decorator: image(button_default fill);
+}
+.btn:hover { decorator: image(button_hover fill); }
+.btn:active { decorator: image(button_active fill); }
+.btn:checked { decorator: image(button_checked fill); }
+.btn:checked:active { decorator: image(button_checked-active fill); }
+.btn:checked:hover { decorator: image(button_checked-hover fill); }
+
+.led
+{
+	width: 32dp;
+	height: 32dp;
+	decorator: image(led_default fill);
+}
+.led:hover { decorator: image(led_hover fill); }
+.led:checked { decorator: image(led_checked fill); }
+.led:checked:active { decorator: image(led_checked-active fill); }
+.led:checked:hover { decorator: image(led_checked-hover fill); }
+
+/* ===== LCD ===== */
+
+.lcdSection
+{
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	justify-content: center;
+	flex: 1;
+}
+
+.lcdBezel
+{
+	border-radius: 8dp;
+	padding: 28dp 40dp 36dp 40dp;
+	display: flex;
+	flex-direction: column;
+	align-items: flex-end;
+}
+
+.lcdFrame
+{
+	position: relative;
+	width: 640dp;
+	height: 128dp;
+}
+
+.lcdFrame #lcdArea
+{
+	position: absolute;
+	left: 0dp;
+	top: 8dp;
+	width: 640dp;
+	height: 112dp;
+}
+
+/* LCD colours. RRGGBBAA, the alpha dims the unlit pixels (see jucePluginEditorLib::Lcd) */
+#lcdArea
+{
+	/* opaque plane behind the display. The unlit pixels are semi transparent, without this they
+	   would blend with the themed bezel and every theme would end up with a different LCD. */
+	background-color: #269029;
+	lcdBackgroundColor: 248727;
+	lcdTextColor: 000000;
+}
+
+
+.lcdText
+{
+	position: absolute;
+	left: 10dp;
+	width: 630dp;
+	height: 64dp;
+	line-height: 64dp;
+	font-family: Register;
+	font-size: 46dp;
+	text-align: left;
+	pointer-events: none;
+}
+
+.lcdFrame #lcdshadow
+{
+	position: absolute;
+	left: -10dp;
+	top: 0dp;
+	width: 660dp;
+	height: 128dp;
+	pointer-events: none;
+}
+
+.midiLedRow
+{
+	display: flex;
+	flex-direction: row;
+	align-items: center;
+	gap: 10dp;
+	margin-top: 6dp;
+}
+
+.midiLedRow .paramName
+{
+	font-weight: bold;
+	font-size: 24dp;
+	margin-top: 0dp;
+}
+
+/* ===== Branding ===== */
+
+.branding
+{
+	display: flex;
+	flex-direction: column;
+	align-items: flex-end;
+	gap: 2dp;
+	width: 610dp;
+}
+
+/* logo images replace the former text; sized to the boxes the 64dp/110dp texts occupied */
+img.brandTitle
+{
+	width: 504dp;
+	height: 72dp;
+}
+
+/* still text for the microQ (Vavra) */
+.brandModel
+{
+	font-size: 110dp;
+	font-weight: bold;
+	font-style: italic;
+}
+
+img.brandModel
+{
+	width: 606dp;
+	height: 210dp;
+}
+
+/* ===== Main area ===== */
+
+.mainRow
+{
+	display: flex;
+	flex-direction: row;
+	flex: 1;
+	gap: 16dp;
+}
+
+.pages
+{
+	flex: 1;
+	position: relative;   /* containing block for page-local overlays */
+}
+
+/* status strip along the bottom edge: loaded ROM, plugin version, donation link.
+   .pages has flex:1 so this row simply takes its height off the page area. */
+.bottomBar
+{
+	display: flex;
+	flex-direction: row;
+	align-items: center;
+	height: 34dp;
+	padding: 0dp 8dp;
+}
+
+/* equal thirds, so the version stays centered no matter how long the ROM name is */
+.bottomBar > div
+{
+	flex: 1;
+	text-align: center;
+}
+
+.bottomBar > div:first-child
+{
+	text-align: left;
+}
+
+.bottomBar > div:last-child
+{
+	text-align: right;
+}
+
+.tabPage
+{
+	display: flex;
+	flex-direction: column;
+	gap: 14dp;
+	width: 100%;
+	height: 100%;
+}
+
+/* ===== Sections ===== */
+
+.section
+{
+	border-width: 3dp;
+	border-radius: 10dp;
+	/* transparent so the halloween panel print shows through */
+	background-color: transparent;
+	display: flex;
+	flex-direction: column;
+}
+
+.sectionHeader
+{
+	font-size: 30dp;
+	font-weight: bold;
+	font-style: italic;
+	text-transform: uppercase;
+	padding: 4dp 16dp;
+	flex: 0 0 auto;
+}
+
+.sectionBody
+{
+	padding: 10dp 14dp;
+	display: flex;
+	flex-direction: column;
+	gap: 8dp;
+	flex: 1;
+}
+
+/* ===== Parameter cells =====
+   Parameter overlays (MIDI-learn / lock / link) anchor to the bound control's offset parent;
+   give every control cell its own positioned box (same trick as the nova skin). */
+
+.paramRow
+{
+	display: flex;
+	flex-direction: row;
+	gap: 6dp;
+	flex-wrap: wrap;
+	justify-content: space-evenly;
+	align-items: flex-end;
+}
+
+/* oscillator sections: 4x2 grid of equal cells across all three oscillators, so the
+   same control group sits at the same position everywhere; cells stay empty where an
+   oscillator lacks the control (sub oscillator, sync). Column widths come from per-cell
+   flex shares, identical in both rows. */
+.oscGridRow
+{
+	display: flex;
+	flex-direction: row;
+	flex: 1;
+}
+
+.oscGridCell
+{
+	/* the three left columns share the space equally; the rightmost cell overrides
+	   this with a smaller ratio inline (0.53 : 1 : 1 : 1 == 15% : 28.3% each) */
+	flex: 1;
+	display: flex;
+	flex-direction: row;
+	gap: 6dp;
+	justify-content: center;
+	align-items: center;
+}
+
+.paramGroup,
+.switchGroup,
+.comboPill
+{
+	position: relative;
+}
+
+.paramGroup
+{
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	width: auto;
+	min-width: 128dp;
+}
+
+.paramName
+{
+	font-size: 26dp;
+	text-align: center;
+	margin-top: 2dp;
+	overflow: visible;
+	white-space: nowrap;
+	width: auto;
+}
+
+/* small amber group heading (e.g. mixer channel names) */
+.subLabel
+{
+	font-size: 24dp;
+	font-weight: bold;
+	font-style: italic;
+	text-align: center;
+	white-space: nowrap;
+}
+
+/* column stacking a combo pill above its related knobs */
+.colGroup
+{
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 8dp;
+}
+
+/* conditionally shown multi-row panel (display must come from a class, never inline,
+   so that .juceConditionDisabled can override it) */
+.condPanel
+{
+	display: flex;
+	flex-direction: column;
+	gap: 8dp;
+}
+
+.knob
+{
+	width: 128dp;
+	height: 128dp;
+	frames: 90;
+	spriteprefix: encoder_ranged_;
+}
+
+.knobRed
+{
+	width: 128dp;
+	height: 128dp;
+	frames: 90;
+	spriteprefix: encoder_ranged_red_;
+}
+
+.knobSmall
+{
+	width: 96dp;
+	height: 96dp;
+}
+
+/* Xphorm: the value a knob blends to, laid over the knob by the plugin, which also sets its position and size.
+   Shown with class "on", draggable with class "edit" while the Xphorm map is on. The sprite is in qXphormPointer.rcss */
+knob.xphormPointer
+{
+	display: none;
+	position: absolute;
+	pointer-events: none;
+}
+
+knob.xphormPointer.on
+{
+	display: block;
+}
+
+knob.xphormPointer.edit
+{
+	pointer-events: auto;
+}
+
+/* step sequencer grid */
+.knobSeq
+{
+	width: 116dp;
+	height: 116dp;
+}
+
+.knobSeqSmall
+{
+	width: 64dp;
+	height: 64dp;
+}
+
+/* ===== Switches ===== */
+
+.switchRow
+{
+	display: flex;
+	flex-direction: row;
+	gap: 10dp;
+	flex-wrap: wrap;
+	justify-content: space-evenly;
+	align-items: center;
+}
+
+.switchGroup
+{
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+}
+
+.switchGroup .toggle
+{
+	width: 96dp;
+	height: 96dp;
+}
+
+/* horizontal variant: button + label side by side */
+.switchGroupH
+{
+	position: relative;
+	display: flex;
+	flex-direction: row;
+	align-items: center;
+	gap: 10dp;
+}
+
+/* ===== Combos =====
+   mq-style pill: amber tag with the parameter name, dark well with the value. */
+
+.comboPill
+{
+	display: flex;
+	flex-direction: row;
+	align-items: center;
+	height: 52dp;
+	border-width: 2dp;
+	border-radius: 26dp;
+}
+
+.comboPill .comboTag
+{
+	font-weight: bold;
+	font-size: 26dp;
+	/* underlap the pill's 2dp border on the left/top/bottom so the tag's rounded
+	   amber fill and the pill's amber outline share the exact same curve - filling
+	   only the inside leaves unfilled seam pixels along the rounded corner */
+	height: 56dp;
+	line-height: 56dp;
+	margin-left: -2dp;
+	padding: 0dp 8dp 0dp 18dp;
+	border-top-left-radius: 26dp;
+	border-bottom-left-radius: 26dp;
+	white-space: nowrap;
+}
+
+.comboPill combo
+{
+	font-size: 26dp;
+	font-weight: bold;
+	height: 52dp;
+	line-height: 52dp;
+	padding: 0dp 4dp 0dp 12dp;
+	width: 180dp;
+	text-align: left;
+}
+
+.comboPill combo combotext
+{
+	pointer-events: none;
+}
+
+/* combo cell without tag: value pill + label below (used in grids) */
+.comboCell
+{
+	position: relative;
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 2dp;
+}
+
+.comboCell combo
+{
+	border-width: 2dp;
+	border-radius: 22dp;
+	font-size: 26dp;
+	font-weight: bold;
+	height: 46dp;
+	line-height: 46dp;
+	padding: 0dp 12dp;
+	min-width: 150dp;
+	text-align: left;
+}
+
+.comboCell combo combotext
+{
+	pointer-events: none;
+}
+
+/* ===== Part select ===== */
+
+.partColumn
+{
+	width: 440dp;
+	flex: 0 0 auto;
+}
+
+.partColumn .sectionBody
+{
+	justify-content: space-between;
+	gap: 4dp;
+	/* the amber strips run all the way to the section border, real Q style */
+	padding-right: 0;
+}
+
+.partRow
+{
+	display: flex;
+	flex-direction: row;
+	align-items: center;
+	gap: 8dp;
+}
+
+.partNum
+{
+	width: 44dp;
+	font-size: 26dp;
+	font-weight: bold;
+	text-align: right;
+}
+
+/* button + LED + patch name on a shared amber strip. The strip bar is an absolutely
+   positioned backdrop starting under the middle of the button, so the button visually
+   terminates the strip on the left; button/LED/name are position: relative so they
+   paint above the bar (positioned siblings paint in document order). */
+.partStrip
+{
+	flex: 1 1 auto;
+	display: flex;
+	flex-direction: row;
+	align-items: center;
+	gap: 8dp;
+	height: 56dp;
+	position: relative;
+}
+
+.partStripBar
+{
+	position: absolute;
+	z-index: 0;
+	left: 48dp;		/* half the button width */
+	right: 0;
+	top: 10dp;
+	bottom: 10dp;	/* 36dp bar; the 56dp button covers it top and bottom */
+	/* only the left end is rounded - the right end butts squarely into the section edge */
+	border-top-left-radius: 6dp;
+	border-bottom-left-radius: 6dp;
+}
+
+.partRow .btn
+{
+	width: 96dp;
+	height: 56dp;
+	flex: 0 0 auto;
+	position: relative;
+	z-index: 1;
+}
+
+.partRow .led
+{
+	position: relative;
+	z-index: 1;
+	border-radius: 16dp;
+}
+
+.patchname
+{
+	flex: 1;
+	font-size: 24dp;
+	font-weight: bold;
+	overflow: hidden;
+	white-space: nowrap;
+	height: 36dp;
+	line-height: 36dp;
+	margin-right: 8dp;
+	position: relative;
+	z-index: 1;
+	drag: clone;
+}
+
+/* ===== Focused parameter tooltip =====
+   Shown on hover below the focused control; position/left/top/width are set by
+   FocusedParameterTooltip at runtime, only the look is defined here. */
+
+.paramTooltip
+{
+	position: absolute;
+	z-index: 90;
+	height: 55dp;
+	line-height: 55dp;
+	border-radius: 8dp;
+	font-size: 40dp;
+	font-weight: bold;
+	text-align: center;
+	white-space: nowrap;
+	pointer-events: none;
+}
+
+/* ===== Arp user pattern / multi editor grids ===== */
+
+.stepCol,
+.multiCol
+{
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	justify-content: space-between;
+	gap: 4dp;
+	padding: 4dp 2dp;
+}
+
+/* darkening plane on alternating columns for clearer separation */
+.colAlt
+{
+	border-radius: 8dp;
+}
+
+/* step sequencer columns past the pattern length are not played, dim them */
+.stepCol.stepInactive
+{
+	opacity: 0.3;
+}
+
+.stepLabelCol,
+.multiLabelCol
+{
+	display: flex;
+	flex-direction: column;
+	justify-content: space-between;
+	align-items: flex-end;
+	padding: 4dp 6dp;
+}
+
+.stepCol .paramGroup,
+.multiCol .paramGroup
+{
+	min-width: 0dp;
+	position: relative;
+}
+
+.stepCombo
+{
+	position: relative;
+}
+
+/* per-step MIDI note learn button, lights up while armed */
+.learnBtn
+{
+	width: 96dp;
+	height: 40dp;
+}
+
+.stepCombo combo
+{
+	border-width: 2dp;
+	border-radius: 18dp;
+	font-size: 24dp;
+	font-weight: bold;
+	height: 40dp;
+	line-height: 40dp;
+	padding: 0dp 10dp;
+	min-width: 96dp;
+	text-align: left;
+}
+
+.stepCombo combo combotext
+{
+	pointer-events: none;
+}
+
+/* ===== Patch manager ===== */
+
+.listentry, .gridentry
+{
+	font-size: 28dp;
+	font-weight: bold;
+	text-align: left;
+}
+.pm-hlayout
+{
+	background-color: black;
+}
+.pm-info-headline
+{
+	font-size: 32dp;
+}
+.pm-info-name
+{
+	font-size: 64dp;
+}
+.pm-info-text
+{
+	font-size: 32dp;
+}
+.pm-status
+{
+	border: 0dp transparent;
+	font-size: 32dp;
+	text-align: left;
+}
+.pm-vlayout
+{
+	gap: 4dp;
+}
+.pm-gridentry
+{
+	width: 11em;
+}
+input.text
+{
+	border: 0dp transparent;
+	font-size: 28dp;
+	text-align: left;
+}
+treenode
+{
+	font-size: 28dp;
+	text-align: left;
+}
+/* Conditional hiding (data-class-juceConditionDisabled) must override the display of our
+   flex cell classes. The base rule in tus_juceskin.rcss has the same specificity as e.g.
+   .paramGroup but is linked earlier, so it loses - these compound selectors win. */
+.paramGroup.juceConditionDisabled,
+.switchGroup.juceConditionDisabled,
+.switchGroupH.juceConditionDisabled,
+.colGroup.juceConditionDisabled,
+.comboPill.juceConditionDisabled,
+.comboCell.juceConditionDisabled,
+.paramRow.juceConditionDisabled,
+.section.juceConditionDisabled,
+div.juceConditionDisabled
+{
+	display: none;
+}
+
+/* ===== Color roles =====
+   Every theme-relevant color lives here, grouped by role - the structural rules
+   above are color-free. A color theme (@media (theme: ...)) overrides these role
+   rules plus the body panel print decorator. */
+
+/* panel */
+body
+{
+	background-color: #38393b;
+}
+
+/* accent fills */
+.lcdBezel, .sectionHeader, .comboPill .comboTag, .partStripBar,
+scrollbarvertical sliderbar, scrollbarhorizontal sliderbar, splitter:active
+{
+	background-color: #cf972e;
+}
+
+/* accent borders */
+.section, .comboPill, .comboCell combo, .stepCombo combo
+{
+	border-color: #cf972e;
+}
+
+/* accent text */
+.brandSubtitle, .subLabel, .paramTooltip
+{
+	color: #cf972e;
+}
+
+/* bright accent text */
+.brandTitle, .brandModel, .listentry, .gridentry, .pm-info-name, .pm-info-text, .pm-status, input.text, treenode
+{
+	color: #ffda94;
+}
+
+/* logo tints (the pngs are white): theusualsuspects follows the bright accent text,
+   Goldfinger the accent */
+img.brandTitle
+{
+	image-color: #ffda94;
+}
+
+img.brandModel
+{
+	image-color: #cf972e;
+}
+
+/* selected entries */
+.listentry:selected, .gridentry:selected, treenode:selected
+{
+	background-color: #a87a24;
+}
+
+/* labels */
+body, .paramName, .partNum
+{
+	color: #d1d1d1;
+}
+
+/* text on accent fills */
+.sectionHeader, .comboPill .comboTag, .midiLedRow .paramName, .lcdText
+{
+	color: #000000;
+}
+
+/* dark print on the amber strips, like the Q's panel */
+.patchname
+{
+	color: #1d1d1d;
+}
+
+/* control wells */
+.comboPill, .comboCell combo, .stepCombo combo
+{
+	background-color: #17181a;
+}
+
+/* list/tree panels */
+.list, .grid, .pm-infopanel, tree
+{
+	background-color: #1c1f22;
+}
+
+input.text
+{
+	background-color: #0e1216;
+}
+
+/* value text in wells */
+.comboPill combo, .comboCell combo, .stepCombo combo
+{
+	color: #ffffff;
+}
+
+.paramTooltip
+{
+	background-color: #000000;
+}
+
+/* unlit part LED: visible dark-red dot on the accent strip (led_default is transparent) */
+.partRow .led
+{
+	background-color: #4a2521;
+}
+
+/* darkening plane on alternating multi columns */
+.colAlt
+{
+	background-color: #00000040;
+}
+
+.pm-info-headline
+{
+	color: #888888;
+}
+
+/* ===== Color themes =====
+   Activated at runtime via Rml::Context::ActivateTheme(name, true); without an
+   active theme the role rules above render the Halloween edition. */
+
+/* original yellow Q: blue print on signal yellow */
+@media (theme: yellowQ)
+{
+	body
+	{
+		background-color: #d8b030;
+		decorator: radial-gradient(ellipse 3350dp 2393dp at 1654dp 174dp, #c98d20b3 0%, #c98d20b3 12.7%, transparent 12.7%, transparent 19.6%, #c98d20b3 19.6%, #c98d20b3 20.3%, transparent 20.3%, transparent 27.9%, #c98d20b3 27.9%, #c98d20b3 29.1%, transparent 29.1%, transparent 36.7%, #c98d20b3 36.7%, #c98d20b3 38.3%, transparent 38.3%), radial-gradient(ellipse 3350dp 2393dp at 1654dp 174dp, transparent 46.2%, #c98d20b3 46.2%, #c98d20b3 48.5%, transparent 48.5%, transparent 56.4%, #c98d20b3 56.4%, #c98d20b3 59.4%, transparent 59.4%, transparent 67.7%, #c98d20b3 67.7%, #c98d20b3 71.6%, transparent 71.6%), radial-gradient(ellipse 3350dp 2393dp at 1654dp 174dp, transparent 79.9%, #c98d20b3 79.9%, #c98d20b3 84.8%, transparent 84.8%);
+	}
+	.lcdBezel, .sectionHeader, .comboPill .comboTag, .partStripBar,
+	scrollbarvertical sliderbar, scrollbarhorizontal sliderbar, splitter:active
+	{
+		background-color: #1078b8;
+	}
+	.section, .comboPill, .comboCell combo, .stepCombo combo
+	{
+		border-color: #1078b8;
+	}
+	.brandSubtitle, .subLabel, .paramTooltip
+	{
+		color: #0d5c8c;
+	}
+	.brandTitle, .brandModel, .listentry, .gridentry, .pm-info-name, .pm-info-text, .pm-status, input.text, treenode
+	{
+		color: #8dbfdd;
+	}
+	img.brandTitle
+	{
+		/* the light blue was hard to read on yellow, use the accent blue */
+		image-color: #1078b8;
+	}
+	img.brandModel
+	{
+		image-color: #0d5c8c;
+	}
+	.listentry:selected, .gridentry:selected, treenode:selected
+	{
+		background-color: #0d5c8c;
+	}
+	body, .paramName, .partNum
+	{
+		color: #0d5c8c;
+	}
+	.sectionHeader, .comboPill .comboTag, .midiLedRow .paramName, .lcdText
+	{
+		color: #ffffff;
+	}
+	.patchname
+	{
+		color: #f4f8fb;
+	}
+}
+
+/* blue Q: cyan print on dark blue */
+@media (theme: blueQ)
+{
+	body
+	{
+		background-color: #101d3f;
+		decorator: radial-gradient(ellipse 3350dp 2393dp at 1654dp 174dp, #8fc3d219 0%, #8fc3d219 12.7%, transparent 12.7%, transparent 19.6%, #8fc3d219 19.6%, #8fc3d219 20.3%, transparent 20.3%, transparent 27.9%, #8fc3d219 27.9%, #8fc3d219 29.1%, transparent 29.1%, transparent 36.7%, #8fc3d219 36.7%, #8fc3d219 38.3%, transparent 38.3%), radial-gradient(ellipse 3350dp 2393dp at 1654dp 174dp, transparent 46.2%, #8fc3d219 46.2%, #8fc3d219 48.5%, transparent 48.5%, transparent 56.4%, #8fc3d219 56.4%, #8fc3d219 59.4%, transparent 59.4%, transparent 67.7%, #8fc3d219 67.7%, #8fc3d219 71.6%, transparent 71.6%), radial-gradient(ellipse 3350dp 2393dp at 1654dp 174dp, transparent 79.9%, #8fc3d219 79.9%, #8fc3d219 84.8%, transparent 84.8%);
+	}
+	.lcdBezel, .sectionHeader, .comboPill .comboTag, .partStripBar,
+	scrollbarvertical sliderbar, scrollbarhorizontal sliderbar, splitter:active
+	{
+		background-color: #4a8998;
+	}
+	.section, .comboPill, .comboCell combo, .stepCombo combo
+	{
+		border-color: #4a8998;
+	}
+	.brandSubtitle, .subLabel, .paramTooltip
+	{
+		color: #8fc3d2;
+	}
+	.brandTitle, .brandModel, .listentry, .gridentry, .pm-info-name, .pm-info-text, .pm-status, input.text, treenode
+	{
+		color: #b8e2ec;
+	}
+	img.brandTitle
+	{
+		image-color: #b8e2ec;
+	}
+	img.brandModel
+	{
+		image-color: #8fc3d2;
+	}
+	.listentry:selected, .gridentry:selected, treenode:selected
+	{
+		background-color: #2f7286;
+	}
+	body, .paramName, .partNum
+	{
+		color: #b9c4d0;
+	}
+	.sectionHeader, .comboPill .comboTag, .midiLedRow .paramName, .lcdText
+	{
+		color: #08131f;
+	}
+	.patchname
+	{
+		color: #0d1a26;
+	}
+	.comboPill, .comboCell combo, .stepCombo combo
+	{
+		background-color: #0c1428;
+	}
+	.list, .grid, .pm-infopanel, tree
+	{
+		background-color: #0a1226;
+	}
+	input.text
+	{
+		background-color: #060c1c;
+	}
+
+	.knob
+	{
+		spriteprefix: encoder_ranged_blue_;
+	}
+
+	#lcdArea
+	{
+		background-color: #1e4585;
+		lcdBackgroundColor: 1d417e;
+		lcdTextColor: ffffff;
+	}
+}
+
+/* Q+: white print on rubine red */
+@media (theme: redQplus)
+{
+	body
+	{
+		background-color: #71181f;
+		decorator: radial-gradient(ellipse 3350dp 2393dp at 1654dp 174dp, #ffffff0a 0%, #ffffff0a 12.7%, transparent 12.7%, transparent 19.6%, #ffffff0a 19.6%, #ffffff0a 20.3%, transparent 20.3%, transparent 27.9%, #ffffff0a 27.9%, #ffffff0a 29.1%, transparent 29.1%, transparent 36.7%, #ffffff0a 36.7%, #ffffff0a 38.3%, transparent 38.3%), radial-gradient(ellipse 3350dp 2393dp at 1654dp 174dp, transparent 46.2%, #ffffff0a 46.2%, #ffffff0a 48.5%, transparent 48.5%, transparent 56.4%, #ffffff0a 56.4%, #ffffff0a 59.4%, transparent 59.4%, transparent 67.7%, #ffffff0a 67.7%, #ffffff0a 71.6%, transparent 71.6%), radial-gradient(ellipse 3350dp 2393dp at 1654dp 174dp, transparent 79.9%, #ffffff0a 79.9%, #ffffff0a 84.8%, transparent 84.8%);
+	}
+	.lcdBezel, .sectionHeader, .comboPill .comboTag, .partStripBar,
+	scrollbarvertical sliderbar, scrollbarhorizontal sliderbar, splitter:active
+	{
+		background-color: #bfbbb8;
+	}
+	.section, .comboPill, .comboCell combo, .stepCombo combo
+	{
+		border-color: #bfbbb8;
+	}
+	.brandSubtitle, .subLabel, .paramTooltip
+	{
+		color: #bfbbb8;
+	}
+	.brandTitle, .brandModel, .listentry, .gridentry, .pm-info-name, .pm-info-text, .pm-status, input.text, treenode
+	{
+		color: #d0ccc9;
+	}
+	img.brandTitle
+	{
+		image-color: #d0ccc9;
+	}
+	img.brandModel
+	{
+		image-color: #bfbbb8;
+	}
+	.listentry:selected, .gridentry:selected, treenode:selected
+	{
+		background-color: #b8555c;
+	}
+	body, .paramName, .partNum
+	{
+		color: #f4dfe0;
+	}
+	.sectionHeader, .comboPill .comboTag, .midiLedRow .paramName, .lcdText
+	{
+		color: #6e1219;
+	}
+	.patchname
+	{
+		color: #7a1720;
+	}
+	.comboPill, .comboCell combo, .stepCombo combo
+	{
+		background-color: #470e14;
+	}
+	.list, .grid, .pm-infopanel, tree
+	{
+		background-color: #3a0b10;
+	}
+	input.text
+	{
+		background-color: #2c070b;
+	}
+
+	.knob
+	{
+		spriteprefix: encoder_ranged_white_;
+	}
+
+	#lcdArea
+	{
+		background-color: #d2d2d2;
+		lcdBackgroundColor: c8c8c8;
+		lcdTextColor: 000000;
+	}
+}
+
+/* Phoenix edition: orange-red print on black */
+@media (theme: phoenix)
+{
+	body
+	{
+		background-color: #1e1414;
+		decorator: radial-gradient(ellipse 3350dp 2393dp at 1654dp 174dp, #3a3a3a4d 0%, #3a3a3a4d 12.7%, transparent 12.7%, transparent 19.6%, #3a3a3a4d 19.6%, #3a3a3a4d 20.3%, transparent 20.3%, transparent 27.9%, #3a3a3a4d 27.9%, #3a3a3a4d 29.1%, transparent 29.1%, transparent 36.7%, #3a3a3a4d 36.7%, #3a3a3a4d 38.3%, transparent 38.3%), radial-gradient(ellipse 3350dp 2393dp at 1654dp 174dp, transparent 46.2%, #3a3a3a4d 46.2%, #3a3a3a4d 48.5%, transparent 48.5%, transparent 56.4%, #3a3a3a4d 56.4%, #3a3a3a4d 59.4%, transparent 59.4%, transparent 67.7%, #3a3a3a4d 67.7%, #3a3a3a4d 71.6%, transparent 71.6%), radial-gradient(ellipse 3350dp 2393dp at 1654dp 174dp, transparent 79.9%, #3a3a3a4d 79.9%, #3a3a3a4d 84.8%, transparent 84.8%);
+	}
+	.lcdBezel, .sectionHeader, .comboPill .comboTag, .partStripBar,
+	scrollbarvertical sliderbar, scrollbarhorizontal sliderbar, splitter:active
+	{
+		background-color: #8f2420;
+	}
+	.section, .comboPill, .comboCell combo, .stepCombo combo
+	{
+		border-color: #8f2420;
+	}
+	.brandSubtitle, .subLabel, .paramTooltip
+	{
+		/* lighter than the accent fill: this colour is print ON the dark panel, not on the fill */
+		color: #bf5a50;
+	}
+	.brandTitle, .brandModel, .listentry, .gridentry, .pm-info-name, .pm-info-text, .pm-status, input.text, treenode
+	{
+		color: #c9635a;
+	}
+	img.brandTitle
+	{
+		image-color: #c9635a;
+	}
+	img.brandModel
+	{
+		image-color: #8f2420;
+	}
+	.listentry:selected, .gridentry:selected, treenode:selected
+	{
+		background-color: #6d1f1c;
+	}
+	body, .paramName, .partNum
+	{
+		color: #bdb4ae;
+	}
+	.sectionHeader, .comboPill .comboTag, .midiLedRow .paramName, .lcdText
+	{
+		color: #ded2ce;
+	}
+	.patchname
+	{
+		color: #ded2ce;
+	}
+
+	.knob
+	{
+		spriteprefix: encoder_ranged_phoenix_;
+	}
+
+	#lcdArea
+	{
+		background-color: #331411;
+		lcdBackgroundColor: 2b100e;
+		lcdTextColor: e8443a;
+	}
+}

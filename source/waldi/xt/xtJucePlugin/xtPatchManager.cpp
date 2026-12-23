@@ -10,20 +10,12 @@
 
 #include "xtLib/xtMidiTypes.h"
 
-#include "synthLib/midiToSysex.h"
-
 namespace xtJucePlugin
 {
-	static constexpr std::initializer_list<jucePluginEditorLib::patchManager::GroupType> g_groupTypes =
-	{
-		jucePluginEditorLib::patchManager::GroupType::Favourites,
-		jucePluginEditorLib::patchManager::GroupType::MidiBanks,
-		jucePluginEditorLib::patchManager::GroupType::LocalStorage,
-		jucePluginEditorLib::patchManager::GroupType::DataSources,
-	};
+	static constexpr size_t g_multiNameOffset = xt::SysexIndex::IdxMultiParamFirst + static_cast<size_t>(xt::MultiParameter::Name00);
 
 	PatchManager::PatchManager(jucePluginEditorLib::Processor& _processor)
-		: jucePluginEditorLib::patchManager::PatchManager(_processor, g_groupTypes)
+		: wJucePlugin::PatchManager(_processor, static_cast<Controller&>(_processor.getController()), g_multiNameOffset)
 		, m_controller(static_cast<Controller&>(_processor.getController()))
 	{
 		setTagTypeName(pluginLib::patchDB::TagType::CustomA, "MW Model");
@@ -36,20 +28,7 @@ namespace xtJucePlugin
 	bool PatchManager::requestPatchForPart(pluginLib::patchDB::Data& _data, const uint32_t _part, uint64_t _userData)
 	{
 		if (_userData == g_userDataArrangement)
-		{
-			const auto& multiBuf = m_controller.getMultiEditBuffer().data;
-			if (multiBuf.empty())
-				return false;
-
-			_data.assign(multiBuf.begin(), multiBuf.end());
-			const auto partCount = m_controller.getPartCount();
-			for (uint8_t i = 0; i < partCount; ++i)
-			{
-				auto single = m_controller.createSingleDump(xt::LocationH::SingleEditBufferMultiMode, i, i);
-				_data.insert(_data.end(), single.begin(), single.end());
-			}
-			return true;
-		}
+			return requestArrangement(_data);
 
 		_data = m_controller.createSingleDump(xt::LocationH::SingleBankA, 0, static_cast<uint8_t>(_part));
 		_data = createCombinedDump(_data);
@@ -61,17 +40,7 @@ namespace xtJucePlugin
 		const auto patchType = detectPatchType(_sysex);
 
 		if (patchType == PatchType::Multi || patchType == PatchType::Arrangement)
-		{
-			auto patch = std::make_shared<pluginLib::patchDB::Patch>();
-			patch->sysex = std::move(_sysex);
-			patch->name = extractMultiName(patch->sysex);
-			if (patch->name.empty())
-				patch->name = _defaultPatchName.empty() ? "Multi" : _defaultPatchName;
-			patch->tags.add(pluginLib::patchDB::TagType::CustomC,
-				patchType == PatchType::Multi ? "Multi" : "Arrangement");
-			patch->setHashFromMessages(wLib::IdxLocation + 1, 2);
-			return patch;
-		}
+			return initializeMultiPatch(std::move(_sysex), _defaultPatchName, patchType);
 
 		if(_sysex.size() == xt::Mw1::g_singleDumpLength)
 		{
@@ -173,43 +142,8 @@ namespace xtJucePlugin
 			return true;
 		};
 
-		// Multi / Arrangement: write the (possibly renamed) Multi name back into
-		// the Multi dump and recompute checksums. Singles in an Arrangement keep
-		// their content; only their checksums are refreshed.
-		if (xt::State::getCommand(_patch->sysex) == xt::SysexCommand::MultiDump)
-		{
-			synthLib::SysexBufferList msgs;
-			synthLib::MidiToSysex::splitMultipleSysex(msgs, _patch->sysex);
-
-			if (msgs.empty())
-				return _patch->sysex;
-
-			if (!_patch->getName().empty())
-			{
-				constexpr size_t nameOffset = xt::SysexIndex::IdxMultiParamFirst + static_cast<size_t>(xt::MultiParameter::Name00);
-				constexpr size_t nameLength = 16;
-
-				auto& multi = msgs.front();
-				if (multi.size() >= nameOffset + nameLength)
-				{
-					const auto& name = _patch->getName();
-					for (size_t i = 0; i < nameLength; ++i)
-						multi[nameOffset + i] = i < name.size() ? static_cast<uint8_t>(name[i]) : ' ';
-				}
-			}
-
-			pluginLib::patchDB::Data result;
-			for (auto& msg : msgs)
-			{
-				if (xt::State::getCommand(msg) == xt::SysexCommand::MultiDump)
-					xt::State::updateChecksum(msg, xt::SysexIndex::IdxMultiChecksumStart);
-				else if (xt::State::getCommand(msg) == xt::SysexCommand::SingleDump)
-					xt::State::updateChecksum(msg, xt::SysexIndex::IdxSingleChecksumStart);
-
-				result.insert(result.end(), msg.begin(), msg.end());
-			}
-			return result;
-		}
+		if (const auto patchType = detectPatchType(_patch->sysex); patchType == PatchType::Multi || patchType == PatchType::Arrangement)
+			return applyMultiModifications(_patch, patchType);
 
 		if (xt::State::getCommand(_patch->sysex) == xt::SysexCommand::SingleDump)
 		{
@@ -242,24 +176,6 @@ namespace xtJucePlugin
 		}
 
 		return _patch->sysex;
-	}
-
-	std::string PatchManager::verifyDropOntoPart(const pluginLib::patchDB::PatchPtr& _patch, uint32_t) const
-	{
-		switch (detectPatchType(_patch->sysex))
-		{
-		case PatchType::Arrangement:
-			return "The dropped file contains an Arrangement patch. Loading it will "
-				"replace the full device state: the Multi setup and all Single "
-				"patches in the parts will be overwritten.\n\nDo you want to load it?";
-		case PatchType::Multi:
-			return "The dropped file contains a Multi patch. Loading it will replace "
-				"the Multi setup (part volumes, MIDI channels, FX, etc.) but the "
-				"Single patches currently loaded in the parts will be kept."
-				"\n\nDo you want to load it?";
-		default:
-			return {};
-		}
 	}
 
 	bool PatchManager::activatePatch(const pluginLib::patchDB::PatchPtr& _patch, const uint32_t _part)
@@ -356,46 +272,7 @@ namespace xtJucePlugin
 			}
 		}
 
-		// Detect multi+8singles arrangement pattern and merge into compounds
-		{
-			pluginLib::patchDB::DataList merged;
-			auto isSingle = [](const pluginLib::patchDB::Data& d)
-			{
-				return d.size() >= 8 && xt::State::getCommand(d) == xt::SysexCommand::SingleDump;
-			};
-			auto isMulti = [](const pluginLib::patchDB::Data& d)
-			{
-				return d.size() >= 8 && xt::State::getCommand(d) == xt::SysexCommand::MultiDump;
-			};
-
-			for (size_t i = 0; i < _results.size();)
-			{
-				if (isMulti(_results[i]) && i + m_controller.getPartCount() < _results.size())
-				{
-					bool allSingles = true;
-					for (size_t j = 1; j <= m_controller.getPartCount(); ++j)
-					{
-						if (!isSingle(_results[i + j]))
-						{
-							allSingles = false;
-							break;
-						}
-					}
-					if (allSingles)
-					{
-						pluginLib::patchDB::Data compound = _results[i];
-						for (size_t j = 1; j <= m_controller.getPartCount(); ++j)
-							compound.insert(compound.end(), _results[i + j].begin(), _results[i + j].end());
-						merged.emplace_back(std::move(compound));
-						i += 1 + m_controller.getPartCount();
-						continue;
-					}
-				}
-				merged.emplace_back(std::move(_results[i]));
-				++i;
-			}
-			_results = std::move(merged);
-		}
+		mergeArrangements(_results);
 
 		createCombinedDumps(_results);
 
@@ -519,55 +396,6 @@ namespace xtJucePlugin
 		_results.emplace_back(itTable->second);
 	}
 
-	PatchManager::PatchType PatchManager::detectPatchType(const pluginLib::patchDB::Data& _sysex) const
-	{
-		if (_sysex.size() < 8)
-			return PatchType::Invalid;
-
-		const auto cmd = xt::State::getCommand(_sysex);
-
-		if (cmd == xt::SysexCommand::SingleDump)
-			return PatchType::Single;
-
-		if (cmd != xt::SysexCommand::MultiDump)
-			return PatchType::Invalid;
-
-		synthLib::SysexBufferList msgs;
-		synthLib::MidiToSysex::splitMultipleSysex(msgs, _sysex);
-
-		if (msgs.size() == 1)
-			return PatchType::Multi;
-
-		if (msgs.size() == 1 + m_controller.getPartCount()
-			&& xt::State::getCommand(msgs.front()) == xt::SysexCommand::MultiDump)
-		{
-			for (size_t i = 1; i < msgs.size(); ++i)
-			{
-				if (msgs[i].size() < 8 || xt::State::getCommand(msgs[i]) != xt::SysexCommand::SingleDump)
-					return PatchType::Invalid;
-			}
-			return PatchType::Arrangement;
-		}
-
-		return PatchType::Invalid;
-	}
-
-	std::string PatchManager::extractMultiName(const pluginLib::patchDB::Data& _sysex)
-	{
-		constexpr size_t nameOffset = xt::SysexIndex::IdxMultiParamFirst + static_cast<size_t>(xt::MultiParameter::Name00);
-		constexpr size_t nameLength = 16;
-
-		if (_sysex.size() < nameOffset + nameLength)
-			return {};
-
-		std::string name(reinterpret_cast<const char*>(_sysex.data()) + nameOffset, nameLength);
-
-		while (!name.empty() && (name.back() == ' ' || name.back() == '\0'))
-			name.pop_back();
-
-		return name;
-	}
-
 	bool PatchManager::activateSingle(const pluginLib::patchDB::PatchPtr& _patch, uint32_t _part)
 	{
 		if(!m_controller.sendSingle(applyModifications(_patch, pluginLib::FileType::Empty, pluginLib::ExportType::EmuHardware), static_cast<uint8_t>(_part)) && getEditor())
@@ -603,38 +431,28 @@ namespace xtJucePlugin
 		m_controller.onSingleSent(static_cast<uint8_t>(_part));
 	}
 
-	bool PatchManager::activateMulti(const pluginLib::patchDB::Data& _multi)
+	PatchManager::DumpType PatchManager::getDumpType(const pluginLib::patchDB::Data& _dump) const
 	{
-		// Ensure the device is in Multi mode so the Multi setup takes effect.
-		m_controller.setBulkTransfer(true);
-		m_controller.setPlayMode(true);
-		m_controller.sendMulti(_multi);
-		m_controller.setBulkTransfer(false);
-		return true;
+		switch (xt::State::getCommand(_dump))
+		{
+		case xt::SysexCommand::SingleDump:	return DumpType::Single;
+		case xt::SysexCommand::MultiDump:	return DumpType::Multi;
+		default:							return DumpType::Invalid;
+		}
 	}
 
-	bool PatchManager::activateArrangement(const pluginLib::patchDB::Data& _compound)
+	void PatchManager::finishDump(pluginLib::patchDB::Data& _dump, const DumpType _type) const
 	{
-		synthLib::SysexBufferList msgs;
-		synthLib::MidiToSysex::splitMultipleSysex(msgs, _compound);
+		xt::State::updateChecksum(_dump, _type == DumpType::Multi ? xt::SysexIndex::IdxMultiChecksumStart : xt::SysexIndex::IdxSingleChecksumStart);
+	}
 
-		if (msgs.size() != 1 + m_controller.getPartCount()
-			|| xt::State::getCommand(msgs.front()) != xt::SysexCommand::MultiDump)
-			return false;
+	pluginLib::patchDB::Data PatchManager::createPartSound(const uint8_t _part) const
+	{
+		return m_controller.createSingleDump(xt::LocationH::SingleEditBufferMultiMode, _part, _part);
+	}
 
-		// activateMulti() switches to Multi mode and applies the Multi. The mode
-		// switch must happen before the sendSingle() calls below: they only target
-		// the addressed part while in Multi mode (otherwise every Single is sent to
-		// the single edit buffer at location 0 and they overwrite each other).
-		m_controller.setBulkTransfer(true);
-
-		activateMulti(msgs.front());
-
-		for (uint8_t i = 0; i < m_controller.getPartCount(); ++i)
-			m_controller.sendSingle(msgs[i + 1], i);
-
-		m_controller.setBulkTransfer(false);
-
-		return true;
+	void PatchManager::activateSound(Sound& _sound, const uint8_t _part)
+	{
+		m_controller.sendSingle(_sound.single, _part);
 	}
 }

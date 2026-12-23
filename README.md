@@ -29,6 +29,7 @@ At the moment, the following devices are supported:
 * Osirus: Access Virus A,B,C
 * OsTIrus: Access Virus TI/TI2/Snow
 * Vavra: Waldorf microQ
+* Goldfinger: Waldorf Q
 * Xenia: Waldorf Microwave II/XT
 * Nodal Red 2x: Clavia Nord Lead/Rack 2x
 * JE-8086: Roland JP-8000
@@ -62,6 +63,7 @@ Additional options to select which devices to build:
 | gearmulator_SYNTH_OSIRUS | Build Osirus | on |
 | gearmulator_SYNTH_OSTIRUS | Build OsTIrus | on |
 | gearmulator_SYNTH_VAVRA | Build Vavra | on |
+| gearmulator_SYNTH_GOLDFINGER | Build Goldfinger | on |
 | gearmulator_SYNTH_XENIA | Build Xenia | on |
 | gearmulator_SYNTH_NODALRED2X | Build Nodal Red 2x | on |
 | gearmulator_SYNTH_JE8086 | Build JE-8086 | on |

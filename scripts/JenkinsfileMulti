@@ -18,6 +18,7 @@ pipeline {
 		booleanParam(name: 'SynthOsirus', defaultValue: true, description: '')
 		booleanParam(name: 'SynthOsTIrus', defaultValue: true, description: '')
 		booleanParam(name: 'SynthVavra', defaultValue: true, description: '')
+		booleanParam(name: 'SynthGoldfinger', defaultValue: true, description: '')
 		booleanParam(name: 'SynthXenia', defaultValue: true, description: '')
 		booleanParam(name: 'SynthNodalRed2x', defaultValue: true, description: '')
 		booleanParam(name: 'SynthJe8086', defaultValue: true, description: '')
@@ -54,6 +55,7 @@ pipeline {
 					if(params.SynthOsirus)			    env.childDisplayName += " Sabc"
 					if(params.SynthOsTIrus)			    env.childDisplayName += " Sti"
 					if(params.SynthVavra)			    env.childDisplayName += " SmQ"
+					if(params.SynthGoldfinger)		    env.childDisplayName += " Sgf"
 					if(params.SynthXenia)			    env.childDisplayName += " Sxt"
 					if(params.SynthNodalRed2x)          env.childDisplayName += " Sn2x"
 					if(params.SynthJe8086)              env.childDisplayName += " Sje"
@@ -72,6 +74,7 @@ pipeline {
                         "-Dgearmulator_SYNTH_OSIRUS=" + (params.SynthOsirus ? "on" : "off") +
                         " -Dgearmulator_SYNTH_OSTIRUS=" + (params.SynthOsTIrus ? "on" : "off") +
                         " -Dgearmulator_SYNTH_VAVRA=" + (params.SynthVavra ? "on" : "off") +
+                        " -Dgearmulator_SYNTH_GOLDFINGER=" + (params.SynthGoldfinger ? "on" : "off") +
                         " -Dgearmulator_SYNTH_XENIA=" + (params.SynthXenia ? "on" : "off") +
                         " -Dgearmulator_SYNTH_NODALRED2X=" + (params.SynthNodalRed2x ? "on" : "off") +
                         " -Dgearmulator_SYNTH_JE8086=" + (params.SynthJe8086 ? "on" : "off") +

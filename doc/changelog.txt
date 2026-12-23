@@ -12,6 +12,48 @@ Framework:
 - [Imp] Skins: Lua scripts have a "controls" table to bind parameters, fill
         combo boxes, select tabs and redraw on request.
 
+- [New] Skins can offer color schemes. A skin declares them via RCSS
+        media themes, the Skin settings page lists the ones the current
+        skin provides and switching one applies immediately. The choice
+        is remembered per plugin. Skins that declare none are unchanged.
+
+- [Fix] Scanning a patch bank whose patch names or categories contain
+        non-ASCII characters no longer trips a debug assertion (and
+        undefined behaviour in release builds); the character handling
+        now treats those bytes correctly.
+
+- [Fix] The settings dialog text was hard to read with color schemes
+        that use dark text. The dialog now always uses a readable light text
+        color on its dark backdrop.
+
+Vavra/Goldfinger:
+
+- [Imp] The Prev and Next preset buttons step through the patch manager only.
+        They used to fall back to bank select and program change on the device
+        when the patch manager had nothing selected yet, which can only bring
+        up init sounds on these two: both boot from an update file with an
+        empty patch flash, and the Q ignores program changes at its factory
+        default anyway.
+
+Goldfinger:
+
+- [New] Voice expansion: the Q plays 32 voices instead of 16, with the two
+        more voice DSPs of its expansion board. Switch it on in the settings,
+        DSP & Audio, with Enable Advanced Options ticked. The device reboots.
+
+- [Fix] BUG-10596 MIDI controllers sent to the plugin moved its knobs but did not
+        change the sound: the Q started with Controller Receive switched off in
+        its global settings. It is switched on now, and Controller Send is set
+        to SysEx, as on Vavra.
+
+- [Fix] BUG-10590 The Tempo of a clocked Delay effect showed values the delay
+        did not play: above 90 BPM it ran faster than shown, "118" played at
+        146 BPM. The values now show what the Q plays, 42 to 294 BPM in steps
+        of 2.
+
+- [Fix] The plugin hung while loading when the ROM folder held a 512 KB flash
+        image of the microQ. It took that for the ROM of a Q.
+
 SoniqVX:
 
 - [Imp] The display draws its characters with the shapes of the small
@@ -1129,6 +1171,23 @@ OL-3S:
 
 - [Fix] Fixed possible clicks when sweeping through patches.
 
+Goldfinger:
+
+- [Fix] When the computer was busy, playback could crash the plugin, about one in
+        twenty runs of the factory demo.
+
+- [Imp] The DSPs render ahead in the background now, like Vavra's do, instead of
+        making the DAW's audio thread wait for all three of them on every block.
+        At 128 samples the plugin takes about 0.02 ms of each block instead of
+        0.6 to 0.9 ms, so the DSP meter of the DAW drops accordingly.
+
+- [Fix] The external audio input ignored the latency setting, audio fed through
+        it came out early by the latency the plugin reports to the DAW.
+
+- [Fix] BUG-10299 Changing step sequencer values while it played made it speed
+        up and slow down: the MIDI clock from the DAW waited behind every
+        pattern the plugin sent.
+
 2.2.27:
 
 Framework:
@@ -1279,6 +1338,17 @@ Jade:
 - [Fix] An edit on the emulated front panel right before a patch load or an
         edit in the editor could put the values from before that load or edit
         back into the editor and the host, while the synth played the new ones.
+
+Goldfinger:
+
+- [Fix] BUG-10387 Clocked LFOs ignored the tempo and ran far too fast, at the
+        same rate whatever tempo the Q or the host played at. LFO 1 of some
+        voices did not move at all, clocked or not. Following MIDI clock, the
+        LFOs no longer fall behind the host by 1-3%.
+
+- [Fix] BUG-10383 Step sequencer: Step Length and Note Length showed the value
+        below the one that plays, for example 1/16. for 1/8. Values above 1/4.
+        now read 1/2 to 4 Bars, as on the Q.
 
 2.2.26:
 
@@ -2279,6 +2349,111 @@ Vavra:
         Flanger, Phaser and Five FX, the Size of Reverb and the Delay time of
         the 5.1 Delay.
 
+Goldfinger:
+
+- [Fix] BUG-10348 BUG-10349 The modulation matrix offered the microQ's lists
+        of sources and destinations. The Q has Routing as a destination after
+        N/E Balance, so every destination from Filter 1 cutoff on was one place
+        off: a modulation meant for Env 3 Decay moved Env 3 Attack, and one
+        meant for the Filter 1 cutoff moved the filter routing. The standard
+        sources Button 1 and 2, Last and Prev Button and the eight step
+        sequencer sources were missing, and the FM sources had no external
+        input. Existing sounds are unaffected, they now show what they do.
+
+- [Fix] BUG-10340 BUG-10357 A saved sound played differently after loading
+        it again. An oscillator could show LFO 2 as its PWM source but play
+        LFO 3, and many other values had changed as well. Sounds were saved
+        with the format version of the microQ, so the Q converted them as if
+        they came from one of its own old formats. Sounds saved with an
+        earlier version load as they were made. When a sound in an older Q
+        format is loaded, such as the 1998 factory bank, the editor now shows
+        the values the Q converted it to.
+
+- [Fix] BUG-10357 Saving a sound limited some FX2 values to 29: the Speed of
+        Chorus, Flanger, Phaser and Five FX, the Size of Reverb and the Delay
+        time of the 5.1 Delay.
+
+- [Fix] BUG-10344 With Multi mode off, touching a control on the Multi page or
+        automating a multi parameter switched the Q to Multi mode without the
+        plugin noticing, so every part played while only one was shown. The
+        Multi page is now dimmed while Multi mode is off. Automated changes
+        are kept and take effect once Multi mode is switched on.
+
+- [Fix] BUG-10344 A project saved with Multi mode off played all parts for
+        about two seconds when it was loaded, and did not keep the sound of
+        multi part 1. The multi and its sounds now wait until Multi mode is
+        switched on.
+
+- [Fix] After switching Multi mode on and off again, the sound in Single mode
+        could play far too quietly, or not at all, until Multi mode was
+        switched again. The plugin sends the sound to the Q on the switch, and
+        if the Q was still answering the plugin's requests, parts of it got
+        lost: the emulation handed MIDI data to the Q much faster than a MIDI
+        cable can, which the firmware does not cope with while it is sending
+        data itself. MIDI data now reaches the Q at the speed of a MIDI cable.
+        So that changes do not pile up, a control that is moved or automated
+        updates the Q up to 25 times per second, a step sequencer control up
+        to five times.
+
+- [Fix] After every switch to Multi mode, the Q spent almost three seconds
+        sending all of its drum maps, and parts served by a drum map could
+        show the name of another one. The plugin asked for all drum maps
+        instead of the current one.
+
+- [Fix] BUG-10345 Recalling a preset in Single mode could go silent after about
+        two seconds, because the Q switched itself to Multi mode, where the
+        first part plays a drum map. It now stays in Single mode. After
+        loading a preset or project saved in the other play mode, the editor
+        now also shows that mode instead of the previous one.
+
+- [Fix] BUG-10353 Some MIDI controllers did not match the Q's controller
+        numbers: controllers 3 and 6 changed the cutoff and resonance of both
+        filters in the editor although the Q ignores them, Sostenuto
+        (controller 66) switched Glide on and off, and Glide Rate (5) and Glide
+        Active (65) did not move their controls. Channel Volume (controller 7)
+        still leaves the Volume knob where it is: as on the Q, it scales the
+        output without changing the sound.
+
+- [New] BUG-10350 The Filter page has a Link button: the Q's Filter Select
+        button set to both filters. While it is on, moving a knob of one
+        filter moves the same knob of the other filter by the same amount.
+        Link is saved with the sound, sounds that select both filters open
+        with Link on. Filter types and sources are still set for each filter
+        separately.
+
+- [Fix] BUG-10346 Clocked LFOs and delays drifted against the host tempo. The
+        emulated Q ran its internal clock 6.7% fast, so it measured incoming
+        MIDI clock 6% slow and played its own tempo too fast.
+
+- [Imp] BUG-10346 The Tempo of the clocked Delay effects shows Internal and
+        BPM values. Only Internal follows the tempo of the sound or the host,
+        any BPM value keeps the delay at that tempo.
+
+- [New] BUG-10347 Xphorm: while the Mod Wheel or Pressure moves, the sound
+        blends toward a second sound. The source is set on the LFO / Mod page.
+        With Xphorm Map on, every knob that the Q blends shows a green pointer
+        at the value it blends to, and dragging the pointer sets it. Reset
+        makes the second sound a copy of the sound. The second sound is saved
+        with the preset and with the project. The plugin keeps it in a program
+        of the Q, C100 for part 1, C099 for part 2 and so on.
+
+- [Fix] BUG-10362 Loading the plugin could take several minutes on a computer
+        with few cores to spare, and the host did not respond in the
+        meantime. The emulated DSPs kept cores busy while they waited for
+        their programs, which the Q loads into them word by word. About one
+        load in ten also took several seconds longer than needed, because
+        the Q dropped a request of the plugin while it answered another one.
+
+- [Fix] The audio input of the plugin was silent. It now reaches the Q: the
+        Noise source set to Ext L or Ext R plays it, as do the Mix In and a
+        vocoder that analyses the external signal.
+
+- [Fix] BUG-10372 The plugin hung while loading when the ROM folder held the
+        operating system of the Q+ (3.54). That operating system needs the
+        boot ROM of a Q+ and does not start with the boot ROM of a Q. The
+        plugin now uses a Q operating system found next to it, and without
+        one it says which files it needs.
+
 2.2.20:
 
 Framework:
@@ -2362,6 +2537,19 @@ Vavra:
 Xenia:
 
 - [Fix] The dialog shown in demo mode was titled Vavra.
+
+Goldfinger:
+
+- [Fix] Processing on a DSP Bridge server did not work, connecting failed
+        with "Error code 4". The ROM was never sent to the server, which has
+        no ROM files of its own.
+
+- [Fix] The plugin could hang while the emulation was booting, leaving its
+        interface empty. On a machine with few cores, or a busy one, the
+        firmware's own watchdog rebooted the emulated microcontroller while
+        the DSP programs were still loading, and the load never finished. On
+        any machine, a race at the end of the boot could leave the audio chain
+        waiting forever.
 
 
 2.2.19:
@@ -2568,6 +2756,22 @@ Jade:
 - [Imp] Added category tags for all 256 factory patches in the Internal,
         Preset A, Preset B and Demo banks, using the same categories as SR-JV
         expansions. Thanks to PythonBlue for the factory patch category table.
+
+Goldfinger:
+
+- [Fix] BUG-10184 Switching the play mode did not update the plugin's own copy
+        of it until the device had answered. A Multi or Arrangement transfer
+        that started in between asked for the single mode buffers, and the
+        late answer was folded onto multi instrument 0.
+- [Imp] The sound banks A, B and C are now populated with 300 init sound
+        records when booting from the OS update files. Previously the flash
+        patch area was completely empty, which made every bank slot an
+        unstorable phantom; now the banks behave like on real hardware.
+        This is also the groundwork for making drum maps work.
+- [New] A bar along the bottom of the user interface shows which ROM files
+        the emulation booted from, the plugin version and a donation link,
+        the same as the other plugins already had.
+
 
 2.2.18:
 
@@ -2960,6 +3164,48 @@ Jade:
         truncated or corrupt one is rejected up front instead of being
         de-scrambled into garbage PCM.
 
+Goldfinger:
+
+- [New] Step sequencer: an Init button resets the current pattern to the
+        factory default (32 steps, centered controller lanes, 1/16 note
+        length).
+- [New] Step sequencer: steps beyond the pattern length are dimmed, so it
+        is visible at a glance which steps are actually played.
+- [New] The patch manager can now load microQ single dumps. The Q reads
+        them natively; they are tagged with their model (Q or microQ) so
+        the two can be told apart.
+- [Fix] Loading a sound onto a Multi part that the Multi had assigned to a
+        drum map did nothing: the part kept playing the drum map, the part
+        name kept showing the drum map, and editing reported "No Drumsound
+        Edit". Almost a quarter of the factory Multis use a drum map, so
+        this was easy to run into. Such a part is now switched back to a
+        sound bank when a sound is loaded onto it.
+- [Fix] The arpeggiator and step sequencer now follow the host tempo. The Q
+        only reacts to incoming MIDI clock when its global Clock parameter
+        is set to an Auto mode, and it starts up set to Internal; the plugin
+        now switches it to Auto, the same default the microQ already used.
+        Transport start/stop already worked, only the tempo did not follow.
+- [Fix] Data sources containing non-sysex data (for example a .zip file)
+        could produce a bogus patch - a random byte run happened to look
+        like a "Drum Map" - that played as loud static when loaded. Sysex
+        is now validated against the Waldorf manufacturer and model id
+        before it is accepted as a patch.
+- [Fix] The step sequencer pattern is now saved as part of the DAW
+        project state and restored with it. The editor also follows the
+        restored state again after a project is reloaded.
+- [Fix] Step sequencer: rapidly changing a step parameter (for example
+        dragging a step's filter cutoff) no longer lags behind or floods
+        the device. The hardware has no single-step parameter change, so
+        every edit sends a full pattern dump; these are now rate limited
+        and coalesced.
+- [Fix] Step sequencer: edits to steps 8 to 32 now take effect.
+        Previously only the first steps responded; the higher steps were
+        sent with the wrong MIDI addressing and were ignored.
+- [Fix] Switching between Single and Multi mode no longer plays the
+        wrong sound in part 1. On the Q the single mode sound and multi
+        part 1 share one hardware edit buffer; the plugin now restores
+        the correct sound on each switch.
+
 2.2.9:
 
 Framework:
@@ -2990,6 +3236,23 @@ Framework:
 Jade:
 
 - [New] Initial Build
+
+Goldfinger:
+
+- [New] Step sequencer: the Start/Stop button now has an LED that shows
+        whether the sequencer is running. It also reflects the state when
+        the sequencer is started or stopped via host transport sync.
+- [New] Step sequencer: the note of a step is now selected from a
+        dropdown showing note names instead of being dialed in on a knob.
+- [New] Step sequencer: every step has a Learn button that assigns the
+        next played MIDI note to that step.
+- [Fix] The version overlay on the LCD showed "Vavra" instead of
+        "Goldfinger".
+- [Fix] Buttons that are not toggles had no pressed state.
+- [New] Four color schemes for the qDefault skin, selectable on the Skin
+        settings page: the original yellow Q, the blue Q, the red Q+ and
+        a Phoenix edition. Each has its own panel print, knob indicator
+        and display colors.
 
 2.2.7:
 

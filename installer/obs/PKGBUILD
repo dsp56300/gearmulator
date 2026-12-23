@@ -8,6 +8,7 @@ pkgname=(
   theusualsuspects-osirus
   theusualsuspects-ostirus
   theusualsuspects-vavra
+  theusualsuspects-goldfinger
   theusualsuspects-xenia
   theusualsuspects-nodalred2x
   theusualsuspects-je8086
@@ -87,6 +88,11 @@ package_theusualsuspects-ostirus() {
 package_theusualsuspects-vavra() {
   pkgdesc='Waldorf microQ emulation (VST2, VST3, CLAP, LV2)'
   _package_synth Vavra
+}
+
+package_theusualsuspects-goldfinger() {
+  pkgdesc='Waldorf Q emulation (VST2, VST3, CLAP, LV2)'
+  _package_synth Goldfinger
 }
 
 package_theusualsuspects-xenia() {

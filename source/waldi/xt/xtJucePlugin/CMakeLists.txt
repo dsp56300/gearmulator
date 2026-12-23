@@ -51,8 +51,8 @@ juce_add_binary_data(xtJucePlugin_BinaryData SOURCES ${ASSETS} ${ASSETS_SKINS})
 
 createJucePluginWithFX(xtJucePlugin "Xenia" "Txts" "Txtf" xtJucePlugin_BinaryData xtLib xtLib/xtDevice.h xt::Device)
 
-target_link_libraries(xtJucePlugin PRIVATE juce::juce_dsp)
+target_link_libraries(xtJucePlugin PRIVATE juce::juce_dsp wJucePlugin)
 
 if(${CMAKE_PROJECT_NAME}_BUILD_FX_PLUGIN)
-	target_link_libraries(xtJucePlugin_FX PRIVATE juce::juce_dsp)
+	target_link_libraries(xtJucePlugin_FX PRIVATE juce::juce_dsp wJucePlugin)
 endif()

@@ -67,6 +67,13 @@ Summary:        Waldorf microQ emulation
 Vavra emulates the Waldorf microQ, as VST2, VST3, CLAP and LV2 plugins. It
 needs a firmware ROM image from the hardware, which is not included.
 
+%package -n theusualsuspects-goldfinger
+Summary:        Waldorf Q emulation
+
+%description -n theusualsuspects-goldfinger
+Goldfinger emulates the Waldorf Q, as VST2, VST3, CLAP and LV2 plugins. It
+needs a firmware ROM image from the hardware, which is not included.
+
 %package -n theusualsuspects-xenia
 Summary:        Waldorf Microwave II and XT emulation
 
@@ -234,6 +241,17 @@ find %{buildroot}%{_prefix}/lib -name '*.so' ! -perm -0100 -exec chmod 0755 {} +
 %{_prefix}/lib/vst3/Vavra.vst3
 %{_prefix}/lib/clap/Vavra.clap
 %{_prefix}/lib/lv2/Vavra.lv2
+
+%files -n theusualsuspects-goldfinger
+%license LICENSE.md
+%dir %{_prefix}/lib/vst
+%dir %{_prefix}/lib/vst3
+%dir %{_prefix}/lib/clap
+%dir %{_prefix}/lib/lv2
+%{_prefix}/lib/vst/Goldfinger.so
+%{_prefix}/lib/vst3/Goldfinger.vst3
+%{_prefix}/lib/clap/Goldfinger.clap
+%{_prefix}/lib/lv2/Goldfinger.lv2
 
 %files -n theusualsuspects-xenia
 %license LICENSE.md

@@ -1,0 +1,102 @@
+/* written by generate_xphorm_pointer.py, do not edit */
+
+@spritesheet xphorm_pointer_page0
+{
+	src: xphorm_pointer_page0.png;
+	xphorm_pointer_000: 0px 0px 128px 128px;
+	xphorm_pointer_001: 128px 0px 128px 128px;
+	xphorm_pointer_002: 256px 0px 128px 128px;
+	xphorm_pointer_003: 384px 0px 128px 128px;
+	xphorm_pointer_004: 512px 0px 128px 128px;
+	xphorm_pointer_005: 640px 0px 128px 128px;
+	xphorm_pointer_006: 768px 0px 128px 128px;
+	xphorm_pointer_007: 896px 0px 128px 128px;
+	xphorm_pointer_008: 1024px 0px 128px 128px;
+	xphorm_pointer_009: 1152px 0px 128px 128px;
+	xphorm_pointer_010: 1280px 0px 128px 128px;
+	xphorm_pointer_011: 1408px 0px 128px 128px;
+	xphorm_pointer_012: 1536px 0px 128px 128px;
+	xphorm_pointer_013: 1664px 0px 128px 128px;
+	xphorm_pointer_014: 1792px 0px 128px 128px;
+	xphorm_pointer_015: 1920px 0px 128px 128px;
+	xphorm_pointer_016: 0px 128px 128px 128px;
+	xphorm_pointer_017: 128px 128px 128px 128px;
+	xphorm_pointer_018: 256px 128px 128px 128px;
+	xphorm_pointer_019: 384px 128px 128px 128px;
+	xphorm_pointer_020: 512px 128px 128px 128px;
+	xphorm_pointer_021: 640px 128px 128px 128px;
+	xphorm_pointer_022: 768px 128px 128px 128px;
+	xphorm_pointer_023: 896px 128px 128px 128px;
+	xphorm_pointer_024: 1024px 128px 128px 128px;
+	xphorm_pointer_025: 1152px 128px 128px 128px;
+	xphorm_pointer_026: 1280px 128px 128px 128px;
+	xphorm_pointer_027: 1408px 128px 128px 128px;
+	xphorm_pointer_028: 1536px 128px 128px 128px;
+	xphorm_pointer_029: 1664px 128px 128px 128px;
+	xphorm_pointer_030: 1792px 128px 128px 128px;
+	xphorm_pointer_031: 1920px 128px 128px 128px;
+	xphorm_pointer_032: 0px 256px 128px 128px;
+	xphorm_pointer_033: 128px 256px 128px 128px;
+	xphorm_pointer_034: 256px 256px 128px 128px;
+	xphorm_pointer_035: 384px 256px 128px 128px;
+	xphorm_pointer_036: 512px 256px 128px 128px;
+	xphorm_pointer_037: 640px 256px 128px 128px;
+	xphorm_pointer_038: 768px 256px 128px 128px;
+	xphorm_pointer_039: 896px 256px 128px 128px;
+	xphorm_pointer_040: 1024px 256px 128px 128px;
+	xphorm_pointer_041: 1152px 256px 128px 128px;
+	xphorm_pointer_042: 1280px 256px 128px 128px;
+	xphorm_pointer_043: 1408px 256px 128px 128px;
+	xphorm_pointer_044: 1536px 256px 128px 128px;
+	xphorm_pointer_045: 1664px 256px 128px 128px;
+	xphorm_pointer_046: 1792px 256px 128px 128px;
+	xphorm_pointer_047: 1920px 256px 128px 128px;
+	xphorm_pointer_048: 0px 384px 128px 128px;
+	xphorm_pointer_049: 128px 384px 128px 128px;
+	xphorm_pointer_050: 256px 384px 128px 128px;
+	xphorm_pointer_051: 384px 384px 128px 128px;
+	xphorm_pointer_052: 512px 384px 128px 128px;
+	xphorm_pointer_053: 640px 384px 128px 128px;
+	xphorm_pointer_054: 768px 384px 128px 128px;
+	xphorm_pointer_055: 896px 384px 128px 128px;
+	xphorm_pointer_056: 1024px 384px 128px 128px;
+	xphorm_pointer_057: 1152px 384px 128px 128px;
+	xphorm_pointer_058: 1280px 384px 128px 128px;
+	xphorm_pointer_059: 1408px 384px 128px 128px;
+	xphorm_pointer_060: 1536px 384px 128px 128px;
+	xphorm_pointer_061: 1664px 384px 128px 128px;
+	xphorm_pointer_062: 1792px 384px 128px 128px;
+	xphorm_pointer_063: 1920px 384px 128px 128px;
+	xphorm_pointer_064: 0px 512px 128px 128px;
+	xphorm_pointer_065: 128px 512px 128px 128px;
+	xphorm_pointer_066: 256px 512px 128px 128px;
+	xphorm_pointer_067: 384px 512px 128px 128px;
+	xphorm_pointer_068: 512px 512px 128px 128px;
+	xphorm_pointer_069: 640px 512px 128px 128px;
+	xphorm_pointer_070: 768px 512px 128px 128px;
+	xphorm_pointer_071: 896px 512px 128px 128px;
+	xphorm_pointer_072: 1024px 512px 128px 128px;
+	xphorm_pointer_073: 1152px 512px 128px 128px;
+	xphorm_pointer_074: 1280px 512px 128px 128px;
+	xphorm_pointer_075: 1408px 512px 128px 128px;
+	xphorm_pointer_076: 1536px 512px 128px 128px;
+	xphorm_pointer_077: 1664px 512px 128px 128px;
+	xphorm_pointer_078: 1792px 512px 128px 128px;
+	xphorm_pointer_079: 1920px 512px 128px 128px;
+	xphorm_pointer_080: 0px 640px 128px 128px;
+	xphorm_pointer_081: 128px 640px 128px 128px;
+	xphorm_pointer_082: 256px 640px 128px 128px;
+	xphorm_pointer_083: 384px 640px 128px 128px;
+	xphorm_pointer_084: 512px 640px 128px 128px;
+	xphorm_pointer_085: 640px 640px 128px 128px;
+	xphorm_pointer_086: 768px 640px 128px 128px;
+	xphorm_pointer_087: 896px 640px 128px 128px;
+	xphorm_pointer_088: 1024px 640px 128px 128px;
+	xphorm_pointer_089: 1152px 640px 128px 128px;
+}
+
+knob.xphormPointer
+{
+	frames: 90;
+	spriteprefix: xphorm_pointer_;
+}

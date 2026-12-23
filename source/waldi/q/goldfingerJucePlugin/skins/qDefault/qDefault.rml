@@ -1,0 +1,1844 @@
+<rml>
+	<head>
+		<link type="text/template" href="tus_colorpicker.rml"/>
+		<link type="text/template" href="tus_patchmanager.rml"/>
+		<link type="text/rcss" href="tus_default.rcss"/>
+		<link type="text/rcss" href="tus_juceskin.rcss"/>
+		<link type="text/rcss" href="qDefault.rcss"/>
+		<link type="text/rcss" href="qXphormPointer.rcss"/>
+	</head>
+	<body id="Root" rootScale="0.5" style="width: 3400dp; height: 2000dp;">
+
+		<!-- ===== Header: page tabs, LCD, actions, branding ===== -->
+		<div class="header">
+			<div class="tabBar">
+				<div class="tabCell">
+					<button id="btPageOsc" class="toggle" isToggle="1" tabbutton="0" tabgroup="Root"/>
+					<div class="paramName">Osc / Mix</div>
+				</div>
+				<div class="tabCell">
+					<button id="btPageFilter" class="toggle" isToggle="1" tabbutton="3" tabgroup="Root"/>
+					<div class="paramName">Filter / Env</div>
+				</div>
+				<div class="tabCell">
+					<button id="btPageLfo" class="toggle" isToggle="1" tabbutton="4" tabgroup="Root"/>
+					<div class="paramName">LFO / Mod</div>
+				</div>
+				<div class="tabCell">
+					<button id="btPageFx" class="toggle" isToggle="1" tabbutton="5" tabgroup="Root"/>
+					<div class="paramName">FX / Arp</div>
+				</div>
+				<div class="tabCell" data-model="plugin" data-class-juceConditionDisabled="deviceModel!='Q'">
+					<button id="btPageSeq" class="toggle" isToggle="1" tabbutton="6" tabgroup="Root"/>
+					<div class="paramName">Step Seq</div>
+				</div>
+				<div class="tabCell">
+					<button id="btPageMulti" class="toggle" isToggle="1" tabbutton="2" tabgroup="Root"/>
+					<div class="paramName">Multi</div>
+				</div>
+				<div class="tabCell">
+					<button id="btPlayModeMulti" class="toggle" isToggle="1"/>
+					<div class="paramName">Multi Mode</div>
+				</div>
+			</div>
+
+			<div class="lcdSection">
+				<div class="lcdBezel">
+					<div class="lcdFrame">
+						<div id="lcdArea"/>
+						<div id="lcdLineA" class="lcdText" style="top: 0dp;">01234567890123456789</div>
+						<div id="lcdLineB" class="lcdText" style="top: 64dp;">01234567890123456789</div>
+						<img id="lcdshadow" src="lcdshadow.png"/>
+					</div>
+					<div class="midiLedRow">
+						<div class="paramName">MIDI</div>
+						<button id="ledPower" class="led" isToggle="1"/>
+					</div>
+				</div>
+			</div>
+
+			<div class="tabBar">
+				<div class="tabCell">
+					<button id="btPagePatchBrowser" class="toggle" isToggle="1" tabbutton="1" tabgroup="Root"/>
+					<div class="paramName">Patches</div>
+				</div>
+				<div class="tabCell">
+					<button id="btSave" class="toggle" isToggle="0"/>
+					<div class="paramName">Save</div>
+				</div>
+				<div class="tabCell">
+					<button id="btPresetPrev" class="toggle" isToggle="0"/>
+					<div class="paramName">Prev</div>
+				</div>
+				<div class="tabCell">
+					<button id="btPresetNext" class="toggle" isToggle="0"/>
+					<div class="paramName">Next</div>
+				</div>
+				<div class="tabCell">
+					<button id="btXphormMap" class="toggle" isToggle="1"/>
+					<div class="paramName">Xphorm Map</div>
+				</div>
+			</div>
+
+			<div class="branding">
+				<img class="brandTitle" src="theusualsuspects.png"/>
+				<div class="brandModel" data-model="plugin" data-class-juceConditionDisabled="deviceModel=='Q'">Vavra</div>
+				<img class="brandModel" src="goldfinger.png" data-model="plugin" data-class-juceConditionDisabled="deviceModel!='Q'"/>
+			</div>
+		</div>
+
+		<!-- ===== Main: part select + tab pages ===== -->
+		<div class="mainRow">
+
+			<div class="section partColumn">
+				<div class="sectionHeader">Part Select</div>
+				<div class="sectionBody">
+					<div class="partRow"><div class="partNum">1</div><div class="partStrip"><div class="partStripBar"/><button id="partSelectButton" class="btn" isToggle="1"/><button id="partSelectLED" class="led" isToggle="1"/><div id="patchname" class="patchname"/></div></div>
+					<div class="partRow"><div class="partNum">2</div><div class="partStrip"><div class="partStripBar"/><button id="partSelectButton" class="btn" isToggle="1"/><button id="partSelectLED" class="led" isToggle="1"/><div id="patchname" class="patchname"/></div></div>
+					<div class="partRow"><div class="partNum">3</div><div class="partStrip"><div class="partStripBar"/><button id="partSelectButton" class="btn" isToggle="1"/><button id="partSelectLED" class="led" isToggle="1"/><div id="patchname" class="patchname"/></div></div>
+					<div class="partRow"><div class="partNum">4</div><div class="partStrip"><div class="partStripBar"/><button id="partSelectButton" class="btn" isToggle="1"/><button id="partSelectLED" class="led" isToggle="1"/><div id="patchname" class="patchname"/></div></div>
+					<div class="partRow"><div class="partNum">5</div><div class="partStrip"><div class="partStripBar"/><button id="partSelectButton" class="btn" isToggle="1"/><button id="partSelectLED" class="led" isToggle="1"/><div id="patchname" class="patchname"/></div></div>
+					<div class="partRow"><div class="partNum">6</div><div class="partStrip"><div class="partStripBar"/><button id="partSelectButton" class="btn" isToggle="1"/><button id="partSelectLED" class="led" isToggle="1"/><div id="patchname" class="patchname"/></div></div>
+					<div class="partRow"><div class="partNum">7</div><div class="partStrip"><div class="partStripBar"/><button id="partSelectButton" class="btn" isToggle="1"/><button id="partSelectLED" class="led" isToggle="1"/><div id="patchname" class="patchname"/></div></div>
+					<div class="partRow"><div class="partNum">8</div><div class="partStrip"><div class="partStripBar"/><button id="partSelectButton" class="btn" isToggle="1"/><button id="partSelectLED" class="led" isToggle="1"/><div id="patchname" class="patchname"/></div></div>
+					<div class="partRow"><div class="partNum">9</div><div class="partStrip"><div class="partStripBar"/><button id="partSelectButton" class="btn" isToggle="1"/><button id="partSelectLED" class="led" isToggle="1"/><div id="patchname" class="patchname"/></div></div>
+					<div class="partRow"><div class="partNum">10</div><div class="partStrip"><div class="partStripBar"/><button id="partSelectButton" class="btn" isToggle="1"/><button id="partSelectLED" class="led" isToggle="1"/><div id="patchname" class="patchname"/></div></div>
+					<div class="partRow"><div class="partNum">11</div><div class="partStrip"><div class="partStripBar"/><button id="partSelectButton" class="btn" isToggle="1"/><button id="partSelectLED" class="led" isToggle="1"/><div id="patchname" class="patchname"/></div></div>
+					<div class="partRow"><div class="partNum">12</div><div class="partStrip"><div class="partStripBar"/><button id="partSelectButton" class="btn" isToggle="1"/><button id="partSelectLED" class="led" isToggle="1"/><div id="patchname" class="patchname"/></div></div>
+					<div class="partRow"><div class="partNum">13</div><div class="partStrip"><div class="partStripBar"/><button id="partSelectButton" class="btn" isToggle="1"/><button id="partSelectLED" class="led" isToggle="1"/><div id="patchname" class="patchname"/></div></div>
+					<div class="partRow"><div class="partNum">14</div><div class="partStrip"><div class="partStripBar"/><button id="partSelectButton" class="btn" isToggle="1"/><button id="partSelectLED" class="led" isToggle="1"/><div id="patchname" class="patchname"/></div></div>
+					<div class="partRow"><div class="partNum">15</div><div class="partStrip"><div class="partStripBar"/><button id="partSelectButton" class="btn" isToggle="1"/><button id="partSelectLED" class="led" isToggle="1"/><div id="patchname" class="patchname"/></div></div>
+					<div class="partRow"><div class="partNum">16</div><div class="partStrip"><div class="partStripBar"/><button id="partSelectButton" class="btn" isToggle="1"/><button id="partSelectLED" class="led" isToggle="1"/><div id="patchname" class="patchname"/></div></div>
+				</div>
+			</div>
+
+			<div class="pages">
+
+				<!-- ===== Page: Step Sequencer (Q only) ===== -->
+				<div id="pageSeq" class="tabPage" tabgroup="Root" tabpage="6" data-model="plugin" data-class-juceConditionDisabled="deviceModel!='Q'">
+					<div style="display: flex; flex-direction: column; gap: 14dp; flex: 1;">
+
+					<div class="section" style="flex: 0 0 auto; height: 132dp;">
+						<div class="sectionHeader">STEP SEQUENCER</div>
+						<div class="sectionBody">
+						<div class="paramRow" style="justify-content: flex-start; align-items: center; gap: 22dp;">
+							<div class="switchGroupH"><button id="btSeqPlay" class="btn"/><button id="btSeqPlayLed" class="led" isToggle="1"/><div class="paramName">Start / Stop</div></div>
+								<div class="switchGroupH"><button id="btSeqSync" class="btn" isToggle="1"/><button id="btSeqSyncLed" class="led" isToggle="1"/><div class="paramName">Transport Sync</div></div>
+								<div class="switchGroupH"><button id="btSeqInit" class="btn"/><div class="paramName">Init</div></div>
+							<div class="comboPill"><div class="comboTag">Length</div><combo data-model="partCurrent" param="PatLength"><combotext/></combo></div>
+							<div class="comboPill"><div class="comboTag">Transpose</div><combo data-model="partCurrent" param="PatMode"><combotext/></combo></div>
+							<div class="comboPill"><div class="comboTag">Key</div><combo data-model="partCurrent" param="PatKey"><combotext/></combo></div>
+							<div class="comboPill"><div class="comboTag">Quantize</div><combo data-model="partCurrent" param="PatQuantize"><combotext/></combo></div>
+						</div>
+						</div>
+					</div>
+
+					<div class="section" style="flex: 1;">
+						<div class="sectionHeader">STEPS 1-16 (BANK A / B)</div>
+						<div class="sectionBody">
+							<div style="display: flex; flex-direction: row; gap: 6dp; flex: 1; align-items: stretch;">
+								<div class="stepLabelCol" style="justify-content: flex-start; gap: 0dp;">
+									<div class="paramName" style="height: 36dp; padding-top: 2dp; box-sizing: border-box;">Step</div>
+									<div class="paramName" style="height: 59dp; padding-top: 16dp; box-sizing: border-box;">Note</div>
+									<div class="paramName" style="height: 59dp; padding-top: 16dp; box-sizing: border-box;">Learn</div>
+									<div class="paramName" style="height: 125dp; padding-top: 49dp; box-sizing: border-box;">Vel</div>
+									<div class="paramName" style="height: 72dp; padding-top: 22dp; box-sizing: border-box;">Cutoff</div>
+									<div class="paramName" style="height: 72dp; padding-top: 22dp; box-sizing: border-box;">Ctr 1</div>
+									<div class="paramName" style="height: 72dp; padding-top: 22dp; box-sizing: border-box;">Ctr 2</div>
+									<div class="paramName" style="height: 59dp; padding-top: 16dp; box-sizing: border-box;">Step Len</div>
+									<div class="paramName" style="height: 59dp; padding-top: 16dp; box-sizing: border-box;">Note Len</div>
+									<div class="paramName" style="height: 59dp; padding-top: 16dp; box-sizing: border-box;">Hold</div>
+								</div>
+								<div id="stepCol01" class="stepCol" style="flex: 1;">
+									<div class="subLabel">1</div>
+									<div class="stepCombo"><combo data-model="partCurrent" param="Step01Note1"><combotext/></combo></div>
+									<button id="btStep01Learn" class="btn learnBtn" isToggle="1"/>
+									<div class="paramGroup"><knob class="knobRed knobSeq" data-model="partCurrent" param="Step01Velocity"/></div>
+									<div class="paramGroup"><knob class="knob knobSeqSmall" data-model="partCurrent" param="Step01Cutoff"/></div>
+									<div class="paramGroup"><knob class="knob knobSeqSmall" data-model="partCurrent" param="Step01CtrVal1"/></div>
+									<div class="paramGroup"><knob class="knob knobSeqSmall" data-model="partCurrent" param="Step01CtrVal2"/></div>
+									<div class="stepCombo"><combo data-model="partCurrent" param="Step01StepLen"><combotext/></combo></div>
+									<div class="stepCombo"><combo data-model="partCurrent" param="Step01NoteLen"><combotext/></combo></div>
+									<div class="stepCombo"><combo data-model="partCurrent" param="Step01HoldPause"><combotext/></combo></div>
+								</div>
+								<div id="stepCol02" class="stepCol colAlt" style="flex: 1;">
+									<div class="subLabel">2</div>
+									<div class="stepCombo"><combo data-model="partCurrent" param="Step02Note1"><combotext/></combo></div>
+									<button id="btStep02Learn" class="btn learnBtn" isToggle="1"/>
+									<div class="paramGroup"><knob class="knobRed knobSeq" data-model="partCurrent" param="Step02Velocity"/></div>
+									<div class="paramGroup"><knob class="knob knobSeqSmall" data-model="partCurrent" param="Step02Cutoff"/></div>
+									<div class="paramGroup"><knob class="knob knobSeqSmall" data-model="partCurrent" param="Step02CtrVal1"/></div>
+									<div class="paramGroup"><knob class="knob knobSeqSmall" data-model="partCurrent" param="Step02CtrVal2"/></div>
+									<div class="stepCombo"><combo data-model="partCurrent" param="Step02StepLen"><combotext/></combo></div>
+									<div class="stepCombo"><combo data-model="partCurrent" param="Step02NoteLen"><combotext/></combo></div>
+									<div class="stepCombo"><combo data-model="partCurrent" param="Step02HoldPause"><combotext/></combo></div>
+								</div>
+								<div id="stepCol03" class="stepCol" style="flex: 1;">
+									<div class="subLabel">3</div>
+									<div class="stepCombo"><combo data-model="partCurrent" param="Step03Note1"><combotext/></combo></div>
+									<button id="btStep03Learn" class="btn learnBtn" isToggle="1"/>
+									<div class="paramGroup"><knob class="knobRed knobSeq" data-model="partCurrent" param="Step03Velocity"/></div>
+									<div class="paramGroup"><knob class="knob knobSeqSmall" data-model="partCurrent" param="Step03Cutoff"/></div>
+									<div class="paramGroup"><knob class="knob knobSeqSmall" data-model="partCurrent" param="Step03CtrVal1"/></div>
+									<div class="paramGroup"><knob class="knob knobSeqSmall" data-model="partCurrent" param="Step03CtrVal2"/></div>
+									<div class="stepCombo"><combo data-model="partCurrent" param="Step03StepLen"><combotext/></combo></div>
+									<div class="stepCombo"><combo data-model="partCurrent" param="Step03NoteLen"><combotext/></combo></div>
+									<div class="stepCombo"><combo data-model="partCurrent" param="Step03HoldPause"><combotext/></combo></div>
+								</div>
+								<div id="stepCol04" class="stepCol colAlt" style="flex: 1;">
+									<div class="subLabel">4</div>
+									<div class="stepCombo"><combo data-model="partCurrent" param="Step04Note1"><combotext/></combo></div>
+									<button id="btStep04Learn" class="btn learnBtn" isToggle="1"/>
+									<div class="paramGroup"><knob class="knobRed knobSeq" data-model="partCurrent" param="Step04Velocity"/></div>
+									<div class="paramGroup"><knob class="knob knobSeqSmall" data-model="partCurrent" param="Step04Cutoff"/></div>
+									<div class="paramGroup"><knob class="knob knobSeqSmall" data-model="partCurrent" param="Step04CtrVal1"/></div>
+									<div class="paramGroup"><knob class="knob knobSeqSmall" data-model="partCurrent" param="Step04CtrVal2"/></div>
+									<div class="stepCombo"><combo data-model="partCurrent" param="Step04StepLen"><combotext/></combo></div>
+									<div class="stepCombo"><combo data-model="partCurrent" param="Step04NoteLen"><combotext/></combo></div>
+									<div class="stepCombo"><combo data-model="partCurrent" param="Step04HoldPause"><combotext/></combo></div>
+								</div>
+								<div id="stepCol05" class="stepCol" style="flex: 1;">
+									<div class="subLabel">5</div>
+									<div class="stepCombo"><combo data-model="partCurrent" param="Step05Note1"><combotext/></combo></div>
+									<button id="btStep05Learn" class="btn learnBtn" isToggle="1"/>
+									<div class="paramGroup"><knob class="knobRed knobSeq" data-model="partCurrent" param="Step05Velocity"/></div>
+									<div class="paramGroup"><knob class="knob knobSeqSmall" data-model="partCurrent" param="Step05Cutoff"/></div>
+									<div class="paramGroup"><knob class="knob knobSeqSmall" data-model="partCurrent" param="Step05CtrVal1"/></div>
+									<div class="paramGroup"><knob class="knob knobSeqSmall" data-model="partCurrent" param="Step05CtrVal2"/></div>
+									<div class="stepCombo"><combo data-model="partCurrent" param="Step05StepLen"><combotext/></combo></div>
+									<div class="stepCombo"><combo data-model="partCurrent" param="Step05NoteLen"><combotext/></combo></div>
+									<div class="stepCombo"><combo data-model="partCurrent" param="Step05HoldPause"><combotext/></combo></div>
+								</div>
+								<div id="stepCol06" class="stepCol colAlt" style="flex: 1;">
+									<div class="subLabel">6</div>
+									<div class="stepCombo"><combo data-model="partCurrent" param="Step06Note1"><combotext/></combo></div>
+									<button id="btStep06Learn" class="btn learnBtn" isToggle="1"/>
+									<div class="paramGroup"><knob class="knobRed knobSeq" data-model="partCurrent" param="Step06Velocity"/></div>
+									<div class="paramGroup"><knob class="knob knobSeqSmall" data-model="partCurrent" param="Step06Cutoff"/></div>
+									<div class="paramGroup"><knob class="knob knobSeqSmall" data-model="partCurrent" param="Step06CtrVal1"/></div>
+									<div class="paramGroup"><knob class="knob knobSeqSmall" data-model="partCurrent" param="Step06CtrVal2"/></div>
+									<div class="stepCombo"><combo data-model="partCurrent" param="Step06StepLen"><combotext/></combo></div>
+									<div class="stepCombo"><combo data-model="partCurrent" param="Step06NoteLen"><combotext/></combo></div>
+									<div class="stepCombo"><combo data-model="partCurrent" param="Step06HoldPause"><combotext/></combo></div>
+								</div>
+								<div id="stepCol07" class="stepCol" style="flex: 1;">
+									<div class="subLabel">7</div>
+									<div class="stepCombo"><combo data-model="partCurrent" param="Step07Note1"><combotext/></combo></div>
+									<button id="btStep07Learn" class="btn learnBtn" isToggle="1"/>
+									<div class="paramGroup"><knob class="knobRed knobSeq" data-model="partCurrent" param="Step07Velocity"/></div>
+									<div class="paramGroup"><knob class="knob knobSeqSmall" data-model="partCurrent" param="Step07Cutoff"/></div>
+									<div class="paramGroup"><knob class="knob knobSeqSmall" data-model="partCurrent" param="Step07CtrVal1"/></div>
+									<div class="paramGroup"><knob class="knob knobSeqSmall" data-model="partCurrent" param="Step07CtrVal2"/></div>
+									<div class="stepCombo"><combo data-model="partCurrent" param="Step07StepLen"><combotext/></combo></div>
+									<div class="stepCombo"><combo data-model="partCurrent" param="Step07NoteLen"><combotext/></combo></div>
+									<div class="stepCombo"><combo data-model="partCurrent" param="Step07HoldPause"><combotext/></combo></div>
+								</div>
+								<div id="stepCol08" class="stepCol colAlt" style="flex: 1;">
+									<div class="subLabel">8</div>
+									<div class="stepCombo"><combo data-model="partCurrent" param="Step08Note1"><combotext/></combo></div>
+									<button id="btStep08Learn" class="btn learnBtn" isToggle="1"/>
+									<div class="paramGroup"><knob class="knobRed knobSeq" data-model="partCurrent" param="Step08Velocity"/></div>
+									<div class="paramGroup"><knob class="knob knobSeqSmall" data-model="partCurrent" param="Step08Cutoff"/></div>
+									<div class="paramGroup"><knob class="knob knobSeqSmall" data-model="partCurrent" param="Step08CtrVal1"/></div>
+									<div class="paramGroup"><knob class="knob knobSeqSmall" data-model="partCurrent" param="Step08CtrVal2"/></div>
+									<div class="stepCombo"><combo data-model="partCurrent" param="Step08StepLen"><combotext/></combo></div>
+									<div class="stepCombo"><combo data-model="partCurrent" param="Step08NoteLen"><combotext/></combo></div>
+									<div class="stepCombo"><combo data-model="partCurrent" param="Step08HoldPause"><combotext/></combo></div>
+								</div>
+								<div id="stepCol09" class="stepCol" style="flex: 1;">
+									<div class="subLabel">9</div>
+									<div class="stepCombo"><combo data-model="partCurrent" param="Step09Note1"><combotext/></combo></div>
+									<button id="btStep09Learn" class="btn learnBtn" isToggle="1"/>
+									<div class="paramGroup"><knob class="knobRed knobSeq" data-model="partCurrent" param="Step09Velocity"/></div>
+									<div class="paramGroup"><knob class="knob knobSeqSmall" data-model="partCurrent" param="Step09Cutoff"/></div>
+									<div class="paramGroup"><knob class="knob knobSeqSmall" data-model="partCurrent" param="Step09CtrVal1"/></div>
+									<div class="paramGroup"><knob class="knob knobSeqSmall" data-model="partCurrent" param="Step09CtrVal2"/></div>
+									<div class="stepCombo"><combo data-model="partCurrent" param="Step09StepLen"><combotext/></combo></div>
+									<div class="stepCombo"><combo data-model="partCurrent" param="Step09NoteLen"><combotext/></combo></div>
+									<div class="stepCombo"><combo data-model="partCurrent" param="Step09HoldPause"><combotext/></combo></div>
+								</div>
+								<div id="stepCol10" class="stepCol colAlt" style="flex: 1;">
+									<div class="subLabel">10</div>
+									<div class="stepCombo"><combo data-model="partCurrent" param="Step10Note1"><combotext/></combo></div>
+									<button id="btStep10Learn" class="btn learnBtn" isToggle="1"/>
+									<div class="paramGroup"><knob class="knobRed knobSeq" data-model="partCurrent" param="Step10Velocity"/></div>
+									<div class="paramGroup"><knob class="knob knobSeqSmall" data-model="partCurrent" param="Step10Cutoff"/></div>
+									<div class="paramGroup"><knob class="knob knobSeqSmall" data-model="partCurrent" param="Step10CtrVal1"/></div>
+									<div class="paramGroup"><knob class="knob knobSeqSmall" data-model="partCurrent" param="Step10CtrVal2"/></div>
+									<div class="stepCombo"><combo data-model="partCurrent" param="Step10StepLen"><combotext/></combo></div>
+									<div class="stepCombo"><combo data-model="partCurrent" param="Step10NoteLen"><combotext/></combo></div>
+									<div class="stepCombo"><combo data-model="partCurrent" param="Step10HoldPause"><combotext/></combo></div>
+								</div>
+								<div id="stepCol11" class="stepCol" style="flex: 1;">
+									<div class="subLabel">11</div>
+									<div class="stepCombo"><combo data-model="partCurrent" param="Step11Note1"><combotext/></combo></div>
+									<button id="btStep11Learn" class="btn learnBtn" isToggle="1"/>
+									<div class="paramGroup"><knob class="knobRed knobSeq" data-model="partCurrent" param="Step11Velocity"/></div>
+									<div class="paramGroup"><knob class="knob knobSeqSmall" data-model="partCurrent" param="Step11Cutoff"/></div>
+									<div class="paramGroup"><knob class="knob knobSeqSmall" data-model="partCurrent" param="Step11CtrVal1"/></div>
+									<div class="paramGroup"><knob class="knob knobSeqSmall" data-model="partCurrent" param="Step11CtrVal2"/></div>
+									<div class="stepCombo"><combo data-model="partCurrent" param="Step11StepLen"><combotext/></combo></div>
+									<div class="stepCombo"><combo data-model="partCurrent" param="Step11NoteLen"><combotext/></combo></div>
+									<div class="stepCombo"><combo data-model="partCurrent" param="Step11HoldPause"><combotext/></combo></div>
+								</div>
+								<div id="stepCol12" class="stepCol colAlt" style="flex: 1;">
+									<div class="subLabel">12</div>
+									<div class="stepCombo"><combo data-model="partCurrent" param="Step12Note1"><combotext/></combo></div>
+									<button id="btStep12Learn" class="btn learnBtn" isToggle="1"/>
+									<div class="paramGroup"><knob class="knobRed knobSeq" data-model="partCurrent" param="Step12Velocity"/></div>
+									<div class="paramGroup"><knob class="knob knobSeqSmall" data-model="partCurrent" param="Step12Cutoff"/></div>
+									<div class="paramGroup"><knob class="knob knobSeqSmall" data-model="partCurrent" param="Step12CtrVal1"/></div>
+									<div class="paramGroup"><knob class="knob knobSeqSmall" data-model="partCurrent" param="Step12CtrVal2"/></div>
+									<div class="stepCombo"><combo data-model="partCurrent" param="Step12StepLen"><combotext/></combo></div>
+									<div class="stepCombo"><combo data-model="partCurrent" param="Step12NoteLen"><combotext/></combo></div>
+									<div class="stepCombo"><combo data-model="partCurrent" param="Step12HoldPause"><combotext/></combo></div>
+								</div>
+								<div id="stepCol13" class="stepCol" style="flex: 1;">
+									<div class="subLabel">13</div>
+									<div class="stepCombo"><combo data-model="partCurrent" param="Step13Note1"><combotext/></combo></div>
+									<button id="btStep13Learn" class="btn learnBtn" isToggle="1"/>
+									<div class="paramGroup"><knob class="knobRed knobSeq" data-model="partCurrent" param="Step13Velocity"/></div>
+									<div class="paramGroup"><knob class="knob knobSeqSmall" data-model="partCurrent" param="Step13Cutoff"/></div>
+									<div class="paramGroup"><knob class="knob knobSeqSmall" data-model="partCurrent" param="Step13CtrVal1"/></div>
+									<div class="paramGroup"><knob class="knob knobSeqSmall" data-model="partCurrent" param="Step13CtrVal2"/></div>
+									<div class="stepCombo"><combo data-model="partCurrent" param="Step13StepLen"><combotext/></combo></div>
+									<div class="stepCombo"><combo data-model="partCurrent" param="Step13NoteLen"><combotext/></combo></div>
+									<div class="stepCombo"><combo data-model="partCurrent" param="Step13HoldPause"><combotext/></combo></div>
+								</div>
+								<div id="stepCol14" class="stepCol colAlt" style="flex: 1;">
+									<div class="subLabel">14</div>
+									<div class="stepCombo"><combo data-model="partCurrent" param="Step14Note1"><combotext/></combo></div>
+									<button id="btStep14Learn" class="btn learnBtn" isToggle="1"/>
+									<div class="paramGroup"><knob class="knobRed knobSeq" data-model="partCurrent" param="Step14Velocity"/></div>
+									<div class="paramGroup"><knob class="knob knobSeqSmall" data-model="partCurrent" param="Step14Cutoff"/></div>
+									<div class="paramGroup"><knob class="knob knobSeqSmall" data-model="partCurrent" param="Step14CtrVal1"/></div>
+									<div class="paramGroup"><knob class="knob knobSeqSmall" data-model="partCurrent" param="Step14CtrVal2"/></div>
+									<div class="stepCombo"><combo data-model="partCurrent" param="Step14StepLen"><combotext/></combo></div>
+									<div class="stepCombo"><combo data-model="partCurrent" param="Step14NoteLen"><combotext/></combo></div>
+									<div class="stepCombo"><combo data-model="partCurrent" param="Step14HoldPause"><combotext/></combo></div>
+								</div>
+								<div id="stepCol15" class="stepCol" style="flex: 1;">
+									<div class="subLabel">15</div>
+									<div class="stepCombo"><combo data-model="partCurrent" param="Step15Note1"><combotext/></combo></div>
+									<button id="btStep15Learn" class="btn learnBtn" isToggle="1"/>
+									<div class="paramGroup"><knob class="knobRed knobSeq" data-model="partCurrent" param="Step15Velocity"/></div>
+									<div class="paramGroup"><knob class="knob knobSeqSmall" data-model="partCurrent" param="Step15Cutoff"/></div>
+									<div class="paramGroup"><knob class="knob knobSeqSmall" data-model="partCurrent" param="Step15CtrVal1"/></div>
+									<div class="paramGroup"><knob class="knob knobSeqSmall" data-model="partCurrent" param="Step15CtrVal2"/></div>
+									<div class="stepCombo"><combo data-model="partCurrent" param="Step15StepLen"><combotext/></combo></div>
+									<div class="stepCombo"><combo data-model="partCurrent" param="Step15NoteLen"><combotext/></combo></div>
+									<div class="stepCombo"><combo data-model="partCurrent" param="Step15HoldPause"><combotext/></combo></div>
+								</div>
+								<div id="stepCol16" class="stepCol colAlt" style="flex: 1;">
+									<div class="subLabel">16</div>
+									<div class="stepCombo"><combo data-model="partCurrent" param="Step16Note1"><combotext/></combo></div>
+									<button id="btStep16Learn" class="btn learnBtn" isToggle="1"/>
+									<div class="paramGroup"><knob class="knobRed knobSeq" data-model="partCurrent" param="Step16Velocity"/></div>
+									<div class="paramGroup"><knob class="knob knobSeqSmall" data-model="partCurrent" param="Step16Cutoff"/></div>
+									<div class="paramGroup"><knob class="knob knobSeqSmall" data-model="partCurrent" param="Step16CtrVal1"/></div>
+									<div class="paramGroup"><knob class="knob knobSeqSmall" data-model="partCurrent" param="Step16CtrVal2"/></div>
+									<div class="stepCombo"><combo data-model="partCurrent" param="Step16StepLen"><combotext/></combo></div>
+									<div class="stepCombo"><combo data-model="partCurrent" param="Step16NoteLen"><combotext/></combo></div>
+									<div class="stepCombo"><combo data-model="partCurrent" param="Step16HoldPause"><combotext/></combo></div>
+								</div>
+							</div>
+						</div>
+					</div>
+
+					<div class="section" style="flex: 1;">
+						<div class="sectionHeader">STEPS 17-32 (BANK C / D)</div>
+						<div class="sectionBody">
+							<div style="display: flex; flex-direction: row; gap: 6dp; flex: 1; align-items: stretch;">
+								<div class="stepLabelCol" style="justify-content: flex-start; gap: 0dp;">
+									<div class="paramName" style="height: 36dp; padding-top: 2dp; box-sizing: border-box;">Step</div>
+									<div class="paramName" style="height: 59dp; padding-top: 16dp; box-sizing: border-box;">Note</div>
+									<div class="paramName" style="height: 59dp; padding-top: 16dp; box-sizing: border-box;">Learn</div>
+									<div class="paramName" style="height: 125dp; padding-top: 49dp; box-sizing: border-box;">Vel</div>
+									<div class="paramName" style="height: 72dp; padding-top: 22dp; box-sizing: border-box;">Cutoff</div>
+									<div class="paramName" style="height: 72dp; padding-top: 22dp; box-sizing: border-box;">Ctr 1</div>
+									<div class="paramName" style="height: 72dp; padding-top: 22dp; box-sizing: border-box;">Ctr 2</div>
+									<div class="paramName" style="height: 59dp; padding-top: 16dp; box-sizing: border-box;">Step Len</div>
+									<div class="paramName" style="height: 59dp; padding-top: 16dp; box-sizing: border-box;">Note Len</div>
+									<div class="paramName" style="height: 59dp; padding-top: 16dp; box-sizing: border-box;">Hold</div>
+								</div>
+								<div id="stepCol17" class="stepCol" style="flex: 1;">
+									<div class="subLabel">17</div>
+									<div class="stepCombo"><combo data-model="partCurrent" param="Step17Note1"><combotext/></combo></div>
+									<button id="btStep17Learn" class="btn learnBtn" isToggle="1"/>
+									<div class="paramGroup"><knob class="knobRed knobSeq" data-model="partCurrent" param="Step17Velocity"/></div>
+									<div class="paramGroup"><knob class="knob knobSeqSmall" data-model="partCurrent" param="Step17Cutoff"/></div>
+									<div class="paramGroup"><knob class="knob knobSeqSmall" data-model="partCurrent" param="Step17CtrVal1"/></div>
+									<div class="paramGroup"><knob class="knob knobSeqSmall" data-model="partCurrent" param="Step17CtrVal2"/></div>
+									<div class="stepCombo"><combo data-model="partCurrent" param="Step17StepLen"><combotext/></combo></div>
+									<div class="stepCombo"><combo data-model="partCurrent" param="Step17NoteLen"><combotext/></combo></div>
+									<div class="stepCombo"><combo data-model="partCurrent" param="Step17HoldPause"><combotext/></combo></div>
+								</div>
+								<div id="stepCol18" class="stepCol colAlt" style="flex: 1;">
+									<div class="subLabel">18</div>
+									<div class="stepCombo"><combo data-model="partCurrent" param="Step18Note1"><combotext/></combo></div>
+									<button id="btStep18Learn" class="btn learnBtn" isToggle="1"/>
+									<div class="paramGroup"><knob class="knobRed knobSeq" data-model="partCurrent" param="Step18Velocity"/></div>
+									<div class="paramGroup"><knob class="knob knobSeqSmall" data-model="partCurrent" param="Step18Cutoff"/></div>
+									<div class="paramGroup"><knob class="knob knobSeqSmall" data-model="partCurrent" param="Step18CtrVal1"/></div>
+									<div class="paramGroup"><knob class="knob knobSeqSmall" data-model="partCurrent" param="Step18CtrVal2"/></div>
+									<div class="stepCombo"><combo data-model="partCurrent" param="Step18StepLen"><combotext/></combo></div>
+									<div class="stepCombo"><combo data-model="partCurrent" param="Step18NoteLen"><combotext/></combo></div>
+									<div class="stepCombo"><combo data-model="partCurrent" param="Step18HoldPause"><combotext/></combo></div>
+								</div>
+								<div id="stepCol19" class="stepCol" style="flex: 1;">
+									<div class="subLabel">19</div>
+									<div class="stepCombo"><combo data-model="partCurrent" param="Step19Note1"><combotext/></combo></div>
+									<button id="btStep19Learn" class="btn learnBtn" isToggle="1"/>
+									<div class="paramGroup"><knob class="knobRed knobSeq" data-model="partCurrent" param="Step19Velocity"/></div>
+									<div class="paramGroup"><knob class="knob knobSeqSmall" data-model="partCurrent" param="Step19Cutoff"/></div>
+									<div class="paramGroup"><knob class="knob knobSeqSmall" data-model="partCurrent" param="Step19CtrVal1"/></div>
+									<div class="paramGroup"><knob class="knob knobSeqSmall" data-model="partCurrent" param="Step19CtrVal2"/></div>
+									<div class="stepCombo"><combo data-model="partCurrent" param="Step19StepLen"><combotext/></combo></div>
+									<div class="stepCombo"><combo data-model="partCurrent" param="Step19NoteLen"><combotext/></combo></div>
+									<div class="stepCombo"><combo data-model="partCurrent" param="Step19HoldPause"><combotext/></combo></div>
+								</div>
+								<div id="stepCol20" class="stepCol colAlt" style="flex: 1;">
+									<div class="subLabel">20</div>
+									<div class="stepCombo"><combo data-model="partCurrent" param="Step20Note1"><combotext/></combo></div>
+									<button id="btStep20Learn" class="btn learnBtn" isToggle="1"/>
+									<div class="paramGroup"><knob class="knobRed knobSeq" data-model="partCurrent" param="Step20Velocity"/></div>
+									<div class="paramGroup"><knob class="knob knobSeqSmall" data-model="partCurrent" param="Step20Cutoff"/></div>
+									<div class="paramGroup"><knob class="knob knobSeqSmall" data-model="partCurrent" param="Step20CtrVal1"/></div>
+									<div class="paramGroup"><knob class="knob knobSeqSmall" data-model="partCurrent" param="Step20CtrVal2"/></div>
+									<div class="stepCombo"><combo data-model="partCurrent" param="Step20StepLen"><combotext/></combo></div>
+									<div class="stepCombo"><combo data-model="partCurrent" param="Step20NoteLen"><combotext/></combo></div>
+									<div class="stepCombo"><combo data-model="partCurrent" param="Step20HoldPause"><combotext/></combo></div>
+								</div>
+								<div id="stepCol21" class="stepCol" style="flex: 1;">
+									<div class="subLabel">21</div>
+									<div class="stepCombo"><combo data-model="partCurrent" param="Step21Note1"><combotext/></combo></div>
+									<button id="btStep21Learn" class="btn learnBtn" isToggle="1"/>
+									<div class="paramGroup"><knob class="knobRed knobSeq" data-model="partCurrent" param="Step21Velocity"/></div>
+									<div class="paramGroup"><knob class="knob knobSeqSmall" data-model="partCurrent" param="Step21Cutoff"/></div>
+									<div class="paramGroup"><knob class="knob knobSeqSmall" data-model="partCurrent" param="Step21CtrVal1"/></div>
+									<div class="paramGroup"><knob class="knob knobSeqSmall" data-model="partCurrent" param="Step21CtrVal2"/></div>
+									<div class="stepCombo"><combo data-model="partCurrent" param="Step21StepLen"><combotext/></combo></div>
+									<div class="stepCombo"><combo data-model="partCurrent" param="Step21NoteLen"><combotext/></combo></div>
+									<div class="stepCombo"><combo data-model="partCurrent" param="Step21HoldPause"><combotext/></combo></div>
+								</div>
+								<div id="stepCol22" class="stepCol colAlt" style="flex: 1;">
+									<div class="subLabel">22</div>
+									<div class="stepCombo"><combo data-model="partCurrent" param="Step22Note1"><combotext/></combo></div>
+									<button id="btStep22Learn" class="btn learnBtn" isToggle="1"/>
+									<div class="paramGroup"><knob class="knobRed knobSeq" data-model="partCurrent" param="Step22Velocity"/></div>
+									<div class="paramGroup"><knob class="knob knobSeqSmall" data-model="partCurrent" param="Step22Cutoff"/></div>
+									<div class="paramGroup"><knob class="knob knobSeqSmall" data-model="partCurrent" param="Step22CtrVal1"/></div>
+									<div class="paramGroup"><knob class="knob knobSeqSmall" data-model="partCurrent" param="Step22CtrVal2"/></div>
+									<div class="stepCombo"><combo data-model="partCurrent" param="Step22StepLen"><combotext/></combo></div>
+									<div class="stepCombo"><combo data-model="partCurrent" param="Step22NoteLen"><combotext/></combo></div>
+									<div class="stepCombo"><combo data-model="partCurrent" param="Step22HoldPause"><combotext/></combo></div>
+								</div>
+								<div id="stepCol23" class="stepCol" style="flex: 1;">
+									<div class="subLabel">23</div>
+									<div class="stepCombo"><combo data-model="partCurrent" param="Step23Note1"><combotext/></combo></div>
+									<button id="btStep23Learn" class="btn learnBtn" isToggle="1"/>
+									<div class="paramGroup"><knob class="knobRed knobSeq" data-model="partCurrent" param="Step23Velocity"/></div>
+									<div class="paramGroup"><knob class="knob knobSeqSmall" data-model="partCurrent" param="Step23Cutoff"/></div>
+									<div class="paramGroup"><knob class="knob knobSeqSmall" data-model="partCurrent" param="Step23CtrVal1"/></div>
+									<div class="paramGroup"><knob class="knob knobSeqSmall" data-model="partCurrent" param="Step23CtrVal2"/></div>
+									<div class="stepCombo"><combo data-model="partCurrent" param="Step23StepLen"><combotext/></combo></div>
+									<div class="stepCombo"><combo data-model="partCurrent" param="Step23NoteLen"><combotext/></combo></div>
+									<div class="stepCombo"><combo data-model="partCurrent" param="Step23HoldPause"><combotext/></combo></div>
+								</div>
+								<div id="stepCol24" class="stepCol colAlt" style="flex: 1;">
+									<div class="subLabel">24</div>
+									<div class="stepCombo"><combo data-model="partCurrent" param="Step24Note1"><combotext/></combo></div>
+									<button id="btStep24Learn" class="btn learnBtn" isToggle="1"/>
+									<div class="paramGroup"><knob class="knobRed knobSeq" data-model="partCurrent" param="Step24Velocity"/></div>
+									<div class="paramGroup"><knob class="knob knobSeqSmall" data-model="partCurrent" param="Step24Cutoff"/></div>
+									<div class="paramGroup"><knob class="knob knobSeqSmall" data-model="partCurrent" param="Step24CtrVal1"/></div>
+									<div class="paramGroup"><knob class="knob knobSeqSmall" data-model="partCurrent" param="Step24CtrVal2"/></div>
+									<div class="stepCombo"><combo data-model="partCurrent" param="Step24StepLen"><combotext/></combo></div>
+									<div class="stepCombo"><combo data-model="partCurrent" param="Step24NoteLen"><combotext/></combo></div>
+									<div class="stepCombo"><combo data-model="partCurrent" param="Step24HoldPause"><combotext/></combo></div>
+								</div>
+								<div id="stepCol25" class="stepCol" style="flex: 1;">
+									<div class="subLabel">25</div>
+									<div class="stepCombo"><combo data-model="partCurrent" param="Step25Note1"><combotext/></combo></div>
+									<button id="btStep25Learn" class="btn learnBtn" isToggle="1"/>
+									<div class="paramGroup"><knob class="knobRed knobSeq" data-model="partCurrent" param="Step25Velocity"/></div>
+									<div class="paramGroup"><knob class="knob knobSeqSmall" data-model="partCurrent" param="Step25Cutoff"/></div>
+									<div class="paramGroup"><knob class="knob knobSeqSmall" data-model="partCurrent" param="Step25CtrVal1"/></div>
+									<div class="paramGroup"><knob class="knob knobSeqSmall" data-model="partCurrent" param="Step25CtrVal2"/></div>
+									<div class="stepCombo"><combo data-model="partCurrent" param="Step25StepLen"><combotext/></combo></div>
+									<div class="stepCombo"><combo data-model="partCurrent" param="Step25NoteLen"><combotext/></combo></div>
+									<div class="stepCombo"><combo data-model="partCurrent" param="Step25HoldPause"><combotext/></combo></div>
+								</div>
+								<div id="stepCol26" class="stepCol colAlt" style="flex: 1;">
+									<div class="subLabel">26</div>
+									<div class="stepCombo"><combo data-model="partCurrent" param="Step26Note1"><combotext/></combo></div>
+									<button id="btStep26Learn" class="btn learnBtn" isToggle="1"/>
+									<div class="paramGroup"><knob class="knobRed knobSeq" data-model="partCurrent" param="Step26Velocity"/></div>
+									<div class="paramGroup"><knob class="knob knobSeqSmall" data-model="partCurrent" param="Step26Cutoff"/></div>
+									<div class="paramGroup"><knob class="knob knobSeqSmall" data-model="partCurrent" param="Step26CtrVal1"/></div>
+									<div class="paramGroup"><knob class="knob knobSeqSmall" data-model="partCurrent" param="Step26CtrVal2"/></div>
+									<div class="stepCombo"><combo data-model="partCurrent" param="Step26StepLen"><combotext/></combo></div>
+									<div class="stepCombo"><combo data-model="partCurrent" param="Step26NoteLen"><combotext/></combo></div>
+									<div class="stepCombo"><combo data-model="partCurrent" param="Step26HoldPause"><combotext/></combo></div>
+								</div>
+								<div id="stepCol27" class="stepCol" style="flex: 1;">
+									<div class="subLabel">27</div>
+									<div class="stepCombo"><combo data-model="partCurrent" param="Step27Note1"><combotext/></combo></div>
+									<button id="btStep27Learn" class="btn learnBtn" isToggle="1"/>
+									<div class="paramGroup"><knob class="knobRed knobSeq" data-model="partCurrent" param="Step27Velocity"/></div>
+									<div class="paramGroup"><knob class="knob knobSeqSmall" data-model="partCurrent" param="Step27Cutoff"/></div>
+									<div class="paramGroup"><knob class="knob knobSeqSmall" data-model="partCurrent" param="Step27CtrVal1"/></div>
+									<div class="paramGroup"><knob class="knob knobSeqSmall" data-model="partCurrent" param="Step27CtrVal2"/></div>
+									<div class="stepCombo"><combo data-model="partCurrent" param="Step27StepLen"><combotext/></combo></div>
+									<div class="stepCombo"><combo data-model="partCurrent" param="Step27NoteLen"><combotext/></combo></div>
+									<div class="stepCombo"><combo data-model="partCurrent" param="Step27HoldPause"><combotext/></combo></div>
+								</div>
+								<div id="stepCol28" class="stepCol colAlt" style="flex: 1;">
+									<div class="subLabel">28</div>
+									<div class="stepCombo"><combo data-model="partCurrent" param="Step28Note1"><combotext/></combo></div>
+									<button id="btStep28Learn" class="btn learnBtn" isToggle="1"/>
+									<div class="paramGroup"><knob class="knobRed knobSeq" data-model="partCurrent" param="Step28Velocity"/></div>
+									<div class="paramGroup"><knob class="knob knobSeqSmall" data-model="partCurrent" param="Step28Cutoff"/></div>
+									<div class="paramGroup"><knob class="knob knobSeqSmall" data-model="partCurrent" param="Step28CtrVal1"/></div>
+									<div class="paramGroup"><knob class="knob knobSeqSmall" data-model="partCurrent" param="Step28CtrVal2"/></div>
+									<div class="stepCombo"><combo data-model="partCurrent" param="Step28StepLen"><combotext/></combo></div>
+									<div class="stepCombo"><combo data-model="partCurrent" param="Step28NoteLen"><combotext/></combo></div>
+									<div class="stepCombo"><combo data-model="partCurrent" param="Step28HoldPause"><combotext/></combo></div>
+								</div>
+								<div id="stepCol29" class="stepCol" style="flex: 1;">
+									<div class="subLabel">29</div>
+									<div class="stepCombo"><combo data-model="partCurrent" param="Step29Note1"><combotext/></combo></div>
+									<button id="btStep29Learn" class="btn learnBtn" isToggle="1"/>
+									<div class="paramGroup"><knob class="knobRed knobSeq" data-model="partCurrent" param="Step29Velocity"/></div>
+									<div class="paramGroup"><knob class="knob knobSeqSmall" data-model="partCurrent" param="Step29Cutoff"/></div>
+									<div class="paramGroup"><knob class="knob knobSeqSmall" data-model="partCurrent" param="Step29CtrVal1"/></div>
+									<div class="paramGroup"><knob class="knob knobSeqSmall" data-model="partCurrent" param="Step29CtrVal2"/></div>
+									<div class="stepCombo"><combo data-model="partCurrent" param="Step29StepLen"><combotext/></combo></div>
+									<div class="stepCombo"><combo data-model="partCurrent" param="Step29NoteLen"><combotext/></combo></div>
+									<div class="stepCombo"><combo data-model="partCurrent" param="Step29HoldPause"><combotext/></combo></div>
+								</div>
+								<div id="stepCol30" class="stepCol colAlt" style="flex: 1;">
+									<div class="subLabel">30</div>
+									<div class="stepCombo"><combo data-model="partCurrent" param="Step30Note1"><combotext/></combo></div>
+									<button id="btStep30Learn" class="btn learnBtn" isToggle="1"/>
+									<div class="paramGroup"><knob class="knobRed knobSeq" data-model="partCurrent" param="Step30Velocity"/></div>
+									<div class="paramGroup"><knob class="knob knobSeqSmall" data-model="partCurrent" param="Step30Cutoff"/></div>
+									<div class="paramGroup"><knob class="knob knobSeqSmall" data-model="partCurrent" param="Step30CtrVal1"/></div>
+									<div class="paramGroup"><knob class="knob knobSeqSmall" data-model="partCurrent" param="Step30CtrVal2"/></div>
+									<div class="stepCombo"><combo data-model="partCurrent" param="Step30StepLen"><combotext/></combo></div>
+									<div class="stepCombo"><combo data-model="partCurrent" param="Step30NoteLen"><combotext/></combo></div>
+									<div class="stepCombo"><combo data-model="partCurrent" param="Step30HoldPause"><combotext/></combo></div>
+								</div>
+								<div id="stepCol31" class="stepCol" style="flex: 1;">
+									<div class="subLabel">31</div>
+									<div class="stepCombo"><combo data-model="partCurrent" param="Step31Note1"><combotext/></combo></div>
+									<button id="btStep31Learn" class="btn learnBtn" isToggle="1"/>
+									<div class="paramGroup"><knob class="knobRed knobSeq" data-model="partCurrent" param="Step31Velocity"/></div>
+									<div class="paramGroup"><knob class="knob knobSeqSmall" data-model="partCurrent" param="Step31Cutoff"/></div>
+									<div class="paramGroup"><knob class="knob knobSeqSmall" data-model="partCurrent" param="Step31CtrVal1"/></div>
+									<div class="paramGroup"><knob class="knob knobSeqSmall" data-model="partCurrent" param="Step31CtrVal2"/></div>
+									<div class="stepCombo"><combo data-model="partCurrent" param="Step31StepLen"><combotext/></combo></div>
+									<div class="stepCombo"><combo data-model="partCurrent" param="Step31NoteLen"><combotext/></combo></div>
+									<div class="stepCombo"><combo data-model="partCurrent" param="Step31HoldPause"><combotext/></combo></div>
+								</div>
+								<div id="stepCol32" class="stepCol colAlt" style="flex: 1;">
+									<div class="subLabel">32</div>
+									<div class="stepCombo"><combo data-model="partCurrent" param="Step32Note1"><combotext/></combo></div>
+									<button id="btStep32Learn" class="btn learnBtn" isToggle="1"/>
+									<div class="paramGroup"><knob class="knobRed knobSeq" data-model="partCurrent" param="Step32Velocity"/></div>
+									<div class="paramGroup"><knob class="knob knobSeqSmall" data-model="partCurrent" param="Step32Cutoff"/></div>
+									<div class="paramGroup"><knob class="knob knobSeqSmall" data-model="partCurrent" param="Step32CtrVal1"/></div>
+									<div class="paramGroup"><knob class="knob knobSeqSmall" data-model="partCurrent" param="Step32CtrVal2"/></div>
+									<div class="stepCombo"><combo data-model="partCurrent" param="Step32StepLen"><combotext/></combo></div>
+									<div class="stepCombo"><combo data-model="partCurrent" param="Step32NoteLen"><combotext/></combo></div>
+									<div class="stepCombo"><combo data-model="partCurrent" param="Step32HoldPause"><combotext/></combo></div>
+								</div>
+							</div>
+						</div>
+					</div>
+
+					</div>
+				</div>
+
+				<!-- ===== Page: Osc / Mix ===== -->
+				<div id="pageOsc" class="tabPage" tabgroup="Root" tabpage="0">
+					<div style="display: flex; flex-direction: row; gap: 14dp; flex: 1;">
+
+						<!-- oscillators -->
+						<div style="display: flex; flex-direction: column; gap: 14dp; flex: 1;">
+
+							<div class="section" style="flex: 1;">
+								<div class="sectionHeader">Osc 1</div>
+								<div class="sectionBody">
+									<div class="oscGridRow" style="flex: 0.4;">
+										<div class="oscGridCell">
+											<div class="comboPill"><div class="comboTag">Shape</div><combo data-model="partCurrent" param="O1Shape"><combotext/></combo></div>
+										</div>
+										<div class="oscGridCell">
+											<div class="paramGroup"><knob class="knob" data-model="partCurrent" param="O1Octave"/><div class="paramName">Octave</div></div>
+											<div class="paramGroup"><knob class="knob" data-model="partCurrent" param="O1Semi"/><div class="paramName">Semi</div></div>
+											<div class="paramGroup"><knob class="knob" data-model="partCurrent" param="O1Detune"/><div class="paramName">Detune</div></div>
+										</div>
+										<div class="oscGridCell">
+											<div class="paramGroup"><knob class="knob" data-model="partCurrent" param="O1KeyTrack"/><div class="paramName">Keytrack</div></div>
+											<div class="paramGroup"><knob class="knob" data-model="partCurrent" param="O1BendRange"/><div class="paramName">Bend Range</div></div>
+										</div>
+										<div class="oscGridCell" style="flex: 0.53;"></div>
+									</div>
+									<div class="oscGridRow" style="flex: 0.6;">
+										<div class="oscGridCell">
+											<div class="colGroup">
+												<div class="comboPill"><div class="comboTag">Source</div><combo data-model="partCurrent" param="O1PwmSource"><combotext/></combo></div>
+												<div class="paramRow">
+													<div class="paramGroup"><knob class="knob" data-model="partCurrent" param="O1PulseWidth"/><div class="paramName">Pulsewidth</div></div>
+													<div class="paramGroup"><knob class="knob" data-model="partCurrent" param="O1Pwm"/><div class="paramName">PWM</div></div>
+												</div>
+											</div>
+										</div>
+										<div class="oscGridCell">
+											<div class="colGroup">
+												<div class="comboPill"><div class="comboTag">Source</div><combo data-model="partCurrent" param="O1FmSource"><combotext/></combo></div>
+												<div class="paramRow">
+													<div class="paramGroup"><knob class="knob" data-model="partCurrent" param="O1FmAmount"/><div class="paramName">FM</div></div>
+												</div>
+											</div>
+										</div>
+										<div class="oscGridCell">
+											<div class="paramGroup"><knob class="knob" data-model="partCurrent" param="O1SubVolume"/><div class="paramName">Sub Level</div></div>
+											<div class="paramGroup"><knob class="knob" data-model="partCurrent" param="O1SubFreqDiv"/><div class="paramName">Freq Divide</div></div>
+										</div>
+										<div class="oscGridCell" style="flex: 0.53;"></div>
+									</div>
+								</div>
+							</div>
+
+							<div class="section" style="flex: 1;">
+								<div class="sectionHeader">Osc 2</div>
+								<div class="sectionBody">
+									<div class="oscGridRow" style="flex: 0.4;">
+										<div class="oscGridCell">
+											<div class="comboPill"><div class="comboTag">Shape</div><combo data-model="partCurrent" param="O2Shape"><combotext/></combo></div>
+										</div>
+										<div class="oscGridCell">
+											<div class="paramGroup"><knob class="knob" data-model="partCurrent" param="O2Octave"/><div class="paramName">Octave</div></div>
+											<div class="paramGroup"><knob class="knob" data-model="partCurrent" param="O2Semi"/><div class="paramName">Semi</div></div>
+											<div class="paramGroup"><knob class="knob" data-model="partCurrent" param="O2Detune"/><div class="paramName">Detune</div></div>
+										</div>
+										<div class="oscGridCell">
+											<div class="paramGroup"><knob class="knob" data-model="partCurrent" param="O2KeyTrack"/><div class="paramName">Keytrack</div></div>
+											<div class="paramGroup"><knob class="knob" data-model="partCurrent" param="O2BendRange"/><div class="paramName">Bend Range</div></div>
+										</div>
+										<div class="oscGridCell" style="flex: 0.53;"></div>
+									</div>
+									<div class="oscGridRow" style="flex: 0.6;">
+										<div class="oscGridCell">
+											<div class="colGroup">
+												<div class="comboPill"><div class="comboTag">Source</div><combo data-model="partCurrent" param="O2PwmSource"><combotext/></combo></div>
+												<div class="paramRow">
+													<div class="paramGroup"><knob class="knob" data-model="partCurrent" param="O2PulseWidth"/><div class="paramName">Pulsewidth</div></div>
+													<div class="paramGroup"><knob class="knob" data-model="partCurrent" param="O2Pwm"/><div class="paramName">PWM</div></div>
+												</div>
+											</div>
+										</div>
+										<div class="oscGridCell">
+											<div class="colGroup">
+												<div class="comboPill"><div class="comboTag">Source</div><combo data-model="partCurrent" param="O2FmSource"><combotext/></combo></div>
+												<div class="paramRow">
+													<div class="paramGroup"><knob class="knob" data-model="partCurrent" param="O2FmAmount"/><div class="paramName">FM</div></div>
+												</div>
+											</div>
+										</div>
+										<div class="oscGridCell">
+											<div class="paramGroup"><knob class="knob" data-model="partCurrent" param="O2SubVolume"/><div class="paramName">Sub Level</div></div>
+											<div class="paramGroup"><knob class="knob" data-model="partCurrent" param="O2SubFreqDiv"/><div class="paramName">Freq Divide</div></div>
+										</div>
+										<div class="oscGridCell" style="flex: 0.53;">
+											<div class="switchGroup"><button class="toggle" data-model="partCurrent" isToggle="1" param="Sync"/><div class="paramName">Sync to Osc 3</div></div>
+										</div>
+									</div>
+								</div>
+							</div>
+
+							<div class="section" style="flex: 1;">
+								<div class="sectionHeader">Osc 3</div>
+								<div class="sectionBody">
+									<div class="oscGridRow" style="flex: 0.4;">
+										<div class="oscGridCell">
+											<div class="comboPill"><div class="comboTag">Shape</div><combo data-model="partCurrent" param="O3Shape"><combotext/></combo></div>
+										</div>
+										<div class="oscGridCell">
+											<div class="paramGroup"><knob class="knob" data-model="partCurrent" param="O3Octave"/><div class="paramName">Octave</div></div>
+											<div class="paramGroup"><knob class="knob" data-model="partCurrent" param="O3Semi"/><div class="paramName">Semi</div></div>
+											<div class="paramGroup"><knob class="knob" data-model="partCurrent" param="O3Detune"/><div class="paramName">Detune</div></div>
+										</div>
+										<div class="oscGridCell">
+											<div class="paramGroup"><knob class="knob" data-model="partCurrent" param="O3KeyTrack"/><div class="paramName">Keytrack</div></div>
+											<div class="paramGroup"><knob class="knob" data-model="partCurrent" param="O3BendRange"/><div class="paramName">Bend Range</div></div>
+										</div>
+										<div class="oscGridCell" style="flex: 0.53;"></div>
+									</div>
+									<div class="oscGridRow" style="flex: 0.6;">
+										<div class="oscGridCell">
+											<div class="colGroup">
+												<div class="comboPill"><div class="comboTag">Source</div><combo data-model="partCurrent" param="O3PwmSource"><combotext/></combo></div>
+												<div class="paramRow">
+													<div class="paramGroup"><knob class="knob" data-model="partCurrent" param="O3PulseWidth"/><div class="paramName">Pulsewidth</div></div>
+													<div class="paramGroup"><knob class="knob" data-model="partCurrent" param="O3Pwm"/><div class="paramName">PWM</div></div>
+												</div>
+											</div>
+										</div>
+										<div class="oscGridCell">
+											<div class="colGroup">
+												<div class="comboPill"><div class="comboTag">Source</div><combo data-model="partCurrent" param="O3FmSource"><combotext/></combo></div>
+												<div class="paramRow">
+													<div class="paramGroup"><knob class="knob" data-model="partCurrent" param="O3FmAmount"/><div class="paramName">FM</div></div>
+												</div>
+											</div>
+										</div>
+										<div class="oscGridCell"></div>
+										<div class="oscGridCell" style="flex: 0.53;"></div>
+									</div>
+								</div>
+							</div>
+
+						</div>
+
+						<!-- mixer -->
+						<div class="section" style="flex: 0 0 auto; width: 356dp;">
+							<div class="sectionHeader">Mixer</div>
+							<div class="sectionBody" style="justify-content: space-evenly;">
+								<div class="colGroup">
+									<div class="subLabel">Osc 1</div>
+									<div class="paramRow">
+										<div class="paramGroup"><knob class="knob" data-model="partCurrent" param="O1Level"/><div class="paramName">Vol</div></div>
+										<div class="paramGroup"><knob class="knob" data-model="partCurrent" param="O1Balance"/><div class="paramName">Balance</div></div>
+									</div>
+								</div>
+								<div class="colGroup">
+									<div class="subLabel">Osc 2</div>
+									<div class="paramRow">
+										<div class="paramGroup"><knob class="knob" data-model="partCurrent" param="O2Level"/><div class="paramName">Vol</div></div>
+										<div class="paramGroup"><knob class="knob" data-model="partCurrent" param="O2Balance"/><div class="paramName">Balance</div></div>
+									</div>
+								</div>
+								<div class="colGroup">
+									<div class="subLabel">Osc 3</div>
+									<div class="paramRow">
+										<div class="paramGroup"><knob class="knob" data-model="partCurrent" param="O3Level"/><div class="paramName">Vol</div></div>
+										<div class="paramGroup"><knob class="knob" data-model="partCurrent" param="O3Balance"/><div class="paramName">Balance</div></div>
+									</div>
+								</div>
+								<div class="colGroup">
+									<div class="subLabel">Ring Mod</div>
+									<div class="paramRow">
+										<div class="paramGroup"><knob class="knob" data-model="partCurrent" param="RingModLevel"/><div class="paramName">Vol</div></div>
+										<div class="paramGroup"><knob class="knob" data-model="partCurrent" param="RingModBalance"/><div class="paramName">Balance</div></div>
+									</div>
+								</div>
+								<div class="colGroup">
+									<div class="subLabel">Noise / Ext</div>
+									<div class="paramRow">
+										<div class="paramGroup"><knob class="knob" data-model="partCurrent" param="NoiseLevel"/><div class="paramName">Vol</div></div>
+										<div class="paramGroup"><knob class="knob" data-model="partCurrent" param="NoiseBalance"/><div class="paramName">Balance</div></div>
+									</div>
+								</div>
+							</div>
+						</div>
+
+						<!-- right column -->
+						<div style="display: flex; flex-direction: column; gap: 14dp; width: 620dp; flex: 0 0 auto;">
+
+							<div class="section" style="flex: 1.13;">
+								<div class="sectionHeader">Glide</div>
+								<div class="sectionBody" style="justify-content: center;">
+									<div class="paramRow">
+										<div class="paramGroup"><knob class="knob" data-model="partCurrent" param="GlideRate"/><div class="paramName">Rate</div></div>
+										<div class="switchGroup"><button class="toggle" data-model="partCurrent" isToggle="1" param="GlideEnable"/><div class="paramName">Active</div></div>
+									</div>
+									<div class="paramRow">
+										<div class="comboPill"><div class="comboTag">Mode</div><combo data-model="partCurrent" param="GlideMode"><combotext/></combo></div>
+									</div>
+								</div>
+							</div>
+
+							<div class="section" style="flex: 0.8;">
+								<div class="sectionHeader">Pitch Mod</div>
+								<div class="sectionBody" style="justify-content: center;">
+									<div class="paramRow" style="align-items: center;">
+										<div class="paramGroup"><knob class="knob" data-model="partCurrent" param="PitchModAmount"/><div class="paramName">Amount</div></div>
+										<div class="comboPill"><div class="comboTag">Source</div><combo data-model="partCurrent" param="PitchModSrc"><combotext/></combo></div>
+									</div>
+								</div>
+							</div>
+
+							<div class="section" style="flex: 1.13;">
+								<div class="sectionHeader">Voice Mode</div>
+								<div class="sectionBody" style="justify-content: center;">
+									<div class="paramRow">
+										<div class="comboPill"><div class="comboTag">Unisono Mode</div><combo data-model="partCurrent" param="UnisonoCount"><combotext/></combo></div>
+									</div>
+									<div class="paramRow">
+										<div class="paramGroup"><knob class="knob" data-model="partCurrent" param="UnisonoDetune"/><div class="paramName">Unisono Detune</div></div>
+										<div class="switchGroup"><button class="toggle" data-model="partCurrent" isToggle="1" param="VoiceMode"/><div class="paramName">Mono Mode</div></div>
+									</div>
+								</div>
+							</div>
+
+							<div class="section" style="flex: 1.13;">
+								<div class="sectionHeader">Amp</div>
+								<div class="sectionBody" style="justify-content: center;">
+									<div class="paramRow">
+										<div class="comboPill"><div class="comboTag">Source</div><combo data-model="partCurrent" param="AmpModSource"><combotext/></combo></div>
+									</div>
+									<div class="paramRow">
+										<div class="paramGroup"><knob class="knob" data-model="partCurrent" param="AmpVolume"/><div class="paramName">Volume</div></div>
+										<div class="paramGroup"><knob class="knob" data-model="partCurrent" param="AmpVelocity"/><div class="paramName">Velocity Mod</div></div>
+										<div class="paramGroup"><knob class="knob" data-model="partCurrent" param="AmpModAmount"/><div class="paramName">Mod</div></div>
+									</div>
+								</div>
+							</div>
+
+							<div class="section" style="flex: 0.8;">
+								<div class="sectionHeader">Noise / External Input</div>
+								<div class="sectionBody" style="justify-content: center;">
+									<div class="paramRow">
+										<div class="comboPill"><div class="comboTag">Filter 1</div><combo data-model="partCurrent" param="NoiseModeF1"><combotext/></combo></div>
+										<div class="comboPill"><div class="comboTag">Filter 2</div><combo data-model="partCurrent" param="NoiseModeF2"><combotext/></combo></div>
+									</div>
+								</div>
+							</div>
+
+						</div>
+					</div>
+				</div>
+
+				<!-- ===== Page: Patch Browser ===== -->
+				<div id="pagePatchBrowser" class="tabPage" tabgroup="Root" tabpage="1">
+					<div id="container-patchmanager" style="width: 100%; height: 100%;">
+						<template src="patchmanager"/>
+					</div>
+				</div>
+
+				<!-- ===== Page: Multi ===== -->
+				<div id="pageMulti" class="tabPage" tabgroup="Root" tabpage="2">
+					<div class="section" style="flex: 1;">
+						<div class="sectionHeader">Multi Editor</div>
+						<div class="sectionBody" id="multiEditor" disabledAlpha="0.4">
+							<div style="display: flex; flex-direction: row; gap: 4dp; flex: 1; justify-content: space-evenly;">
+								<div class="multiLabelCol">
+									<div class="subLabel">Inst</div>
+									<div class="paramName">Transpose</div>
+									<div class="paramName">Detune</div>
+									<div class="paramName">Key Hi</div>
+									<div class="paramName">Key Lo</div>
+									<div class="paramName">Vel Hi</div>
+									<div class="paramName">Vel Lo</div>
+									<div class="paramName">Pan</div>
+									<div class="paramName">Volume</div>
+									<div class="paramName">Channel</div>
+									<div class="paramName">Output</div>
+								</div>
+								<div class="multiCol" style="flex: 1;">
+									<div class="subLabel">1</div>
+									<div class="paramGroup"><knob class="knob knobSmall" data-model="partCurrent" param="MI0Transpose"/></div>
+									<div class="paramGroup"><knob class="knob knobSmall" data-model="partCurrent" param="MI0Detune"/></div>
+									<div class="stepCombo"><combo data-model="partCurrent" param="MI0KeyHigh"><combotext/></combo></div>
+									<div class="stepCombo"><combo data-model="partCurrent" param="MI0KeyLow"><combotext/></combo></div>
+									<div class="stepCombo"><combo data-model="partCurrent" param="MI0VeloHigh"><combotext/></combo></div>
+									<div class="stepCombo"><combo data-model="partCurrent" param="MI0VeloLow"><combotext/></combo></div>
+									<div class="paramGroup"><knob class="knob knobSmall" data-model="partCurrent" param="MI0Pan"/></div>
+									<div class="paramGroup"><knob class="knob knobSmall" data-model="partCurrent" param="MI0Volume"/></div>
+									<div class="stepCombo"><combo data-model="partCurrent" param="MI0MidiChannel"><combotext/></combo></div>
+									<div class="stepCombo"><combo data-model="partCurrent" param="MI0Output"><combotext/></combo></div>
+								</div>
+								<div class="multiCol colAlt" style="flex: 1;">
+									<div class="subLabel">2</div>
+									<div class="paramGroup"><knob class="knob knobSmall" data-model="partCurrent" param="MI1Transpose"/></div>
+									<div class="paramGroup"><knob class="knob knobSmall" data-model="partCurrent" param="MI1Detune"/></div>
+									<div class="stepCombo"><combo data-model="partCurrent" param="MI1KeyHigh"><combotext/></combo></div>
+									<div class="stepCombo"><combo data-model="partCurrent" param="MI1KeyLow"><combotext/></combo></div>
+									<div class="stepCombo"><combo data-model="partCurrent" param="MI1VeloHigh"><combotext/></combo></div>
+									<div class="stepCombo"><combo data-model="partCurrent" param="MI1VeloLow"><combotext/></combo></div>
+									<div class="paramGroup"><knob class="knob knobSmall" data-model="partCurrent" param="MI1Pan"/></div>
+									<div class="paramGroup"><knob class="knob knobSmall" data-model="partCurrent" param="MI1Volume"/></div>
+									<div class="stepCombo"><combo data-model="partCurrent" param="MI1MidiChannel"><combotext/></combo></div>
+									<div class="stepCombo"><combo data-model="partCurrent" param="MI1Output"><combotext/></combo></div>
+								</div>
+								<div class="multiCol" style="flex: 1;">
+									<div class="subLabel">3</div>
+									<div class="paramGroup"><knob class="knob knobSmall" data-model="partCurrent" param="MI2Transpose"/></div>
+									<div class="paramGroup"><knob class="knob knobSmall" data-model="partCurrent" param="MI2Detune"/></div>
+									<div class="stepCombo"><combo data-model="partCurrent" param="MI2KeyHigh"><combotext/></combo></div>
+									<div class="stepCombo"><combo data-model="partCurrent" param="MI2KeyLow"><combotext/></combo></div>
+									<div class="stepCombo"><combo data-model="partCurrent" param="MI2VeloHigh"><combotext/></combo></div>
+									<div class="stepCombo"><combo data-model="partCurrent" param="MI2VeloLow"><combotext/></combo></div>
+									<div class="paramGroup"><knob class="knob knobSmall" data-model="partCurrent" param="MI2Pan"/></div>
+									<div class="paramGroup"><knob class="knob knobSmall" data-model="partCurrent" param="MI2Volume"/></div>
+									<div class="stepCombo"><combo data-model="partCurrent" param="MI2MidiChannel"><combotext/></combo></div>
+									<div class="stepCombo"><combo data-model="partCurrent" param="MI2Output"><combotext/></combo></div>
+								</div>
+								<div class="multiCol colAlt" style="flex: 1;">
+									<div class="subLabel">4</div>
+									<div class="paramGroup"><knob class="knob knobSmall" data-model="partCurrent" param="MI3Transpose"/></div>
+									<div class="paramGroup"><knob class="knob knobSmall" data-model="partCurrent" param="MI3Detune"/></div>
+									<div class="stepCombo"><combo data-model="partCurrent" param="MI3KeyHigh"><combotext/></combo></div>
+									<div class="stepCombo"><combo data-model="partCurrent" param="MI3KeyLow"><combotext/></combo></div>
+									<div class="stepCombo"><combo data-model="partCurrent" param="MI3VeloHigh"><combotext/></combo></div>
+									<div class="stepCombo"><combo data-model="partCurrent" param="MI3VeloLow"><combotext/></combo></div>
+									<div class="paramGroup"><knob class="knob knobSmall" data-model="partCurrent" param="MI3Pan"/></div>
+									<div class="paramGroup"><knob class="knob knobSmall" data-model="partCurrent" param="MI3Volume"/></div>
+									<div class="stepCombo"><combo data-model="partCurrent" param="MI3MidiChannel"><combotext/></combo></div>
+									<div class="stepCombo"><combo data-model="partCurrent" param="MI3Output"><combotext/></combo></div>
+								</div>
+								<div class="multiCol" style="flex: 1;">
+									<div class="subLabel">5</div>
+									<div class="paramGroup"><knob class="knob knobSmall" data-model="partCurrent" param="MI4Transpose"/></div>
+									<div class="paramGroup"><knob class="knob knobSmall" data-model="partCurrent" param="MI4Detune"/></div>
+									<div class="stepCombo"><combo data-model="partCurrent" param="MI4KeyHigh"><combotext/></combo></div>
+									<div class="stepCombo"><combo data-model="partCurrent" param="MI4KeyLow"><combotext/></combo></div>
+									<div class="stepCombo"><combo data-model="partCurrent" param="MI4VeloHigh"><combotext/></combo></div>
+									<div class="stepCombo"><combo data-model="partCurrent" param="MI4VeloLow"><combotext/></combo></div>
+									<div class="paramGroup"><knob class="knob knobSmall" data-model="partCurrent" param="MI4Pan"/></div>
+									<div class="paramGroup"><knob class="knob knobSmall" data-model="partCurrent" param="MI4Volume"/></div>
+									<div class="stepCombo"><combo data-model="partCurrent" param="MI4MidiChannel"><combotext/></combo></div>
+									<div class="stepCombo"><combo data-model="partCurrent" param="MI4Output"><combotext/></combo></div>
+								</div>
+								<div class="multiCol colAlt" style="flex: 1;">
+									<div class="subLabel">6</div>
+									<div class="paramGroup"><knob class="knob knobSmall" data-model="partCurrent" param="MI5Transpose"/></div>
+									<div class="paramGroup"><knob class="knob knobSmall" data-model="partCurrent" param="MI5Detune"/></div>
+									<div class="stepCombo"><combo data-model="partCurrent" param="MI5KeyHigh"><combotext/></combo></div>
+									<div class="stepCombo"><combo data-model="partCurrent" param="MI5KeyLow"><combotext/></combo></div>
+									<div class="stepCombo"><combo data-model="partCurrent" param="MI5VeloHigh"><combotext/></combo></div>
+									<div class="stepCombo"><combo data-model="partCurrent" param="MI5VeloLow"><combotext/></combo></div>
+									<div class="paramGroup"><knob class="knob knobSmall" data-model="partCurrent" param="MI5Pan"/></div>
+									<div class="paramGroup"><knob class="knob knobSmall" data-model="partCurrent" param="MI5Volume"/></div>
+									<div class="stepCombo"><combo data-model="partCurrent" param="MI5MidiChannel"><combotext/></combo></div>
+									<div class="stepCombo"><combo data-model="partCurrent" param="MI5Output"><combotext/></combo></div>
+								</div>
+								<div class="multiCol" style="flex: 1;">
+									<div class="subLabel">7</div>
+									<div class="paramGroup"><knob class="knob knobSmall" data-model="partCurrent" param="MI6Transpose"/></div>
+									<div class="paramGroup"><knob class="knob knobSmall" data-model="partCurrent" param="MI6Detune"/></div>
+									<div class="stepCombo"><combo data-model="partCurrent" param="MI6KeyHigh"><combotext/></combo></div>
+									<div class="stepCombo"><combo data-model="partCurrent" param="MI6KeyLow"><combotext/></combo></div>
+									<div class="stepCombo"><combo data-model="partCurrent" param="MI6VeloHigh"><combotext/></combo></div>
+									<div class="stepCombo"><combo data-model="partCurrent" param="MI6VeloLow"><combotext/></combo></div>
+									<div class="paramGroup"><knob class="knob knobSmall" data-model="partCurrent" param="MI6Pan"/></div>
+									<div class="paramGroup"><knob class="knob knobSmall" data-model="partCurrent" param="MI6Volume"/></div>
+									<div class="stepCombo"><combo data-model="partCurrent" param="MI6MidiChannel"><combotext/></combo></div>
+									<div class="stepCombo"><combo data-model="partCurrent" param="MI6Output"><combotext/></combo></div>
+								</div>
+								<div class="multiCol colAlt" style="flex: 1;">
+									<div class="subLabel">8</div>
+									<div class="paramGroup"><knob class="knob knobSmall" data-model="partCurrent" param="MI7Transpose"/></div>
+									<div class="paramGroup"><knob class="knob knobSmall" data-model="partCurrent" param="MI7Detune"/></div>
+									<div class="stepCombo"><combo data-model="partCurrent" param="MI7KeyHigh"><combotext/></combo></div>
+									<div class="stepCombo"><combo data-model="partCurrent" param="MI7KeyLow"><combotext/></combo></div>
+									<div class="stepCombo"><combo data-model="partCurrent" param="MI7VeloHigh"><combotext/></combo></div>
+									<div class="stepCombo"><combo data-model="partCurrent" param="MI7VeloLow"><combotext/></combo></div>
+									<div class="paramGroup"><knob class="knob knobSmall" data-model="partCurrent" param="MI7Pan"/></div>
+									<div class="paramGroup"><knob class="knob knobSmall" data-model="partCurrent" param="MI7Volume"/></div>
+									<div class="stepCombo"><combo data-model="partCurrent" param="MI7MidiChannel"><combotext/></combo></div>
+									<div class="stepCombo"><combo data-model="partCurrent" param="MI7Output"><combotext/></combo></div>
+								</div>
+								<div class="multiCol" style="flex: 1;">
+									<div class="subLabel">9</div>
+									<div class="paramGroup"><knob class="knob knobSmall" data-model="partCurrent" param="MI8Transpose"/></div>
+									<div class="paramGroup"><knob class="knob knobSmall" data-model="partCurrent" param="MI8Detune"/></div>
+									<div class="stepCombo"><combo data-model="partCurrent" param="MI8KeyHigh"><combotext/></combo></div>
+									<div class="stepCombo"><combo data-model="partCurrent" param="MI8KeyLow"><combotext/></combo></div>
+									<div class="stepCombo"><combo data-model="partCurrent" param="MI8VeloHigh"><combotext/></combo></div>
+									<div class="stepCombo"><combo data-model="partCurrent" param="MI8VeloLow"><combotext/></combo></div>
+									<div class="paramGroup"><knob class="knob knobSmall" data-model="partCurrent" param="MI8Pan"/></div>
+									<div class="paramGroup"><knob class="knob knobSmall" data-model="partCurrent" param="MI8Volume"/></div>
+									<div class="stepCombo"><combo data-model="partCurrent" param="MI8MidiChannel"><combotext/></combo></div>
+									<div class="stepCombo"><combo data-model="partCurrent" param="MI8Output"><combotext/></combo></div>
+								</div>
+								<div class="multiCol colAlt" style="flex: 1;">
+									<div class="subLabel">10</div>
+									<div class="paramGroup"><knob class="knob knobSmall" data-model="partCurrent" param="MI9Transpose"/></div>
+									<div class="paramGroup"><knob class="knob knobSmall" data-model="partCurrent" param="MI9Detune"/></div>
+									<div class="stepCombo"><combo data-model="partCurrent" param="MI9KeyHigh"><combotext/></combo></div>
+									<div class="stepCombo"><combo data-model="partCurrent" param="MI9KeyLow"><combotext/></combo></div>
+									<div class="stepCombo"><combo data-model="partCurrent" param="MI9VeloHigh"><combotext/></combo></div>
+									<div class="stepCombo"><combo data-model="partCurrent" param="MI9VeloLow"><combotext/></combo></div>
+									<div class="paramGroup"><knob class="knob knobSmall" data-model="partCurrent" param="MI9Pan"/></div>
+									<div class="paramGroup"><knob class="knob knobSmall" data-model="partCurrent" param="MI9Volume"/></div>
+									<div class="stepCombo"><combo data-model="partCurrent" param="MI9MidiChannel"><combotext/></combo></div>
+									<div class="stepCombo"><combo data-model="partCurrent" param="MI9Output"><combotext/></combo></div>
+								</div>
+								<div class="multiCol" style="flex: 1;">
+									<div class="subLabel">11</div>
+									<div class="paramGroup"><knob class="knob knobSmall" data-model="partCurrent" param="MI10Transpose"/></div>
+									<div class="paramGroup"><knob class="knob knobSmall" data-model="partCurrent" param="MI10Detune"/></div>
+									<div class="stepCombo"><combo data-model="partCurrent" param="MI10KeyHigh"><combotext/></combo></div>
+									<div class="stepCombo"><combo data-model="partCurrent" param="MI10KeyLow"><combotext/></combo></div>
+									<div class="stepCombo"><combo data-model="partCurrent" param="MI10VeloHigh"><combotext/></combo></div>
+									<div class="stepCombo"><combo data-model="partCurrent" param="MI10VeloLow"><combotext/></combo></div>
+									<div class="paramGroup"><knob class="knob knobSmall" data-model="partCurrent" param="MI10Pan"/></div>
+									<div class="paramGroup"><knob class="knob knobSmall" data-model="partCurrent" param="MI10Volume"/></div>
+									<div class="stepCombo"><combo data-model="partCurrent" param="MI10MidiChannel"><combotext/></combo></div>
+									<div class="stepCombo"><combo data-model="partCurrent" param="MI10Output"><combotext/></combo></div>
+								</div>
+								<div class="multiCol colAlt" style="flex: 1;">
+									<div class="subLabel">12</div>
+									<div class="paramGroup"><knob class="knob knobSmall" data-model="partCurrent" param="MI11Transpose"/></div>
+									<div class="paramGroup"><knob class="knob knobSmall" data-model="partCurrent" param="MI11Detune"/></div>
+									<div class="stepCombo"><combo data-model="partCurrent" param="MI11KeyHigh"><combotext/></combo></div>
+									<div class="stepCombo"><combo data-model="partCurrent" param="MI11KeyLow"><combotext/></combo></div>
+									<div class="stepCombo"><combo data-model="partCurrent" param="MI11VeloHigh"><combotext/></combo></div>
+									<div class="stepCombo"><combo data-model="partCurrent" param="MI11VeloLow"><combotext/></combo></div>
+									<div class="paramGroup"><knob class="knob knobSmall" data-model="partCurrent" param="MI11Pan"/></div>
+									<div class="paramGroup"><knob class="knob knobSmall" data-model="partCurrent" param="MI11Volume"/></div>
+									<div class="stepCombo"><combo data-model="partCurrent" param="MI11MidiChannel"><combotext/></combo></div>
+									<div class="stepCombo"><combo data-model="partCurrent" param="MI11Output"><combotext/></combo></div>
+								</div>
+								<div class="multiCol" style="flex: 1;">
+									<div class="subLabel">13</div>
+									<div class="paramGroup"><knob class="knob knobSmall" data-model="partCurrent" param="MI12Transpose"/></div>
+									<div class="paramGroup"><knob class="knob knobSmall" data-model="partCurrent" param="MI12Detune"/></div>
+									<div class="stepCombo"><combo data-model="partCurrent" param="MI12KeyHigh"><combotext/></combo></div>
+									<div class="stepCombo"><combo data-model="partCurrent" param="MI12KeyLow"><combotext/></combo></div>
+									<div class="stepCombo"><combo data-model="partCurrent" param="MI12VeloHigh"><combotext/></combo></div>
+									<div class="stepCombo"><combo data-model="partCurrent" param="MI12VeloLow"><combotext/></combo></div>
+									<div class="paramGroup"><knob class="knob knobSmall" data-model="partCurrent" param="MI12Pan"/></div>
+									<div class="paramGroup"><knob class="knob knobSmall" data-model="partCurrent" param="MI12Volume"/></div>
+									<div class="stepCombo"><combo data-model="partCurrent" param="MI12MidiChannel"><combotext/></combo></div>
+									<div class="stepCombo"><combo data-model="partCurrent" param="MI12Output"><combotext/></combo></div>
+								</div>
+								<div class="multiCol colAlt" style="flex: 1;">
+									<div class="subLabel">14</div>
+									<div class="paramGroup"><knob class="knob knobSmall" data-model="partCurrent" param="MI13Transpose"/></div>
+									<div class="paramGroup"><knob class="knob knobSmall" data-model="partCurrent" param="MI13Detune"/></div>
+									<div class="stepCombo"><combo data-model="partCurrent" param="MI13KeyHigh"><combotext/></combo></div>
+									<div class="stepCombo"><combo data-model="partCurrent" param="MI13KeyLow"><combotext/></combo></div>
+									<div class="stepCombo"><combo data-model="partCurrent" param="MI13VeloHigh"><combotext/></combo></div>
+									<div class="stepCombo"><combo data-model="partCurrent" param="MI13VeloLow"><combotext/></combo></div>
+									<div class="paramGroup"><knob class="knob knobSmall" data-model="partCurrent" param="MI13Pan"/></div>
+									<div class="paramGroup"><knob class="knob knobSmall" data-model="partCurrent" param="MI13Volume"/></div>
+									<div class="stepCombo"><combo data-model="partCurrent" param="MI13MidiChannel"><combotext/></combo></div>
+									<div class="stepCombo"><combo data-model="partCurrent" param="MI13Output"><combotext/></combo></div>
+								</div>
+								<div class="multiCol" style="flex: 1;">
+									<div class="subLabel">15</div>
+									<div class="paramGroup"><knob class="knob knobSmall" data-model="partCurrent" param="MI14Transpose"/></div>
+									<div class="paramGroup"><knob class="knob knobSmall" data-model="partCurrent" param="MI14Detune"/></div>
+									<div class="stepCombo"><combo data-model="partCurrent" param="MI14KeyHigh"><combotext/></combo></div>
+									<div class="stepCombo"><combo data-model="partCurrent" param="MI14KeyLow"><combotext/></combo></div>
+									<div class="stepCombo"><combo data-model="partCurrent" param="MI14VeloHigh"><combotext/></combo></div>
+									<div class="stepCombo"><combo data-model="partCurrent" param="MI14VeloLow"><combotext/></combo></div>
+									<div class="paramGroup"><knob class="knob knobSmall" data-model="partCurrent" param="MI14Pan"/></div>
+									<div class="paramGroup"><knob class="knob knobSmall" data-model="partCurrent" param="MI14Volume"/></div>
+									<div class="stepCombo"><combo data-model="partCurrent" param="MI14MidiChannel"><combotext/></combo></div>
+									<div class="stepCombo"><combo data-model="partCurrent" param="MI14Output"><combotext/></combo></div>
+								</div>
+								<div class="multiCol colAlt" style="flex: 1;">
+									<div class="subLabel">16</div>
+									<div class="paramGroup"><knob class="knob knobSmall" data-model="partCurrent" param="MI15Transpose"/></div>
+									<div class="paramGroup"><knob class="knob knobSmall" data-model="partCurrent" param="MI15Detune"/></div>
+									<div class="stepCombo"><combo data-model="partCurrent" param="MI15KeyHigh"><combotext/></combo></div>
+									<div class="stepCombo"><combo data-model="partCurrent" param="MI15KeyLow"><combotext/></combo></div>
+									<div class="stepCombo"><combo data-model="partCurrent" param="MI15VeloHigh"><combotext/></combo></div>
+									<div class="stepCombo"><combo data-model="partCurrent" param="MI15VeloLow"><combotext/></combo></div>
+									<div class="paramGroup"><knob class="knob knobSmall" data-model="partCurrent" param="MI15Pan"/></div>
+									<div class="paramGroup"><knob class="knob knobSmall" data-model="partCurrent" param="MI15Volume"/></div>
+									<div class="stepCombo"><combo data-model="partCurrent" param="MI15MidiChannel"><combotext/></combo></div>
+									<div class="stepCombo"><combo data-model="partCurrent" param="MI15Output"><combotext/></combo></div>
+								</div>
+							</div>
+						</div>
+					</div>
+				</div>
+
+				<!-- ===== Page: Filter / Env ===== -->
+				<div id="pageFilters" class="tabPage" tabgroup="Root" tabpage="3">
+					<div style="display: flex; flex-direction: row; gap: 14dp; flex: 1;">
+
+						<!-- filters + routing -->
+						<div style="display: flex; flex-direction: column; gap: 14dp; flex: 1.2;">
+
+							<div class="section" style="flex: 1;">
+								<div class="sectionHeader">Filter 1</div>
+								<div class="sectionBody">
+									<div class="oscGridRow" style="flex: 0.4;">
+										<div class="oscGridCell" style="flex: 0.8;">
+											<div class="comboPill"><div class="comboTag">Type</div><combo data-model="partCurrent" param="F1Type"><combotext/></combo></div>
+										</div>
+										<div class="oscGridCell" style="flex: 1.15;">
+											<div class="paramGroup"><knob id="filter1Cutoff" class="knobRed" controllerLinkCondition="filterLink" controllerLinkTarget="filter2Cutoff" data-model="partCurrent" param="F1Cutoff"/><div class="paramName">Cutoff</div></div>
+											<div class="paramGroup"><knob id="filter1Resonance" class="knob" controllerLinkCondition="filterLink" controllerLinkTarget="filter2Resonance" data-model="partCurrent" param="F1Resonance"/><div class="paramName">Resonance</div></div>
+											<div class="paramGroup"><knob id="filter1Drive" class="knob" controllerLinkCondition="filterLink" controllerLinkTarget="filter2Drive" data-model="partCurrent" param="F1Drive"/><div class="paramName">Drive</div></div>
+										</div>
+										<div class="oscGridCell" style="flex: 1.15;">
+											<div class="paramGroup"><knob id="filter1EnvMod" class="knob" controllerLinkCondition="filterLink" controllerLinkTarget="filter2EnvMod" data-model="partCurrent" param="F1EnvMod"/><div class="paramName">Env Amount</div></div>
+											<div class="paramGroup"><knob id="filter1VelMod" class="knob" controllerLinkCondition="filterLink" controllerLinkTarget="filter2VelMod" data-model="partCurrent" param="F1VelMod"/><div class="paramName">Env Velocity</div></div>
+											<div class="paramGroup"><knob id="filter1KeyTrack" class="knob" controllerLinkCondition="filterLink" controllerLinkTarget="filter2KeyTrack" data-model="partCurrent" param="F1KeyTrack"/><div class="paramName">Keytrack</div></div>
+										</div>
+									</div>
+									<div class="oscGridRow" style="flex: 0.6;">
+										<div class="oscGridCell" style="flex: 0.8;">
+											<div class="colGroup">
+												<div class="comboPill"><div class="comboTag">Source</div><combo data-model="partCurrent" param="F1ModSource"><combotext/></combo></div>
+												<div class="paramRow">
+													<div class="paramGroup"><knob id="filter1CutoffMod" class="knob" controllerLinkCondition="filterLink" controllerLinkTarget="filter2CutoffMod" data-model="partCurrent" param="F1CutoffMod"/><div class="paramName">Mod Amount</div></div>
+												</div>
+											</div>
+										</div>
+										<div class="oscGridCell" style="flex: 1.15;">
+											<div class="colGroup">
+												<div class="comboPill"><div class="comboTag">Source</div><combo data-model="partCurrent" param="F1FmSource"><combotext/></combo></div>
+												<div class="paramRow">
+													<div class="paramGroup"><knob id="filter1FmAmount" class="knob" controllerLinkCondition="filterLink" controllerLinkTarget="filter2FmAmount" data-model="partCurrent" param="F1FmAmount"/><div class="paramName">FM Amount</div></div>
+												</div>
+											</div>
+										</div>
+										<div class="oscGridCell" style="flex: 1.15;">
+											<div class="colGroup">
+												<div class="comboPill"><div class="comboTag">Source</div><combo data-model="partCurrent" param="F1PanModSource"><combotext/></combo></div>
+												<div class="paramRow">
+													<div class="paramGroup"><knob id="filter1Pan" class="knob" controllerLinkCondition="filterLink" controllerLinkTarget="filter2Pan" data-model="partCurrent" param="F1Pan"/><div class="paramName">Pan</div></div>
+													<div class="paramGroup"><knob id="filter1PanMod" class="knob" controllerLinkCondition="filterLink" controllerLinkTarget="filter2PanMod" data-model="partCurrent" param="F1PanMod"/><div class="paramName">Pan Mod</div></div>
+												</div>
+											</div>
+										</div>
+									</div>
+								</div>
+							</div>
+
+							<div class="section" style="flex: 0.35;">
+								<div class="sectionHeader">Routing</div>
+								<div class="sectionBody" style="justify-content: center;">
+									<div class="paramRow" style="align-items: center;">
+										<!-- microQ: serial/parallel switch -->
+										<div class="switchRow" data-model="plugin" data-class-juceConditionDisabled="deviceModel=='Q'">
+											<div class="switchGroupH"><button class="led" data-model="partCurrent" isToggle="1" valueOn="0" valueOff="1" param="FilterRouting"/><div class="paramName">Serial</div></div>
+											<div class="switchGroupH"><button class="btn" data-model="partCurrent" isToggle="1" param="FilterRouting"/></div>
+											<div class="switchGroupH"><button class="led" data-model="partCurrent" isToggle="1" param="FilterRouting"/><div class="paramName">Parallel</div></div>
+										</div>
+										<!-- Q: continuous serial/parallel balance -->
+										<div class="paramRow" data-model="plugin" data-class-juceConditionDisabled="deviceModel!='Q'">
+											<div class="paramGroup"><knob class="knob" data-model="partCurrent" param="FilterRouting"/><div class="paramName">Balance</div></div>
+										</div>
+										<!-- moves the same control of the other filter by the same amount: the Q's Filter Select set to both filters (3), off selects Filter 1 -->
+										<div class="switchGroupH"><button id="filterLink" class="btn" isToggle="1" data-model="partCurrent" param="FilterSelect" valueOn="3" valueOff="1"/><button id="filterLinkLed" class="led" isToggle="1" data-model="partCurrent" param="FilterSelect" valueOn="3" valueOff="1"/><div class="paramName">Link</div></div>
+									</div>
+								</div>
+							</div>
+
+							<div class="section" style="flex: 1;">
+								<div class="sectionHeader">Filter 2</div>
+								<div class="sectionBody">
+									<div class="oscGridRow" style="flex: 0.4;">
+										<div class="oscGridCell" style="flex: 0.8;">
+											<div class="comboPill"><div class="comboTag">Type</div><combo data-model="partCurrent" param="F2Type"><combotext/></combo></div>
+										</div>
+										<div class="oscGridCell" style="flex: 1.15;">
+											<div class="paramGroup"><knob id="filter2Cutoff" class="knobRed" controllerLinkCondition="filterLink" controllerLinkTarget="filter1Cutoff" data-model="partCurrent" param="F2Cutoff"/><div class="paramName">Cutoff</div></div>
+											<div class="paramGroup"><knob id="filter2Resonance" class="knob" controllerLinkCondition="filterLink" controllerLinkTarget="filter1Resonance" data-model="partCurrent" param="F2Resonance"/><div class="paramName">Resonance</div></div>
+											<div class="paramGroup"><knob id="filter2Drive" class="knob" controllerLinkCondition="filterLink" controllerLinkTarget="filter1Drive" data-model="partCurrent" param="F2Drive"/><div class="paramName">Drive</div></div>
+										</div>
+										<div class="oscGridCell" style="flex: 1.15;">
+											<div class="paramGroup"><knob id="filter2EnvMod" class="knob" controllerLinkCondition="filterLink" controllerLinkTarget="filter1EnvMod" data-model="partCurrent" param="F2EnvMod"/><div class="paramName">Env Amount</div></div>
+											<div class="paramGroup"><knob id="filter2VelMod" class="knob" controllerLinkCondition="filterLink" controllerLinkTarget="filter1VelMod" data-model="partCurrent" param="F2VelMod"/><div class="paramName">Env Velocity</div></div>
+											<div class="paramGroup"><knob id="filter2KeyTrack" class="knob" controllerLinkCondition="filterLink" controllerLinkTarget="filter1KeyTrack" data-model="partCurrent" param="F2KeyTrack"/><div class="paramName">Keytrack</div></div>
+										</div>
+									</div>
+									<div class="oscGridRow" style="flex: 0.6;">
+										<div class="oscGridCell" style="flex: 0.8;">
+											<div class="colGroup">
+												<div class="comboPill"><div class="comboTag">Source</div><combo data-model="partCurrent" param="F2ModSource"><combotext/></combo></div>
+												<div class="paramRow">
+													<div class="paramGroup"><knob id="filter2CutoffMod" class="knob" controllerLinkCondition="filterLink" controllerLinkTarget="filter1CutoffMod" data-model="partCurrent" param="F2CutoffMod"/><div class="paramName">Mod Amount</div></div>
+												</div>
+											</div>
+										</div>
+										<div class="oscGridCell" style="flex: 1.15;">
+											<div class="colGroup">
+												<div class="comboPill"><div class="comboTag">Source</div><combo data-model="partCurrent" param="F2FmSource"><combotext/></combo></div>
+												<div class="paramRow">
+													<div class="paramGroup"><knob id="filter2FmAmount" class="knob" controllerLinkCondition="filterLink" controllerLinkTarget="filter1FmAmount" data-model="partCurrent" param="F2FmAmount"/><div class="paramName">FM Amount</div></div>
+												</div>
+											</div>
+										</div>
+										<div class="oscGridCell" style="flex: 1.15;">
+											<div class="colGroup">
+												<div class="comboPill"><div class="comboTag">Source</div><combo data-model="partCurrent" param="F2PanModSource"><combotext/></combo></div>
+												<div class="paramRow">
+													<div class="paramGroup"><knob id="filter2Pan" class="knob" controllerLinkCondition="filterLink" controllerLinkTarget="filter1Pan" data-model="partCurrent" param="F2Pan"/><div class="paramName">Pan</div></div>
+													<div class="paramGroup"><knob id="filter2PanMod" class="knob" controllerLinkCondition="filterLink" controllerLinkTarget="filter1PanMod" data-model="partCurrent" param="F2PanMod"/><div class="paramName">Pan Mod</div></div>
+												</div>
+											</div>
+										</div>
+									</div>
+								</div>
+							</div>
+
+						</div>
+
+						<!-- envelopes -->
+						<div style="display: flex; flex-direction: column; gap: 14dp; flex: 1;">
+
+							<div class="section" style="flex: 1;">
+								<div class="sectionHeader">Filter Envelope</div>
+								<div class="sectionBody">
+									<div class="paramRow">
+										<div class="comboPill"><div class="comboTag">Mode</div><combo data-model="partCurrent" param="FilterEnvMode"><combotext/></combo></div>
+										<div class="switchGroupH"><button class="btn" data-model="partCurrent" isToggle="1" param="FilterEnvTriggerMode"/><button class="led" data-model="partCurrent" isToggle="1" param="FilterEnvTriggerMode"/><div class="paramName">Single Trigger</div></div>
+									</div>
+									<div class="paramRow">
+										<div class="paramGroup"><knob class="knob" data-model="partCurrent" param="FilterEnvAttack"/><div class="paramName">A</div></div>
+										<div class="paramGroup"><knob class="knob" data-model="partCurrent" param="FilterEnvAttackLevel"/><div class="paramName">L</div></div>
+										<div class="paramGroup"><knob class="knob" data-model="partCurrent" param="FilterEnvDecay"/><div class="paramName">D</div></div>
+										<div class="paramGroup"><knob class="knob" data-model="partCurrent" param="FilterEnvSustain"/><div class="paramName">S</div></div>
+										<div class="paramGroup"><knob class="knob" data-model="partCurrent" param="FilterEnvDecay2"/><div class="paramName">D2</div></div>
+										<div class="paramGroup"><knob class="knob" data-model="partCurrent" param="FilterEnvSustain2"/><div class="paramName">S2</div></div>
+										<div class="paramGroup"><knob class="knob" data-model="partCurrent" param="FilterEnvRelease"/><div class="paramName">R</div></div>
+									</div>
+								</div>
+							</div>
+
+							<div class="section" style="flex: 1;">
+								<div class="sectionHeader">Amp Envelope</div>
+								<div class="sectionBody">
+									<div class="paramRow">
+										<div class="comboPill"><div class="comboTag">Mode</div><combo data-model="partCurrent" param="AmpEnvMode"><combotext/></combo></div>
+										<div class="switchGroupH"><button class="btn" data-model="partCurrent" isToggle="1" param="AmpEnvTriggerMode"/><button class="led" data-model="partCurrent" isToggle="1" param="AmpEnvTriggerMode"/><div class="paramName">Single Trigger</div></div>
+									</div>
+									<div class="paramRow">
+										<div class="paramGroup"><knob class="knob" data-model="partCurrent" param="AmpEnvAttack"/><div class="paramName">A</div></div>
+										<div class="paramGroup"><knob class="knob" data-model="partCurrent" param="AmpEnvAttackLevel"/><div class="paramName">L</div></div>
+										<div class="paramGroup"><knob class="knob" data-model="partCurrent" param="AmpEnvDecay"/><div class="paramName">D</div></div>
+										<div class="paramGroup"><knob class="knob" data-model="partCurrent" param="AmpEnvSustain"/><div class="paramName">S</div></div>
+										<div class="paramGroup"><knob class="knob" data-model="partCurrent" param="AmpEnvDecay2"/><div class="paramName">D2</div></div>
+										<div class="paramGroup"><knob class="knob" data-model="partCurrent" param="AmpEnvSustain2"/><div class="paramName">S2</div></div>
+										<div class="paramGroup"><knob class="knob" data-model="partCurrent" param="AmpEnvRelease"/><div class="paramName">R</div></div>
+									</div>
+								</div>
+							</div>
+
+							<div class="section" style="flex: 1;">
+								<div class="sectionHeader">Envelope 3</div>
+								<div class="sectionBody">
+									<div class="paramRow">
+										<div class="comboPill"><div class="comboTag">Mode</div><combo data-model="partCurrent" param="Env3Mode"><combotext/></combo></div>
+										<div class="switchGroupH"><button class="btn" data-model="partCurrent" isToggle="1" param="Env3TriggerMode"/><button class="led" data-model="partCurrent" isToggle="1" param="Env3TriggerMode"/><div class="paramName">Single Trigger</div></div>
+									</div>
+									<div class="paramRow">
+										<div class="paramGroup"><knob class="knob" data-model="partCurrent" param="Env3Attack"/><div class="paramName">A</div></div>
+										<div class="paramGroup"><knob class="knob" data-model="partCurrent" param="Env3AttackLevel"/><div class="paramName">L</div></div>
+										<div class="paramGroup"><knob class="knob" data-model="partCurrent" param="Env3Decay"/><div class="paramName">D</div></div>
+										<div class="paramGroup"><knob class="knob" data-model="partCurrent" param="Env3Sustain"/><div class="paramName">S</div></div>
+										<div class="paramGroup"><knob class="knob" data-model="partCurrent" param="Env3Decay2"/><div class="paramName">D2</div></div>
+										<div class="paramGroup"><knob class="knob" data-model="partCurrent" param="Env3Sustain2"/><div class="paramName">S2</div></div>
+										<div class="paramGroup"><knob class="knob" data-model="partCurrent" param="Env3Release"/><div class="paramName">R</div></div>
+									</div>
+								</div>
+							</div>
+
+							<div class="section" style="flex: 1;">
+								<div class="sectionHeader">Envelope 4</div>
+								<div class="sectionBody">
+									<div class="paramRow">
+										<div class="comboPill"><div class="comboTag">Mode</div><combo data-model="partCurrent" param="Env4Mode"><combotext/></combo></div>
+										<div class="switchGroupH"><button class="btn" data-model="partCurrent" isToggle="1" param="Env4TriggerMode"/><button class="led" data-model="partCurrent" isToggle="1" param="Env4TriggerMode"/><div class="paramName">Single Trigger</div></div>
+									</div>
+									<div class="paramRow">
+										<div class="paramGroup"><knob class="knob" data-model="partCurrent" param="Env4Attack"/><div class="paramName">A</div></div>
+										<div class="paramGroup"><knob class="knob" data-model="partCurrent" param="Env4AttackLevel"/><div class="paramName">L</div></div>
+										<div class="paramGroup"><knob class="knob" data-model="partCurrent" param="Env4Decay"/><div class="paramName">D</div></div>
+										<div class="paramGroup"><knob class="knob" data-model="partCurrent" param="Env4Sustain"/><div class="paramName">S</div></div>
+										<div class="paramGroup"><knob class="knob" data-model="partCurrent" param="Env4Decay2"/><div class="paramName">D2</div></div>
+										<div class="paramGroup"><knob class="knob" data-model="partCurrent" param="Env4Sustain2"/><div class="paramName">S2</div></div>
+										<div class="paramGroup"><knob class="knob" data-model="partCurrent" param="Env4Release"/><div class="paramName">R</div></div>
+									</div>
+								</div>
+							</div>
+
+						</div>
+					</div>
+				</div>
+
+				<!-- ===== Page: LFO / Mod ===== -->
+				<div id="pageLfo" class="tabPage" tabgroup="Root" tabpage="4">
+					<div style="display: flex; flex-direction: row; gap: 14dp; flex: 1;">
+
+						<!-- LFOs -->
+						<div style="display: flex; flex-direction: column; gap: 14dp; flex: 1.15;">
+
+							<div class="section" style="flex: 1;">
+								<div class="sectionHeader">LFO 1</div>
+								<div class="sectionBody" style="justify-content: center;">
+									<div class="switchRow">
+										<div class="switchGroupH"><button class="btn" data-model="partCurrent" isToggle="1" param="Lfo1Clocked"/><button class="led" data-model="partCurrent" isToggle="1" param="Lfo1Clocked"/><div class="paramName">Clock</div></div>
+										<div class="switchGroupH"><button class="btn" data-model="partCurrent" isToggle="1" param="Lfo1Sync"/><button class="led" data-model="partCurrent" isToggle="1" param="Lfo1Sync"/><div class="paramName">Sync</div></div>
+									</div>
+									<div class="paramRow">
+										<div class="paramGroup"><knob class="knob" data-model="partCurrent" param="Lfo1Fade"/><div class="paramName">Fade</div></div>
+										<div class="paramGroup"><knob class="knob" data-model="partCurrent" param="Lfo1StartPhase"/><div class="paramName">Phase</div></div>
+										<div class="paramGroup" data-model="partCurrent" data-class-juceConditionDisabled="!(Lfo1Clocked_value == 0)"><knob class="knob" data-model="partCurrent" param="Lfo1Speed"/><div class="paramName">Speed</div></div>
+										<div class="paramGroup" data-model="partCurrent" data-class-juceConditionDisabled="!(Lfo1Clocked_value == 1)"><knob class="knob" data-model="partCurrent" param="Lfo1SpeedClocked"/><div class="paramName">Speed</div></div>
+										<div class="comboPill"><div class="comboTag">Shape</div><combo data-model="partCurrent" param="Lfo1Shape"><combotext/></combo></div>
+										<div class="paramGroup"><knob class="knob" data-model="partCurrent" param="Lfo1KeyTrack"/><div class="paramName">Keytrack</div></div>
+										<div class="paramGroup"><knob class="knob" data-model="partCurrent" param="Lfo1Delay"/><div class="paramName">Delay</div></div>
+									</div>
+								</div>
+							</div>
+
+							<div class="section" style="flex: 1;">
+								<div class="sectionHeader">LFO 2</div>
+								<div class="sectionBody" style="justify-content: center;">
+									<div class="switchRow">
+										<div class="switchGroupH"><button class="btn" data-model="partCurrent" isToggle="1" param="Lfo2Clocked"/><button class="led" data-model="partCurrent" isToggle="1" param="Lfo2Clocked"/><div class="paramName">Clock</div></div>
+										<div class="switchGroupH"><button class="btn" data-model="partCurrent" isToggle="1" param="Lfo2Sync"/><button class="led" data-model="partCurrent" isToggle="1" param="Lfo2Sync"/><div class="paramName">Sync</div></div>
+									</div>
+									<div class="paramRow">
+										<div class="paramGroup"><knob class="knob" data-model="partCurrent" param="Lfo2Fade"/><div class="paramName">Fade</div></div>
+										<div class="paramGroup"><knob class="knob" data-model="partCurrent" param="Lfo2StartPhase"/><div class="paramName">Phase</div></div>
+										<div class="paramGroup" data-model="partCurrent" data-class-juceConditionDisabled="!(Lfo2Clocked_value == 0)"><knob class="knob" data-model="partCurrent" param="Lfo2Speed"/><div class="paramName">Speed</div></div>
+										<div class="paramGroup" data-model="partCurrent" data-class-juceConditionDisabled="!(Lfo2Clocked_value == 1)"><knob class="knob" data-model="partCurrent" param="Lfo2SpeedClocked"/><div class="paramName">Speed</div></div>
+										<div class="comboPill"><div class="comboTag">Shape</div><combo data-model="partCurrent" param="Lfo2Shape"><combotext/></combo></div>
+										<div class="paramGroup"><knob class="knob" data-model="partCurrent" param="Lfo2KeyTrack"/><div class="paramName">Keytrack</div></div>
+										<div class="paramGroup"><knob class="knob" data-model="partCurrent" param="Lfo2Delay"/><div class="paramName">Delay</div></div>
+									</div>
+								</div>
+							</div>
+
+							<div class="section" style="flex: 1;">
+								<div class="sectionHeader">LFO 3</div>
+								<div class="sectionBody" style="justify-content: center;">
+									<div class="switchRow">
+										<div class="switchGroupH"><button class="btn" data-model="partCurrent" isToggle="1" param="Lfo3Clocked"/><button class="led" data-model="partCurrent" isToggle="1" param="Lfo3Clocked"/><div class="paramName">Clock</div></div>
+										<div class="switchGroupH"><button class="btn" data-model="partCurrent" isToggle="1" param="Lfo3Sync"/><button class="led" data-model="partCurrent" isToggle="1" param="Lfo3Sync"/><div class="paramName">Sync</div></div>
+									</div>
+									<div class="paramRow">
+										<div class="paramGroup"><knob class="knob" data-model="partCurrent" param="Lfo3Fade"/><div class="paramName">Fade</div></div>
+										<div class="paramGroup"><knob class="knob" data-model="partCurrent" param="Lfo3StartPhase"/><div class="paramName">Phase</div></div>
+										<div class="paramGroup" data-model="partCurrent" data-class-juceConditionDisabled="!(Lfo3Clocked_value == 0)"><knob class="knob" data-model="partCurrent" param="Lfo3Speed"/><div class="paramName">Speed</div></div>
+										<div class="paramGroup" data-model="partCurrent" data-class-juceConditionDisabled="!(Lfo3Clocked_value == 1)"><knob class="knob" data-model="partCurrent" param="Lfo3SpeedClocked"/><div class="paramName">Speed</div></div>
+										<div class="comboPill"><div class="comboTag">Shape</div><combo data-model="partCurrent" param="Lfo3Shape"><combotext/></combo></div>
+										<div class="paramGroup"><knob class="knob" data-model="partCurrent" param="Lfo3KeyTrack"/><div class="paramName">Keytrack</div></div>
+										<div class="paramGroup"><knob class="knob" data-model="partCurrent" param="Lfo3Delay"/><div class="paramName">Delay</div></div>
+									</div>
+								</div>
+							</div>
+
+						</div>
+
+						<!-- modulation matrices + modifiers -->
+						<div style="display: flex; flex-direction: column; gap: 14dp; flex: 2;">
+
+							<div style="display: flex; flex-direction: row; gap: 14dp; flex: 1;">
+
+								<div class="section" style="flex: 1;">
+									<div class="sectionHeader">Fast Modulations</div>
+									<div class="sectionBody" style="justify-content: space-evenly;">
+										<div class="paramRow"><div class="comboPill"><div class="comboTag">Source</div><combo data-model="partCurrent" param="Slot1FSource"><combotext/></combo></div><div class="paramGroup" style="min-width: 0dp;"><knob class="knob knobSmall" data-model="partCurrent" param="Slot1FAmount"/></div><div class="comboPill"><div class="comboTag">Dest</div><combo data-model="partCurrent" param="Slot1FDestination"><combotext/></combo></div></div>
+										<div class="paramRow"><div class="comboPill"><div class="comboTag">Source</div><combo data-model="partCurrent" param="Slot2FSource"><combotext/></combo></div><div class="paramGroup" style="min-width: 0dp;"><knob class="knob knobSmall" data-model="partCurrent" param="Slot2FAmount"/></div><div class="comboPill"><div class="comboTag">Dest</div><combo data-model="partCurrent" param="Slot2FDestination"><combotext/></combo></div></div>
+										<div class="paramRow"><div class="comboPill"><div class="comboTag">Source</div><combo data-model="partCurrent" param="Slot3FSource"><combotext/></combo></div><div class="paramGroup" style="min-width: 0dp;"><knob class="knob knobSmall" data-model="partCurrent" param="Slot3FAmount"/></div><div class="comboPill"><div class="comboTag">Dest</div><combo data-model="partCurrent" param="Slot3FDestination"><combotext/></combo></div></div>
+										<div class="paramRow"><div class="comboPill"><div class="comboTag">Source</div><combo data-model="partCurrent" param="Slot4FSource"><combotext/></combo></div><div class="paramGroup" style="min-width: 0dp;"><knob class="knob knobSmall" data-model="partCurrent" param="Slot4FAmount"/></div><div class="comboPill"><div class="comboTag">Dest</div><combo data-model="partCurrent" param="Slot4FDestination"><combotext/></combo></div></div>
+										<div class="paramRow"><div class="comboPill"><div class="comboTag">Source</div><combo data-model="partCurrent" param="Slot5FSource"><combotext/></combo></div><div class="paramGroup" style="min-width: 0dp;"><knob class="knob knobSmall" data-model="partCurrent" param="Slot5FAmount"/></div><div class="comboPill"><div class="comboTag">Dest</div><combo data-model="partCurrent" param="Slot5FDestination"><combotext/></combo></div></div>
+										<div class="paramRow"><div class="comboPill"><div class="comboTag">Source</div><combo data-model="partCurrent" param="Slot6FSource"><combotext/></combo></div><div class="paramGroup" style="min-width: 0dp;"><knob class="knob knobSmall" data-model="partCurrent" param="Slot6FAmount"/></div><div class="comboPill"><div class="comboTag">Dest</div><combo data-model="partCurrent" param="Slot6FDestination"><combotext/></combo></div></div>
+										<div class="paramRow"><div class="comboPill"><div class="comboTag">Source</div><combo data-model="partCurrent" param="Slot7FSource"><combotext/></combo></div><div class="paramGroup" style="min-width: 0dp;"><knob class="knob knobSmall" data-model="partCurrent" param="Slot7FAmount"/></div><div class="comboPill"><div class="comboTag">Dest</div><combo data-model="partCurrent" param="Slot7FDestination"><combotext/></combo></div></div>
+										<div class="paramRow"><div class="comboPill"><div class="comboTag">Source</div><combo data-model="partCurrent" param="Slot8FSource"><combotext/></combo></div><div class="paramGroup" style="min-width: 0dp;"><knob class="knob knobSmall" data-model="partCurrent" param="Slot8FAmount"/></div><div class="comboPill"><div class="comboTag">Dest</div><combo data-model="partCurrent" param="Slot8FDestination"><combotext/></combo></div></div>
+									</div>
+								</div>
+
+								<div class="section" style="flex: 1;">
+									<div class="sectionHeader">Standard Modulations</div>
+									<div class="sectionBody" style="justify-content: space-evenly;">
+										<div class="paramRow"><div class="comboPill"><div class="comboTag">Source</div><combo data-model="partCurrent" param="Slot1SSource"><combotext/></combo></div><div class="paramGroup" style="min-width: 0dp;"><knob class="knob knobSmall" data-model="partCurrent" param="Slot1SAmount"/></div><div class="comboPill"><div class="comboTag">Dest</div><combo data-model="partCurrent" param="Slot1SDestination"><combotext/></combo></div></div>
+										<div class="paramRow"><div class="comboPill"><div class="comboTag">Source</div><combo data-model="partCurrent" param="Slot2SSource"><combotext/></combo></div><div class="paramGroup" style="min-width: 0dp;"><knob class="knob knobSmall" data-model="partCurrent" param="Slot2SAmount"/></div><div class="comboPill"><div class="comboTag">Dest</div><combo data-model="partCurrent" param="Slot2SDestination"><combotext/></combo></div></div>
+										<div class="paramRow"><div class="comboPill"><div class="comboTag">Source</div><combo data-model="partCurrent" param="Slot3SSource"><combotext/></combo></div><div class="paramGroup" style="min-width: 0dp;"><knob class="knob knobSmall" data-model="partCurrent" param="Slot3SAmount"/></div><div class="comboPill"><div class="comboTag">Dest</div><combo data-model="partCurrent" param="Slot3SDestination"><combotext/></combo></div></div>
+										<div class="paramRow"><div class="comboPill"><div class="comboTag">Source</div><combo data-model="partCurrent" param="Slot4SSource"><combotext/></combo></div><div class="paramGroup" style="min-width: 0dp;"><knob class="knob knobSmall" data-model="partCurrent" param="Slot4SAmount"/></div><div class="comboPill"><div class="comboTag">Dest</div><combo data-model="partCurrent" param="Slot4SDestination"><combotext/></combo></div></div>
+										<div class="paramRow"><div class="comboPill"><div class="comboTag">Source</div><combo data-model="partCurrent" param="Slot5SSource"><combotext/></combo></div><div class="paramGroup" style="min-width: 0dp;"><knob class="knob knobSmall" data-model="partCurrent" param="Slot5SAmount"/></div><div class="comboPill"><div class="comboTag">Dest</div><combo data-model="partCurrent" param="Slot5SDestination"><combotext/></combo></div></div>
+										<div class="paramRow"><div class="comboPill"><div class="comboTag">Source</div><combo data-model="partCurrent" param="Slot6SSource"><combotext/></combo></div><div class="paramGroup" style="min-width: 0dp;"><knob class="knob knobSmall" data-model="partCurrent" param="Slot6SAmount"/></div><div class="comboPill"><div class="comboTag">Dest</div><combo data-model="partCurrent" param="Slot6SDestination"><combotext/></combo></div></div>
+										<div class="paramRow"><div class="comboPill"><div class="comboTag">Source</div><combo data-model="partCurrent" param="Slot7SSource"><combotext/></combo></div><div class="paramGroup" style="min-width: 0dp;"><knob class="knob knobSmall" data-model="partCurrent" param="Slot7SAmount"/></div><div class="comboPill"><div class="comboTag">Dest</div><combo data-model="partCurrent" param="Slot7SDestination"><combotext/></combo></div></div>
+										<div class="paramRow"><div class="comboPill"><div class="comboTag">Source</div><combo data-model="partCurrent" param="Slot8SSource"><combotext/></combo></div><div class="paramGroup" style="min-width: 0dp;"><knob class="knob knobSmall" data-model="partCurrent" param="Slot8SAmount"/></div><div class="comboPill"><div class="comboTag">Dest</div><combo data-model="partCurrent" param="Slot8SDestination"><combotext/></combo></div></div>
+									</div>
+								</div>
+
+							</div>
+
+							<div style="display: flex; flex-direction: row; gap: 14dp; flex: 0.35;">
+
+								<div class="section" style="flex: 1;">
+									<div class="sectionHeader">Modifier 1</div>
+									<div class="sectionBody" style="justify-content: space-evenly;">
+										<div class="paramRow">
+											<div class="colGroup">
+												<div class="comboPill"><div class="comboTag">Source 1</div><combo data-model="partCurrent" param="Mod1Source1"><combotext/></combo></div>
+												<div class="comboPill"><div class="comboTag">Source 2</div><combo data-model="partCurrent" param="Mod1Source2"><combotext/></combo></div>
+											</div>
+											<div class="paramGroup"><knob class="knob" data-model="partCurrent" param="Mod1Constant"/><div class="paramName">Constant</div></div>
+										</div>
+										<div class="paramRow">
+											<div class="comboPill"><div class="comboTag">Operator</div><combo data-model="partCurrent" param="Mod1Operator"><combotext/></combo></div>
+										</div>
+									</div>
+								</div>
+
+								<div class="section" style="flex: 1;">
+									<div class="sectionHeader">Modifier 2</div>
+									<div class="sectionBody" style="justify-content: space-evenly;">
+										<div class="paramRow">
+											<div class="colGroup">
+												<div class="comboPill"><div class="comboTag">Source 1</div><combo data-model="partCurrent" param="Mod2Source1"><combotext/></combo></div>
+												<div class="comboPill"><div class="comboTag">Source 2</div><combo data-model="partCurrent" param="Mod2Source2"><combotext/></combo></div>
+											</div>
+											<div class="paramGroup"><knob class="knob" data-model="partCurrent" param="Mod2Constant"/><div class="paramName">Constant</div></div>
+										</div>
+										<div class="paramRow">
+											<div class="comboPill"><div class="comboTag">Operator</div><combo data-model="partCurrent" param="Mod2Operator"><combotext/></combo></div>
+										</div>
+									</div>
+								</div>
+
+								<div class="section" style="flex: 1;">
+									<div class="sectionHeader">Modifier 3</div>
+									<div class="sectionBody" style="justify-content: space-evenly;">
+										<div class="paramRow">
+											<div class="colGroup">
+												<div class="comboPill"><div class="comboTag">Source 1</div><combo data-model="partCurrent" param="Mod3Source1"><combotext/></combo></div>
+												<div class="comboPill"><div class="comboTag">Source 2</div><combo data-model="partCurrent" param="Mod3Source2"><combotext/></combo></div>
+											</div>
+											<div class="paramGroup"><knob class="knob" data-model="partCurrent" param="Mod3Constant"/><div class="paramName">Constant</div></div>
+										</div>
+										<div class="paramRow">
+											<div class="comboPill"><div class="comboTag">Operator</div><combo data-model="partCurrent" param="Mod3Operator"><combotext/></combo></div>
+										</div>
+									</div>
+								</div>
+
+								<div class="section" style="flex: 1;">
+									<div class="sectionHeader">Modifier 4</div>
+									<div class="sectionBody" style="justify-content: space-evenly;">
+										<div class="paramRow">
+											<div class="colGroup">
+												<div class="comboPill"><div class="comboTag">Source 1</div><combo data-model="partCurrent" param="Mod4Source1"><combotext/></combo></div>
+												<div class="comboPill"><div class="comboTag">Source 2</div><combo data-model="partCurrent" param="Mod4Source2"><combotext/></combo></div>
+											</div>
+											<div class="paramGroup"><knob class="knob" data-model="partCurrent" param="Mod4Constant"/><div class="paramName">Constant</div></div>
+										</div>
+										<div class="paramRow">
+											<div class="comboPill"><div class="comboTag">Operator</div><combo data-model="partCurrent" param="Mod4Operator"><combotext/></combo></div>
+										</div>
+									</div>
+								</div>
+
+								<!-- the sound blends toward another one while the source moves, see mqXphormMap.h -->
+								<div class="section" style="flex: 0.8;">
+									<div class="sectionHeader">Xphorm</div>
+									<div class="sectionBody" style="justify-content: space-evenly;">
+										<div class="paramRow">
+											<div class="comboPill"><div class="comboTag">Source</div><combo data-model="partCurrent" param="XphormMode"><combotext/></combo></div>
+										</div>
+										<div class="paramRow">
+											<div class="switchGroupH"><button id="btXphormMap" class="btn" isToggle="1"/><button id="btXphormMap" class="led" isToggle="1"/><div class="paramName">Map</div></div>
+											<div class="switchGroupH"><button id="btXphormInit" class="btn" isToggle="0"/><div class="paramName">Reset</div></div>
+										</div>
+									</div>
+								</div>
+
+							</div>
+
+						</div>
+					</div>
+				</div>
+
+				<!-- ===== Page: FX / Arp ===== -->
+				<div id="pageFx" class="tabPage" tabgroup="Root" tabpage="5">
+
+					<div style="display: flex; flex-direction: row; gap: 14dp; flex: 1;">
+
+						<div class="section" style="flex: 1;">
+							<div class="sectionHeader">FX 1 (Instrument 1-4)</div>
+							<div class="sectionBody">
+								<div class="paramRow" style="justify-content: flex-start;">
+									<div class="comboPill"><div class="comboTag">Type</div><combo data-model="partCurrent" param="FX1Type"><combotext/></combo></div>
+									<div class="paramGroup"><knob class="knob" data-model="partCurrent" param="FX1Mix"/><div class="paramName">Mix</div></div>
+								</div>
+								<div class="paramRow" data-model="partCurrent" data-class-juceConditionDisabled="!(FX1Type_value == 1)">
+									<div class="paramGroup"><knob class="knob" data-model="partCurrent" param="Fx1ChorusSpeed"/><div class="paramName">Speed</div></div>
+									<div class="paramGroup"><knob class="knob" data-model="partCurrent" param="Fx1ChorusDepth"/><div class="paramName">Depth</div></div>
+									<div class="paramGroup"><knob class="knob" data-model="partCurrent" param="Fx1ChorusDelay"/><div class="paramName">Delay</div></div>
+								</div>
+								<div class="paramRow" data-model="partCurrent" data-class-juceConditionDisabled="!(FX1Type_value == 2)">
+									<div class="paramGroup"><knob class="knob" data-model="partCurrent" param="Fx1FlangerSpeed"/><div class="paramName">Speed</div></div>
+									<div class="paramGroup"><knob class="knob" data-model="partCurrent" param="Fx1FlangerDepth"/><div class="paramName">Depth</div></div>
+									<div class="paramGroup"><knob class="knob" data-model="partCurrent" param="Fx1FlangerFeedback"/><div class="paramName">Feedback</div></div>
+									<div class="switchGroupH"><button class="btn" data-model="partCurrent" isToggle="1" param="Fx1FlangerPolarity"/><button class="led" data-model="partCurrent" isToggle="1" param="Fx1FlangerPolarity"/><div class="paramName">Polarity</div></div>
+								</div>
+								<div class="paramRow" data-model="partCurrent" data-class-juceConditionDisabled="!(FX1Type_value == 3)">
+									<div class="paramGroup"><knob class="knob" data-model="partCurrent" param="Fx1PhaserSpeed"/><div class="paramName">Speed</div></div>
+									<div class="paramGroup"><knob class="knob" data-model="partCurrent" param="Fx1PhaserDepth"/><div class="paramName">Depth</div></div>
+									<div class="paramGroup"><knob class="knob" data-model="partCurrent" param="Fx1PhaserFeedback"/><div class="paramName">Feedback</div></div>
+									<div class="paramGroup"><knob class="knob" data-model="partCurrent" param="Fx1PhaserCenter"/><div class="paramName">Center</div></div>
+									<div class="paramGroup"><knob class="knob" data-model="partCurrent" param="Fx1PhaserSpacing"/><div class="paramName">Spacing</div></div>
+									<div class="switchGroupH"><button class="btn" data-model="partCurrent" isToggle="1" param="Fx1PhaserPolarity"/><button class="led" data-model="partCurrent" isToggle="1" param="Fx1PhaserPolarity"/><div class="paramName">Polarity</div></div>
+								</div>
+								<div class="paramRow" data-model="partCurrent" data-class-juceConditionDisabled="!(FX1Type_value == 4)">
+									<div class="paramGroup"><knob class="knob" data-model="partCurrent" param="Fx1DelayLength"/><div class="paramName">Length</div></div>
+									<div class="paramGroup"><knob class="knob" data-model="partCurrent" param="Fx1DelayFeedback"/><div class="paramName">Feedback</div></div>
+									<div class="paramGroup"><knob class="knobRed" data-model="partCurrent" param="Fx1DelayCutoff"/><div class="paramName">Cutoff</div></div>
+									<div class="switchGroupH"><button class="btn" data-model="partCurrent" isToggle="1" param="Fx1DelayClocked"/><button class="led" data-model="partCurrent" isToggle="1" param="Fx1DelayClocked"/><div class="paramName">Clocked</div></div>
+									<div class="paramGroup"><knob class="knob" data-model="partCurrent" param="Fx1DelayTempo"/><div class="paramName">Tempo</div></div>
+									<div class="comboPill"><div class="comboTag">Length Clk</div><combo data-model="partCurrent" param="Fx1DelayLengthClocked"><combotext/></combo></div>
+									<div class="switchGroupH"><button class="btn" data-model="partCurrent" isToggle="1" param="Fx1DelayPolarity"/><button class="led" data-model="partCurrent" isToggle="1" param="Fx1DelayPolarity"/><div class="paramName">Polarity</div></div>
+									<div class="switchGroupH"><button class="btn" data-model="partCurrent" isToggle="1" param="Fx1DelayAutopan"/><button class="led" data-model="partCurrent" isToggle="1" param="Fx1DelayAutopan"/><div class="paramName">Autopan</div></div>
+								</div>
+								<div class="paramRow" data-model="partCurrent" data-class-juceConditionDisabled="!(FX1Type_value == 5)">
+									<div class="paramGroup"><knob class="knob" data-model="partCurrent" param="Fx1OverdriveDrive"/><div class="paramName">Drive</div></div>
+									<div class="paramGroup"><knob class="knob" data-model="partCurrent" param="Fx1OverdrivePostGain"/><div class="paramName">Post Gain</div></div>
+									<div class="paramGroup"><knob class="knobRed" data-model="partCurrent" param="Fx1OverdriveCutoff"/><div class="paramName">Cutoff</div></div>
+								</div>
+								<div class="paramRow" data-model="partCurrent" data-class-juceConditionDisabled="!(FX1Type_value == 6)">
+									<div class="paramGroup"><knob class="knob" data-model="partCurrent" param="FiveFX1ChorusSpeed"/><div class="paramName">Chorus Speed</div></div>
+									<div class="paramGroup"><knob class="knob" data-model="partCurrent" param="FiveFX1ChorusDepth"/><div class="paramName">Chorus Depth</div></div>
+									<div class="paramGroup"><knob class="knob" data-model="partCurrent" param="FiveFX1Delay"/><div class="paramName">Delay</div></div>
+									<div class="paramGroup"><knob class="knob" data-model="partCurrent" param="FiveFX1ChorusDelayL"/><div class="paramName">Chorus/Delay</div></div>
+									<div class="paramGroup"><knob class="knob" data-model="partCurrent" param="FiveFX1SampleAndHold"/><div class="paramName">Sample &amp; Hold</div></div>
+									<div class="paramGroup"><knob class="knob" data-model="partCurrent" param="FiveFX1Overdrive"/><div class="paramName">Overdrive</div></div>
+									<div class="colGroup">
+										<div class="comboPill"><div class="comboTag">Ring Mod Source</div><combo data-model="partCurrent" param="FiveFX1RingModSource"><combotext/></combo></div>
+										<div class="paramRow"><div class="paramGroup"><knob class="knob" data-model="partCurrent" param="FiveFX1RingModLevel"/><div class="paramName">Ring Mod</div></div></div>
+									</div>
+								</div>
+								<div class="paramRow" data-model="partCurrent" data-class-juceConditionDisabled="!(FX1Type_value == 7)">
+									<div class="paramGroup"><knob class="knob" data-model="partCurrent" param="Fx1VocoderBands"/><div class="paramName">Bands</div></div>
+									<div class="paramGroup"><knob class="knob" data-model="partCurrent" param="Fx1VocoderAnalysisFreqLow"/><div class="paramName">Freq Low</div></div>
+									<div class="paramGroup"><knob class="knob" data-model="partCurrent" param="Fx1VocoderAnalysisFreqHigh"/><div class="paramName">Freq High</div></div>
+									<div class="paramGroup"><knob class="knob" data-model="partCurrent" param="Fx1VocoderOffsetS"/><div class="paramName">Offset S</div></div>
+									<div class="paramGroup"><knob class="knob" data-model="partCurrent" param="Fx1VocoderOffsetHi"/><div class="paramName">Offset Hi</div></div>
+									<div class="paramGroup"><knob class="knob" data-model="partCurrent" param="Fx1VocoderBandwidth"/><div class="paramName">Bandwidth</div></div>
+									<div class="paramGroup"><knob class="knob" data-model="partCurrent" param="Fx1VocoderResonance"/><div class="paramName">Resonance</div></div>
+									<div class="paramGroup"><knob class="knob" data-model="partCurrent" param="Fx1VocoderAttack"/><div class="paramName">Attack</div></div>
+									<div class="paramGroup"><knob class="knob" data-model="partCurrent" param="Fx1VocoderDecay"/><div class="paramName">Decay</div></div>
+									<div class="paramGroup"><knob class="knob" data-model="partCurrent" param="Fx1VocoderEQLevelLow"/><div class="paramName">EQ Low</div></div>
+									<div class="paramGroup"><knob class="knob" data-model="partCurrent" param="Fx1VocoderEQBandMid"/><div class="paramName">EQ Mid Band</div></div>
+									<div class="paramGroup"><knob class="knob" data-model="partCurrent" param="Fx1VocoderEQLevelMid"/><div class="paramName">EQ Mid</div></div>
+									<div class="paramGroup"><knob class="knob" data-model="partCurrent" param="Fx1VocoderEQLevelHigh"/><div class="paramName">EQ High</div></div>
+									<div class="comboPill"><div class="comboTag">Analysis</div><combo data-model="partCurrent" param="Fx1VocoderAnalysisSignal"><combotext/></combo></div>
+								</div>
+								<div class="paramRow" data-model="partCurrent" data-class-juceConditionDisabled="!(FX1Type_value == 8)">
+									<div class="paramGroup"><knob class="knob" data-model="partCurrent" param="Fx1ReverbSize"/><div class="paramName">Size</div></div>
+									<div class="paramGroup"><knob class="knob" data-model="partCurrent" param="Fx1ReverbShape"/><div class="paramName">Shape</div></div>
+									<div class="paramGroup"><knob class="knob" data-model="partCurrent" param="Fx1ReverbDecay"/><div class="paramName">Decay</div></div>
+									<div class="paramGroup"><knob class="knob" data-model="partCurrent" param="Fx1ReverbPreDelay"/><div class="paramName">Pre Delay</div></div>
+									<div class="paramGroup"><knob class="knob" data-model="partCurrent" param="Fx1ReverbLowpass"/><div class="paramName">Lowpass</div></div>
+									<div class="paramGroup"><knob class="knob" data-model="partCurrent" param="Fx1ReverbHighpass"/><div class="paramName">Highpass</div></div>
+									<div class="paramGroup"><knob class="knob" data-model="partCurrent" param="Fx1ReverbDiffusion"/><div class="paramName">Diffusion</div></div>
+									<div class="paramGroup"><knob class="knob" data-model="partCurrent" param="Fx1ReverbDamping"/><div class="paramName">Damping</div></div>
+								</div>
+								<div class="paramRow" data-model="partCurrent" data-class-juceConditionDisabled="!(FX1Type_value == 9)">
+									<div class="comboPill"><div class="comboTag">Length</div><combo data-model="partCurrent" param="Fx1TapDelayLength"><combotext/></combo></div>
+									<div class="paramGroup"><knob class="knob" data-model="partCurrent" param="Fx1TapDelayFeedback"/><div class="paramName">Feedback</div></div>
+									<div class="paramGroup"><knob class="knob" data-model="partCurrent" param="Fx1TapDelaySwing"/><div class="paramName">Swing</div></div>
+								</div>
+							</div>
+						</div>
+
+						<div class="section" style="flex: 1;">
+							<div class="sectionHeader">FX 2 (Global)</div>
+							<div class="sectionBody">
+								<div class="paramRow" style="justify-content: flex-start;">
+									<div class="comboPill"><div class="comboTag">Type</div><combo data-model="partCurrent" param="FX2Type"><combotext/></combo></div>
+									<div class="paramGroup"><knob class="knob" data-model="partCurrent" param="FX2Mix"/><div class="paramName">Mix</div></div>
+								</div>
+								<div class="paramRow" data-model="partCurrent" data-class-juceConditionDisabled="!(FX2Type_value == 1)">
+									<div class="paramGroup"><knob class="knob" data-model="partCurrent" param="Fx2ChorusSpeed"/><div class="paramName">Speed</div></div>
+									<div class="paramGroup"><knob class="knob" data-model="partCurrent" param="Fx2ChorusDepth"/><div class="paramName">Depth</div></div>
+									<div class="paramGroup"><knob class="knob" data-model="partCurrent" param="Fx2ChorusDelay"/><div class="paramName">Delay</div></div>
+								</div>
+								<div class="paramRow" data-model="partCurrent" data-class-juceConditionDisabled="!(FX2Type_value == 2)">
+									<div class="paramGroup"><knob class="knob" data-model="partCurrent" param="Fx2FlangerSpeed"/><div class="paramName">Speed</div></div>
+									<div class="paramGroup"><knob class="knob" data-model="partCurrent" param="Fx2FlangerDepth"/><div class="paramName">Depth</div></div>
+									<div class="paramGroup"><knob class="knob" data-model="partCurrent" param="Fx2FlangerFeedback"/><div class="paramName">Feedback</div></div>
+									<div class="switchGroupH"><button class="btn" data-model="partCurrent" isToggle="1" param="Fx2FlangerPolarity"/><button class="led" data-model="partCurrent" isToggle="1" param="Fx2FlangerPolarity"/><div class="paramName">Polarity</div></div>
+								</div>
+								<div class="paramRow" data-model="partCurrent" data-class-juceConditionDisabled="!(FX2Type_value == 3)">
+									<div class="paramGroup"><knob class="knob" data-model="partCurrent" param="Fx2PhaserSpeed"/><div class="paramName">Speed</div></div>
+									<div class="paramGroup"><knob class="knob" data-model="partCurrent" param="Fx2PhaserDepth"/><div class="paramName">Depth</div></div>
+									<div class="paramGroup"><knob class="knob" data-model="partCurrent" param="Fx2PhaserFeedback"/><div class="paramName">Feedback</div></div>
+									<div class="paramGroup"><knob class="knob" data-model="partCurrent" param="Fx2PhaserCenter"/><div class="paramName">Center</div></div>
+									<div class="paramGroup"><knob class="knob" data-model="partCurrent" param="Fx2PhaserSpacing"/><div class="paramName">Spacing</div></div>
+									<div class="switchGroupH"><button class="btn" data-model="partCurrent" isToggle="1" param="Fx2PhaserPolarity"/><button class="led" data-model="partCurrent" isToggle="1" param="Fx2PhaserPolarity"/><div class="paramName">Polarity</div></div>
+								</div>
+								<div class="paramRow" data-model="partCurrent" data-class-juceConditionDisabled="!(FX2Type_value == 4)">
+									<div class="paramGroup"><knob class="knob" data-model="partCurrent" param="Fx2DelayLength"/><div class="paramName">Length</div></div>
+									<div class="paramGroup"><knob class="knob" data-model="partCurrent" param="Fx2DelayFeedback"/><div class="paramName">Feedback</div></div>
+									<div class="paramGroup"><knob class="knobRed" data-model="partCurrent" param="Fx2DelayCutoff"/><div class="paramName">Cutoff</div></div>
+									<div class="switchGroupH"><button class="btn" data-model="partCurrent" isToggle="1" param="Fx2DelayClocked"/><button class="led" data-model="partCurrent" isToggle="1" param="Fx2DelayClocked"/><div class="paramName">Clocked</div></div>
+									<div class="paramGroup"><knob class="knob" data-model="partCurrent" param="Fx2DelayTempo"/><div class="paramName">Tempo</div></div>
+									<div class="comboPill"><div class="comboTag">Length Clk</div><combo data-model="partCurrent" param="Fx2DelayLengthClocked"><combotext/></combo></div>
+									<div class="switchGroupH"><button class="btn" data-model="partCurrent" isToggle="1" param="Fx2DelayPolarity"/><button class="led" data-model="partCurrent" isToggle="1" param="Fx2DelayPolarity"/><div class="paramName">Polarity</div></div>
+									<div class="switchGroupH"><button class="btn" data-model="partCurrent" isToggle="1" param="Fx2DelayAutopan"/><button class="led" data-model="partCurrent" isToggle="1" param="Fx2DelayAutopan"/><div class="paramName">Autopan</div></div>
+								</div>
+								<div class="paramRow" data-model="partCurrent" data-class-juceConditionDisabled="!(FX2Type_value == 5)">
+									<div class="paramGroup"><knob class="knob" data-model="partCurrent" param="Fx2OverdriveDrive"/><div class="paramName">Drive</div></div>
+									<div class="paramGroup"><knob class="knob" data-model="partCurrent" param="Fx2OverdrivePostGain"/><div class="paramName">Post Gain</div></div>
+									<div class="paramGroup"><knob class="knobRed" data-model="partCurrent" param="Fx2OverdriveCutoff"/><div class="paramName">Cutoff</div></div>
+								</div>
+								<div class="paramRow" data-model="partCurrent" data-class-juceConditionDisabled="!(FX2Type_value == 6)">
+									<div class="paramGroup"><knob class="knob" data-model="partCurrent" param="FiveFX2ChorusSpeed"/><div class="paramName">Chorus Speed</div></div>
+									<div class="paramGroup"><knob class="knob" data-model="partCurrent" param="FiveFX2ChorusDepth"/><div class="paramName">Chorus Depth</div></div>
+									<div class="paramGroup"><knob class="knob" data-model="partCurrent" param="FiveFX2Delay"/><div class="paramName">Delay</div></div>
+									<div class="paramGroup"><knob class="knob" data-model="partCurrent" param="FiveFX2ChorusDelayL"/><div class="paramName">Chorus/Delay</div></div>
+									<div class="paramGroup"><knob class="knob" data-model="partCurrent" param="FiveFX2SampleAndHold"/><div class="paramName">Sample &amp; Hold</div></div>
+									<div class="paramGroup"><knob class="knob" data-model="partCurrent" param="FiveFX2Overdrive"/><div class="paramName">Overdrive</div></div>
+									<div class="colGroup">
+										<div class="comboPill"><div class="comboTag">Ring Mod Source</div><combo data-model="partCurrent" param="FiveFX2RingModSource"><combotext/></combo></div>
+										<div class="paramRow"><div class="paramGroup"><knob class="knob" data-model="partCurrent" param="FiveFX2RingModLevel"/><div class="paramName">Ring Mod</div></div></div>
+									</div>
+								</div>
+								<div class="paramRow" data-model="partCurrent" data-class-juceConditionDisabled="!(FX2Type_value == 7)">
+									<div class="paramGroup"><knob class="knob" data-model="partCurrent" param="Fx2VocoderBands"/><div class="paramName">Bands</div></div>
+									<div class="paramGroup"><knob class="knob" data-model="partCurrent" param="Fx2VocoderAnalysisFreqLow"/><div class="paramName">Freq Low</div></div>
+									<div class="paramGroup"><knob class="knob" data-model="partCurrent" param="Fx2VocoderAnalysisFreqHigh"/><div class="paramName">Freq High</div></div>
+									<div class="paramGroup"><knob class="knob" data-model="partCurrent" param="Fx2VocoderOffsetS"/><div class="paramName">Offset S</div></div>
+									<div class="paramGroup"><knob class="knob" data-model="partCurrent" param="Fx2VocoderOffsetHi"/><div class="paramName">Offset Hi</div></div>
+									<div class="paramGroup"><knob class="knob" data-model="partCurrent" param="Fx2VocoderBandwidth"/><div class="paramName">Bandwidth</div></div>
+									<div class="paramGroup"><knob class="knob" data-model="partCurrent" param="Fx2VocoderResonance"/><div class="paramName">Resonance</div></div>
+									<div class="paramGroup"><knob class="knob" data-model="partCurrent" param="Fx2VocoderAttack"/><div class="paramName">Attack</div></div>
+									<div class="paramGroup"><knob class="knob" data-model="partCurrent" param="Fx2VocoderDecay"/><div class="paramName">Decay</div></div>
+									<div class="paramGroup"><knob class="knob" data-model="partCurrent" param="Fx2VocoderEQLevelLow"/><div class="paramName">EQ Low</div></div>
+									<div class="paramGroup"><knob class="knob" data-model="partCurrent" param="Fx2VocoderEQBandMid"/><div class="paramName">EQ Mid Band</div></div>
+									<div class="paramGroup"><knob class="knob" data-model="partCurrent" param="Fx2VocoderEQLevelMid"/><div class="paramName">EQ Mid</div></div>
+									<div class="paramGroup"><knob class="knob" data-model="partCurrent" param="Fx2VocoderEQLevelHigh"/><div class="paramName">EQ High</div></div>
+									<div class="comboPill"><div class="comboTag">Analysis</div><combo data-model="partCurrent" param="Fx2VocoderAnalysisSignal"><combotext/></combo></div>
+								</div>
+								<div class="paramRow" data-model="partCurrent" data-class-juceConditionDisabled="!(FX2Type_value == 9)">
+									<div class="comboPill"><div class="comboTag">Length</div><combo data-model="partCurrent" param="Fx2TapDelayLength"><combotext/></combo></div>
+									<div class="paramGroup"><knob class="knob" data-model="partCurrent" param="Fx2TapDelayFeedback"/><div class="paramName">Feedback</div></div>
+									<div class="paramGroup"><knob class="knob" data-model="partCurrent" param="Fx2TapDelaySwing"/><div class="paramName">Swing</div></div>
+								</div>
+								<div class="paramRow" data-model="partCurrent" data-class-juceConditionDisabled="!(FX2Type_value == 8)">
+									<div class="paramGroup"><knob class="knob" data-model="partCurrent" param="Fx2ReverbSize"/><div class="paramName">Size</div></div>
+									<div class="paramGroup"><knob class="knob" data-model="partCurrent" param="Fx2ReverbShape"/><div class="paramName">Shape</div></div>
+									<div class="paramGroup"><knob class="knob" data-model="partCurrent" param="Fx2ReverbDecay"/><div class="paramName">Decay</div></div>
+									<div class="paramGroup"><knob class="knob" data-model="partCurrent" param="Fx2ReverbPreDelay"/><div class="paramName">Pre Delay</div></div>
+									<div class="paramGroup"><knob class="knob" data-model="partCurrent" param="Fx2ReverbLowpass"/><div class="paramName">Lowpass</div></div>
+									<div class="paramGroup"><knob class="knob" data-model="partCurrent" param="Fx2ReverbHighpass"/><div class="paramName">Highpass</div></div>
+									<div class="paramGroup"><knob class="knob" data-model="partCurrent" param="Fx2ReverbDiffusion"/><div class="paramName">Diffusion</div></div>
+									<div class="paramGroup"><knob class="knob" data-model="partCurrent" param="Fx2ReverbDamping"/><div class="paramName">Damping</div></div>
+								</div>
+								<div class="condPanel" data-model="partCurrent" data-class-juceConditionDisabled="!((FX2Type_value == 32 || FX2Type_value == 33))">
+									<div class="paramRow">
+										<div class="paramGroup" data-model="partCurrent" data-class-juceConditionDisabled="!(FX2Type_value == 32)"><knob class="knob" data-model="partCurrent" param="Fx251DelayDelay"/><div class="paramName">Delay</div></div>
+										<div class="paramGroup" data-model="partCurrent" data-class-juceConditionDisabled="!(FX2Type_value == 33)"><knob class="knob" data-model="partCurrent" param="Fx251ClockDelayDelay"/><div class="paramName">Delay</div></div>
+										<div class="paramGroup"><knob class="knob" data-model="partCurrent" param="Fx251DelayFeedback"/><div class="paramName">Feedback</div></div>
+										<div class="paramGroup"><knob class="knob" data-model="partCurrent" param="Fx251DelayDelayML"/><div class="paramName">Delay ML</div></div>
+										<div class="paramGroup"><knob class="knob" data-model="partCurrent" param="Fx251DelayDelayMR"/><div class="paramName">Delay MR</div></div>
+										<div class="paramGroup"><knob class="knob" data-model="partCurrent" param="Fx251DelayDelayS1L"/><div class="paramName">Delay S1L</div></div>
+										<div class="paramGroup"><knob class="knob" data-model="partCurrent" param="Fx251DelayDelayS2L"/><div class="paramName">Delay S2L</div></div>
+										<div class="paramGroup"><knob class="knob" data-model="partCurrent" param="Fx251DelayDelayS1R"/><div class="paramName">Delay S1R</div></div>
+									</div>
+									<div class="paramRow">
+										<div class="paramGroup"><knob class="knob" data-model="partCurrent" param="Fx251DelayInputHP"/><div class="paramName">Input HP</div></div>
+										<div class="paramGroup"><knob class="knob" data-model="partCurrent" param="Fx251DelayLfeLP"/><div class="paramName">LFE LP</div></div>
+										<div class="paramGroup"><knob class="knob" data-model="partCurrent" param="Fx251DelayFSLVolume"/><div class="paramName">Front L</div></div>
+										<div class="paramGroup"><knob class="knob" data-model="partCurrent" param="Fx251DelayFSRVolume"/><div class="paramName">Front R</div></div>
+										<div class="paramGroup"><knob class="knob" data-model="partCurrent" param="Fx251DelayCenterSVolume"/><div class="paramName">Center</div></div>
+										<div class="paramGroup"><knob class="knob" data-model="partCurrent" param="Fx251DelayRearSLVolume"/><div class="paramName">Rear L</div></div>
+										<div class="paramGroup"><knob class="knob" data-model="partCurrent" param="Fx251DelayRearSRVolume"/><div class="paramName">Rear R</div></div>
+									</div>
+								</div>
+							</div>
+						</div>
+
+					</div>
+
+					<div style="display: flex; flex-direction: row; gap: 14dp; flex: 1;">
+
+						<div class="section" style="flex: 0 0 auto; width: 860dp;">
+							<div class="sectionHeader">Arpeggiator</div>
+							<div class="sectionBody" style="justify-content: space-evenly;">
+								<div class="paramRow">
+									<div class="comboPill"><div class="comboTag">Mode</div><combo data-model="partCurrent" param="ArpMode"><combotext/></combo></div>
+									<div class="comboPill"><div class="comboTag">Direction</div><combo data-model="partCurrent" param="ArpDirection"><combotext/></combo></div>
+								</div>
+								<div class="paramRow">
+									<div class="comboPill"><div class="comboTag">Velocity Mode</div><combo data-model="partCurrent" param="ArpVeloMode"><combotext/></combo></div>
+									<div class="comboPill"><div class="comboTag">Clock</div><combo data-model="partCurrent" param="ArpClock"><combotext/></combo></div>
+								</div>
+								<div class="paramRow">
+									<div class="comboPill"><div class="comboTag">Pattern</div><combo data-model="partCurrent" param="ArpPattern"><combotext/></combo></div>
+									<div class="comboPill"><div class="comboTag">Sort Order</div><combo data-model="partCurrent" param="ArpSortOrder"><combotext/></combo></div>
+								</div>
+								<div class="paramRow">
+									<div class="paramGroup"><knob class="knob" data-model="partCurrent" param="Tempo"/><div class="paramName">Tempo</div></div>
+									<div class="paramGroup"><knob class="knob" data-model="partCurrent" param="ArpMaxNotes"/><div class="paramName">Max Notes</div></div>
+									<div class="paramGroup"><knob class="knob" data-model="partCurrent" param="ArpTFactor"/><div class="paramName">Time Factor</div></div>
+									<div class="paramGroup"><knob class="knob" data-model="partCurrent" param="ArpOctaveRange"/><div class="paramName">Range</div></div>
+									<div class="paramGroup"><knob class="knob" data-model="partCurrent" param="ArpLength"/><div class="paramName">Note Length</div></div>
+								</div>
+								<div class="paramRow">
+									<div class="switchGroupH"><button class="btn" data-model="partCurrent" isToggle="1" param="ArpSameNoteOverlap"/><button class="led" data-model="partCurrent" isToggle="1" param="ArpSameNoteOverlap"/><div class="paramName">Same Note Overlap</div></div>
+									<div class="comboPill"><div class="comboTag">Pattern Length</div><combo data-model="partCurrent" param="ArpPatternLength"><combotext/></combo></div>
+									<div class="switchGroupH"><button class="btn" data-model="partCurrent" isToggle="1" param="ArpPatternReset"/><button class="led" data-model="partCurrent" isToggle="1" param="ArpPatternReset"/><div class="paramName">Pattern Reset</div></div>
+								</div>
+							</div>
+						</div>
+
+						<div class="section" style="flex: 1;">
+							<div class="sectionHeader">User Pattern</div>
+							<div class="sectionBody">
+								<div style="display: flex; flex-direction: row; gap: 6dp; flex: 1; align-items: stretch;">
+									<div class="stepLabelCol">
+										<div class="paramName">Step</div>
+										<div class="paramName">Glide</div>
+										<div class="paramName">Accent</div>
+										<div class="paramName">Step</div>
+										<div class="paramName">Timing</div>
+										<div class="paramName">Length</div>
+									</div>
+									<div class="stepCol" style="flex: 1;">
+										<div class="subLabel">1</div>
+										<button class="led" data-model="partCurrent" isToggle="1" param="Arp00Glide"/>
+										<div class="paramGroup"><knob class="knob knobSmall" data-model="partCurrent" param="Arp00Accent"/></div>
+										<div class="stepCombo"><combo data-model="partCurrent" param="Arp00Step"><combotext/></combo></div>
+										<div class="paramGroup"><knob class="knob knobSmall" data-model="partCurrent" param="Arp00Timing"/></div>
+										<div class="paramGroup"><knob class="knob knobSmall" data-model="partCurrent" param="Arp00Length"/></div>
+									</div>
+									<div class="stepCol colAlt" style="flex: 1;">
+										<div class="subLabel">2</div>
+										<button class="led" data-model="partCurrent" isToggle="1" param="Arp01Glide"/>
+										<div class="paramGroup"><knob class="knob knobSmall" data-model="partCurrent" param="Arp01Accent"/></div>
+										<div class="stepCombo"><combo data-model="partCurrent" param="Arp01Step"><combotext/></combo></div>
+										<div class="paramGroup"><knob class="knob knobSmall" data-model="partCurrent" param="Arp01Timing"/></div>
+										<div class="paramGroup"><knob class="knob knobSmall" data-model="partCurrent" param="Arp01Length"/></div>
+									</div>
+									<div class="stepCol" style="flex: 1;">
+										<div class="subLabel">3</div>
+										<button class="led" data-model="partCurrent" isToggle="1" param="Arp02Glide"/>
+										<div class="paramGroup"><knob class="knob knobSmall" data-model="partCurrent" param="Arp02Accent"/></div>
+										<div class="stepCombo"><combo data-model="partCurrent" param="Arp02Step"><combotext/></combo></div>
+										<div class="paramGroup"><knob class="knob knobSmall" data-model="partCurrent" param="Arp02Timing"/></div>
+										<div class="paramGroup"><knob class="knob knobSmall" data-model="partCurrent" param="Arp02Length"/></div>
+									</div>
+									<div class="stepCol colAlt" style="flex: 1;">
+										<div class="subLabel">4</div>
+										<button class="led" data-model="partCurrent" isToggle="1" param="Arp03Glide"/>
+										<div class="paramGroup"><knob class="knob knobSmall" data-model="partCurrent" param="Arp03Accent"/></div>
+										<div class="stepCombo"><combo data-model="partCurrent" param="Arp03Step"><combotext/></combo></div>
+										<div class="paramGroup"><knob class="knob knobSmall" data-model="partCurrent" param="Arp03Timing"/></div>
+										<div class="paramGroup"><knob class="knob knobSmall" data-model="partCurrent" param="Arp03Length"/></div>
+									</div>
+									<div class="stepCol" style="flex: 1;">
+										<div class="subLabel">5</div>
+										<button class="led" data-model="partCurrent" isToggle="1" param="Arp04Glide"/>
+										<div class="paramGroup"><knob class="knob knobSmall" data-model="partCurrent" param="Arp04Accent"/></div>
+										<div class="stepCombo"><combo data-model="partCurrent" param="Arp04Step"><combotext/></combo></div>
+										<div class="paramGroup"><knob class="knob knobSmall" data-model="partCurrent" param="Arp04Timing"/></div>
+										<div class="paramGroup"><knob class="knob knobSmall" data-model="partCurrent" param="Arp04Length"/></div>
+									</div>
+									<div class="stepCol colAlt" style="flex: 1;">
+										<div class="subLabel">6</div>
+										<button class="led" data-model="partCurrent" isToggle="1" param="Arp05Glide"/>
+										<div class="paramGroup"><knob class="knob knobSmall" data-model="partCurrent" param="Arp05Accent"/></div>
+										<div class="stepCombo"><combo data-model="partCurrent" param="Arp05Step"><combotext/></combo></div>
+										<div class="paramGroup"><knob class="knob knobSmall" data-model="partCurrent" param="Arp05Timing"/></div>
+										<div class="paramGroup"><knob class="knob knobSmall" data-model="partCurrent" param="Arp05Length"/></div>
+									</div>
+									<div class="stepCol" style="flex: 1;">
+										<div class="subLabel">7</div>
+										<button class="led" data-model="partCurrent" isToggle="1" param="Arp06Glide"/>
+										<div class="paramGroup"><knob class="knob knobSmall" data-model="partCurrent" param="Arp06Accent"/></div>
+										<div class="stepCombo"><combo data-model="partCurrent" param="Arp06Step"><combotext/></combo></div>
+										<div class="paramGroup"><knob class="knob knobSmall" data-model="partCurrent" param="Arp06Timing"/></div>
+										<div class="paramGroup"><knob class="knob knobSmall" data-model="partCurrent" param="Arp06Length"/></div>
+									</div>
+									<div class="stepCol colAlt" style="flex: 1;">
+										<div class="subLabel">8</div>
+										<button class="led" data-model="partCurrent" isToggle="1" param="Arp07Glide"/>
+										<div class="paramGroup"><knob class="knob knobSmall" data-model="partCurrent" param="Arp07Accent"/></div>
+										<div class="stepCombo"><combo data-model="partCurrent" param="Arp07Step"><combotext/></combo></div>
+										<div class="paramGroup"><knob class="knob knobSmall" data-model="partCurrent" param="Arp07Timing"/></div>
+										<div class="paramGroup"><knob class="knob knobSmall" data-model="partCurrent" param="Arp07Length"/></div>
+									</div>
+									<div class="stepCol" style="flex: 1;">
+										<div class="subLabel">9</div>
+										<button class="led" data-model="partCurrent" isToggle="1" param="Arp08Glide"/>
+										<div class="paramGroup"><knob class="knob knobSmall" data-model="partCurrent" param="Arp08Accent"/></div>
+										<div class="stepCombo"><combo data-model="partCurrent" param="Arp08Step"><combotext/></combo></div>
+										<div class="paramGroup"><knob class="knob knobSmall" data-model="partCurrent" param="Arp08Timing"/></div>
+										<div class="paramGroup"><knob class="knob knobSmall" data-model="partCurrent" param="Arp08Length"/></div>
+									</div>
+									<div class="stepCol colAlt" style="flex: 1;">
+										<div class="subLabel">10</div>
+										<button class="led" data-model="partCurrent" isToggle="1" param="Arp09Glide"/>
+										<div class="paramGroup"><knob class="knob knobSmall" data-model="partCurrent" param="Arp09Accent"/></div>
+										<div class="stepCombo"><combo data-model="partCurrent" param="Arp09Step"><combotext/></combo></div>
+										<div class="paramGroup"><knob class="knob knobSmall" data-model="partCurrent" param="Arp09Timing"/></div>
+										<div class="paramGroup"><knob class="knob knobSmall" data-model="partCurrent" param="Arp09Length"/></div>
+									</div>
+									<div class="stepCol" style="flex: 1;">
+										<div class="subLabel">11</div>
+										<button class="led" data-model="partCurrent" isToggle="1" param="Arp10Glide"/>
+										<div class="paramGroup"><knob class="knob knobSmall" data-model="partCurrent" param="Arp10Accent"/></div>
+										<div class="stepCombo"><combo data-model="partCurrent" param="Arp10Step"><combotext/></combo></div>
+										<div class="paramGroup"><knob class="knob knobSmall" data-model="partCurrent" param="Arp10Timing"/></div>
+										<div class="paramGroup"><knob class="knob knobSmall" data-model="partCurrent" param="Arp10Length"/></div>
+									</div>
+									<div class="stepCol colAlt" style="flex: 1;">
+										<div class="subLabel">12</div>
+										<button class="led" data-model="partCurrent" isToggle="1" param="Arp11Glide"/>
+										<div class="paramGroup"><knob class="knob knobSmall" data-model="partCurrent" param="Arp11Accent"/></div>
+										<div class="stepCombo"><combo data-model="partCurrent" param="Arp11Step"><combotext/></combo></div>
+										<div class="paramGroup"><knob class="knob knobSmall" data-model="partCurrent" param="Arp11Timing"/></div>
+										<div class="paramGroup"><knob class="knob knobSmall" data-model="partCurrent" param="Arp11Length"/></div>
+									</div>
+									<div class="stepCol" style="flex: 1;">
+										<div class="subLabel">13</div>
+										<button class="led" data-model="partCurrent" isToggle="1" param="Arp12Glide"/>
+										<div class="paramGroup"><knob class="knob knobSmall" data-model="partCurrent" param="Arp12Accent"/></div>
+										<div class="stepCombo"><combo data-model="partCurrent" param="Arp12Step"><combotext/></combo></div>
+										<div class="paramGroup"><knob class="knob knobSmall" data-model="partCurrent" param="Arp12Timing"/></div>
+										<div class="paramGroup"><knob class="knob knobSmall" data-model="partCurrent" param="Arp12Length"/></div>
+									</div>
+									<div class="stepCol colAlt" style="flex: 1;">
+										<div class="subLabel">14</div>
+										<button class="led" data-model="partCurrent" isToggle="1" param="Arp13Glide"/>
+										<div class="paramGroup"><knob class="knob knobSmall" data-model="partCurrent" param="Arp13Accent"/></div>
+										<div class="stepCombo"><combo data-model="partCurrent" param="Arp13Step"><combotext/></combo></div>
+										<div class="paramGroup"><knob class="knob knobSmall" data-model="partCurrent" param="Arp13Timing"/></div>
+										<div class="paramGroup"><knob class="knob knobSmall" data-model="partCurrent" param="Arp13Length"/></div>
+									</div>
+									<div class="stepCol" style="flex: 1;">
+										<div class="subLabel">15</div>
+										<button class="led" data-model="partCurrent" isToggle="1" param="Arp14Glide"/>
+										<div class="paramGroup"><knob class="knob knobSmall" data-model="partCurrent" param="Arp14Accent"/></div>
+										<div class="stepCombo"><combo data-model="partCurrent" param="Arp14Step"><combotext/></combo></div>
+										<div class="paramGroup"><knob class="knob knobSmall" data-model="partCurrent" param="Arp14Timing"/></div>
+										<div class="paramGroup"><knob class="knob knobSmall" data-model="partCurrent" param="Arp14Length"/></div>
+									</div>
+									<div class="stepCol colAlt" style="flex: 1;">
+										<div class="subLabel">16</div>
+										<button class="led" data-model="partCurrent" isToggle="1" param="Arp15Glide"/>
+										<div class="paramGroup"><knob class="knob knobSmall" data-model="partCurrent" param="Arp15Accent"/></div>
+										<div class="stepCombo"><combo data-model="partCurrent" param="Arp15Step"><combotext/></combo></div>
+										<div class="paramGroup"><knob class="knob knobSmall" data-model="partCurrent" param="Arp15Timing"/></div>
+										<div class="paramGroup"><knob class="knob knobSmall" data-model="partCurrent" param="Arp15Length"/></div>
+									</div>
+								</div>
+							</div>
+						</div>
+
+					</div>
+				</div>
+
+			</div>
+		</div>
+
+		<!-- ===== Bottom bar: loaded ROM, version, donation link ===== -->
+		<div class="bottomBar" data-model="plugin">
+			<div id="romName" class="subLabel"></div>
+			<div class="subLabel">Version: {{versionString}}</div>
+			<div class="subLabel juceTextButton juceHyperlinkButton" url="https://paypal.me/dsp56300">Donate: https://paypal.me/dsp56300</div>
+		</div>
+
+		<!-- hover tooltip showing the focused parameter's current value; placed below the
+		     hovered control and filled in by jucePluginEditorLib::FocusedParameterTooltip -->
+		<div id="FocusedParameterTooltip" class="paramTooltip" offsetY="25">42</div>
+	</body>
+</rml>

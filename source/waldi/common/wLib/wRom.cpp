@@ -81,7 +81,10 @@ namespace wLib
 			if(message[3] != 0x7f)
 				continue;
 
-			if(message[4] != 0x71 && message[4] != 0x72 && message[4] != 0x73)		// MW2, Q, mQ
+			// region/model byte: 0x70 = Q boot ROM, 0x71/0x72/0x73 = MW2, Q, mQ.
+			// 0x70 was added so the Q boot ROM .mid parses; without it boot-102.mid
+			// loaded as an empty buffer and the device failed to construct.
+			if(message[4] != 0x70 && message[4] != 0x71 && message[4] != 0x72 && message[4] != 0x73)
 				continue;
 			
 			const auto counter = (message[6] << 7) | message[7];

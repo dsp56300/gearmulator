@@ -1,10 +1,12 @@
 #include "mqstate.h"
 
+#include <algorithm>
 #include <cassert>
 #include <cstring>
 
 #include "mqmiditypes.h"
 #include "microq.h"
+#include "mqhardware.h"
 
 #include "synthLib/midiToSysex.h"
 #include "synthLib/midiBufferParser.h"
@@ -16,6 +18,11 @@ namespace mqLib
 
 	State::State(MicroQ& _mq) : m_mq(_mq)
 	{
+		// All sysex this state machine sends/accepts must carry the device's model id.
+		// The Q is 0x0f, the microQ 0x10 - using the microQ id for the Q meant the Q
+		// firmware ignored our requests (e.g. createInitState's global request), so it
+		// never replied and boot-time state init hung.
+		m_machineId = (_mq.getHardware()->getModel() == DeviceModel::Q) ? IdQ : IdMicroQ;
 	}
 
 	bool State::loadState(const SysEx& _sysex)
@@ -32,10 +39,26 @@ namespace mqLib
 			receive(nop, message, Origin::External);
 
 		// if device receives a multi, it switches to multi mode. Switch back to single mode if single mode was requested
-		if(getGlobalParameter(GlobalParameter::SingleMultiMode) == 0)
-			sendGlobalParameter(GlobalParameter::SingleMultiMode, 0);
+		if(!isMultiMode())
+		{
+			if(m_machineId == IdQ)
+				sendModeDump(m_mode[IdxModeParamFirst]);
+			else
+				sendGlobalParameter(GlobalParameter::SingleMultiMode, 0);
+		}
+
+		// a restored global dump of an older version carries the Q's controller settings Off
+		enableControllers();
 
 		return true;
+	}
+
+	bool State::isMultiMode() const
+	{
+		if(m_machineId == IdQ)
+			return (m_mode[IdxModeParamFirst] & 1) != 0;
+
+		return getGlobalParameter(GlobalParameter::SingleMultiMode) != 0;
 	}
 
 	bool State::receive(Responses& _responses, const synthLib::SMidiEvent& _data, Origin _sender)
@@ -72,11 +95,11 @@ namespace mqLib
 			case BankSelectLSB::BsSingleBankA:
 			case BankSelectLSB::BsSingleBankB:
 			case BankSelectLSB::BsSingleBankC:
-				if(getGlobalParameter(GlobalParameter::SingleMultiMode) == 0)
+				if(!isMultiMode())
 					requestSingle(MidiBufferNum::SingleEditBufferSingleMode, MidiSoundLocation::EditBufferCurrentSingle);
 				break;
 			case BankSelectLSB::BsMultiBank:
-				if(getGlobalParameter(GlobalParameter::SingleMultiMode) != 0)
+				if(isMultiMode())
 					requestMulti(MidiBufferNum::MultiEditBuffer, 0);
 				break;
 			default:
@@ -107,6 +130,7 @@ namespace mqLib
 		case SysexCommand::GlobalRequest:			return getDump(DumpType::Global, _responses, _data);
 		case SysexCommand::ModeRequest:				return getDump(DumpType::Mode, _responses, _data);
 
+		case SysexCommand::PatternDump:				return parsePattern(_data);
 		case SysexCommand::SingleDump:				return parseDump(DumpType::Single, _data);
 		case SysexCommand::MultiDump:				return parseDump(DumpType::Multi, _data);
 		case SysexCommand::DrumDump:				return parseDump(DumpType::Drum, _data);
@@ -133,15 +157,69 @@ namespace mqLib
 	void State::createInitState()
 	{
 		// request global settings and wait for them. Once they are valid, send init state
+		// The Q keeps its play mode in the dedicated Mode dump (like the XT), the microQ
+		// stores it in the global data instead and does not answer a ModeRequest.
+		const auto isQ = m_machineId == IdQ;
+
+		if(isQ)
+		{
+			// The Q signals "boot completed" via Port F long before its firmware has actually
+			// finished booting. Requests that are serviced while it still boots can derail its
+			// late play mode initialization - the device then randomly comes up in Multi mode.
+			// Wait until the boot screens have given way to the main screen before talking to
+			// the device. Capped so that an unexpected screen (e.g. another OS revision with a
+			// different layout) cannot hang the boot forever.
+			std::array<char, 40> lcd{};
+			std::vector<uint8_t> bootMidi;
+
+			for(uint32_t i = 0; i < 300000; ++i)
+			{
+				m_mq.process(8);
+				bootMidi.clear();
+				m_mq.receiveMidi(bootMidi);	// drain, nothing was requested yet
+
+				if((i & 0x3ff) == 0)
+				{
+					m_mq.readLCD(lcd);
+					if(memcmp(lcd.data(), "Inst:", 5) == 0)
+						break;
+				}
+			}
+		}
+
 		requestGlobal();
-//		m_mq.sendMidi({0xf0, IdWaldorf, IdMicroQ, IdDeviceOmni, static_cast<uint8_t>(SysexCommand::ModeRequest), 0xf7});
 
 		synthLib::MidiBufferParser parser(synthLib::MidiEventSource::Device);
 		Responses unused;
 		std::vector<uint8_t> midi;
 		std::vector<synthLib::SMidiEvent> events;
 
-		while(!isValid(m_global))// || !isValid(m_mode))
+		// The Q boots noticeably slower than the microQ (three DSPs) and isn't ready to
+		// service MIDI yet when this runs - it is reached right after the early Port F
+		// "boot completed" signal. Requests sent while it boots are usually only *deferred*,
+		// not lost: the device queues them and answers every single one once it is ready.
+		// Therefore re-issue the requests only as a rare fallback - each redundant request
+		// yields another (stale) answer that arrives seconds later and would trigger patch
+		// request bursts in the controller. The microQ replies on the first request and
+		// never reaches a re-send.
+		uint32_t iter = 0;
+
+		// give up waiting for the mode dump eventually so a firmware that does not answer
+		// the request cannot hang the boot forever, the global dump remains mandatory
+		constexpr uint32_t maxModeWaitIterations = 50000;
+
+		auto waitingForMode = [&]
+		{
+			return isQ && !isValid(m_mode) && iter < maxModeWaitIterations;
+		};
+
+		// The Q answers the global request right away, and no input reaches it while it sends a dump
+		// (hwLib::SciMidi). A mode request sent along with the global request was cut in two by that and the Q
+		// dropped it in one boot out of ten, which then waited for the mode dump until the limit above. Ask for
+		// the mode once the global dump is in, and never ask for both at once.
+		bool modeRequested = false;
+
+		while(!isValid(m_global) || waitingForMode())
 		{
 			m_mq.process(8);
 			midi.clear();
@@ -159,6 +237,62 @@ namespace mqLib
 						assert(false);
 				}
 			}
+
+			if(isQ && !modeRequested && isValid(m_global))
+			{
+				requestMode();
+				modeRequested = true;
+			}
+
+			if((++iter % 50000) == 0)
+			{
+				if(!isValid(m_global))
+					requestGlobal();
+				else if(isQ && !isValid(m_mode))
+					requestMode();
+			}
+		}
+
+		// The device answers every one of the re-issued requests above once it is ready to
+		// service MIDI. Drain those stale answers here so they update the mirror but never
+		// reach the plugin - each global/mode dump arriving at the controller would trigger
+		// another requestAllPatches and flood the device with requests. Only sysex counts as
+		// activity, the device may emit realtime MIDI (clock etc.) continuously.
+		for(uint32_t quiet = 0, total = 0; quiet < 2000 && total < 100000; ++total)
+		{
+			m_mq.process(8);
+			midi.clear();
+			m_mq.receiveMidi(midi);
+			parser.write(midi);
+
+			events.clear();
+			parser.getEvents(events);
+
+			++quiet;
+
+			for (const auto & event : events)
+			{
+				if(!event.sysex.empty())
+				{
+					receive(unused, event.sysex, Origin::Device);
+					quiet = 0;
+				}
+			}
+		}
+
+		// The defaults below are written to the device - this is strictly microQ-only:
+		// - the GlobalParameter indices target the microQ global layout, the Q's layout is
+		//   entirely different (MIDI spec 2.4.5), so the values would end up at wrong offsets
+		// - the Q persists received global data and stored multis to flash. The global dump
+		//   and the default multi (addressed to the internal multi bank) each trigger a flash
+		//   write, causing the notorious lengthy "Reorganizing Memory" cycles when the flash
+		//   is full - and switching the device to Multi mode as a side effect, with the
+		//   corrective mode switch getting lost while the device reorganizes.
+		// The Q is initialized with requests only, apart from the controller settings below.
+		if(isQ)
+		{
+			enableControllers();
+			return;
 		}
 
 		auto setParam = [&](GlobalParameter _param, uint8_t _value)
@@ -170,13 +304,13 @@ namespace mqLib
 		setParam(GlobalParameter::MultiNumber, 0);				// First Multi
 
 		setParam(GlobalParameter::InstrumentABankNumber, 0);	// First bank for all, singles 0-3
-		setParam(GlobalParameter::InstrumentASingleNumber, 0);	// 
-		setParam(GlobalParameter::InstrumentBBankNumber, 0);	// 
-		setParam(GlobalParameter::InstrumentBSingleNumber, 1);	// 
-		setParam(GlobalParameter::InstrumentCBankNumber, 0);	// 
-		setParam(GlobalParameter::InstrumentCSingleNumber, 2);	// 
-		setParam(GlobalParameter::InstrumentDBankNumber, 0);	// 
-		setParam(GlobalParameter::InstrumentDSingleNumber, 3);	// 
+		setParam(GlobalParameter::InstrumentASingleNumber, 0);	//
+		setParam(GlobalParameter::InstrumentBBankNumber, 0);	//
+		setParam(GlobalParameter::InstrumentBSingleNumber, 1);	//
+		setParam(GlobalParameter::InstrumentCBankNumber, 0);	//
+		setParam(GlobalParameter::InstrumentCSingleNumber, 2);	//
+		setParam(GlobalParameter::InstrumentDBankNumber, 0);	//
+		setParam(GlobalParameter::InstrumentDSingleNumber, 3);	//
 
 		setParam(GlobalParameter::Tuning, 64);					// 440 Hz
 		setParam(GlobalParameter::Transpose, 64);				// +/- 0
@@ -205,10 +339,17 @@ namespace mqLib
 	bool State::getState(std::vector<uint8_t>& _state, synthLib::StateType _type) const
 	{
 		SysEx sysexState;
-		
+
+		// mode first so that a state restore switches the play mode before any dumps are
+		// loaded into the (mode-dependent) edit buffers. Skipped if never received (microQ).
+		append(sysexState, m_mode);
+
 		append(sysexState, m_global);
 
-		const auto isMultiMode = getGlobalParameter(GlobalParameter::SingleMultiMode) != 0;
+		// before the sounds that blend toward them
+		appendXphormTargets(sysexState);
+
+		const auto multiMode = isMultiMode();
 
 		// A drum map that was loaded is part of what the user set up, so it has to survive a
 		// project reload. append() skips it while it is still empty, so a session that never
@@ -217,14 +358,30 @@ namespace mqLib
 
 		append(sysexState, m_currentMulti);
 
-		for(size_t i=0; i<m_currentMultiSingles.size(); ++i)
+		if(m_machineId == IdQ && !multiMode)
 		{
-			const auto& s = (isMultiMode || i >= m_currentInstrumentSingles.size()) ? m_currentMultiSingles[i] : m_currentInstrumentSingles[i];
-			append(sysexState, s);
+			// the single-mode sound and the sounds of all sixteen multi instruments, addressed so that a restore
+			// puts each back into its own cache without switching the Q to multi mode, see holdBackMultiData
+			appendSingle(sysexState, m_currentInstrumentSingles[0], MidiBufferNum::SingleEditBufferSingleMode, 0);
+
+			for(size_t i=0; i<m_currentMultiSingles.size(); ++i)
+				appendSingle(sysexState, m_currentMultiSingles[i], MidiBufferNum::SingleEditBufferMultiMode, static_cast<uint8_t>(i));
+		}
+		else
+		{
+			for(size_t i=0; i<m_currentMultiSingles.size(); ++i)
+			{
+				const auto& s = (multiMode || i >= m_currentInstrumentSingles.size()) ? m_currentMultiSingles[i] : m_currentInstrumentSingles[i];
+				appendSingle(sysexState, s);
+			}
 		}
 
 //		for (const auto& s : m_currentDrumMapSingles)
 //			append(sysexState, s);
+
+		// Q step sequencer pattern, if one has been received/edited. Empty on the microQ.
+		if(m_currentPattern.size() > wLib::IdxCommand && m_currentPattern.front() == 0xf0)
+			sysexState.insert(sysexState.end(), m_currentPattern.begin(), m_currentPattern.end());
 
 		_state.insert(_state.end(), sysexState.begin(), sysexState.end());
 		return !_state.empty();
@@ -236,12 +393,43 @@ namespace mqLib
 		return loadState(sysexBuf);
 	}
 
+	bool State::appendSingle(SysEx& _dst, const SingleQ& _single) const
+	{
+		return appendSingle(_dst, _single, static_cast<MidiBufferNum>(_single[wLib::IdxBuffer]), _single[wLib::IdxLocation]);
+	}
+
+	bool State::appendSingle(SysEx& _dst, const SingleQ& _single, const MidiBufferNum _buf, const uint8_t _loc) const
+	{
+		if(!isValidSingle(_single))
+			return false;
+
+		const auto s = convertSingleTo(_single, _buf, _loc);
+		_dst.insert(_dst.end(), s.begin(), s.end());
+		return true;
+	}
+
+	SysEx State::convertSingleTo(const SingleQ& _single) const
+	{
+		// only the active model's wire size (392 microQ / 393 Q) out of the max-size buffer
+		const auto sz = singleDumpSize();
+		return SysEx(_single.begin(), _single.begin() + sz);
+	}
+
+	SysEx State::convertSingleTo(const SingleQ& _single, const MidiBufferNum _buf, const uint8_t _loc) const
+	{
+		auto s = convertSingleTo(_single);
+		s[wLib::IdxBuffer] = static_cast<uint8_t>(_buf);
+		s[wLib::IdxLocation] = _loc;
+		updateChecksum(s);
+		return s;
+	}
+
 	bool State::setSingleName(SysEx& _sysex, const std::string& _name)
 	{
 		if (getCommand(_sysex) != SysexCommand::SingleDump)
 			return false;
 
-		if (_sysex.size() == std::tuple_size_v<Single>)
+		if (_sysex.size() == g_singleDumpSize)
 		{
 			for (size_t i=0; i<mq::g_singleNameLength; ++i)
 				_sysex[i + mq::g_singleNameOffset] = i >= _name.size() ? ' ' : _name[i];
@@ -261,7 +449,7 @@ namespace mqLib
 		if (getCommand(_sysex) != SysexCommand::SingleDump)
 			return false;
 
-		if (_sysex.size() == std::tuple_size_v<Single>)
+		if (_sysex.size() == g_singleDumpSize)
 		{
 			for (size_t i=0; i<mq::g_categoryLength; ++i)
 				_sysex[i + mq::g_categoryOffset] = i >= _name.size() ? ' ' : _name[i];
@@ -278,19 +466,50 @@ namespace mqLib
 
 	bool State::parseSingleDump(const SysEx& _data)
 	{
-		Single single;
+		// A Q single dump is 393 bytes, a microQ single 392. wLib::convertTo requires an exact size
+		// match (and would reject the Q's 393), so validate against the active model's size and copy
+		// into the max-size buffer.
+		if(_data.size() != singleDumpSize())
+		{
+			// A foreign single (a microQ dump loaded into the Q). The Q reads it natively and it was
+			// already forwarded to the device, but we cannot store it in our own single format. Invalidate
+			// the cached single at the target buffer so the next dump request misses our cache and is
+			// forwarded to the device, which then answers with the single it converted. Without this we
+			// would reply to the request from a stale cache and the editor would not follow the loaded patch.
+			//
+			// Only react to the other model's valid single size, never to an otherwise malformed single dump.
+			if(_data.size() == g_singleDumpSize || _data.size() == std::tuple_size_v<SingleQ>)
+			{
+				if(SingleQ* stale = getSingle(static_cast<MidiBufferNum>(_data[wLib::IdxBuffer]), _data[wLib::IdxLocation]))
+					stale->front() = 0;	// isValidSingle() checks front() == 0xf0
+			}
 
-		if(!convertTo(single, _data))
 			return false;
+		}
 
 		const auto buf = static_cast<MidiBufferNum>(_data[wLib::IdxBuffer]);
 		const auto loc = _data[wLib::IdxLocation];
 
-		Single* dst = getSingle(buf, loc);
+		SingleQ* dst = getSingle(buf, loc);
 
 		if(!dst)
 			return false;
+
+		SingleQ single{};	// max-size (393) buffer; holds a 392-byte microQ or 393-byte Q single
+		std::copy(_data.begin(), _data.end(), single.begin());
 		*dst = single;
+		return true;
+	}
+
+	bool State::parsePattern(const SysEx& _data)
+	{
+		// Q step sequencer pattern (PATD). It has no fixed-size dump table entry and no per-parameter
+		// mirror access - we only need to keep the current pattern so it is part of the saved state and
+		// gets restored. Cache it, and forward it to the device when it comes from the host (a pattern
+		// edit or a state restore); a device-originated dump (the reply to a request) is only cached, it
+		// still reaches the host on its own (see Device::readMidiOut).
+		m_currentPattern = _data;
+		forwardToDevice(_data);
 		return true;
 	}
 
@@ -335,7 +554,74 @@ namespace mqLib
 
 	bool State::parseModeDump(const SysEx& _data)
 	{
-		return convertTo(m_mode, _data);
+		// The Q keeps its play mode in the Mode dump (the microQ keeps it in the global data,
+		// handled in modifyGlobal). On the Q the single-mode sound and multi instrument 0 share one
+		// edit buffer (0x20 / location 0), and unlike the microQ the firmware does NOT swap them when
+		// the play mode changes - the buffer just keeps whatever was written last, so the previous
+		// mode's sound leaks into the new mode ("switching mode plays Multi Part 1"). We keep the
+		// sounds in separate caches, so on a host-initiated mode flip restore the one for the new
+		// mode by writing it back.
+		const bool wasMulti = isMultiMode();
+
+		if(!convertTo(m_mode, _data))
+			return false;
+
+		const bool flipped = m_machineId == IdQ && m_sender == Origin::External && isMultiMode() != wasMulti;
+
+		// the sound goes into the shared edit buffer ahead of the mode dump, the buffer keeps it through the switch
+		if(flipped)
+		{
+			const SingleQ& single = isMultiMode() ? m_currentMultiSingles[0] : m_currentInstrumentSingles[0];
+			if(isValidSingle(single))
+				sendSingle(convertSingleTo(single, MidiBufferNum::SingleEditBufferSingleMode, 0));
+		}
+
+		forwardToDevice(_data);
+
+		// the multi and the sounds of its instruments need multi mode, they follow the mode dump
+		if(flipped && isMultiMode())
+			sendHeldBackMultiData();
+
+		return true;
+	}
+
+	// The Q switches itself to multi mode when it receives multi data in single mode (Q MIDI spec 2.1.5)
+	// and does not report it, so the editor keeps showing single mode while all parts play (BUG-10344).
+	// In single mode, a multi dump, a multi parameter change or the sound of a multi instrument from
+	// outside only updates our stored copy, which reaches the device when multi mode is switched on.
+	bool State::holdBackMultiData() const
+	{
+		return m_machineId == IdQ && m_sender == Origin::External && !isMultiMode();
+	}
+
+	bool State::isMultiInstrumentSingle(const SysEx& _data) const
+	{
+		return _data.size() > wLib::IdxLocation
+			&& _data[wLib::IdxBuffer] == static_cast<uint8_t>(MidiBufferNum::SingleEditBufferMultiMode)
+			&& _data[wLib::IdxLocation] < m_currentMultiSingles.size();
+	}
+
+	void State::sendHeldBackMultiData()
+	{
+		if(!m_multiHeldBack)
+			return;
+
+		m_multiHeldBack = false;
+
+		if(isValid(m_currentMulti))
+		{
+			auto multi = convertTo(m_currentMulti);
+			multi[wLib::IdxBuffer] = static_cast<uint8_t>(MidiBufferNum::MultiEditBuffer);
+			multi[wLib::IdxLocation] = 0;
+			updateChecksum(multi);
+			sendSysex(multi);
+		}
+
+		for(size_t i = 0; i < m_currentMultiSingles.size(); ++i)
+		{
+			if(isValidSingle(m_currentMultiSingles[i]))
+				sendSingle(convertSingleTo(m_currentMultiSingles[i], MidiBufferNum::SingleEditBufferMultiMode, static_cast<uint8_t>(i)));
+		}
 	}
 
 	bool State::modifySingle(const SysEx& _data)
@@ -427,7 +713,7 @@ namespace mqLib
 	{
 		const auto loc = _data[wLib::IdxBuffer];
 
-		Single* s = getSingle(getGlobalParameter(GlobalParameter::SingleMultiMode) ? MidiBufferNum::SingleEditBufferMultiMode : MidiBufferNum::SingleEditBufferSingleMode, loc);
+		SingleQ* s = getSingle(isMultiMode() ? MidiBufferNum::SingleEditBufferMultiMode : MidiBufferNum::SingleEditBufferSingleMode, loc);
 		if(!s)
 			return nullptr;
 		return getParameter(*s, _data, DumpType::Single);
@@ -459,13 +745,29 @@ namespace mqLib
 		const auto loc = _data[wLib::IdxLocation];
 
 		const auto* s = getSingle(buf, loc);
-		if(!s || !isValid(*s))
+		if(!s || !isValidSingle(*s))
 			return false;
-		_responses.push_back(convertTo(*s));
+
+		// The Q converts a single in one of its older sound formats (the 1998 factory bank is version 2) when it
+		// receives it, so a cached copy of such a dump holds other values than the device plays (BUG-10340). Let
+		// the device answer, its reply replaces the copy. Until then the copy stays for the saved state, which the
+		// device converts the same way when it is restored.
+		if(m_machineId == IdQ && (*s)[IdxSingleParamFirst] != q::g_singleVersion)
+			return false;
+
+		// answer with the buffer & location that were requested - the cached dump may carry a
+		// different address (e.g. the shared single/multi edit buffer), but the requester
+		// dispatches on the address of the response
+		auto response = convertSingleTo(*s);
+		response[wLib::IdxBuffer] = static_cast<uint8_t>(buf);
+		response[wLib::IdxLocation] = loc;
+		updateChecksum(response);
+
+		_responses.push_back(std::move(response));
 		return true;
 	}
 
-	State::Single* State::getSingle(MidiBufferNum _buf, uint8_t _loc)
+	State::SingleQ* State::getSingle(MidiBufferNum _buf, uint8_t _loc)
 	{
 		switch (_buf)
 		{
@@ -490,6 +792,15 @@ namespace mqLib
 			return nullptr;
 		case MidiBufferNum::SingleEditBufferSingleMode:
 			m_isEditBuffer = true;
+			// the Q labels the multi instrument edit buffers as buffer 0x20 with the
+			// instrument number in the location (e.g. the broadcast dumps it emits when
+			// entering Multi mode)
+			if(m_machineId == IdQ && isMultiMode())
+			{
+				if(_loc < m_currentMultiSingles.size())
+					return &m_currentMultiSingles[_loc];
+				return nullptr;
+			}
 			return m_currentInstrumentSingles.data();//getGlobalParameter(GlobalParameter::InstrumentSelection)];
 		case MidiBufferNum::SingleEditBufferMultiMode:
 //		case MidiBufferNum::EditBufferSingleLayer: (same value as above)
@@ -497,7 +808,11 @@ namespace mqLib
 				m_isEditBuffer = true;
 				if(_loc >= 0x10 && _loc <= 0x2f)
 					return &m_currentDrumMapSingles[_loc - 0x10];
-				if(getGlobalParameter(GlobalParameter::SingleMultiMode) > 0)
+				// in single mode the Q keeps the sounds of the multi instruments here as well, they are held back from
+				// the device until multi mode is switched on, see holdBackMultiData
+				if(m_machineId == IdQ && !isMultiMode())
+					return _loc < m_currentMultiSingles.size() ? &m_currentMultiSingles[_loc] : nullptr;
+				if(isMultiMode())
 				{
 					if(_loc >= m_currentMultiSingles.size())
 						return nullptr;
@@ -600,6 +915,13 @@ namespace mqLib
 
 	bool State::getMode(Responses& _responses)
 	{
+		// The Q applies its stored play mode only late during its boot sequence, after it has
+		// already answered early mode requests, and the mode can change any time via the front
+		// panel. It is volatile device state - never answer from the mirror, always forward to
+		// the device. The mirror still tracks the answers for the state serialization.
+		if(m_machineId == IdQ)
+			return false;
+
 		const auto* m = getMode();
 		if(m == nullptr)
 			return false;
@@ -646,18 +968,39 @@ namespace mqLib
 		case DumpType::Multi: res = parseMultiDump(_data); break;
 		case DumpType::Drum: res = parseDrumDump(_data); break;
 		case DumpType::Global: res = parseGlobalDump(_data); break;
-		case DumpType::Mode: res = parseModeDump(_data); break;
+		case DumpType::Mode: return parseModeDump(_data);	// forwards the dump itself, ahead of what depends on the new mode
 		default:
 			return false;
 		}
 
+		if((_type == DumpType::Multi || (_type == DumpType::Single && isMultiInstrumentSingle(_data))) && holdBackMultiData())
+		{
+			m_multiHeldBack |= res;
+			return true;
+		}
+
 		if(res)
-			forwardToDevice(_data);
+		{
+			if(_type == DumpType::Single && m_sender == Origin::External)
+				sendSingle(_data);
+			else
+				forwardToDevice(_data);
+		}
 		return res;
 	}
 
 	bool State::modifyDump(DumpType _type, const SysEx& _data)
 	{
+		if(_type == DumpType::Multi && holdBackMultiData())
+		{
+			// only a valid stored multi takes the edit, see holdBackMultiData
+			if(isValid(m_currentMulti) && modifyMulti(_data))
+				m_multiHeldBack = true;
+			return true;
+		}
+
+		const bool xphormOff = _type == DumpType::Single && isXphormSwitchedOff(_data);
+
 		bool res;
 		switch (_type)
 		{
@@ -670,8 +1013,140 @@ namespace mqLib
 			return false;
 		}
 		if(res)
-			forwardToDevice(_data);
+		{
+			if(!(_type == DumpType::Single && forwardFilterTypeChangeAsSingleDump(_data)))
+				forwardToDevice(_data);
+
+			// The Q keeps playing the blended values when Xphorm is switched off, until each of them is written
+			// again. A whole sound makes it compute all of them.
+			if(xphormOff && m_sender == Origin::External)
+				sendSingleMirror(_data[wLib::IdxBuffer]);
+		}
 		return res;
+	}
+
+	bool State::forwardFilterTypeChangeAsSingleDump(const SysEx& _data)
+	{
+		// The Q OS handles SingleParameterChange for the two filter type parameters as an
+		// unsigned RELATIVE step in its front panel order (the handler at $B0F5C adds the
+		// received value to the current type and clamps, with PPG LP sorted between the LP
+		// types internally). An absolute value therefore lands on Comb-/PPG LP no matter
+		// what was selected, and the type can never step down at all. So instead of
+		// forwarding the parameter change, send the whole single from our mirror (which was
+		// already updated with the new type above) to the part's edit buffer - the dump
+		// receive path applies all bytes absolutely and is part-addressed, so it also works
+		// in multi mode regardless of MIDI channel assignments.
+		// The microQ OS applies SingleParameterChange absolutely and needs no rewrite.
+		if(m_machineId != IdQ)
+			return false;
+
+		const auto idx = (static_cast<uint32_t>(_data[IdxSingleParamIndexH]) << 7) | _data[IdxSingleParamIndexL];
+
+		if(idx != 77 && idx != 97)	// F1Type / F2Type
+			return false;
+
+		// same origin gate as forwardToDevice: only external changes reach the firmware
+		if(m_sender != Origin::External)
+			return true;
+
+		const auto loc = _data[wLib::IdxBuffer];
+
+		if(sendSingleMirror(loc))
+			return true;
+
+		// no valid mirror to send, fall back to forwarding the SNDP
+		LOG("Filter type change: no valid single mirror for loc " << static_cast<int>(loc) << ", forwarding SNDP");
+		return false;
+	}
+
+	bool State::sendSingleMirror(const uint8_t _location)
+	{
+		const auto buf = isMultiMode() ? MidiBufferNum::SingleEditBufferMultiMode : MidiBufferNum::SingleEditBufferSingleMode;
+
+		const auto* s = getSingle(buf, _location);
+		if(!s || !isValidSingle(*s))
+			return false;
+
+		sendSingle(convertSingleTo(*s, buf, isMultiMode() ? _location : 0));
+		return true;
+	}
+
+	void State::sendSingle(const SysEx& _single) const
+	{
+		reloadXphormTarget(_single);
+		sendSysex(_single);
+	}
+
+	void State::appendXphormTargets(SysEx& _dst) const
+	{
+		if(m_machineId != IdQ)
+			return;
+
+		// The program a sound blends toward lives in the Q's program memory, which the emulation builds anew at
+		// every start. Keep the ones that are in use.
+		std::array<bool, std::tuple_size_v<decltype(m_romSingles)>> added{};
+
+		auto add = [&](const SingleQ& _single)
+		{
+			if(!isValidSingle(_single) || !_single[IdxSingleParamFirst + q::g_xphormMode])
+				return;
+
+			const uint8_t bank = _single[IdxSingleParamFirst + q::g_xphormBank];
+			const uint8_t number = _single[IdxSingleParamFirst + q::g_xphormNumber];
+
+			if(bank > 2 || number > 99)
+				return;
+
+			const auto slot = bank * 100u + number;
+
+			if(added[slot])
+				return;
+
+			added[slot] = true;
+			appendSingle(_dst, m_romSingles[slot], static_cast<MidiBufferNum>(bank), number);
+		};
+
+		add(m_currentInstrumentSingles.front());
+
+		for (const auto& single : m_currentMultiSingles)
+			add(single);
+	}
+
+	void State::reloadXphormTarget(const SysEx& _single) const
+	{
+		// The Q reads the program that a sound blends toward whenever its bank or number is written, but a dump reads
+		// it only on the current part, and the blend is computed when the dump arrives. Written ahead of the dump, the
+		// program named by the new sound is in place on any part when the dump is blended.
+		if(m_machineId != IdQ || _single.size() != g_singleDumpSizeQ || !_single[IdxSingleParamFirst + q::g_xphormMode])
+			return;
+
+		const auto buf = static_cast<MidiBufferNum>(_single[wLib::IdxBuffer]);
+		const auto loc = _single[wLib::IdxLocation];
+
+		if(buf != MidiBufferNum::SingleEditBufferSingleMode && buf != MidiBufferNum::SingleEditBufferMultiMode)
+			return;
+		if(loc >= m_currentMultiSingles.size())
+			return;
+
+		for(const auto idx : {q::g_xphormBank, q::g_xphormNumber})
+		{
+			sendSysex({0xf0, wLib::IdWaldorf, m_machineId, wLib::IdDeviceOmni, static_cast<uint8_t>(SysexCommand::SingleParameterChange),
+				loc, static_cast<uint8_t>(idx >> 7), static_cast<uint8_t>(idx & 0x7f), _single[IdxSingleParamFirst + idx], 0xf7});
+		}
+	}
+
+	bool State::isXphormSwitchedOff(const SysEx& _data)
+	{
+		if(m_machineId != IdQ || _data.size() <= IdxSingleParamValue || _data[IdxSingleParamValue])
+			return false;
+
+		const auto idx = (static_cast<uint32_t>(_data[IdxSingleParamIndexH]) << 7) | _data[IdxSingleParamIndexL];
+
+		if(idx != q::g_xphormMode)
+			return false;
+
+		const auto* p = getSingleParameter(_data);
+		return p && *p;
 	}
 
 	bool State::requestDumpParameter(DumpType _type, Responses& _responses, const SysEx& _data)
@@ -703,12 +1178,12 @@ namespace mqLib
 
 	uint8_t State::getGlobalParameter(GlobalParameter _parameter) const
 	{
-		return m_global[static_cast<uint32_t>(_parameter) + IdxGlobalParamFirst];
+		return m_global[getGlobalParameterIndex(_parameter, m_machineId == IdQ) + IdxGlobalParamFirst];
 	}
 
 	void State::setGlobalParameter(GlobalParameter _parameter, uint8_t _value)
 	{
-		m_global[static_cast<uint32_t>(_parameter) + IdxGlobalParamFirst] = _value;
+		m_global[getGlobalParameterIndex(_parameter, m_machineId == IdQ) + IdxGlobalParamFirst] = _value;
 	}
 
 	SysexCommand State::getCommand(const SysEx& _data)
@@ -719,7 +1194,10 @@ namespace mqLib
 		if (_data.front() != 0xf0 || _data.back() != 0xf7)
 			return SysexCommand::Invalid;
 
-		if (_data[wLib::IdxIdWaldorf] != wLib::IdWaldorf || _data[wLib::IdxIdMachine] != IdMicroQ)
+		// accept both the Q (0x0f) and microQ (0x10) model ids (getCommand is static, so it
+		// can't see the per-instance model; the dump layout is selected elsewhere)
+		if (_data[wLib::IdxIdWaldorf] != wLib::IdWaldorf ||
+			(_data[wLib::IdxIdMachine] != IdMicroQ && _data[wLib::IdxIdMachine] != IdQ))
 			return SysexCommand::Invalid;
 
 		return static_cast<SysexCommand>(_data[wLib::IdxCommand]);
@@ -735,17 +1213,32 @@ namespace mqLib
 
 	void State::requestGlobal() const
 	{
-		sendSysex({0xf0, wLib::IdWaldorf, IdMicroQ, wLib::IdDeviceOmni, static_cast<uint8_t>(SysexCommand::GlobalRequest), 0xf7});
+		sendSysex({0xf0, wLib::IdWaldorf, m_machineId, wLib::IdDeviceOmni, static_cast<uint8_t>(SysexCommand::GlobalRequest), 0xf7});
+	}
+
+	void State::requestMode() const
+	{
+		// unlike the other requests, the mode request carries a format byte (MODF, Q MIDI spec
+		// 2.1.9) - without it the Q ignores the request
+		sendSysex({0xf0, wLib::IdWaldorf, m_machineId, wLib::IdDeviceOmni, static_cast<uint8_t>(SysexCommand::ModeRequest), 0x00, 0xf7});
+	}
+
+	void State::sendModeDump(const uint8_t _mode) const
+	{
+		// F0 3E id dev 17 MODF FDAT CHK F7
+		SysEx data{0xf0, wLib::IdWaldorf, m_machineId, wLib::IdDeviceOmni, static_cast<uint8_t>(SysexCommand::ModeDump), 0x00, _mode, 0, 0xf7};
+		updateChecksum(data);
+		sendSysex(data);
 	}
 
 	void State::requestSingle(MidiBufferNum _buf, MidiSoundLocation _location)
 	{
-		sendOwnRequest({0xf0, wLib::IdWaldorf, IdMicroQ, wLib::IdDeviceOmni, static_cast<uint8_t>(SysexCommand::SingleRequest), static_cast<uint8_t>(_buf), static_cast<uint8_t>(_location), 0xf7});
+		sendOwnRequest({0xf0, wLib::IdWaldorf, m_machineId, wLib::IdDeviceOmni, static_cast<uint8_t>(SysexCommand::SingleRequest), static_cast<uint8_t>(_buf), static_cast<uint8_t>(_location), 0xf7});
 	}
 
 	void State::requestMulti(MidiBufferNum _buf, uint8_t _location)
 	{
-		sendOwnRequest({0xf0, wLib::IdWaldorf, IdMicroQ, wLib::IdDeviceOmni, static_cast<uint8_t>(SysexCommand::MultiRequest), static_cast<uint8_t>(_buf), _location, 0xf7});
+		sendOwnRequest({0xf0, wLib::IdWaldorf, m_machineId, wLib::IdDeviceOmni, static_cast<uint8_t>(SysexCommand::MultiRequest), static_cast<uint8_t>(_buf), _location, 0xf7});
 	}
 
 	void State::sendOwnRequest(SysEx&& _request)
@@ -758,7 +1251,7 @@ namespace mqLib
 
 	inline void State::sendMulti(const std::vector<uint8_t>& _multiData) const
 	{
-		synthLib::SysexBuffer data = { 0xf0, wLib::IdWaldorf, IdMicroQ, wLib::IdDeviceOmni, static_cast<uint8_t>(SysexCommand::MultiDump), static_cast<uint8_t>(MidiBufferNum::DeprecatedMultiBankInternal), 0};
+		synthLib::SysexBuffer data = { 0xf0, wLib::IdWaldorf, m_machineId, wLib::IdDeviceOmni, static_cast<uint8_t>(SysexCommand::MultiDump), static_cast<uint8_t>(MidiBufferNum::DeprecatedMultiBankInternal), 0};
 		data.insert(data.end(), _multiData.begin(), _multiData.end());
 
 		uint8_t checksum = 0;
@@ -773,10 +1266,24 @@ namespace mqLib
 	{
 		setGlobalParameter(_param, _value);
 
-		const auto p = static_cast<uint8_t>(_param);
+		const auto p = getGlobalParameterIndex(_param, m_machineId == IdQ);
 
-		sendSysex({0xf0, wLib::IdWaldorf, IdMicroQ, wLib::IdDeviceOmni, static_cast<uint8_t>(SysexCommand::GlobalParameterChange),
+		sendSysex({0xf0, wLib::IdWaldorf, m_machineId, wLib::IdDeviceOmni, static_cast<uint8_t>(SysexCommand::GlobalParameterChange),
 			static_cast<uint8_t>(p >> 7), static_cast<uint8_t>(p & 0x7f), _value, 0xf7});
+	}
+
+	void State::enableControllers()
+	{
+		// The Q's emulated flash holds no global data, so the firmware starts with Controller Send and Receive
+		// Off and ignores the sound parameter controllers a host sends (BUG-10596). Set both like the microQ's
+		// init state does, with single parameter changes: a global dump would make the Q write it to flash.
+		if(m_machineId != IdQ)
+			return;
+
+		if(getGlobalParameter(GlobalParameter::ControllerSend) != 2)
+			sendGlobalParameter(GlobalParameter::ControllerSend, 2);		// SysEx
+		if(getGlobalParameter(GlobalParameter::ControllerReceive) != 1)
+			sendGlobalParameter(GlobalParameter::ControllerReceive, 1);	// On
 	}
 
 	void State::sendSysex(const std::initializer_list<uint8_t>& _data) const

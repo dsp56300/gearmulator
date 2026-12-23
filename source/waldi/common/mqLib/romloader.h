@@ -1,5 +1,6 @@
 #pragma once
 #include "rom.h"
+#include "qrom.h"
 #include "synthLib/romLoader.h"
 
 namespace mqLib
@@ -8,5 +9,6 @@ namespace mqLib
 	{
 	public:
 		static ROM findROM();
+		static QROM findQROM();
 	};
 }

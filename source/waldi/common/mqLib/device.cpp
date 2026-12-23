@@ -9,8 +9,12 @@ namespace mqLib
 {
 	Device::Device(const synthLib::DeviceCreateParams& _params)
 		: wLib::Device(_params)
-		, m_mq(BootMode::Default, _params.romData, _params.romName, (_params.customData & 1) != 0)
+		// customData bit 0 = voice expansion, bit 1 = Waldorf Q (takes precedence over the microQ models)
+		, m_mq(BootMode::Default, _params.romData, _params.romName,
+			(_params.customData & 2) ? DeviceModel::Q : (_params.customData & 1) ? DeviceModel::mQVE : DeviceModel::mQ,
+			(_params.customData & 3) == 3)
 		, m_state(m_mq)
+		, m_isQ(m_mq.getHardware()->getModel() == DeviceModel::Q)
 	{
 		m_frontPanel.evButton.addListener([this](const uint32_t _index, const bool _pressed)
 		{
@@ -31,11 +35,18 @@ namespace mqLib
 			sendLeds(m_customSysexOut);
 		});
 
-		// we need to hit the play button to resume boot if the used rom is an OS update. mQ will complain about an uninitialized ROM area in this case
-		m_mq.setButton(Buttons::ButtonType::Play, true);
+		// we need to hit the play button to resume boot if the used rom is an OS update. mQ will
+		// complain about an uninitialized ROM area in this case. Strictly microQ-only: the Q has
+		// no such prompt, and a Play press held into the booting firmware intermittently starts
+		// its step sequencer (random notes playing after boot).
+		if(!m_isQ)
+			m_mq.setButton(Buttons::ButtonType::Play, true);
+
 		while(!m_mq.isBootCompleted())
 			m_mq.process(8);
-		m_mq.setButton(Buttons::ButtonType::Play, false);
+
+		if(!m_isQ)
+			m_mq.setButton(Buttons::ButtonType::Play, false);
 
 		m_state.createInitState();
 
@@ -137,6 +148,45 @@ namespace mqLib
 		for(size_t i=0; i<leds.size(); ++i)
 			leds[i] = m_mq.getLedState(static_cast<Leds::Led>(i));
 		synthLib::fp::sendLedMask(_dst, leds);
+	}
+
+	void Device::sendMidiToSynth(const synthLib::SMidiEvent& _ev)
+	{
+		// Host transport handling for the Q. By default it is not forwarded: a MIDI Start
+		// makes the Q start its step sequencer, so a free-running host transport (or any
+		// session that begins playback) would trigger that on load. The timing clock
+		// (0xF8) is always forwarded so arpeggiators and LFOs can sync to the host tempo.
+		//
+		// With transport sync enabled the sequencer follows the host. The firmware starts
+		// on MIDI Start but ignores MIDI Stop, and a forwarded Start also carries the
+		// device latency offset while a panel press is immediate - mixing the two races.
+		// So drive both edges through the panel Start/Stop button (immediate, symmetric),
+		// tracking the run state to send the right toggle.
+		if(m_isQ && _ev.sysex.empty())
+		{
+			const auto pressStartStop = [this]
+			{
+				m_mq.setButton(Buttons::ButtonType::Play, true);
+				m_mq.setButton(Buttons::ButtonType::Play, false);
+			};
+
+			switch(_ev.a)
+			{
+			case synthLib::M_START:
+			case synthLib::M_CONTINUE:
+				if(m_seqTransportSync && !m_mq.isSeqRunning())
+					pressStartStop();
+				return;
+			case synthLib::M_STOP:
+				if(m_seqTransportSync && m_mq.isSeqRunning())
+					pressStartStop();
+				return;
+			default:
+				break;
+			}
+		}
+
+		m_mq.sendMidiEvent(_ev);
 	}
 
 	bool Device::stateReceive(wLib::Responses& _responses, const synthLib::SMidiEvent& _ev, const wLib::State::Origin _origin)

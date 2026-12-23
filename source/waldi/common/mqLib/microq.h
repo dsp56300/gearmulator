@@ -23,7 +23,8 @@ namespace mqLib
 	class MicroQ
 	{
 	public:
-		MicroQ(BootMode _bootMode = BootMode::Default, const std::vector<uint8_t>& _romData = {}, const std::string& _romName = {}, bool _voiceExpansion = false);
+		// _qVoiceExpansion: a Q with the voice expansion board, two more voice DSPs for 32 voices
+		MicroQ(BootMode _bootMode = BootMode::Default, const std::vector<uint8_t>& _romData = {}, const std::string& _romName = {}, DeviceModel _model = DeviceModel::mQ, bool _qVoiceExpansion = false);
 		~MicroQ();
 
 		// returns true if the instance is valid, false if the initialization failed
@@ -65,6 +66,11 @@ namespace mqLib
 
 		// Return the state of a front panel LED. true = lit
 		bool getLedState(Leds::Led _led);
+
+		// Q only: the step sequencer run state. The Q's panel LEDs live on the keyboard PIC and are not
+		// emulated, so we track the state at the only place that can toggle it: a Start/Stop button press.
+		// This covers both sources, the UI button and host transport sync, as both go through setButton().
+		bool isSeqRunning() const { return m_seqRunning; }
 
 		// Read the current LCD content. Returns 40 characters that represent two lines with 20 characters each
 		// If the returned character is less than 8, it is a custom character with predefined pixel data
@@ -126,5 +132,6 @@ namespace mqLib
 		std::unique_ptr<std::thread> m_ucThread;
 		bool m_destroy = false;
 		std::atomic<uint32_t> m_dirtyFlags = 0;
+		std::atomic<bool> m_seqRunning = false;
 	};
 }

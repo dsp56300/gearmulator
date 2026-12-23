@@ -42,4 +42,28 @@ namespace mqLib
 		ServiceMode,
 		MemoryGame
 	};
+
+	enum class DeviceModel
+	{
+		mQ,			// microQ, single DSP
+		mQVE,		// microQ with voice expansion (3 DSPs)
+		Q			// Q (keyboard/rack), 3 DSPs
+	};
+
+	// True for models that run more than one DSP (voice-expanded microQ and the Q).
+	inline bool usesMultipleDsps(const DeviceModel _model)
+	{
+		return _model == DeviceModel::mQVE || _model == DeviceModel::Q;
+	}
+
+	inline const char* toString(const DeviceModel _model)
+	{
+		switch (_model)
+		{
+		case DeviceModel::mQ:	return "microQ";
+		case DeviceModel::mQVE:	return "microQ VE";
+		case DeviceModel::Q:	return "Q";
+		default:				return "?";
+		}
+	}
 }

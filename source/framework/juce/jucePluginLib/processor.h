@@ -92,7 +92,7 @@ namespace pluginLib
 		Processor(const BusesProperties& _busesProperties, Properties _properties);
 		~Processor() override;
 
-		void addMidiEvent(const synthLib::SMidiEvent& _ev);
+		virtual void addMidiEvent(const synthLib::SMidiEvent& _ev);
 
 		void handleIncomingMidiMessage(juce::MidiInput* _source, const juce::MidiMessage& _message);
 

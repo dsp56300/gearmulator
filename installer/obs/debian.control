@@ -32,6 +32,13 @@ Description: Waldorf microQ emulation
  Vavra emulates the Waldorf microQ, as VST2, VST3, CLAP and LV2 plugins. It
  needs a firmware ROM image from the hardware, which is not included.
 
+Package: theusualsuspects-goldfinger
+Architecture: amd64 arm64
+Depends: ${shlibs:Depends}, ${misc:Depends}
+Description: Waldorf Q emulation
+ Goldfinger emulates the Waldorf Q, as VST2, VST3, CLAP and LV2 plugins. It
+ needs a firmware ROM image from the hardware, which is not included.
+
 Package: theusualsuspects-xenia
 Architecture: amd64 arm64
 Depends: ${shlibs:Depends}, ${misc:Depends}

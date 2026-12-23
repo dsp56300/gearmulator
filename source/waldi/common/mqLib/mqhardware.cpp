@@ -3,76 +3,118 @@
 #include "synthLib/midiBufferParser.h"
 #include "synthLib/deviceException.h"
 
+#include <algorithm>
+#include <cstdlib>	// getenv, strtoul
 #include <cstring>	// memcpy
-
-namespace
-{
-	// Convert a TX frame to an RX frame for ESAI routing between DSPs.
-	// TX slots have 6 words, RX slots have 4 — copy the first 4 words of each slot.
-	void txToRx(const dsp56k::Audio::TxFrame& _tx, dsp56k::Audio::RxFrame& _rx)
-	{
-		_rx.resize(_tx.size());
-		for (uint32_t s = 0; s < _tx.size(); ++s)
-		{
-			for (uint32_t w = 0; w < dsp56k::Audio::RxRegisterCount; ++w)
-				_rx[s][w] = _tx[s][w];
-		}
-	}
-}
 
 namespace mqLib
 {
-	Hardware::Hardware(const ROM& _rom, const bool _voiceExpansion/* = false*/)
+	Hardware::Hardware(const ROM& _rom, const DeviceModel _model, const bool _qVoiceExpansion)
 		: wLib::Hardware(44100)
 		, m_rom(_rom)
-		, m_useVoiceExpansion(_voiceExpansion)
-		, m_uc(m_rom, _voiceExpansion)
+		, m_model(_model)
+		, m_useMultipleDsps(usesMultipleDsps(_model))
+		, m_expansionDsps(_model == DeviceModel::Q && _qVoiceExpansion)
+		, m_uc(m_rom, _model, m_expansionDsps)
 		, m_midi(m_uc.getQSM(), 44100)
 	{
 		if(!m_rom.isValid())
 			throw synthLib::DeviceException(synthLib::DeviceError::FirmwareMissing);
 
-		if (m_useVoiceExpansion)
-		{
-			m_dsps.push_back(std::make_unique<MqDsp>(*this, m_uc.getHdi08A().getHdi08(), 0));
-			m_dsps.push_back(std::make_unique<MqDsp>(*this, m_uc.getHdi08B().getHdi08(), 1));
-			m_dsps.push_back(std::make_unique<MqDsp>(*this, m_uc.getHdi08C().getHdi08(), 2));
+		const auto dspMemoryMap = MqDsp::getMemoryMap(_model);
 
-			// On real VE hardware, Port C bit 4 (FST pin) is physically tied high on
-			// the expansion board, telling DSP firmware this is a VE expansion DSP.
-			// We must set both the external pin value (hostWrite) AND enable the pin
-			// as GPIO input (setControl) before firmware boot. After reset, PCRC=0
-			// means all pins are disconnected and dspRead returns 0 regardless of
-			// hostWrite. Pre-enabling PCRC bit 4 ensures the firmware can read it
-			// immediately during its early identification sequence.
+		if (m_useMultipleDsps)
+		{
+			// the voice expansion board of the Q adds the voice DSPs D and E, see MqMc's host ports
+			const uint32_t dspCount = m_expansionDsps ? 5 : 3;
+
+			for (uint32_t i = 0; i < dspCount; ++i)
+				m_dsps.push_back(std::make_unique<MqDsp>(*this, m_uc.getHdi08(i), i, dspMemoryMap));
+
+			// On real VE/Q hardware, Port C bit 4 (FST pin) is physically tied high on
+			// Set Port C bits for voice DSP role detection.
+			// The firmware at P:$E1C checks PDRC bit 2 to determine master/slave:
+			//   bit 2 = 1: master voice DSP (first in chain, receives from ADC)
+			//   bit 2 = 0: slave voice DSP (subsequent, receives from previous voice DSP)
+			// Bit 4 ($10) is also set (purpose TBD, possibly expansion-related).
 			for (size_t i = 1; i < m_dsps.size(); ++i)
 			{
 				auto& portC = m_dsps[i]->getPeriph().getPortC();
-				portC.setControl(0x10);   // Enable bit 4 as GPIO (not ESAI)
-				portC.hostWrite(0x10);    // Set external pin value: bit 4 = VE expansion
+				const uint8_t bits = (i == 1) ? 0x14 : 0x10;  // bit 2 set for first voice DSP only
+				portC.setControl(bits);
+				portC.hostWrite(bits);
 			}
 
-			// Set ESAI clock dividers immediately so frame rates are aligned from
-			// the very first frame, including during boot.
-			setupEsaiClockDividers();
+			// Set ESAI clock dividers so frame rates are aligned from the first frame: a divider of n advances the slot
+			// counter once every n+1 ticks, divider = 32 / words per frame - 1. A sends 2 words to the DAC, the head of
+			// the voice chain receives 2 from the ADC, every other port moves 32. With the voice expansion the OS makes
+			// D the head (measured from TCCR/RCCR), B then receives 32 words like C
+			for (uint32_t i = 0; i < m_dsps.size(); ++i)
+			{
+				const uint32_t tx = i == 0 ? 15 : 0;
+				const uint32_t rx = i == getChainHeadDsp() ? 15 : 0;
+				m_dsps[i]->getPeriph().getEsaiClock().setEsaiDivider(&m_dsps[i]->getPeriph().getEsai(), tx, rx);
+			}
 		}
 		else
 		{
-			m_dsps.push_back(std::make_unique<MqDsp>(*this, m_uc.getHdi08A().getHdi08(), 0));
+			m_dsps.push_back(std::make_unique<MqDsp>(*this, m_uc.getHdi08(0), 0, dspMemoryMap));
 		}
 
-		m_uc.getPortF().setDirectionChangeCallback([&](const mc68k::Port& _port)
+		// Q uses a PIC for front panel communication via QSPI
+		if (_model == DeviceModel::Q)
 		{
-			if(_port.getDirection() == 0xff)
-				setGlobalDefaultParameters();
-		});
+			m_qPic = std::make_unique<QPic>(m_uc);
+
+			// Feed MIDI input at the speed of a MIDI cable (31250 baud, 10 bits per byte). Handed over as fast as
+			// the firmware reads them, bytes that arrive while it transmits dumps get lost: a sound written to the
+			// Q while it still answered the editor's requests arrived with bytes missing and played far too quietly.
+			m_midi.setByteDelay(10.0f / 31250.0f);
+
+			// Q boot completion: detected via Port F direction change.
+			// The OS configures Port F after DSP firmware is loaded and
+			// the main loop starts. Combined with m_allDspsBooted, this
+			// ensures the boot pump runs through the full DSP init sequence.
+			m_uc.getPortF().setDirectionChangeCallback([&](const mc68k::Port& _port)
+			{
+				if(_port.getDirection() != 0 && !m_bootCompleted)
+				{
+					m_bootCompleted = true;
+					setGlobalDefaultParameters();
+				}
+			});
+		}
+		else
+		{
+			m_uc.getPortF().setDirectionChangeCallback([&](const mc68k::Port& _port)
+			{
+				if(_port.getDirection() == 0xff)
+					setGlobalDefaultParameters();
+			});
+		}
 	}
 
 	Hardware::~Hardware()
 	{
-		for (auto & dsp : m_dsps)
+		// Stop every DSP thread BEFORE any DSP is destroyed. The voice-DSP ESAI
+		// callbacks installed by initVoiceExpansion route audio into sibling DSPs'
+		// RX rings; if a DSP thread is still running while a sibling DSP is being
+		// torn down it writes into freed memory (use-after-free at shutdown).
+		// DSPThread::terminate() ->
+		// DSP::terminate() -> Audio::terminate() replaces each ESAI callback with a no-op
+		// and gates readRX/writeTX, and wakes any blocked ring waits so join() cannot hang.
+		// Terminate all first, then join all (previously only DSP A's callback was cleared,
+		// leaving the voice DSPs B/C live -> intermittent crash or hang at teardown).
+		// Q: a voice DSP that waits for the other one or for room in A's input returns, A waiting for the bus too
+		m_qBus.terminate();
+		m_qFxInput.terminate();
+		for (auto& dsp : m_dsps)
 			dsp->terminateThread();
-		m_dsps.clear();
+		for (auto& dsp : m_dsps)
+		{
+			if (dsp->hasThread())
+				dsp->thread().join();
+		}
 	}
 
 	void Hardware::process()
@@ -89,7 +131,7 @@ namespace mqLib
 
 		switch (_mode)
 		{
-		case BootMode::Default: 
+		case BootMode::Default:
 			setButton(Buttons::ButtonType::Inst1, false);
 			setButton(Buttons::ButtonType::Inst3, false);
 			setButton(Buttons::ButtonType::Shift, false);
@@ -131,7 +173,15 @@ namespace mqLib
 		auto& inputs = esai.getAudioInputs();
 		auto& outputs = esai.getAudioOutputs();
 
-		while(inputs.size() > 2 && !outputs.full())
+		// the Q's DSP A reads the bus instead of its ESAI ring, see initQBus
+		auto inputCount = [&]() -> size_t
+		{
+			if (m_model == DeviceModel::Q)
+				return static_cast<size_t>(m_qFxInput.writeCount() - m_qFxInput.readCount(m_qFxInputConsumer));
+			return inputs.size();
+		};
+
+		while(inputCount() > 2 && !outputs.full())
 			std::this_thread::yield();
 
 		m_midiOffsetCounter = 0;
@@ -153,17 +203,53 @@ namespace mqLib
 #endif
 	}
 
+	// Convert a TX frame to an RX frame for ESAI routing between DSPs.
+	// TX slots have 6 words, RX slots have 4 — copy the first 4 words of each slot.
+	static void txToRx(const dsp56k::Audio::TxFrame& _tx, dsp56k::Audio::RxFrame& _rx)
+	{
+		_rx.resize(_tx.size());
+		for (uint32_t s = 0; s < _tx.size(); ++s)
+		{
+			for (uint32_t w = 0; w < dsp56k::Audio::RxRegisterCount; ++w)
+				_rx[s][w] = _tx[s][w];
+		}
+	}
+
+	// Build an all-zero (silent) RX frame of _slots slots. The ESAI "ADC
+	// replacement" feeds below must WRITE the silence they intend: an
+	// Audio::Frame only carries the slots a producer actually writes -
+	// resize() alone sets the slot count but leaves the slot data untouched,
+	// so a consumer (a DSP reading its ESAI RX) would otherwise pick up stale
+	// memory. Feeding explicit zeroes keeps the "never read what was never
+	// written" contract without value-initialising every Frame in the emulator.
+	static dsp56k::Audio::RxFrame makeSilentRxFrame(const uint32_t _slots)
+	{
+		dsp56k::Audio::RxFrame frame;
+		frame.resize(_slots);
+		for (uint32_t s = 0; s < _slots; ++s)
+			frame[s] = dsp56k::Audio::RxSlot{};
+		return frame;
+	}
+
 	void Hardware::initVoiceExpansion()
 	{
+		{
+			std::string msg = "initVoiceExpansion: dsps=" + std::to_string(m_dsps.size()) + " model=" + toString(m_model);
+			LOG(msg);
+		}
 		if (m_dsps.size() < 3)
 		{
+			LOG("Single DSP mode, skipping VE init");
 			setupEsaiListener();
 			return;
 		}
 
-		m_dsps[1]->getPeriph().getPortC().hostWrite(0x10);	// set bit 4 of GPIO Port C, vexp DSPs are waiting for this
-		m_dsps[2]->getPeriph().getPortC().hostWrite(0x10);	// set bit 4 of GPIO Port C, vexp DSPs are waiting for this
+		LOG("Starting multi-DSP initialization (" << m_dsps.size() << " DSPs)");
 
+		m_dsps[1]->getPeriph().getPortC().hostWrite(0x10);
+		m_dsps[2]->getPeriph().getPortC().hostWrite(0x10);
+
+		{
 		auto& esaiA = m_dsps[0]->getPeriph().getEsai();
 		auto& esaiB = m_dsps[1]->getPeriph().getEsai();
 		auto& esaiC = m_dsps[2]->getPeriph().getEsai();
@@ -172,157 +258,411 @@ namespace mqLib
 		esaiA.setCallback([](dsp56k::Audio*) {});
 		esaiB.setCallback([](dsp56k::Audio*) {});
 		esaiC.setCallback([](dsp56k::Audio*) {});
+		for (size_t i = 3; i < m_dsps.size(); ++i)
+			m_dsps[i]->getPeriph().getEsai().setCallback([](dsp56k::Audio*) {});
 
-		// Boot pump loop: route ESAI data along the chain (ADC→B→C→A→DAC).
-		// Physical wiring: B's SDI0/RX0 is connected to the ADC (silence during
-		// boot), B TX1→C RX1, C TX1→A RX1. There is no A→B ESAI link.
-		// We feed empty frames to B (simulating ADC silence), route B→C and C→A,
-		// and drain A's TX output. DSP A sends 0x654300 via HDI08 TX when ready.
-		uint32_t loopCount = 0;
-		uint32_t routedBC = 0, routedCA = 0;
-		uint32_t lastStatusLog = 0;
-
-		m_inBootPump = true;
-		m_veResetCount = 0;
+		// Boot pump loop: route ESAI data in a ring between all 3 DSPs
+		// Ring: A TX -> B RX -> B TX -> C RX -> C TX -> A RX
+		uint32_t routedCA = 0;
 
 		while (true)
 		{
+			auto& txOutA = esaiA.getAudioOutputs();
+			auto& txOutB = esaiB.getAudioOutputs();
+			auto& txOutC = esaiC.getAudioOutputs();
+			auto& rxInA  = esaiA.getAudioInputs();
+			auto& rxInB  = esaiB.getAudioInputs();
+			auto& rxInC  = esaiC.getAudioInputs();
+
+			// A TX -> B RX
+			while (!txOutA.empty() && !rxInB.full())
 			{
-				// Mutex protects ESAI buffers from concurrent access during
-				// DSP state reset (resetState drains/primes ESAI buffers)
-				std::lock_guard lock(m_esaiBootMutex);
-
-				auto& txOutA = esaiA.getAudioOutputs();
-				auto& txOutB = esaiB.getAudioOutputs();
-				auto& txOutC = esaiC.getAudioOutputs();
-				auto& rxInB  = esaiB.getAudioInputs();
-				auto& rxInC  = esaiC.getAudioInputs();
-				auto& rxInA  = esaiA.getAudioInputs();
-
-				// ADC → B: feed silence (empty frames) to B's RX, simulating the ADC
-				if (rxInB.empty())
-					rxInB.push_back({});
-
-				// B TX → C RX
-				while (!txOutB.empty() && !rxInC.full())
-				{
-					dsp56k::Audio::RxFrame rx;
-					txToRx(txOutB.pop_front(), rx);
-					rxInC.push_back(std::move(rx));
-					++routedBC;
-				}
-
-				// C TX → A RX
-				while (!txOutC.empty() && !rxInA.full())
-				{
-					dsp56k::Audio::RxFrame rx;
-					txToRx(txOutC.pop_front(), rx);
-					rxInA.push_back(std::move(rx));
-					++routedCA;
-				}
-
-				// Drain A's TX output (goes to DAC on real hardware, nowhere useful during boot)
-				while (!txOutA.empty())
-					txOutA.pop_front();
+				dsp56k::Audio::RxFrame rx;
+				txToRx(txOutA.pop_front(), rx);
+				rxInB.push_back(std::move(rx));
 			}
 
-			++loopCount;
+			// Route the FULL ring (A->B above, B->C and C->A below) and inject the
+			// handshake for the WHOLE boot pump, until the ESAI is actually alive
+			// (see exit check). The boot pump is the SOLE router here -- the
+			// steady-state B->C/C->A callbacks are installed only AFTER this loop,
+			// so nothing else touches these single-producer/single-consumer rings
+			// concurrently (that race desynced their non-atomic counters before).
 
-			// Periodic status logging
-			if (loopCount - lastStatusLog >= 5000000)
+			// B TX -> C RX
+			while (!txOutB.empty() && !rxInC.full())
 			{
-				lastStatusLog = loopCount;
-				LOG("Boot pump status: loop=" << loopCount
-					<< " BC=" << routedBC << " CA=" << routedCA
-					<< " resets=" << m_veResetCount
-					<< " bootCompleted=" << m_bootCompleted
-					<< " threads=" << m_dsps[0]->hasThread() << m_dsps[1]->hasThread() << m_dsps[2]->hasThread());
+				dsp56k::Audio::RxFrame rx;
+				txToRx(txOutB.pop_front(), rx);
+				rxInC.push_back(std::move(rx));
 			}
 
-			// Exit when UC firmware signals boot complete AND the chain has
-			// routed data (C→A confirms B→C→A path is working)
-			if (m_bootCompleted && routedCA > 0)
-				break;
+			// C TX -> A RX
+			while (!txOutC.empty() && !rxInA.full())
+			{
+				dsp56k::Audio::RxFrame rx;
+				txToRx(txOutC.pop_front(), rx);
+				rxInA.push_back(std::move(rx));
+				++routedCA;
+			}
+
+			// Keep ESAI inputs fed during init — if a DSP's input runs dry,
+			// its thread blocks forever on the blocking ring buffer.
+			//
+			// Handshake injection (Q): DSP A (idx 0) and DSP C (idx 2) each
+			// spin on their ESAI RX waiting to receive the $654300 "chain
+			// alive / DSP present" word (A at P:$85F, C at P:$E57) before they
+			// enable their DMA channels and run. On real hardware this word
+			// flows B->C->A over the ESAI chain, but that depends on precise
+			// inter-DSP frame timing that the emulator's threaded model can't
+			// reproduce deterministically — so the handshake races and DSP A
+			// (and sometimes C) hangs forever. Instead we inject $654300
+			// DIRECTLY into A's and C's RX until each has completed its
+			// handshake (DSP A writes $DACDAC to x:$0, DSP C writes $DACDAC to
+			// y:$8). After completion we feed silence like the others.
+			//
+			// Every voice DSP but the head of the chain waits like C: with the voice expansion the OS makes D the
+			// head, and B, C and E wait at P:$E57.
+			bool allHandshakesDone = true;
+			for (size_t di = 0; di < m_dsps.size(); ++di)
+			{
+				auto& dsp = *m_dsps[di];
+				auto& in = dsp.getPeriph().getEsai().getAudioInputs();
+
+				const bool waitsForHandshake = di != getChainHeadDsp();
+				bool handshakeDone = true;
+				if (waitsForHandshake)
+				{
+					auto& mem = dsp.memory();
+					handshakeDone = (di == 0)
+						? (mem.get(dsp56k::MemArea_X, 0x0) == 0xDACDAC)
+						: (mem.get(dsp56k::MemArea_Y, 0x8) == 0xDACDAC);
+				}
+				allHandshakesDone &= handshakeDone;
+
+				while (!in.full() && in.size() < 16)
+				{
+					auto frame = makeSilentRxFrame(32);
+					if (waitsForHandshake && !handshakeDone)
+					{
+						// RX0 is word 0 of each slot; fill several slots so the
+						// handshake matches regardless of the current RX slot.
+						constexpr dsp56k::TWord g_magicEsaiPacket = 0x654300;
+						for (uint32_t s = 0; s < frame.size(); ++s)
+							frame[s][0] = g_magicEsaiPacket;
+					}
+					in.push_back(std::move(frame));
+				}
+			}
+			// Drain excess output from all DSPs
+			for (auto& dsp : m_dsps)
+			{
+				auto& out = dsp->getPeriph().getEsai().getAudioOutputs();
+				while (out.size() > 64)
+					out.pop_front();
+			}
+
+			// Q mode: DSPs are booted by the OS AFTER boot completes.
+			// Don't wait for DSP ESAI activity — just exit when boot is done.
+			// microQ/VE: DSPs are booted by the boot ROM, so we need ESAI routing.
+			if (m_model == DeviceModel::Q)
+			{
+				// Check if all DSPs have received their bootstrap
+				if (!m_allDspsBooted)
+				{
+					bool allBooted = true;
+					for (auto& dsp : m_dsps)
+					{
+						if (!dsp->haveSentTXToDSP())
+						{
+							allBooted = false;
+							break;
+						}
+					}
+					if (allBooted)
+					{
+						m_allDspsBooted = true;
+						// Set up ESAI routing callbacks NOW so DSPs can proceed
+						// through ESAI init while the boot pump keeps running.
+						setupEsaiListener();
+					}
+				}
+				// Do NOT hand off to steady-state until the ESAI is actually alive.
+				// m_allDspsBooted only means bootstrap TX was sent, m_bootCompleted only
+				// that the UC OS started -- neither implies the FX program is loaded, the
+				// $654300 handshakes are done, or A's ESAI master clock is running.
+				// Exiting on those left A in its boot monitor with esaiFrameIndex==0, so
+				// the chain never frame-locked and the output was silent. esaiFrameIndex
+				// is bumped by A's onEsaiCallback (set via setupEsaiListener above) only
+				// once A is loaded, handshaked and producing frames. Requiring a margin
+				// of frames (not just >0) guarantees the B->C->A chain has frame-locked
+				// before the routing handoff below; otherwise the handoff can catch the
+				// chain mid-establishment and the output is intermittently silent. This
+				// is a frame count, not wall-clock, so it is identical chain progress on
+				// any machine -- deterministic and timing-independent (Debug/Release/Pi).
+				// A member that waits for the handshake does not run its main loop, the OS would wait for it forever
+				static constexpr uint32_t framesUntilChainLocked = 2048;
+				if (m_allDspsBooted && m_bootCompleted && m_esaiFrameIndex > framesUntilChainLocked && allHandshakesDone)
+					break;
+			}
+			else
+			{
+				if (m_bootCompleted && routedCA > 0)
+					break;
+			}
+
 
 			std::this_thread::yield();
 		}
 
-		LOG("Voice Expansion initialization completed after " << m_veResetCount << " resets");
+		LOG("Voice Expansion / Q DSP initialization completed");
 
-		// Block further DSP resets BEFORE clearing boot pump flag.
-		// Otherwise the UC thread can see m_inBootPump=false while
-		// m_voiceExpansionReady is still false and do a direct reset.
-		m_voiceExpansionReady = true;
-		m_inBootPump = false;
 
-		// ESAI clock dividers were already set in the Hardware constructor
-		// (before any DSP threads started) to ensure frame rates are aligned
-		// from the very first frame.
-
-		// Drain any stale boot-time output
-		for (auto& dsp : m_dsps)
-		{
-			auto& out = dsp->getPeriph().getEsai().getAudioOutputs();
-			auto& in  = dsp->getPeriph().getEsai().getAudioInputs();
-			while (!out.empty() || !in.empty())
-				out.pop_front();
-		}
-
-		// Set up A's ESAI callback for frame counting + CV notification
 		setupEsaiListener();
 
-		// Post-boot ESAI chain routing: B→C and C→A via direct TX callbacks.
-		// These fire from the DSP thread when a TX frame completes, bypassing
-		// the TX output ring buffer entirely. Audio input is fed to DSP B in
-		// processAudio (ADC→B→C→A→DAC).
-
-		auto& rxInC = m_dsps[2]->getPeriph().getEsai().getAudioInputs();
-		auto& rxInA = m_dsps[0]->getPeriph().getEsai().getAudioInputs();
-
-		m_dsps[1]->getPeriph().getEsai().setWriteTxCallback([&rxInC](uint64_t& _frameIndex, const dsp56k::Audio::TxFrame& _tx)
+		// Steady-state ESAI ring routing (microQ voice expansion only): drain each
+		// voice DSP's TX into the next DSP's RX (B->C, C->A). A->B is handled in
+		// processAudio alongside host audio extraction. The Q does not use these -
+		// its voice DSPs run in parallel, see the Q branch below and processAudio.
+		auto makeRingRouter = [this](const size_t _dstDsp)
 		{
-			dsp56k::Audio::RxFrame rx;
-			txToRx(_tx, rx);
-			rxInC.push_back(std::move(rx));
-			++_frameIndex;
-		});
+			return [this, _dstDsp](dsp56k::Audio* _audio)
+			{
+				auto& txOut = _audio->getAudioOutputs();
+				auto& rxIn  = m_dsps[_dstDsp]->getPeriph().getEsai().getAudioInputs();
+				while (!txOut.empty())
+				{
+					dsp56k::Audio::RxFrame rx;
+					txToRx(txOut.front(), rx);
+					txOut.pop_front();
+					rxIn.push_back(std::move(rx));
+				}
+			};
+		};
 
-		m_dsps[2]->getPeriph().getEsai().setWriteTxCallback([&rxInA](uint64_t& _frameIndex, const dsp56k::Audio::TxFrame& _tx)
+		if (m_model == DeviceModel::Q)
 		{
-			dsp56k::Audio::RxFrame rx;
-			txToRx(_tx, rx);
-			rxInA.push_back(std::move(rx));
-			++_frameIndex;
-		});
+			// how the programs configured their ports, one line per DSP
+			for (auto& dsp : m_dsps)
+			{
+				const auto& esai = dsp->getPeriph().getEsai();
+				LOG("Q: DSP " << static_cast<char>('A' + dsp->getIndex()) << " TCR " << HEX(esai.readTransmitControlRegister())
+					<< " TCCR " << HEX(esai.readTransmitClockControlRegister()) << " RCR " << HEX(esai.readReceiveControlRegister())
+					<< " RCCR " << HEX(esai.readReceiveClockControlRegister()) << std::dec << " TX words " << esai.getTxWordCount()
+					<< " RX words " << esai.getRxWordCount());
+			}
 
-		// Prefill DSP B (the ADC-facing expansion DSP in the chain ADC→B→C→A→DAC)
-		// to give the VE pipeline enough slack to absorb per-callback jitter.
-		m_dsps[1]->getPeriph().getEsai().writeEmptyAudioIn(64);
+			// Deterministic hand-off from boot to steady state.
+			//
+			// The boot pump above leaves the chain frame-locked, but the DSP threads keep
+			// running and would consume any primed RX (and DSP A would drain its own TX)
+			// before createInitState's first read - leaving A's TX empty and the steady-
+			// state reader (processAudio) blocked forever on pop_front. The old code primed
+			// RX while the threads ran, so the prime raced them and the hand-off was non-
+			// deterministic.
+			//
+			// Instead, quiesce every DSP first. dsp56k::HaltDSP injects a registered
+			// interrupt whose handler runs ON the DSP thread and parks it there, so a
+			// halted DSP cannot touch its own ESAI rings. A DSP only services the interrupt
+			// while executing, so we keep feeding silent RX until each has parked (a DSP
+			// blocked on an empty RX would never run its handler). This window is safe:
+			// syncUcToDSP is gated off until m_voiceExpansionReady (set after this returns),
+			// so nothing halts DSP A in onEsaiCallback meanwhile, and no steady-state
+			// producer or consumer touches the ESAI rings yet - during this window each
+			// ring has a single producer (us).
+			LOG("Q: halting DSPs for deterministic steady-state hand-off");
+			for (auto& dsp : m_dsps)
+				dsp->getHaltDSP().haltDSP(false);
 
-		/*
-		// Dump all DSP P memories as disassembly
-		const char* dspNames[] = {"A", "B", "C"};
-		for (uint32_t i = 0; i < m_dsps.size(); ++i)
-		{
-			const auto filename = std::string("e:\\mqDsp") + dspNames[i] + "_P.asm";
-			const auto& mem = m_dsps[i]->dsp().memory();
-			mem.saveAssembly(filename.c_str(), 0, MqDsp::g_pMemSize, false, false, m_dsps[i]->dsp().getPeriph(0), m_dsps[i]->dsp().getPeriph(1));
-			LOG("Saved DSP " << dspNames[i] << " P memory to " << filename);
+			for (uint32_t guard = 0; guard < 1000000; ++guard)
+			{
+				bool allHalting = true;
+				for (auto& dsp : m_dsps)
+				{
+					if (dsp->getHaltDSP().isHalting())
+						continue;
+					allHalting = false;
+					auto& in = dsp->getPeriph().getEsai().getAudioInputs();
+					if (!in.full())
+						in.push_back(makeSilentRxFrame(32));
+				}
+				if (allHalting)
+					break;
+				std::this_thread::yield();
+			}
+
+			// All DSPs parked in their halt handlers -> we own the ESAI rings. Drain RX+TX
+			// completely and prime the voice DSPs with exactly 8 silent RX frames, DSP A gets
+			// its 8 in initQBus. Priming A makes it produce 8 TX frames independently of B/C,
+			// so the steady-state read of A's TX can never deadlock on a cold chain.
+			for (auto& dsp : m_dsps)
+			{
+				if (!dsp->getHaltDSP().isHalting())
+				{
+					LOG("Q: WARNING DSP " << dsp->getIndex() << " did not halt; skipping ESAI prep");
+					continue;
+				}
+				auto& esai = dsp->getPeriph().getEsai();
+				auto& in  = esai.getAudioInputs();
+				auto& out = esai.getAudioOutputs();
+				while (!in.empty())
+					in.pop_front();
+				while (!out.empty())
+					out.pop_front();
+				if (dsp == m_dsps.front())
+					continue;
+				for (int j = 0; j < 8; ++j)
+					in.push_back(makeSilentRxFrame(32));
+			}
+
+			// The callbacks of the bus are swapped in while every DSP is parked, a DSP thread calls them unlocked
+			initQBus();
+
+			LOG("Q: resuming DSPs into steady state");
+			for (auto& dsp : m_dsps)
+				dsp->getHaltDSP().resumeDSP();
 		}
-		*/
+		else
+		{
+			// microQ voice expansion: original (racy but working) hand-off. Drain stale
+			// boot-time TX so the chain starts from a known-empty producer side (drain TX
+			// only, never RX - the DSP threads are the sole consumers of their own RX; a
+			// second consumer here desyncs the SPSC counters and deadlocks).
+			for (auto& dsp : m_dsps)
+			{
+				auto& tx = dsp->getPeriph().getEsai().getAudioOutputs();
+				while (!tx.empty())
+					tx.pop_front();
+			}
+			// Prime EVERY DSP's ESAI RX with 8 frames as cold-start safety.
+			for (auto& dsp : m_dsps)
+			{
+				auto& in = dsp->getPeriph().getEsai().getAudioInputs();
+				for (int j = 0; j < 8; ++j)
+					in.push_back(makeSilentRxFrame(32));
+			}
+			m_dsps[1]->getPeriph().getEsai().setCallback(makeRingRouter(2));	// B -> C
+			m_dsps[2]->getPeriph().getEsai().setCallback(makeRingRouter(0));	// C -> A
+		}
+		}
 	}
 
-	void Hardware::setupEsaiClockDividers()
+	Hardware::QBusFrame Hardware::toQBusFrame(const dsp56k::Audio::TxFrame& _tx, QBusCarry& _carry, const uint32_t _delay, const uint32_t _mutedSlots)
 	{
-		if (!m_useVoiceExpansion)
-			return;
+		// the words of a muted slot do not reach A
+		auto rxSlot = [&](const uint32_t _slot)
+		{
+			dsp56k::Audio::RxSlot slot{};
+			if (_slot >= _mutedSlots)
+				std::copy_n(_tx[_slot].begin(), slot.size(), slot.begin());
+			return slot;
+		};
 
-		// DSP A: txWC=1 (2-slot TX, slow), rxWC=31 (32-slot RX, fast)
-		// DSP B: txWC=31 (32-slot TX, fast), rxWC=1 (2-slot RX, slow)
-		// DSP C: txWC=31, rxWC=31 (both 32-slot, no adjustment needed)
-		m_dsps[0]->getPeriph().getEsaiClock().setEsaiDivider(&m_dsps[0]->getPeriph().getEsai(), 15, 0);
-		m_dsps[1]->getPeriph().getEsaiClock().setEsaiDivider(&m_dsps[1]->getPeriph().getEsai(), 0, 15);
-		m_dsps[2]->getPeriph().getEsaiClock().setEsaiDivider(&m_dsps[2]->getPeriph().getEsai(), 0, 0);
+		// delays the active slots by _delay, the words of the inactive slots never reach the next DSP
+		QBusFrame out{};
+		out.slotCount = std::min(_tx.size(), g_qActiveSlots);
+		for (uint32_t s = 0; s < out.slotCount; ++s)
+			out.slots[s] = s < _delay ? _carry[s] : rxSlot(s - _delay);
+
+		const auto keep = std::min(_delay, out.slotCount);
+		for (uint32_t s = 0; s < keep; ++s)
+			_carry[_delay - keep + s] = rxSlot(out.slotCount - keep + s);
+
+		return out;
+	}
+
+	void Hardware::initQBus()
+	{
+		// Steady state runs the voice DSPs side by side instead of the hardware's linear B -> C -> A chain. On the
+		// hardware C receives B's TDM stream and adds its own voices to it, which serializes B and C per frame. The
+		// voice program is purely additive, so both get the ADC frame directly (C gets silence where B's audio would
+		// have been, see processAudio) and their frames are added up instead: the signal arriving at A is the same,
+		// but B and C render their halves of the voices concurrently. Each one hands its frames to the bus on its own
+		// thread and the one that completes a frame passes the sum on to A, so the three DSPs render ahead of the host
+		// as far as the input that processAudio gives B and C allows.
+		//
+		// On hardware B's TDM stream passes THROUGH C, which repeats it with a one-slot delay - the firmware
+		// pre-compensates by writing each DSP's voices one slot later than the previous chain member (slot trace: B's
+		// voices sit in slots 2/3, C's in 3/4). The parallel topology skips the pass-through, so B must stay one slot
+		// behind C. On top of that both streams share a common phase relative to A's slot counter: the firmware's slot
+		// 0 leaves the voice DSPs two slot-times before A's frame expects it, so both streams are advanced by two slots
+		// via a one-frame carry. With the wrong phase the dry slots stay audible (the mix sums all of them) but the FX
+		// send slots land in the wrong FX unit input buffer on A - FX knob edits appeared completely dead and only a
+		// mode toggle's ESAI re-latch lottery could revive them. Only the 18 active slots are on the bus, so the words
+		// wrap around after slot 17: A's last slot gets the input from C's slot 1, and C's last voice word from its
+		// slot 0. Calibrated empirically (qPerformanceTest --pan-test: FX unit input probes + chorus L/R
+		// decorrelation, --input-test); QESAI_SHIFT_B/_C override for recalibration.
+		auto shift = [](const char* _env, const uint32_t _default)
+		{
+			const auto* v = std::getenv(_env);
+			return v && *v ? static_cast<uint32_t>(strtoul(v, nullptr, 10) % g_qActiveSlots) : _default;
+		};
+		//
+		// With the voice expansion D is the head of the chain and B, C, E are members (see getChainHeadDsp). The same
+		// rule holds: the head one slot behind the members (pan test: every voice DSP on its side, FX sends in unit 0)
+		auto defaultShift = [this](const uint32_t _dsp)
+		{
+			return _dsp == getChainHeadDsp() ? g_qActiveSlots - 1 : g_qActiveSlots - 2;
+		};
+		const std::array<uint32_t, QMaxVoiceDsps> shifts
+		{
+			shift("QESAI_SHIFT_B", defaultShift(1)),
+			shift("QESAI_SHIFT_C", defaultShift(2)),
+			shift("QESAI_SHIFT_D", defaultShift(3)),
+			shift("QESAI_SHIFT_E", defaultShift(4))
+		};
+
+		const auto voiceDspCount = static_cast<uint32_t>(m_dsps.size()) - 1;
+
+		// every lane before the first frame, see SharedAudioReducer::addProducer
+		for (uint32_t v = 0; v < voiceDspCount; ++v)
+			m_qBusLanes[v] = m_qBus.addProducer();
+		m_qFxInputConsumer = m_qFxInput.addConsumer();
+
+		// TDM slot words are 24-bit two's complement: adding the raw words and masking to 24 bits wraps exactly like
+		// the accumulate on the hardware bus. Waits while A has QBusCapacity frames to read, which holds B and C back
+		m_qBus.setCompletionCallback([this](uint64_t, const QBusFrame& _sum)
+		{
+			dsp56k::Audio::RxFrame rx;
+			rx.resize(_sum.slotCount);
+			for (uint32_t s = 0; s < _sum.slotCount; ++s)
+			{
+				for (size_t w = 0; w < rx[s].size(); ++w)
+					rx[s][w] = _sum.slots[s][w] & 0x00ffffff;
+			}
+			m_qFxInput.push(rx);
+		});
+
+		for (uint32_t i = 0; i < QBusCapacity; ++i)
+			m_qFxInput.push(makeSilentRxFrame(32));
+
+		m_dsps[0]->getPeriph().getEsai().setReadRxCallback([this](uint64_t& _frameIndex, dsp56k::Audio::RxFrame& _frame)
+		{
+			_frame = m_qFxInput.pop(m_qFxInputConsumer);
+			++_frameIndex;
+		});
+
+		// The head of the chain passes the external input on in its first two slots, A gets it from the members only, as
+		// on hardware, where the head's copy reaches A through them
+		for (uint32_t v = 0; v < voiceDspCount; ++v)
+		{
+			const auto mutedSlots = v + 1 == getChainHeadDsp() ? 2u : 0u;
+			m_dsps[v + 1]->getPeriph().getEsai().setWriteTxCallback([this, v, shift = shifts[v], mutedSlots](uint64_t& _frameIndex, const dsp56k::Audio::TxFrame& _frame)
+			{
+				++_frameIndex;
+				m_qBus.addFrame(m_qBusLanes[v], toQBusFrame(_frame, m_qTxCarry[v], shift, mutedSlots));
+			});
+		}
+	}
+
+	void Hardware::startDspThreads()
+	{
+		for (size_t i = 0; i < m_dsps.size(); ++i)
+		{
+			auto& dsp = m_dsps[i];
+			if (!dsp->haveSentTXToDSP())
+				dsp->onDspBootFinished();
+		}
 	}
 
 	void Hardware::setupEsaiListener()
@@ -337,78 +677,135 @@ namespace mqLib
 
 	void Hardware::processUcCycle()
 	{
-		syncUcToDSP();
+		// Q mode: skip UC-ESAI sync DURING BOOT — the UC must run freely to load
+		// the OS's DSP code (the FX program can be >128KB streamed via HDI08).
+		// Once initVoiceExpansion has handed the ESAI chain to steady state
+		// (m_voiceExpansionReady), enable it like the microQ: the UC is clocked to
+		// the ESAI frame rate and any DSP running more than g_syncHaltDspEsaiThreshold
+		// (16) ESAI frames ahead is halted. Without this the DSPs ran free against
+		// the large ESAI rings, so DSP B and C drifted apart and per-voice note
+		// timing diverged (some notes early, some late).
+		const bool syncDsps = (m_model != DeviceModel::Q) || m_voiceExpansionReady;
+		if (syncDsps)
+			syncUcToDSP();
 
 		const auto deltaCycles = m_uc.exec();
-		if(m_esaiFrameIndex > 0)
+		if(m_esaiFrameIndex > 0 && syncDsps)
 			m_remainingUcCycles -= static_cast<int64_t>(deltaCycles);
 
-		for (size_t i = 0; i < m_dsps.size(); ++i)
-			m_dsps[i]->transferHostFlagsUc2Dsdp();
+		// Q mode: the ESAI chain (ADC→B,C→bus→A→DAC) is driven entirely by
+		// processAudio (it feeds B's and C's RX and drains A's TX) plus the bus on
+		// the DSP threads (initQBus). The UC thread must NOT touch the chain rings
+		// here. Previously this primed B's/A's RX and drained B's/C's TX, which
+		// made the UC thread a SECOND producer of those RX rings (racing
+		// processAudio and the C→A callback) and a second consumer of the TX
+		// rings (racing the routers). Those SPSC ring buffers have non-atomic
+		// counters, so the concurrent push lost an m_writeCount increment and
+		// desynced the counters: size() underflowed to a huge value, full()
+		// stuck true, processAudio stopped feeding, and DSP B starved on an
+		// empty RX — wedging the whole chain at note-on (the intermittent
+		// render deadlock). With this gone each chain ring has exactly one
+		// producer and one consumer. Boot-time chain pumping is handled by
+		// initVoiceExpansion; processAudio takes over before the primed frames
+		// drain.
+
+		// Transfer DSP TX data to UC. On real hardware, the HDI08 RX is
+		// always ready — the DSP writes and the UC polls. In the emulator,
+		// we must explicitly transfer. This is needed for the DSP init
+		// response (SysEx-like data) that advances $3BAA8 to 5, enabling
+		// multi-DSP voice detection.
+		if (m_model == DeviceModel::Q)
+		{
+			for (auto& dsp : m_dsps)
+				dsp->hdiTransferDSPtoUC();
+		}
+
+		for (auto& dsp : m_dsps)
+			dsp->transferHostFlagsUc2Dsdp();
 
 		hdiProcessUCtoDSPNMIIrq();
 
 		for (auto& dsp : m_dsps)
 			dsp->hdiTransferDSPtoUC();
 
-		if(m_uc.requestDSPReset() && !m_voiceExpansionReady)
+		if(m_uc.requestStartDspThreads())
 		{
-			if(!m_dspResetPending)
-			{
-#ifdef _DEBUG
-				LOG("DSP reset requested (count " << (m_veResetCount + 1) << ")");
-#endif
-				// Phase 1: Terminate DSP threads WITHOUT holding the mutex.
-				// The boot pump continues draining ESAI outputs, which unblocks
-				// any DSP thread stuck in Audio::writeTXimpl::waitNotFull().
-				for (auto& dsp : m_dsps)
-					dsp->terminateThread();
-
-				// Phase 2: Lock mutex and reset DSP state (ESAI, P-memory, etc.)
-				// The boot pump waits on the mutex during this brief phase.
-				{
-					std::lock_guard lock(m_esaiBootMutex);
-					for (auto& dsp : m_dsps)
-						dsp->resetState();
-
-					// Re-apply ESAI clock dividers cleared by resetHW()
-					setupEsaiClockDividers();
-				}
-
-				++m_veResetCount;
-				m_dspResetPending = true;
-			}
+			LOG("UC requested DSP thread start — starting DSP threads");
+			startDspThreads();
 			m_uc.notifyDSPBooted();
 		}
 
-		// Clear pending when UC de-asserts reset (allows next reset cycle)
-		if(m_dspResetPending && !m_uc.requestDSPReset())
-			m_dspResetPending = false;
+		if(m_uc.requestDSPReset())
+		{
+			static uint32_t resetCount = 0;
+			++resetCount;
+			if (resetCount <= 5)
+				LOG("DSP reset requested (count=" << resetCount << "), haveSentTX=" << m_dsps.front()->haveSentTXToDSP());
+
+			bool anyHasTx = false;
+			for (auto& dsp : m_dsps)
+			{
+				if(dsp->haveSentTXToDSP())
+				{
+					anyHasTx = true;
+					break;
+				}
+			}
+
+			if (anyHasTx)
+			{
+				// Q mode: DSP threads may already be running when the UC port
+				// toggles trigger another reset cycle. Ignore stale reset requests.
+				if (m_model != DeviceModel::Q)
+				{
+					LOG("DSP already has TX data, cannot reset (not implemented)");
+					m_uc.dumpMemory("DSPreset");
+					assert(false && "DSP needs reset even though it got data already. Needs impl");
+				}
+			}
+			m_uc.notifyDSPBooted();
+		}
 	}
 
 	void Hardware::setGlobalDefaultParameters()
 	{
-		m_midi.write({0xf0,0x3e,0x10,0x7f,0x24,0x00,0x07,0x02,0xf7});	// Control Send = SysEx
-		m_midi.write({0xf0,0x3e,0x10,0x7f,0x24,0x00,0x08,0x01,0xf7});	// Control Receive = on
-		m_bootCompleted = true;
-		LOG("Boot completed (m_bootCompleted=true)");
-
-		/*
-		if (m_dsps.size() == 1)
+		// microQ only: set "Controller Send = SysEx" and "Controller Receive = on" so the
+		// device round-trips SysEx parameter edits. This is NOT what unblocks
+		// State::createInitState - a dump *request* (GLBR) is always answered regardless of
+		// Controller Send (MIDI spec §1.3.4); the Q just boots too slowly for the first
+		// request and createInitState re-issues it. These indices (GlobalParameterChange
+		// 0x24, PAL 0x07/0x08) and device ID 0x10 are microQ-specific: the Q's Global data
+		// layout is entirely different (spec §2.4.5 - no version byte at idx 0, Controller
+		// Send is at PAL 0x0E, etc.), so a correct Q equivalent needs a dedicated Q GDAT
+		// parameter map. Left out for the Q until that map exists.
+		if (m_model != DeviceModel::Q)
 		{
-			const auto filename = std::string("e:\\mqDspSingle_P.asm");
-			const auto& mem = m_dsps[0]->dsp().memory();
-			mem.saveAssembly(filename.c_str(), 0, MqDsp::g_pMemSize, false, false, m_dsps[0]->dsp().getPeriph(0), m_dsps[0]->dsp().getPeriph(1));
+			const uint8_t devId = 0x10;
+			m_midi.write({0xf0,0x3e,devId,0x7f,0x24,0x00,0x07,0x02,0xf7});	// Control Send = SysEx
+			m_midi.write({0xf0,0x3e,devId,0x7f,0x24,0x00,0x08,0x01,0xf7});	// Control Receive = on
 		}
-		*/
+
+		LOG("Boot completed signal: Port F direction change");
+		m_bootCompleted = true;
 	}
 
 	void Hardware::processAudio(uint32_t _frames, uint32_t _latency)
 	{
 		ensureBufferSize(_frames);
 
-		if(m_esaiFrameIndex == 0)
+		// Q mode: skip esaiFrame check. The Q's DSPs boot late and the
+		// main thread may not see the ESAI frame index update due to threading.
+		// The non-blocking processAudioOutput check handles the case where
+		// DSP A hasn't produced output yet.
+		if (m_model != DeviceModel::Q)
+		{
+			if(m_esaiFrameIndex == 0)
+				return;
+		}
+		else if (!m_bootCompleted)
+		{
 			return;
+		}
 
 		m_midi.process(_frames);
 
@@ -436,89 +833,123 @@ namespace mqLib
 		outputs[2] = &m_audioOutputs[3].front();
 		outputs[5] = &m_audioOutputs[4].front();
 		outputs[4] = &m_audioOutputs[5].front();
-		outputs[7] = m_dummyOutput.data();
 		outputs[6] = m_dummyOutput.data();
-		outputs[9] = m_dummyOutput.data();
+		outputs[7] = m_dummyOutput.data();
 		outputs[8] = m_dummyOutput.data();
-		outputs[11] = m_dummyOutput.data();
+		outputs[9] = m_dummyOutput.data();
 		outputs[10] = m_dummyOutput.data();
+		outputs[11] = m_dummyOutput.data();
+
+		// DSP A's ESAI TX frame -> the 12 host output channels (two stereo-pair
+		// groups of 6). Shared by the Q linear-chain and microQ-VE ring output
+		// paths, which previously each inlined this identical mapping.
+		auto writeTxFrameToOutputs = [&outputs](const size_t _frame, const dsp56k::Audio::TxFrame& _tx)
+		{
+			if (_tx.empty())
+				return;
+			outputs[0 ][_frame] = _tx[0][0];
+			outputs[2 ][_frame] = _tx[0][1];
+			outputs[4 ][_frame] = _tx[0][2];
+			outputs[6 ][_frame] = _tx[0][3];
+			outputs[8 ][_frame] = _tx[0][4];
+			outputs[10][_frame] = _tx[0][5];
+			if (_tx.size() < 2)
+				return;
+			outputs[1 ][_frame] = _tx[1][0];
+			outputs[3 ][_frame] = _tx[1][1];
+			outputs[5 ][_frame] = _tx[1][2];
+			outputs[7 ][_frame] = _tx[1][3];
+			outputs[9 ][_frame] = _tx[1][4];
+			outputs[11][_frame] = _tx[1][5];
+		};
+
+		// One wait until DSP A has written all but 8 frames of the block, the pop of the frames waits for the rest
+		auto waitForOutput = [&](const uint32_t _processCount)
+		{
+			const auto requiredSize = _processCount > 8 ? _processCount - 8 : 0;
+
+			if(esai.getAudioOutputs().size() >= requiredSize)
+				return;
+
+			std::unique_lock uLock(m_requestedFramesAvailableMutex);
+			m_requestedFrames = requiredSize;
+			m_requestedFramesAvailableCv.wait(uLock, [&]()
+			{
+				if(esai.getAudioOutputs().size() < requiredSize)
+					return false;
+				m_requestedFrames = 0;
+				return true;
+			});
+		};
 
 		while (_frames)
 		{
 			const auto processCount = std::min(_frames, static_cast<uint32_t>(1024));
 			_frames -= processCount;
 
-			if (m_useVoiceExpansion)
+			if (m_useMultipleDsps)
 			{
-				// VE topology is a chain, not a ring: ADC→B→C→A→DAC
-				// Feed host audio input to DSP B (the expansion DSP whose
-				// SDI0/RX0 is wired to the ADC on real hardware).
-				m_dsps[1]->getPeriph().getEsai().processAudioInputInterleaved(inputs, processCount, _latency);
+				auto& rxInB = m_dsps[1]->getPeriph().getEsai().getAudioInputs();
 
-				// Batch the output drain: wait once for DSP A's TX to have
-				// enough frames rather than blocking per-frame in the pop loop
-				// below. Same pattern as the single-DSP path and Xenia VE.
-				const auto requiredSize = processCount > 8 ? processCount - 8 : 0;
-				if(esai.getAudioOutputs().size() < requiredSize)
+				if (m_model == DeviceModel::Q)
 				{
-					std::unique_lock uLock(m_requestedFramesAvailableMutex);
-					m_requestedFrames = requiredSize;
-					m_requestedFramesAvailableCv.wait(uLock, [&]()
+					// Q: ADC -> (B, C) -> bus -> A (FX) -> DAC. This thread only feeds B and C and collects what A sent, the
+					// bus between them runs on the DSP threads, see initQBus.
+					//
+					// The ADC sends the external input to B in the two slots of B's receive frame. B passes it on in the
+					// first two of its 18 active transmit slots and writes its voices to the other 16. Because every DSP of
+					// the chain passes the words on later than it receives them (see initQBus), the DSPs after B find the
+					// input in the last active slot of the previous frame (left) and in the first slot (right): C's voices
+					// read it there and C passes it on to A the same way. C gets silence where B's audio would have been,
+					// the bus adds it instead.
+					//
+					// Both get the same latency: B and C must receive the same number of frames, the bus pairs them up
+					// With the voice expansion D is the head of the chain and B a member like C, see getChainHeadDsp
+					m_dsps[getChainHeadDsp()]->getPeriph().getEsai().processAudioInput<dsp56k::TWord>(processCount, _latency, [&](const size_t _s, dsp56k::Audio::RxFrame& _rx)
 					{
-						if(esai.getAudioOutputs().size() < requiredSize)
-							return false;
-						m_requestedFrames = 0;
-						return true;
+						_rx = makeSilentRxFrame(32);
+						_rx[0][0] = inputs[0][_s];
+						_rx[1][0] = inputs[1][_s];
+					});
+					// the members of the chain read the input where C does
+					for (size_t v = 1; v < m_dsps.size(); ++v)
+					{
+						if (v == getChainHeadDsp())
+							continue;
+						auto prevR = m_qInputPrevR;
+						m_dsps[v]->getPeriph().getEsai().processAudioInput<dsp56k::TWord>(processCount, _latency, [&](const size_t _s, dsp56k::Audio::RxFrame& _rx)
+						{
+							_rx = makeSilentRxFrame(32);
+							_rx[g_qActiveSlots - 1][0] = inputs[0][_s];
+							_rx[0][0] = prevR;	// the right side that belongs to the left side of the previous frame
+							prevR = inputs[1][_s];
+						});
+						if (v + 1 == m_dsps.size())
+							m_qInputPrevR = prevR;
+					}
+
+					waitForOutput(processCount);
+
+					esai.processAudioOutput<dsp56k::TWord>(processCount, [&](const size_t _frame, const dsp56k::Audio::TxFrame& _tx)
+					{
+						writeTxFrameToOutputs(_frame, _tx);
 					});
 				}
-
-				// B→C and C→A routing is handled by continuous TX callbacks
-				// (set up in initVoiceExpansion). Extract host audio output
-				// from DSP A's TX.
+				else
 				esai.processAudioOutput<dsp56k::TWord>(processCount, [&](size_t _frame, dsp56k::Audio::TxFrame& _tx)
 				{
-					if(!_tx.empty())
-					{
-						outputs[0 ][_frame] = _tx[0][0];
-						outputs[2 ][_frame] = _tx[0][1];
-						outputs[4 ][_frame] = _tx[0][2];
-						outputs[6 ][_frame] = _tx[0][3];
-						outputs[8 ][_frame] = _tx[0][4];
-						outputs[10][_frame] = _tx[0][5];
+					writeTxFrameToOutputs(_frame, _tx);
 
-						if(_tx.size() >= 2)
-						{
-							outputs[ 1][_frame] = _tx[1][0];
-							outputs[ 3][_frame] = _tx[1][1];
-							outputs[ 5][_frame] = _tx[1][2];
-							outputs[ 7][_frame] = _tx[1][3];
-							outputs[ 9][_frame] = _tx[1][4];
-							outputs[11][_frame] = _tx[1][5];
-						}
-					}
+					// Route A->B to complete the ring
+					dsp56k::Audio::RxFrame rx;
+					txToRx(_tx, rx);
+					rxInB.push_back(std::move(rx));
 				});
 			}
 			else
 			{
 				esai.processAudioInputInterleaved(inputs, processCount, _latency);
-
-				const auto requiredSize = processCount > 8 ? processCount - 8 : 0;
-
-				if(esai.getAudioOutputs().size() < requiredSize)
-				{
-					// reduce thread contention by waiting for output buffer to be full enough to let us grab the data without entering the read mutex too often
-
-					std::unique_lock uLock(m_requestedFramesAvailableMutex);
-					m_requestedFrames = requiredSize;
-					m_requestedFramesAvailableCv.wait(uLock, [&]()
-					{
-						if(esai.getAudioOutputs().size() < requiredSize)
-							return false;
-						m_requestedFrames = 0;
-						return true;
-					});
-				}
-
+				waitForOutput(processCount);
 				esai.processAudioOutputInterleaved(outputs, processCount);
 			}
 

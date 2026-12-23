@@ -43,6 +43,9 @@ namespace wLib
 		// Request that any active ucYieldLoop exits immediately.
 		// Used during shutdown so the UC thread can check m_destroy.
 		void requestUcTermination();
+		// From here on the waits in ucYieldLoop end early, so the UC runs without the synchronisation that orders its
+		// traffic to the DSPs
+		bool isUcTerminationRequested() const { return m_terminateUcThread; }
 
 		// The UC thread ended: nothing gives the DSP frames any more, it runs free from here on
 		void ucThreadTerminated();

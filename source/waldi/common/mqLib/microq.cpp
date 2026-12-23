@@ -7,6 +7,7 @@
 #include "dsp56kBase/threadtools.h"
 
 #include "mqhardware.h"
+#include "qrom.h"
 #include "romloader.h"
 
 #include "mc68k/logging.h"
@@ -23,16 +24,43 @@ namespace mqLib
 		return RomLoader::findROM();
 	}
 
-	MicroQ::MicroQ(BootMode _bootMode/* = BootMode::Default*/, const std::vector<uint8_t>& _romData, const std::string& _romName, const bool _voiceExpansion/* = false*/)
+	MicroQ::MicroQ(BootMode _bootMode/* = BootMode::Default*/, const std::vector<uint8_t>& _romData, const std::string& _romName, const DeviceModel _model, const bool _qVoiceExpansion)
 	{
-		const ROM romFile = initRom(_romData, _romName);
+		if (_model == DeviceModel::Q)
+		{
+			// boot from the image passed in if there is one: a DSP bridge server has no ROM files of its own
+			QROM qrom = _romData.empty() ? QROM() : QROM(_romData, _romName);
 
-		if(!romFile.isValid())
-			throw synthLib::DeviceException(synthLib::DeviceError::FirmwareMissing, "Failed to find device operating system file mq_2_23.mid.");
+			if (!qrom.isValid())
+			{
+				MCLOG("Searching for Q ROM files...");
+				qrom = RomLoader::findQROM();
+			}
 
-		MCLOG("Boot using ROM " << romFile.getFilename());
+			if (!qrom.isValid())
+			{
+				throw synthLib::DeviceException(synthLib::DeviceError::FirmwareMissing, qrom.getError().empty()
+					? "Failed to find Waldorf Q ROM files (boot + OS .bin or .mid)." : qrom.getError());
+			}
 
-		m_hw.reset(new Hardware(romFile, _voiceExpansion));
+			MCLOG("Boot using Q ROM, initialPC=" << MCHEXN(qrom.getInitialPC(), 5));
+
+			const ROM romFile(qrom.getData(), qrom.getFilename(), DeviceModel::Q);
+			MCLOG("Creating Q Hardware" << (_qVoiceExpansion ? " with voice expansion" : ""));
+			m_hw.reset(new Hardware(romFile, _model, _qVoiceExpansion));
+			MCLOG("Q Hardware created, starting UC thread...");
+		}
+		else
+		{
+			const ROM romFile = initRom(_romData, _romName);
+
+			if(!romFile.isValid())
+				throw synthLib::DeviceException(synthLib::DeviceError::FirmwareMissing, "Failed to find device operating system file mq_2_23.mid.");
+
+			MCLOG("Boot using ROM " << romFile.getFilename());
+
+			m_hw.reset(new Hardware(romFile, _model));
+		}
 
 		if(!isValid())
 			return;
@@ -71,8 +99,26 @@ namespace mqLib
 			onLcdCgRamChanged();
 		});
 
-		setButton(Buttons::ButtonType::Play, true);
+		// The Q drives its LCD through the PIC (QSPI), not the MC68k-mapped HD44780 the
+		// microQ uses, so the UC LCD change callbacks above never fire for it. Hook the
+		// PIC's dirty callback instead so the editor still gets LCD refreshes.
+		if (m_hw->getModel() == DeviceModel::Q)
+		{
+			if (auto* pic = m_hw->getQPic())
+				pic->setLcdDirtyCallback([this]() { onLcdChanged(); });
+		}
+
+		// Confirm the microQ's "uninitialized ROM area" prompt at boot (its OS is loaded
+		// from an update .mid). Strictly microQ-only: the Q boots from flash images and
+		// has no such prompt - and a Play press held into the booting firmware
+		// intermittently starts its step sequencer (random notes playing after boot).
+		if (m_hw->getModel() != DeviceModel::Q)
+			setButton(Buttons::ButtonType::Play, true);
+
 		m_hw->initVoiceExpansion();
+		// VE init is done (ESAI chain handed to steady state): allow the UC thread
+		// to start clocking itself to the DSPs and halting any that race ahead.
+		m_hw->setVoiceExpansionReady();
 	}
 
 	MicroQ::~MicroQ()
@@ -85,7 +131,10 @@ namespace mqLib
 
 		m_destroy = true;
 
-		// Break any active ucYieldLoop so the UC thread can check m_destroy
+		// The UC thread only notices m_destroy between batches. While it is parked in ucYieldLoop the
+		// predicates there are written for a running device, and teardown does not satisfy them, so the
+		// loop below would wait for a thread that never comes back. This is what the escape hatch in
+		// ucYieldLoop is for, and nobody called it.
 		m_hw->requestUcTermination();
 
 		// DSP needs to run to let the uc thread wake up
@@ -179,6 +228,30 @@ namespace mqLib
 
 	void MicroQ::setButton(Buttons::ButtonType _button, bool _pressed)
 	{
+		// The Q's front panel buttons go through the keyboard PIC, not the UC GPIO
+		// button matrix. Map the few buttons that exist on both panels; Play doubles
+		// as the step sequencer Start/Stop on the Q.
+		if (m_hw->getModel() == DeviceModel::Q)
+		{
+			if (auto* pic = m_hw->getQPic())
+			{
+				switch (_button)
+				{
+				case Buttons::ButtonType::Play:
+					// Start/Stop toggles the sequencer, track it on the press to be able to display the run state
+					if (_pressed)
+						m_seqRunning = !m_seqRunning;
+					pic->setButtonState(QKeyboardButton::StartStop, _pressed);
+					break;
+				case Buttons::ButtonType::Multimode:	pic->setButtonState(QKeyboardButton::Multimode, _pressed);	break;
+				case Buttons::ButtonType::Peek:			pic->setButtonState(QKeyboardButton::Peek, _pressed);		break;
+				default:
+					break;	// no equivalent on the Q keyboard panel (yet)
+				}
+			}
+			return;
+		}
+
 		m_hw->getUC().getButtons().setButton(_button, _pressed);
 	}
 
@@ -200,12 +273,25 @@ namespace mqLib
 
 	void MicroQ::readLCD(std::array<char, 40>& _data)
 	{
+		// The Q's LCD lives in the PIC (it captures the already-rendered characters the
+		// OS streams over QSPI); the microQ's lives in the MC68k-mapped HD44780. Read the
+		// matching source so the Q reports its real LCD instead of the empty UC LCD.
+		if (m_hw->getModel() == DeviceModel::Q)
+		{
+			if (auto* pic = m_hw->getQPic())
+				_data = pic->getLcdContent();
+			return;
+		}
 		_data = m_hw->getUC().getLcd().getDdRam();
 	}
 
 	bool MicroQ::readCustomLCDCharacter(std::array<uint8_t, 8>& _data, uint32_t _characterIndex)
 	{
 		std::lock_guard lock(m_mutex);
+		// The Q's PIC reports already-rendered characters and has no emulated CG RAM, so
+		// there are no custom characters to report for it.
+		if (m_hw->getModel() == DeviceModel::Q)
+			return false;
 		return m_hw->getUC().getLcd().getCgData(_data, _characterIndex);
 	}
 

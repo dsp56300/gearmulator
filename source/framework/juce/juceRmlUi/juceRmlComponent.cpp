@@ -1229,7 +1229,7 @@ namespace juceRmlUi
 				|| m_renderType == Renderer::Metal
 #endif
 				;
-			m_rmlContext->ActivateTheme("advancedrenderer", isAdvanced);
+			m_rmlContext->ActivateTheme(g_advancedRendererTheme, isAdvanced);
 			}
 
 			evPreUpdate(this);

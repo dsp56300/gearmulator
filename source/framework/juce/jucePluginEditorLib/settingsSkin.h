@@ -21,6 +21,7 @@ namespace jucePluginEditorLib
 
 		void createUi(Rml::Element* _root) override;
 	private:
+		void createThemeUi(Rml::Element* _root) const;
 		void exportSkin(const Skin& _skin) const;
 	};
 }

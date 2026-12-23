@@ -10,7 +10,7 @@ namespace pluginLib::patchDB
 		{
 			std::string str(_src);
 			for (char& i : str)
-				i = static_cast<char>(tolower(i));
+				i = static_cast<char>(tolower(static_cast<unsigned char>(i)));
 			return str;
 		}
 

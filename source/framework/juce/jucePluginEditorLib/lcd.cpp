@@ -28,17 +28,9 @@ namespace jucePluginEditorLib
 			paint(_image, _graphics);
 		});
 
-		{
-			const std::string bgColor = juceRmlUi::Element::getProperty(_parent, "lcdBackgroundColor", std::string());
-			if (bgColor.size() == 6)
-				m_charBgColor = strtol(bgColor.c_str(), nullptr, 16) | 0xff000000;
-		}
+		m_parent = _parent;
 
-		{
-			const std::string color = juceRmlUi::Element::getProperty(_parent, "lcdTextColor", std::string());
-			if (color.size() == 6)
-				m_charColor = strtol(color.c_str(), nullptr, 16) | 0xff000000;
-		}
+		updateColors();
 
 		m_text.resize(_numCharsX * _numCharsY, 255);	// block character
 		m_overrideText.resize(_numCharsX * _numCharsY, 0);
@@ -120,8 +112,34 @@ namespace jucePluginEditorLib
 			m_characterPaths[i] = createPath(static_cast<uint8_t>(i));
 	}
 
+	void Lcd::updateColors()
+	{
+		if (!m_parent)
+			return;
+
+		// RRGGBB or RRGGBBAA, the latter lets a skin dim the unlit pixels so the panel shows through
+		auto parse = [](const std::string& _hex, uint32_t& _target)
+		{
+			if (_hex.size() != 6 && _hex.size() != 8)
+				return;
+
+			const auto v = strtoul(_hex.c_str(), nullptr, 16);
+
+			if (_hex.size() == 6)
+				_target = static_cast<uint32_t>(v) | 0xff000000;
+			else
+				_target = static_cast<uint32_t>(((v & 0xff) << 24) | (v >> 8));	// RRGGBBAA -> AARRGGBB
+		};
+
+		parse(juceRmlUi::Element::getProperty(m_parent, "lcdBackgroundColor", std::string()), m_charBgColor);
+		parse(juceRmlUi::Element::getProperty(m_parent, "lcdTextColor", std::string()), m_charColor);
+	}
+
 	void Lcd::paint(const juce::Image& _image, juce::Graphics& _g)
 	{
+		// re-read every paint so a color theme switch is picked up without recreating the LCD
+		updateColors();
+
 		setSize(static_cast<uint32_t>(_image.getWidth()), static_cast<uint32_t>(_image.getHeight()));
 
 		const auto& text = m_overrideText[0] ? m_overrideText : m_text;

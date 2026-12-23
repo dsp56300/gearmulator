@@ -15,10 +15,12 @@
 #include "dsp56kBase/logging.h"
 
 #include "juceRmlUi/juceRmlComponent.h"
+#include "juceRmlUi/rmlElemCanvas.h"
 #include "juceRmlUi/rmlHelper.h"
 
 #include "RmlUi/Core/Context.h"
 #include "RmlUi/Core/ElementDocument.h"
+#include "RmlUi/Core/StyleSheetContainer.h"
 
 namespace
 {
@@ -205,6 +207,11 @@ bool PluginEditorState::loadSkin(const Skin& _skin, const uint32_t _fallbackInde
 		m_editor->create();
 
 		m_editor->getRmlComponent()->enableDebugger(m_processor.getConfig().getBoolValue("enableRmlUiDebugger", false));
+
+		// the theme lives on the context and is lost with the old document, re-apply it for the new skin.
+		// If the new skin does not declare the stored theme, applyTheme() simply activates nothing.
+		m_currentTheme = m_processor.getConfig().getValue("skinTheme", "").toStdString();
+		applyTheme();
 
 		getEditor()->onOpenMenu.addListener([this](Editor*, const Rml::Event& _event)
 		{
@@ -575,6 +582,78 @@ Skin PluginEditorState::readSkinFromConfig() const
 		skin = {};
 
 	return skin;
+}
+
+std::vector<std::string> PluginEditorState::getAvailableThemes() const
+{
+	if (!m_editor)
+		return {};
+
+	const auto* doc = m_editor->getDocument();
+
+	if (!doc)
+		return {};
+
+	const auto* container = doc->GetStyleSheetContainer();
+
+	if (!container)
+		return {};
+
+	std::vector<std::string> themes;
+
+	for (const auto& name : container->GetThemeNames())
+	{
+		// themes that the framework drives itself are not color schemes and must not be offered. They also
+		// must not be touched by applyTheme(), which deactivates everything in this list that is not current.
+		if (name == juceRmlUi::g_advancedRendererTheme)
+			continue;
+
+		themes.emplace_back(name);
+	}
+
+	return themes;
+}
+
+void PluginEditorState::setCurrentTheme(const std::string& _theme)
+{
+	m_currentTheme = _theme;
+	m_processor.getConfig().setValue("skinTheme", juce::String::fromUTF8(_theme.c_str()));
+	applyTheme();
+}
+
+void PluginEditorState::applyTheme() const
+{
+	if (!m_editor)
+		return;
+
+	auto* doc = m_editor->getDocument();
+
+	if (!doc)
+		return;
+
+	auto* context = doc->GetContext();
+
+	if (!context)
+		return;
+
+	// RmlUi keeps active themes in a set, several can be active at once. A color scheme is a single
+	// choice, so deactivate every other theme the skin declares to keep the selection exclusive.
+	for (const auto& theme : getAvailableThemes())
+		context->ActivateTheme(theme, theme == m_currentTheme);
+
+	// Canvas backed elements such as the LCD cache their rendered image and only repaint when their
+	// content changes. A theme switch changes their colors but not their content, so they would keep
+	// painting the previous theme until something else happens to redraw them.
+	std::function<void(Rml::Element*)> repaintCanvases = [&](Rml::Element* _element)
+	{
+		if (auto* canvas = dynamic_cast<juceRmlUi::ElemCanvas*>(_element))
+			canvas->repaint();
+
+		for (int i = 0; i < _element->GetNumChildren(true); ++i)
+			repaintCanvases(_element->GetChild(i));
+	};
+
+	repaintCanvases(doc);
 }
 
 void PluginEditorState::writeSkinToConfig(const Skin& _skin) const

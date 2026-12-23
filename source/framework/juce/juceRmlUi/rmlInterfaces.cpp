@@ -88,6 +88,11 @@ namespace juceRmlUi
 		sss.RegisterProperty("speedScaleCtrl", "0.2", false).AddParser("number");
 		sss.RegisterProperty("speedScaleAlt", "0.5", false).AddParser("number");
 
+		// lcd style elements. Skins may still set these as attributes, an attribute wins over the
+		// property. Declaring them as properties as well lets a color theme override them.
+		sss.RegisterProperty("lcdBackgroundColor", "", false).AddParser("string");
+		sss.RegisterProperty("lcdTextColor", "", false).AddParser("string");
+
 		// menu style elements
 		sss.RegisterProperty("items-per-column", "16", false).AddParser("number");
 		sss.RegisterProperty("min-text-scale", "1", false).AddParser("number");

@@ -2,7 +2,7 @@
 
 #include "xtLib/xtId.h"
 
-#include "jucePluginEditorLib/patchmanager/patchmanager.h"
+#include "wJucePlugin/wPatchManager.h"
 
 namespace jucePluginEditorLib
 {
@@ -13,17 +13,9 @@ namespace xtJucePlugin
 {
 	class Controller;
 
-	class PatchManager : public jucePluginEditorLib::patchManager::PatchManager
+	class PatchManager : public wJucePlugin::PatchManager
 	{
 	public:
-		enum class PatchType
-		{
-			Invalid,
-			Single,
-			Multi,
-			Arrangement
-		};
-
 		explicit PatchManager(jucePluginEditorLib::Processor& _processor);
 
 		// PatchManager overrides
@@ -33,21 +25,17 @@ namespace xtJucePlugin
 		bool activatePatch(const pluginLib::patchDB::PatchPtr& _patch, uint32_t _part) override;
 		bool parseFileData(pluginLib::patchDB::DataList& _results, const pluginLib::patchDB::Data& _data, const std::string& _filename) override;
 
-		PatchType detectPatchType(const pluginLib::patchDB::Data& _sysex) const;
-
-		std::string verifyDropOntoPart(const pluginLib::patchDB::PatchPtr& _patch, uint32_t _part) const override;
-
-		static constexpr uint64_t g_userDataArrangement = 1;
-
 	protected:
 		bool createProgramChangeEvents(std::vector<synthLib::SMidiEvent>& _events, const pluginLib::patchDB::PatchPtr& _patch, const pluginLib::patchDB::Data& _data, uint32_t _part) const override;
 		void onProgramChangeLoaded(const pluginLib::patchDB::PatchPtr& _patch, uint32_t _part) override;
 
+		DumpType getDumpType(const pluginLib::patchDB::Data& _dump) const override;
+		void finishDump(pluginLib::patchDB::Data& _dump, DumpType _type) const override;
+		pluginLib::patchDB::Data createPartSound(uint8_t _part) const override;
+		void activateSound(Sound& _sound, uint8_t _part) override;
+
 	private:
-		static std::string extractMultiName(const pluginLib::patchDB::Data& _sysex);
 		bool activateSingle(const pluginLib::patchDB::PatchPtr& _patch, uint32_t _part);
-		bool activateMulti(const pluginLib::patchDB::Data& _multi);
-		bool activateArrangement(const pluginLib::patchDB::Data& _compound);
 		pluginLib::patchDB::Data createCombinedDump(const pluginLib::patchDB::Data& _data) const;
 		void createCombinedDumps(std::vector<pluginLib::patchDB::Data>& _messages);
 		void getWaveDataForSingle(std::vector<pluginLib::patchDB::Data>& _results, const pluginLib::patchDB::Data& _single) const;

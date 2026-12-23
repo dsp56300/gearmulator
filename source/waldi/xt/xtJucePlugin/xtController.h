@@ -2,7 +2,7 @@
 
 #include <atomic>
 
-#include "jucePluginLib/controller.h"
+#include "wJucePlugin/wController.h"
 
 #include "baseLib/event.h"
 
@@ -20,7 +20,7 @@ namespace xtJucePlugin
 {
 	class AudioPluginAudioProcessor;
 
-	class Controller : public pluginLib::Controller
+	class Controller : public wJucePlugin::Controller
 	{
 	public:
 		enum MidiPacketType
@@ -47,12 +47,6 @@ namespace xtJucePlugin
 			Count
 		};
 
-		struct Patch
-		{
-			std::string name;
-			synthLib::SysexBuffer data;
-		};
-
 		baseLib::Event<bool> onPlayModeChanged;
 		baseLib::Event<uint8_t> onProgramChanged;
 
@@ -68,27 +62,18 @@ namespace xtJucePlugin
 
 		// what sendSingle() does once the single for _part is sent
 		void onSingleSent(uint8_t _part);
-		void sendMulti(const synthLib::SysexBuffer& _sysex);
+		void sendMulti(const synthLib::SysexBuffer& _sysex) override;
 
 		bool sendSysEx(MidiPacketType _type) const;
 		bool sendSysEx(MidiPacketType _type, std::map<pluginLib::MidiDataType, uint8_t>& _params) const;
 		using pluginLib::Controller::sendSysEx;
 
-		bool isMultiMode() const;
-		void setPlayMode(bool _multiMode);
+		bool isMultiMode() const override;
+		void setPlayMode(bool _multiMode) override;
 		bool isPartEnabled(const uint8_t _part) const override { return _part == 0 || isMultiMode(); }
 
 		// the same as isMultiMode(), for threads that must not read the mode data, the audio thread for example
 		bool isMultiModeAnyThread() const { return m_multiMode; }
-
-		// Sending a dump is followed by a request that reads it back, which keeps the editor in
-		// sync with the device. That does not work while several dumps are sent in one go: the
-		// device answers a request with the content it had when the request was issued, so
-		// answers to requests made before or during the transfer arrive late and overwrite the
-		// dumps that were just sent. Bracket a Multi or Arrangement with this instead, it asks
-		// for everything once when the last dump is out. Nesting is allowed.
-		void setBulkTransfer(bool _bulk);
-		bool isBulkTransfer() const { return m_bulkTransferCount > 0; }
 
 		void selectNextPreset();
 		void selectPrevPreset();
@@ -111,8 +96,6 @@ namespace xtJucePlugin
 
 		uint8_t getPartCount() const override;
 
-		std::vector<uint8_t> getPartsForMidiChannel(uint8_t _channel) override;
-
 	private:
 		void selectPreset(int _offset);
 
@@ -133,7 +116,6 @@ namespace xtJucePlugin
 
 	public:
 		void requestMulti(xt::LocationH _buf, uint8_t _location) const;
-		const Patch& getMultiEditBuffer() const { return m_multiEditBuffer; }
 
 	private:
 
@@ -141,14 +123,10 @@ namespace xtJucePlugin
 
 		bool isDerivedParameter(pluginLib::Parameter& _derived, pluginLib::Parameter& _base) const override;
 
-		void requestAllPatches() const;
+		void requestAllPatches() const override;
 
-		const uint8_t m_deviceId;
-
-		uint32_t m_bulkTransferCount = 0;
 		Patch m_singleEditBuffer;
 		std::array<Patch,8> m_singleEditBuffers;
-		Patch m_multiEditBuffer;
 		std::array<uint8_t, 32> m_globalData{};	// the data bytes of a global dump, 39 is the size of the whole dump
 		std::array<uint8_t, 1> m_modeData{};
 		std::atomic<bool> m_multiMode = false;

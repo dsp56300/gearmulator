@@ -4,6 +4,10 @@
 	width: 100%;
 	height: 100%;
 	background-color: #0008;
+	/* The dialog is a dark translucent scrim, so pin a readable light text color
+	   here instead of inheriting the skin's body color - some skin color schemes
+	   (e.g. the Q's yellow theme) use dark text that is unreadable on the scrim. */
+	color: #e6e6e6;
 	display: flex;
 	justify-content: center;
 	align-items: center;

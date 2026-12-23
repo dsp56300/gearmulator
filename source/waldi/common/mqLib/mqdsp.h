@@ -1,12 +1,18 @@
 #pragma once
 
+#include <condition_variable>
+#include <mutex>
+
 #include "dsp56kEmu/dsp.h"
 #include "dsp56kEmu/dspthread.h"
 #include "dsp56kEmu/peripherals.h"
 
 #include "dsp56kEmu/dspBootCode.h"
+#include "dsp56kEmu/haltDSP.h"
 
 #include "wLib/wDsp.h"
+
+#include "mqtypes.h"
 
 namespace mc68k
 {
@@ -30,12 +36,34 @@ namespace mqLib
 	class MqDsp : public wLib::Dsp
 	{
 	public:
-		static constexpr dsp56k::TWord g_bridgedAddr	= 0x080000;	// start of external SRAM, mapped to X and Y
-		static constexpr dsp56k::TWord g_xyMemSize		= 0x800000;	// due to weird AAR mapping we just allocate enough so that everything fits into it
-		static constexpr dsp56k::TWord g_pMemSize		= 0x2000;	// only $0000 < $1400 for DSP, rest for us
+		// DSP external-SRAM memory geometry. The microQ and the Q wire their DSP
+		// SRAM differently, so this is a runtime parameter (selected per model by
+		// getMemoryMap) rather than a compile-time constant - a single MqDsp class
+		// serves both models, mirroring virusLib::DspSingle's runtime memory size.
+		struct MemoryMap
+		{
+			dsp56k::TWord pMemSize;		// internal + bridged P memory size
+			dsp56k::TWord xyMemSize;	// X/Y memory size (bridged to P at/above bridgedAddr)
+			dsp56k::TWord bridgedAddr;	// start of external SRAM; X/Y is bridged to P from here up
+		};
 
-		MqDsp(Hardware& _hardware, mc68k::Hdi08& _hdiUC, uint32_t _index);
+		static constexpr MemoryMap getMemoryMap(const DeviceModel _model)
+		{
+			if(_model == DeviceModel::Q)
+			{
+				// Q: each DSP has 3x KM68V1002AJ-12 (128Kx8) = 128Kx24-bit external SRAM.
+				// AAR mapping differs per DSP (FX DSP maps P/X/Y at $400000, voice DSPs at
+				// $080000/$0A0000); a single $420000 span covers the highest address used.
+				return { 0x420000, 0x420000, 0x010000 };
+			}
+			// microQ: external SRAM bridged at $080000 (mapped to X and Y); only the
+			// internal $0000-$1400 of P is used by the DSP, the rest is ours.
+			return { 0x002000, 0x800000, 0x080000 };
+		}
+
+		MqDsp(Hardware& _hardware, mc68k::Hdi08& _hdiUC, uint32_t _index, const MemoryMap& _memoryMap);
 		void exec();
+
 
 		dsp56k::HDI08& hdi08()
 		{
@@ -47,6 +75,20 @@ namespace mqLib
 			return m_dsp;
 		}
 
+		// Per-DSP halt helper (same mechanism Nord uses): injects a registered
+		// interrupt whose handler runs ON the DSP thread and parks it there, giving
+		// the caller exclusive access to this DSP's ESAI rings while halted. Used by
+		// Hardware::initVoiceExpansion to hand the Q chain to steady state.
+		dsp56k::HaltDSP& getHaltDSP()
+		{
+			return m_haltDSP;
+		}
+
+		dsp56k::Memory& memory()
+		{
+			return m_memory;
+		}
+
 		dsp56k::Peripherals56362& getPeriph()
 		{
 			return m_periphX;
@@ -56,7 +98,7 @@ namespace mqLib
 		void dumpXYMem(const std::string& _filename) const;
 
 		void transferHostFlagsUc2Dsdp();
-		bool hdiTransferDSPtoUC();
+		bool hdiTransferDSPtoUC(bool _ucReadRefill = false);
 		void hdiSendIrqToDSP(uint8_t _irq);
 
 		dsp56k::DSPThread& thread() { return *m_thread; }
@@ -65,9 +107,7 @@ namespace mqLib
 
 		bool receivedMagicEsaiPacket() const { return m_receivedMagicEsaiPacket; }
 		void onDspBootFinished();
-		void reset();
 		void terminateThread();
-		void resetState();
 
 		uint32_t getIndex() const { return m_index; }
 
@@ -77,8 +117,9 @@ namespace mqLib
 		uint8_t hdiUcReadIsr(uint8_t _isr);
 		void waitDspRxEmpty();
 		void waitBatchProcessed();
-		void setBootCallbacks();
-		void setRuntimeCallbacks();
+		bool isWaitingForHostData();
+		void waitForHostData();
+		void wakeUp();
 
 		Hardware& m_hardware;
 		mc68k::Hdi08& m_hdiUC;
@@ -89,11 +130,10 @@ namespace mqLib
 		dsp56k::Peripherals56362 m_periphX;
 		dsp56k::Memory m_memory;
 		dsp56k::DSP m_dsp;
-		dsp56k::TWord m_memoryBuffer[dsp56k::Memory::calcMemSize(g_pMemSize, g_xyMemSize, g_bridgedAddr)]{0};
+		dsp56k::HaltDSP m_haltDSP;
 
 		bool m_haveSentTXtoDSP = false;
 		uint32_t m_hdiHF01 = 0;	// uc => DSP
-		uint32_t m_hdiDspToUcCount = 0;
 
 		std::unique_ptr<dsp56k::DSPThread> m_thread;
 
@@ -103,5 +143,10 @@ namespace mqLib
 		dsp56k::TWord m_batchFlagAddr = 0;			// Y address of the flag its main loop sets when done with the batch
 
 		dsp56k::DspBoot m_boot;
+
+		// a boot loader that waits for the next word sleeps here instead of spinning, see waitForHostData
+		std::mutex m_waitMutex;
+		std::condition_variable m_waitCv;
+		bool m_terminate = false;
 	};
 }

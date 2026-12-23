@@ -48,7 +48,7 @@ int main(int _argc, char* _argv[])
 	std::cout << "Unit tests passed" << std::endl;
 
 	// create hardware
-	mqLib::MicroQ mq(mqLib::BootMode::Default, {}, {}, voiceExpansion);
+	mqLib::MicroQ mq(mqLib::BootMode::Default, {}, {}, voiceExpansion ? mqLib::DeviceModel::mQVE : mqLib::DeviceModel::mQ);
 
 	if(!mq.isValid())
 	{

@@ -55,7 +55,7 @@ namespace
 
 namespace xtJucePlugin
 {
-	Controller::Controller(AudioPluginAudioProcessor& p, const unsigned char _deviceId) : pluginLib::Controller(p, "parameterDescriptions_xt.json"), m_deviceId(_deviceId)
+	Controller::Controller(AudioPluginAudioProcessor& p, const unsigned char _deviceId) : wJucePlugin::Controller(p, "parameterDescriptions_xt.json", _deviceId)
 		, m_waveData(*this, p.getDataFolder(false) + "wavetables/")
 	{
 	    registerParams(p);
@@ -156,20 +156,6 @@ namespace xtJucePlugin
 			requestSingle(isMultiMode() ? xt::LocationH::SingleEditBufferMultiMode : xt::LocationH::SingleEditBufferSingleMode, 0);
 	}
 
-	void Controller::setBulkTransfer(const bool _bulk)
-	{
-		if(_bulk)
-		{
-			++m_bulkTransferCount;
-			return;
-		}
-
-		if(!m_bulkTransferCount || --m_bulkTransferCount)
-			return;
-
-		requestAllPatches();
-	}
-
 	void Controller::sendMulti(const synthLib::SysexBuffer& _sysex)
 	{
 		auto data = _sysex;
@@ -225,26 +211,6 @@ namespace xtJucePlugin
 		return 8;
 	}
 
-	std::vector<uint8_t> Controller::getPartsForMidiChannel(const uint8_t _channel)
-	{
-		if (!isMultiMode())
-			return {0};
-
-		std::vector<uint8_t> parts;
-
-		for (uint8_t p=0; p<getPartCount(); ++p)
-		{
-			char paramName[16];
-			(void)snprintf(paramName, std::size(paramName), "MI%dMidiChannel", static_cast<int>(p));
-			auto* param = getParameter(paramName, 0);
-			assert(param && "parameter not found");
-			const auto v = param->getUnnormalizedValue();
-			if (v < 2 || v - 2 == _channel)	// omni, global, 0, 1, ....
-				parts.push_back(p);
-		}
-		return parts;
-	}
-
 	std::string Controller::getSingleName(const pluginLib::MidiPacket::ParamValues& _values) const
 	{
 	    return getParamString("Name%02u", 16, _values);
@@ -278,6 +244,10 @@ namespace xtJucePlugin
 	    }
 	    else if(bank == static_cast<uint8_t>(xt::LocationH::SingleEditBufferMultiMode))
 	    {
+			// the location is the part, a dump that names one we do not have is ignored
+			if(prog >= m_singleEditBuffers.size())
+				return;
+
 		    m_singleEditBuffers[prog] = patch;
 
     		if (isMultiMode())
@@ -370,17 +340,7 @@ namespace xtJucePlugin
 	    }
 	    else if(name == midiPacketName(SingleParameterChange))
 	    {
-		    const auto page = data[pluginLib::MidiDataType::Page];
-		    const auto index = data[pluginLib::MidiDataType::ParameterIndex];
-		    const auto part = data[pluginLib::MidiDataType::Part];
-		    const auto value = data[pluginLib::MidiDataType::ParameterValue];
-
-		    auto& params = findSynthParam(part, page, index);
-
-		    for (auto& param : params)
-			    param->setValueFromSynth(value, midiEventSourceToParameterOrigin(_source));
-
-		    LOG("Single parameter " << static_cast<int>(index) << ", page " << static_cast<int>(page) << " for part " << static_cast<int>(part) << " changed to value " << static_cast<int>(value));
+		    applySingleParameterChange(data, _source);
 	    }
 	    else if(name == midiPacketName(GlobalParameterChange))
 	    {

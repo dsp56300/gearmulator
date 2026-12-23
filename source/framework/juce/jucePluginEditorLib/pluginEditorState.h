@@ -72,6 +72,13 @@ namespace jucePluginEditorLib
 		const Skin& getCurrentSkin() const { return m_currentSkin; }
 		const std::vector<Skin>& getIncludedSkins();
 
+		// Color themes. A skin may declare "@media (theme: <name>)" blocks in its RCSS, those names are
+		// enumerated from the loaded document, so a skin without such blocks simply offers none. An empty
+		// theme name is the default state in which no theme is active.
+		std::vector<std::string> getAvailableThemes() const;
+		const std::string& getCurrentTheme() const { return m_currentTheme; }
+		void setCurrentTheme(const std::string& _theme);
+
 		static std::string createSkinDisplayName(std::string _filename);
 
 		virtual void openMenu(const Rml::Event& _event);
@@ -127,12 +134,14 @@ namespace jucePluginEditorLib
 		void destroyEditor();
 
 		void setGuiScale(int _scale) const;
+		void applyTheme() const;
 
 		// the next GUI scale up for _steps > 0, the next down for _steps < 0
 		void zoomGui(int _steps) const;
 
 		std::unique_ptr<Editor> m_editor;
 		Skin m_currentSkin;
+		std::string m_currentTheme;
 		float m_rootScale = 1.0f;
 		std::vector<Skin> m_includedSkins;
 		std::string m_skinConfigSuffix;

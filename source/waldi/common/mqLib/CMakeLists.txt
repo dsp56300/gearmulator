@@ -23,6 +23,8 @@ set(SOURCES
 	device.cpp device.h
 	lcd.cpp lcd.h
 	leds.cpp leds.h
+	qpic.cpp qpic.h
+	qrom.cpp qrom.h
 	rom.cpp rom.h
 	romloader.cpp romloader.h
 	microq.cpp microq.h
