@@ -4,6 +4,8 @@ project(osTIrusJucePlugin VERSION ${CMAKE_PROJECT_VERSION})
 set(SOURCES
 	skins/TrancyTI/VirusTI_Trancy.rml
 	skins/TrancyTI/VirusTI_Trancy.rcss
+	skins/Bone/VirusTI_Bone.rml
+	skins/Bone/VirusTI_Bone.rcss
 	parameterDescriptions_TI.json
 	OsTIrusProcessor.cpp
 	OsTIrusProcessor.h
@@ -23,6 +25,7 @@ SET(ASSETS
 )
 
 addSkin("OsTIrus" "TrancyTI" "skins/TrancyTI" "VirusTI_Trancy.rml")
+addSkin("OsTIrus" "Bone" "skins/Bone" "VirusTI_Bone.rml")
 
 buildSkinHeader()
 
