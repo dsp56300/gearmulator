@@ -761,7 +761,7 @@ namespace pluginManager
 	{
 		const auto formats = _what == Bulk::Remove ? std::vector<size_t>() : formatsFor(_what);
 
-		if (formats.empty() || m_installer.isRunning())
+		if (formats.empty() || m_installing)
 		{
 			if (_onDone)
 				_onDone();
@@ -844,7 +844,7 @@ namespace pluginManager
 
 	void PluginEntryController::startInstalls(const std::vector<size_t>& _formats, const bool _skipUpToDate)
 	{
-		if (m_installer.isRunning() || _formats.empty())
+		if (m_installing || _formats.empty())
 			return;
 
 		// Worth doing at all. A column goes by what its button offers - see fetchesPart - and the
@@ -878,9 +878,15 @@ namespace pluginManager
 		}
 
 		if (jobs.empty())
+		{
+			// A run over several rows is waiting for this one even when there was nothing to do in it.
+			finishElevated();
+			finishQueue();
 			return;
+		}
 
 		m_pending = std::move(jobs);
+		m_installing = true;
 
 		// One per run, so everything this walk unpacks asks for its rights together. Unless a run over
 		// several rows already handed one in, which is collecting for all of them.
@@ -976,9 +982,16 @@ namespace pluginManager
 
 	void PluginEntryController::finishElevated()
 	{
-		// Not this row's to ask for: the run it belongs to does it once, when every row is through.
+		// Not this row's to ask for: the run it belongs to does it once, when every row is through. What
+		// this one installs next on its own is not part of that run any more, and added to it would
+		// never be copied. The last download is over too, and its line would otherwise stay there.
 		if (!m_ownsElevated)
+		{
+			m_elevated.reset();
+			m_ownsElevated = true;
+			setStatus({});
 			return;
+		}
 
 		if (!m_elevated || m_elevated->empty())
 		{
@@ -1002,6 +1015,8 @@ namespace pluginManager
 		if (m_pending.empty())
 		{
 			finishElevated();
+
+			m_installing = false;
 
 			showProgress(false);
 			updateAllColumn();
@@ -1054,8 +1069,11 @@ namespace pluginManager
 					// installable, and leaving them promised would lose them without a word.
 					finishElevated();
 
+					m_installing = false;
+
 					setStatus("Failed: " + _message);
 					showProgress(false);
+					updateAllColumn();
 					finishQueue();
 					return;
 				}

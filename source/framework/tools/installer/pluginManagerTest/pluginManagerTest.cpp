@@ -1376,6 +1376,70 @@ namespace
 		TEST_ASSERT(error.empty());
 	}
 
+	// Several copies are one script behind one prompt, and each of them says how it went. Only the last
+	// one's answer used to come back, so the ones before it could fail without a word (BUG-10648).
+	void testEachCopyOfABatchReports()
+	{
+		const auto errors = ElevatedTask::readCopyOutput(
+			"tus-copy-ok 0\n"
+			"ditto: /system/B.component.tus-new: Operation not permitted\n"
+			"tus-copy-failed 1\n"
+			"a warning\n"
+			"tus-copy-ok 2\n"
+			"tus-copy-failed 3\n", 5);
+
+		TEST_ASSERT(errors.size() == 5);
+		TEST_ASSERT(errors[0].empty());
+		TEST_ASSERT(errors[1] == "ditto: /system/B.component.tus-new: Operation not permitted");
+		TEST_ASSERT(errors[2].empty());
+		TEST_ASSERT(!errors[3].empty() && errors[3].find("warning") == std::string::npos);
+		TEST_ASSERT(!errors[4].empty());		// never got that far
+
+#if JUCE_MAC
+		const auto root = juce::File::getSpecialLocation(juce::File::tempDirectory)
+			.getChildFile("pluginManagerTest-copyscript-" + juce::String(juce::Random::getSystemRandom().nextInt64()));
+
+		const auto target = root.getChildFile("it's a \"folder\"");
+
+		std::vector<ElevatedTask::Job> jobs;
+
+		for (const auto* name : {"One", "Two", "Three"})
+		{
+			const auto staging = root.getChildFile(name);
+
+			TEST_ASSERT(staging.getChildFile(juce::String(name) + ".component/Contents").createDirectory().wasOk());
+			TEST_ASSERT(staging.getChildFile(juce::String(name) + ".component/Contents/binary").replaceWithText("new"));
+
+			// Of the build being replaced, and it must not survive in the new one.
+			TEST_ASSERT(target.getChildFile(juce::String(name) + ".component/Contents").createDirectory().wasOk());
+			TEST_ASSERT(target.getChildFile(juce::String(name) + ".component/Contents/old").replaceWithText("old"));
+
+			jobs.push_back({staging.getFullPathName().toStdString(), target.getFullPathName().toStdString()});
+		}
+
+		// Gone after the script was written, so its copy is the one that fails, between two that work.
+		const auto script = ElevatedTask::copyScript(jobs);
+		TEST_ASSERT(root.getChildFile("Two").deleteRecursively());
+
+		juce::ChildProcess shell;
+		TEST_ASSERT(shell.start(juce::StringArray{"/bin/sh", "-c", juce::String(script)}));
+
+		const auto said = ElevatedTask::readCopyOutput(shell.readAllProcessOutput().toStdString(), jobs.size());
+
+		TEST_ASSERT(said[0].empty() && said[2].empty());
+		TEST_ASSERT(said[1].find("Two.component") != std::string::npos);
+
+		TEST_ASSERT(target.getChildFile("One.component/Contents/binary").loadFileAsString() == "new");
+		TEST_ASSERT(!target.getChildFile("One.component/Contents/old").exists());
+		TEST_ASSERT(target.getChildFile("Three.component/Contents/binary").loadFileAsString() == "new");
+
+		// The one that failed is still the old one, in full.
+		TEST_ASSERT(target.getChildFile("Two.component/Contents/old").loadFileAsString() == "old");
+
+		root.deleteRecursively();
+#endif
+	}
+
 	// A folder this user owns is still copied into there and then. Collecting those as well would
 	// make an ordinary install wait for the end of a run for no reason, and there is no prompt to
 	// save in the first place.
@@ -4834,6 +4898,7 @@ int main()
 
 		testATeamLoginThatIsTurnedOffIsNotSent();
 		testElevatedCopiesAreCollectedAndRecordedOnlyWhenMade();
+		testEachCopyOfABatchReports();
 		testOnlyACopyThatNeedsRightsIsCollected();
 		testHttpDatesBecomeSeconds();
 		testARateLimitedRequestWaitsAsLongAsItIsTold();

@@ -704,6 +704,8 @@ namespace pluginManager
 
 			withDocument([&](Rml::ElementDocument&) { updateBulkButtons(); });
 
+			rebuildIfWaiting();
+
 			// What was upgraded goes back to its category, out of "Updates available" (EMU-250). Once
 			// the run is over rather than row by row, so nothing moves while it is being watched - and
 			// posted, since the rebuild takes away the rows whose callbacks got this far.
@@ -925,9 +927,38 @@ namespace pluginManager
 		showPage(Page::Readme);
 	}
 
+	bool InstallerDocument::isInstalling() const
+	{
+		return !m_bulkQueue.empty() || std::any_of(m_entries.begin(), m_entries.end(),
+			[](const auto& _entry) { return _entry->isInstalling(); });
+	}
+
+	// Posted, since a rebuild takes away the row whose answer got this far.
+	void InstallerDocument::rebuildIfWaiting()
+	{
+		if (!m_rebuildWaiting || isInstalling())
+			return;
+
+		post([this]
+		{
+			if (m_rebuildWaiting && m_pluginManager)
+				rebuild(*m_pluginManager);
+		});
+	}
+
 	void InstallerDocument::rebuild(PluginManager& _pluginManager)
 	{
 		m_pluginManager = &_pluginManager;
+
+		// The rows are what the installs report to, and what is unpacked is only copied into place at
+		// the end of the run they are part of (BUG-10648).
+		m_rebuildWaiting = isInstalling();
+
+		if (m_rebuildWaiting)
+		{
+			setStatus("The list is updated once the installs are through");
+			return;
+		}
 
 		const auto& catalog = _pluginManager.getCatalog();
 
@@ -1283,6 +1314,7 @@ namespace pluginManager
 		{
 			rememberSelection();
 			updateBulkButtons();
+			rebuildIfWaiting();
 		});
 
 		m_entries.push_back(std::move(controller));

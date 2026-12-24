@@ -43,26 +43,53 @@ namespace pluginManager
 		// new build already there in the old one, so a copy that never happened would read as done and
 		// be written down as the new version. Files the target has besides - a ROM put into a bundle -
 		// are not the staging folder's business.
-		bool sameContent(const juce::File& _staged, const juce::File& _placed)
+		//
+		// _difference is the first file that is not as it should be, which is what a log needs to say.
+		bool sameContent(const juce::File& _staged, const juce::File& _placed, std::string& _difference)
 		{
+			const auto differs = [&](const char* _what)
+			{
+				_difference = _placed.getFullPathName().toStdString() + " " + _what;
+				return false;
+			};
+
 			if (!_staged.isDirectory())
-				return _placed.existsAsFile() && _staged.hasIdenticalContentTo(_placed);
+			{
+				if (!_staged.exists())
+				{
+					_difference = _staged.getFullPathName().toStdString() + " is gone";
+					return false;
+				}
+
+				if (!_placed.existsAsFile())
+					return differs("is missing");
+
+				return _staged.hasIdenticalContentTo(_placed) || differs("is not the new one");
+			}
+
+			if (!_placed.isDirectory())
+				return differs("is missing");
 
 			for (const auto& child : _staged.findChildFiles(juce::File::findFilesAndDirectories, false))
 			{
-				if (!sameContent(child, _placed.getChildFile(child.getFileName())))
+				if (!sameContent(child, _placed.getChildFile(child.getFileName()), _difference))
 					return false;
 			}
 
-			return _placed.isDirectory();
+			return true;
 		}
 
 		// Everything the staging folder holds is in the target folder. The one answer both the single
 		// copy and the batch are judged by, because a process behind a prompt reports back differently
 		// on each system and the files do not.
-		bool arrived(const std::string& _sourceDir, const std::string& _targetDir)
+		bool arrived(const std::string& _sourceDir, const std::string& _targetDir, std::string& _difference)
 		{
-			return sameContent(juce::File(juce::String(_sourceDir)), juce::File(juce::String(_targetDir)));
+			return sameContent(juce::File(juce::String(_sourceDir)), juce::File(juce::String(_targetDir)), _difference);
+		}
+
+		std::string notArrived(const std::string& _targetDir, const std::string& _difference)
+		{
+			return "Nothing arrived in " + _targetDir + ", although the rights for it were given: " + _difference + ".";
 		}
 
 		juce::String jobsToText(const std::vector<ElevatedTask::Job>& _jobs)
@@ -90,6 +117,55 @@ namespace pluginManager
 			}
 
 			return jobs;
+		}
+
+		// What the script behind the macOS prompt prints after each copy, with the number of the copy
+		// after it. Everything printed before it since the last one is what that copy had to say.
+		constexpr char g_copyOk[] = "tus-copy-ok ";
+		constexpr char g_copyFailed[] = "tus-copy-failed ";
+
+		// Single quotes, so that nothing in a path is read as a shell character.
+		juce::String shellQuoted(const std::string& _path)
+		{
+			return "'" + juce::String(_path).replace("'", "'\\''") + "'";
+		}
+
+		// One job as a shell command: every plugin in the staging folder put in place of the one
+		// already there. It fails if any of them did.
+		//
+		// Not a plain ditto of the whole folder, although that is one line. ditto copies the contents
+		// of a folder into another and leaves whatever else is in it, so for a bundle the files of the
+		// version being replaced stay inside the new one. On macOS that is fatal rather than untidy: a
+		// bundle is sealed, and a file in it that the signature does not cover makes the system refuse
+		// to load the plugin at all.
+		//
+		// So each one is copied in beside the one it replaces and then swapped for it. The old copy is
+		// only removed once the new one is there in full, which is the same promise the unprivileged
+		// half keeps: an install that cannot finish must not have started.
+		juce::String replaceEntries(const std::string& _sourceDir, const std::string& _targetDir)
+		{
+			const auto target = juce::File(juce::String(_targetDir));
+			const auto entries = juce::File(juce::String(_sourceDir))
+				.findChildFiles(juce::File::findFilesAndDirectories, false);
+
+			if (entries.isEmpty())
+				return "echo " + shellQuoted("There is nothing to install in " + _sourceDir) + "; false";
+
+			juce::String script = "r=0; /bin/mkdir -p " + shellQuoted(_targetDir) + " || r=1";
+
+			for (const auto& entry : entries)
+			{
+				const auto placed = target.getChildFile(entry.getFileName()).getFullPathName().toStdString();
+				const auto staged = placed + ".tus-new";
+
+				script << "; { /bin/rm -rf " << shellQuoted(staged)
+					<< " && /usr/bin/ditto " << shellQuoted(entry.getFullPathName().toStdString())
+					<< " " << shellQuoted(staged)
+					<< " && /bin/rm -rf " << shellQuoted(placed)
+					<< " && /bin/mv " << shellQuoted(staged) << " " << shellQuoted(placed) << "; } || r=1";
+			}
+
+			return script + "; [ $r = 0 ]";
 		}
 
 #if JUCE_WINDOWS
@@ -171,56 +247,20 @@ namespace pluginManager
 			return false;
 		}
 #elif JUCE_MAC
-		// Single quotes, so that nothing in a path is read as a shell character.
-		juce::String shellQuoted(const std::string& _path)
-		{
-			return "'" + juce::String(_path).replace("'", "'\\''") + "'";
-		}
-
-		// One job as a shell command: every plugin in the staging folder put in place of the one
-		// already there.
-		//
-		// Not a plain ditto of the whole folder, although that is one line. ditto copies the contents
-		// of a folder into another and leaves whatever else is in it, so for a bundle the files of the
-		// version being replaced stay inside the new one. On macOS that is fatal rather than untidy: a
-		// bundle is sealed, and a file in it that the signature does not cover makes the system refuse
-		// to load the plugin at all.
-		//
-		// So each one is copied in beside the one it replaces and then swapped for it. The old copy is
-		// only removed once the new one is there in full, which is the same promise the unprivileged
-		// half keeps: an install that cannot finish must not have started.
-		juce::String replaceEntries(const std::string& _sourceDir, const std::string& _targetDir)
-		{
-			const auto target = juce::File(juce::String(_targetDir));
-
-			juce::String script = "/bin/mkdir -p " + shellQuoted(_targetDir);
-
-			for (const auto& entry : juce::File(juce::String(_sourceDir))
-				.findChildFiles(juce::File::findFilesAndDirectories, false))
-			{
-				const auto placed = target.getChildFile(entry.getFileName()).getFullPathName().toStdString();
-				const auto staged = placed + ".tus-new";
-
-				script << "; /bin/rm -rf " << shellQuoted(staged)
-					<< " && /usr/bin/ditto " << shellQuoted(entry.getFullPathName().toStdString())
-					<< " " << shellQuoted(staged)
-					<< " && /bin/rm -rf " << shellQuoted(placed)
-					<< " && /bin/mv " << shellQuoted(staged) << " " << shellQuoted(placed);
-			}
-
-			return script;
-		}
-
 		// macOS has no UAC. What it has is this: the system asks for a password and then runs the
 		// command, which is the mechanism every installer that writes to /Library uses.
-		bool runWithPrivileges(const juce::String& _shellCommand, std::string& _error)
+		//
+		// False when it never ran. _output is what the command printed, errors included: the exit code of
+		// a list of commands is the one of the last, so a script whose first copies failed and whose last
+		// one worked was reported as having worked, without a word on the others (BUG-10648).
+		bool runWithPrivileges(const juce::String& _shellCommand, juce::String& _output, std::string& _error)
 		{
-			const auto escaped = _shellCommand.replace("\\", "\\\\").replace("\"", "\\\"");
+			const auto escaped = ("{ " + _shellCommand + "; } 2>&1; true").replace("\\", "\\\\").replace("\"", "\\\"");
 
 			juce::ChildProcess process;
 
 			if (!process.start(juce::StringArray{"/usr/bin/osascript", "-e",
-				"do shell script \"" + escaped + "\" with administrator privileges"}))
+				"do shell script \"" + escaped + "\" with administrator privileges without altering line endings"}))
 			{
 				_error = g_cannotAsk;
 				return false;
@@ -229,17 +269,16 @@ namespace pluginManager
 			// What it printed, not what it returned. ChildProcess::getExitCode answers 0 when it
 			// cannot tell - which it cannot once the output has been read, because reading it to the
 			// end reaps the child - and a cancelled prompt then reads as a copy that worked.
-			// osascript says nothing at all when the script did its work.
-			const auto output = process.readAllProcessOutput().trim();
+			_output = process.readAllProcessOutput().trim();
 
-			if (output.isEmpty())
+			// The command itself always ends well, so this is AppleScript speaking: the prompt was
+			// cancelled, or the command was not run at all.
+			if (!_output.contains("execution error:"))
 				return true;
 
-			// What AppleScript says when the prompt is cancelled. Everything else is passed on as it
-			// came, since it is the reason the copy itself failed.
-			_error = output.contains("-128")
+			_error = _output.contains("(-128)")
 				? g_declined
-				: "Could not write there as administrator.\n\n" + output.toStdString();
+				: "Could not write there as administrator.\n\n" + _output.toStdString();
 
 			return false;
 		}
@@ -365,12 +404,14 @@ namespace pluginManager
 
 	bool ElevatedTask::copyInto(const std::string& _sourceDir, const std::string& _targetDir, std::string& _error)
 	{
+#if JUCE_MAC
+		std::vector<bool> done;
+		std::vector<std::string> errors;
 
+		return copyIntoMany({{_sourceDir, _targetDir}}, done, errors, _error);
+#else
 #if JUCE_WINDOWS
 		if (!runElevated({g_copy, juce::String(_sourceDir), juce::String(_targetDir)}, _error))
-			return false;
-#elif JUCE_MAC
-		if (!runWithPrivileges(replaceEntries(_sourceDir, _targetDir), _error))
 			return false;
 #else
 		_error = "This system has no way of asking for administrator rights.";
@@ -379,25 +420,101 @@ namespace pluginManager
 
 		// Asked and answered is not the same as done. What ran with the rights was another process
 		// behind a prompt, and neither system reports back the same way, so the files decide.
-		if (arrived(_sourceDir, _targetDir))
+		std::string difference;
+
+		if (arrived(_sourceDir, _targetDir, difference))
 			return true;
 
-		_error = "Nothing arrived in " + _targetDir + ", although the rights for it were given.";
+		_error = notArrived(_targetDir, difference);
 
 		return false;
+#endif
 	}
 
-	bool ElevatedTask::copyIntoMany(const std::vector<Job>& _jobs, std::vector<bool>& _done, std::string& _error)
+	std::string ElevatedTask::copyScript(const std::vector<Job>& _jobs)
+	{
+		juce::String script;
+
+		for (size_t i = 0; i < _jobs.size(); ++i)
+		{
+			const auto index = juce::String(static_cast<int>(i));
+
+			script << (script.isEmpty() ? "" : "; ")
+				<< "if { " << replaceEntries(_jobs[i].sourceDir, _jobs[i].targetDir) << "; } 2>&1; then echo '"
+				<< g_copyOk << index << "'; else echo '" << g_copyFailed << index << "'; fi";
+		}
+
+		return script.toStdString();
+	}
+
+	std::vector<std::string> ElevatedTask::readCopyOutput(const std::string& _output, const size_t _jobCount)
+	{
+		// Until its line turns up, a copy is one the script never got to.
+		std::vector<std::string> errors(_jobCount, "The copy was not run.");
+
+		juce::StringArray lines;
+		lines.addLines(juce::String(_output));
+
+		juce::StringArray said;
+
+		for (const auto& line : lines)
+		{
+			const auto ok = line.startsWith(g_copyOk);
+
+			if (!ok && !line.startsWith(g_copyFailed))
+			{
+				if (line.isNotEmpty())
+					said.add(line);
+				continue;
+			}
+
+			const auto index = static_cast<size_t>(line.fromLastOccurrenceOf(" ", false, false).getIntValue());
+
+			if (index < _jobCount)
+			{
+				// The first few lines: a copy that is refused is refused for every file of a bundle.
+				constexpr int shown = 5;
+
+				auto text = said.joinIntoString("\n", 0, shown);
+
+				if (said.size() > shown)
+					text << "\n... and " << (said.size() - shown) << " more";
+
+				errors[index] = ok ? std::string() : text.isEmpty() ? "The copy failed." : text.toStdString();
+			}
+
+			said.clear();
+		}
+
+		return errors;
+	}
+
+	bool ElevatedTask::copyIntoMany(const std::vector<Job>& _jobs, std::vector<bool>& _done,
+	                                std::vector<std::string>& _errors, std::string& _error)
 	{
 		_done.assign(_jobs.size(), false);
+		_errors.assign(_jobs.size(), {});
 
 		if (_jobs.empty())
 			return true;
 
+		std::string runError;
+
+#if JUCE_MAC
+		// One authorisation, one shell command: every job joined into it, so the prompt comes up once.
+		juce::String output;
+
+		if (runWithPrivileges(juce::String(copyScript(_jobs)), output, runError))
+			_errors = readCopyOutput(output.toStdString(), _jobs.size());
+#else
 		// One of them is the case this is a generalisation of, and it already asks exactly once.
 		if (_jobs.size() == 1)
 		{
 			_done[0] = copyInto(_jobs.front().sourceDir, _jobs.front().targetDir, _error);
+
+			if (!_done[0])
+				_errors[0] = _error;
+
 			return _done[0];
 		}
 
@@ -417,24 +534,15 @@ namespace pluginManager
 		if (!jobFile.replaceWithText(jobsToText(_jobs)))
 		{
 			_error = "Could not write the list of plugins to install.";
+			_errors.assign(_jobs.size(), _error);
 			return false;
 		}
 
-		std::string runError;
-
 #if JUCE_WINDOWS
-		const auto ran = runElevated({g_copyMany, jobFile.getFullPathName()}, runError);
-#elif JUCE_MAC
-		// One authorisation, one shell command: every job joined into it, so the prompt comes up once.
-		juce::String script;
-
-		for (const auto& job : _jobs)
-			script << (script.isEmpty() ? "" : "; ") << replaceEntries(job.sourceDir, job.targetDir);
-
-		const auto ran = runWithPrivileges(script, runError);
+		runElevated({g_copyMany, jobFile.getFullPathName()}, runError);
 #else
-		const auto ran = false;
 		runError = "This system has no way of asking for administrator rights.";
+#endif
 #endif
 
 		// Whatever it says, the files decide: this reads the same way for the one that ran as
@@ -448,18 +556,26 @@ namespace pluginManager
 
 		for (size_t i = 0; i < _jobs.size(); ++i)
 		{
-			_done[i] = !nothingRan && arrived(_jobs[i].sourceDir, _jobs[i].targetDir);
-			all = all && _done[i];
+			std::string difference;
+			_done[i] = !nothingRan && arrived(_jobs[i].sourceDir, _jobs[i].targetDir, difference);
+
+			if (_done[i])
+			{
+				_errors[i].clear();
+				continue;
+			}
+
+			// What the copy itself said is the reason; that the files are not there is only the result.
+			if (_errors[i].empty())
+				_errors[i] = runError.empty() ? notArrived(_jobs[i].targetDir, difference) : runError;
+
+			if (all)
+				_error = _errors[i];
+
+			all = false;
 		}
 
-		if (all)
-			return true;
-
-		_error = runError.empty()
-			? "Some plugins did not arrive, although the rights for them were given."
-			: runError;
-
-		return false;
+		return all;
 	}
 
 	bool ElevatedTask::removeMany(const std::vector<std::string>& _paths, std::vector<bool>& _done, std::string& _error)
@@ -506,7 +622,10 @@ namespace pluginManager
 			for (const auto& path : _paths)
 				script << (script.isEmpty() ? "" : "; ") << "/bin/rm -rf " << shellQuoted(path);
 
-			runWithPrivileges(script, runError);
+			juce::String output;
+
+			if (runWithPrivileges(script, output, runError))
+				runError = output.toStdString();
 #else
 			runError = "This system has no way of asking for administrator rights.";
 #endif
@@ -534,8 +653,16 @@ namespace pluginManager
 		if (!runElevated({g_remove, juce::String(_path)}, _error))
 			return false;
 #elif JUCE_MAC
-		if (!runWithPrivileges("/bin/rm -rf " + shellQuoted(_path), _error))
+		juce::String output;
+
+		if (!runWithPrivileges("/bin/rm -rf " + shellQuoted(_path), output, _error))
 			return false;
+
+		if (juce::File(juce::String(_path)).exists() && output.isNotEmpty())
+		{
+			_error = "Could not remove " + _path + ".\n\n" + output.toStdString();
+			return false;
+		}
 #else
 		_error = "This system has no way of asking for administrator rights.";
 		return false;

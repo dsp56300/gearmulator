@@ -95,6 +95,10 @@ namespace pluginManager
 		// products one prompt instead of six.
 		void startBulk(Bulk _what, std::function<void()> _onDone, PluginInstaller::Pending _shared = {});
 
+		// From the start of a run until its last answer, a cancelled one included. The row must not go
+		// away before that: it is what the build being downloaded is reported to.
+		bool isInstalling() const { return m_installing; }
+
 		// What is on disk for every format of this row, read again and shown. For the end of a run
 		// whose copies were made somewhere else.
 		void refreshAll();
@@ -224,6 +228,7 @@ namespace pluginManager
 		// made in one go at the end. Four formats into a system folder is one prompt rather than four.
 		PluginInstaller::Pending m_elevated;
 		bool m_ownsElevated = true;				// false while a run over several rows is collecting them
+		bool m_installing = false;
 		std::vector<FormatRow> m_formats;
 
 		// The confirmation before removing a whole row is answered after this row may have been

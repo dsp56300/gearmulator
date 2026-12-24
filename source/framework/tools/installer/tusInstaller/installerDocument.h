@@ -66,6 +66,9 @@ namespace pluginManager
 		void setHandlers(std::function<void()> _onTeamLogin, std::function<void()> _onDonatorLogin,
 		                 std::function<void()> _onRefresh);
 
+		// Put off while something is being installed and done once that is through: it replaces every row,
+		// and the builds a run has unpacked but not copied into place yet were lost with them.
+		//
 		// Not const: the preferences page writes the install locations back.
 		void rebuild(PluginManager& _pluginManager);
 
@@ -219,6 +222,12 @@ namespace pluginManager
 		// in a system folder.
 		PluginInstaller::Pending m_bulkElevated;
 		PluginEntryController::Bulk m_bulkWhat = PluginEntryController::Bulk::Install;
+
+		// A rebuild that came while something was being installed, see rebuild.
+		bool m_rebuildWaiting = false;
+
+		bool isInstalling() const;
+		void rebuildIfWaiting();
 
 		std::string m_problem;
 

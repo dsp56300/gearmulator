@@ -1,5 +1,25 @@
 Release Notes
 
+2.2.33:
+
+Plugin Manager:
+
+- [Fix] BUG-10648 macOS: when several plugins were copied into a folder that
+        needs administrator rights and only some of them arrived, nothing said
+        why. The reason is now shown, and the log has it for each plugin.
+
+- [Fix] BUG-10648 Refreshing the list during "Update all" or "Install selected"
+        ended the run, and plugins that were already downloaded but still
+        waiting for administrator rights were not installed. The list is now
+        updated once the installs are through.
+
+- [Fix] BUG-10648 After "Install selected", a plugin that needs administrator
+        rights could not be installed on its own until the list was refreshed:
+        it was downloaded, but never copied into place.
+
+- [Fix] BUG-10648 The plugins of an "Update all" run kept showing their last
+        download at 100% after they were through.
+
 2.2.32:
 
 Framework:

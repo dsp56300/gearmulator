@@ -1642,8 +1642,9 @@ namespace pluginManager
 			return true;
 
 		std::vector<bool> done;
+		std::vector<std::string> errors;
 
-		const auto all = ElevatedTask::copyIntoMany(_batch.getJobs(), done, _error);
+		const auto all = ElevatedTask::copyIntoMany(_batch.getJobs(), done, errors, _error);
 
 		// Per copy, not all or nothing: a plugin a host had open stops that one landing and none of
 		// the others, and the five that did land are installed whatever happened to the sixth.
@@ -1656,7 +1657,7 @@ namespace pluginManager
 			// The line the install itself could not write, having only unpacked: this is where the
 			// files were copied into place, or a declined prompt kept them out.
 			Log::write("Install " + asset.product + " " + asset.format + " " + asset.version + " -> " +
-				_batch.getJobs()[i].targetDir + (done[i] ? ": ok" : ": " + _error));
+				_batch.getJobs()[i].targetDir + (done[i] ? ": ok" : ": " + errors[i]));
 
 			if (done[i])
 				recordInstall(asset, records[i].files);
