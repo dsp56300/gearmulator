@@ -19,8 +19,9 @@ file(GLOB filesToUpload
     LIST_DIRECTORIES false
     "${gearmulator_BINARY_DIR}/*${CPACK_PACKAGE_VERSION}*.zip"
     "${gearmulator_BINARY_DIR}/*${CPACK_PACKAGE_VERSION}*.deb"
-    "${gearmulator_BINARY_DIR}/*${CPACK_PACKAGE_VERSION}*.rpm"
 )
+# No .rpm: a GitHub release takes at most 1000 assets, and the rpms pushed it past that. RPM users get the
+# OBS packages. The rpms still go to the deploy remote.
 
 set(FILTERED_FILES "")
 
