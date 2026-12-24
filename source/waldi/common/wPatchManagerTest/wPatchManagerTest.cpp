@@ -114,6 +114,9 @@ namespace
 		size_t multiNameOffset;
 		std::function<void(Data&)> updateChecksum;
 
+		// what the controller makes of a Multi before it sends it to the edit buffer, if it changes it. The checksum follows
+		std::function<void(Data&)> toEditBuffer;
+
 		Data multi;
 		std::vector<Data> sounds;	// per part: its single and the dump that belongs to it, if any
 
@@ -183,6 +186,8 @@ namespace
 		TEST_ASSERT(multi < _sent.size());
 
 		auto expected = _p.multi;
+		if (_p.toEditBuffer)
+			_p.toEditBuffer(expected);
 		expected[wLib::IdxDeviceId] = _sent[multi].sysex[wLib::IdxDeviceId];
 		expected[wLib::IdxBuffer] = g_multiEditBuffer;
 		_p.updateChecksum(expected);
@@ -431,6 +436,30 @@ namespace
 		p.userDataArrangement = xtJucePlugin::PatchManager::g_userDataArrangement;
 		p.multiNameOffset = xt::SysexIndex::IdxMultiParamFirst + static_cast<size_t>(xt::MultiParameter::Name00);
 		p.updateChecksum = [](Data& _d) { xt::State::updateChecksum(_d, xt::SysexIndex::IdxSingleChecksumStart); };
+
+		// The firmware loads a Multi into the edit buffer only from location 0. A Multi of an older OS has the new format
+		// flag cleared and a part that is on can have a status of 2 or 3, the controller converts it as the firmware does
+		p.toEditBuffer = [](Data& _d)
+		{
+			_d[wLib::IdxLocation] = 0;
+
+			auto* multi = &_d[xt::SysexIndex::IdxMultiParamFirst];
+			auto& newFormat = multi[static_cast<uint32_t>(xt::MultiParameter::NewFormat)];
+
+			if (newFormat)
+				return;
+
+			newFormat = 1;
+
+			constexpr auto instSize = static_cast<uint32_t>(xt::MultiParameter::Inst1First) - static_cast<uint32_t>(xt::MultiParameter::Inst0First);
+
+			for (uint32_t i = 0; i < 8; ++i)
+			{
+				auto& status = multi[static_cast<uint32_t>(xt::MultiParameter::Inst0Status) + i * instSize];
+				if (status)
+					status = 1;
+			}
+		};
 
 		p.multi = createDump(p, std::tuple_size_v<xt::State::Multi>, xt::IdMw2, 0x11, static_cast<uint8_t>(xt::LocationH::MultiBankA), 3, 1000,
 			p.multiNameOffset, partName(99));
