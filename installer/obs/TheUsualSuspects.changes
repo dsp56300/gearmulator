@@ -1,4 +1,10 @@
 -------------------------------------------------------------------
+Wed Dec 24 00:00:00 UTC 2026 - The Usual Suspects <dsp56300@protonmail.com>
+
+- Update to 2.2.32, built from main: the release tag plus a GCC 16 build fix
+  and a unit test fix. New packages: Goldfinger, BlueGiant and SoniqVX.
+
+-------------------------------------------------------------------
 Sat Dec  6 00:00:00 UTC 2026 - The Usual Suspects <dsp56300@protonmail.com>
 
 - Update to 2.2.30.

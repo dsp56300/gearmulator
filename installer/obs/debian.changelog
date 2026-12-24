@@ -1,3 +1,10 @@
+theusualsuspects (2.2.32) unstable; urgency=low
+
+  * Update to 2.2.32, built from main: the release tag plus a GCC 16 build fix
+    and a unit test fix. New packages: Goldfinger, BlueGiant and SoniqVX.
+
+ -- The Usual Suspects <dsp56300@protonmail.com>  Wed, 24 Dec 2026 00:00:00 +0000
+
 theusualsuspects (2.2.30) unstable; urgency=low
 
   * Update to 2.2.30.

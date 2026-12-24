@@ -1,5 +1,5 @@
 Name:           TheUsualSuspects
-Version:        2.2.30
+Version:        2.2.32
 Release:        0
 Summary:        Emulations of classic virtual analog synthesizers
 License:        GPL-3.0-or-later
