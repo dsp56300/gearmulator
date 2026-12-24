@@ -612,6 +612,27 @@ namespace
 		TEST_ASSERT(c.getProducts()[0].files[0].folder == "extras");
 	}
 
+	// One list can name a product twice, which must not turn into a second row either.
+	void testSetProductsMergesRepeated()
+	{
+		Product first;
+		first.product = "Osirus";
+
+		auto repeated = first;
+		repeated.about = "History";
+
+		Product other;
+		other.product = "Synth-1000";
+
+		Catalog c;
+		c.setProducts({other});
+		c.setProducts({first, repeated, other});
+
+		TEST_ASSERT(c.getProducts().size() == 2);
+		TEST_ASSERT(c.getProducts()[0].about == "History");
+		TEST_ASSERT(c.getProducts()[1].product == "Synth-1000");
+	}
+
 	// Everything below drives the library the way a program does - PluginManager against a catalog on
 	// disk - rather than one piece at a time. The names are synthetic; what they have to be faithful
 	// about is their shape.
@@ -4891,6 +4912,7 @@ int main()
 		testUniversalMatchesAnyArch();
 		testChannelPreference();
 		testAddProductsSkipsKnown();
+		testSetProductsMergesRepeated();
 		testAddProductsKeepsTheFirstCategory();
 		testProductsSortByManufacturerThenYear();
 		testACategoryIsReadFromTheProductLists();

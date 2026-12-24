@@ -57,7 +57,8 @@ namespace pluginManager
 
 		const std::vector<Asset>& getAssets() const { return m_assets; }
 
-		void setProducts(std::vector<Product> _products);
+		// Replaces the products. A list that names one twice gives one row, merged as addProducts does.
+		void setProducts(const std::vector<Product>& _products);
 
 		// What a protected folder's own products.json says comes with the builds in it, read once with
 		// the folder rather than once per install. Null for a folder that has none.

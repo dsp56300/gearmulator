@@ -319,7 +319,7 @@ namespace pluginManager
 		});
 
 		if (productsOk)
-			_catalog.setProducts(std::move(products));
+			_catalog.setProducts(products);
 		else
 			fail(productsError);
 
@@ -1720,7 +1720,7 @@ namespace pluginManager
 		if (!OfflineFolder::read(_dir, assets, products, _error))
 			return false;
 
-		_catalog.setProducts(std::move(products));
+		_catalog.setProducts(products);
 		_catalog.addAssets(assets);
 
 		Log::write("Offline folder " + _dir + ": " + std::to_string(assets.size()) + " builds");

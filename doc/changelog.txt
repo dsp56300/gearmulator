@@ -20,6 +20,8 @@ Plugin Manager:
 - [Fix] BUG-10648 The plugins of an "Update all" run kept showing their last
         download at 100% after they were through.
 
+- [Fix] A plugin that the product list names twice was shown twice.
+
 2.2.32:
 
 Framework:
