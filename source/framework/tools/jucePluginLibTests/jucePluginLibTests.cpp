@@ -17,6 +17,7 @@ int main(int argc, char* argv[])
 		testMidiNotifier();
 		testMidiPorts();
 		testParameterDescriptions();
+		testParameterFirstChange();
 		testPatchDb();
 		testPatchManager();
 		testSkinVariables();
