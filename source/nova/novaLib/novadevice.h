@@ -63,6 +63,8 @@ namespace nova
 		void setModeKey(bool _pressed);
 		bool inTargetMode() const;
 
+		// Without factory data: takes the mode from the display, see m_lcdMode. Returns true if it changed
+		bool trackLcdMode(const std::string& _lcd);
 		// Program mode: keeps the State's drum map in step with the LCD, whose main screen names what plays
 		void trackDrumMap(const std::string& _lcd);
 		// Selects a drum map the way the editor does: Bank Select LSB, then the Program Change for its slot
@@ -103,6 +105,12 @@ namespace nova
 
 		// for the controller thinner, which compares modulo 2^32
 		uint32_t frameCount32() const { return static_cast<uint32_t>(m_hardware.getTotalFrameCount()); }
+
+		// An image without factory data, an OS update for example, leaves the flash of the device empty: no global settings
+		// and no sounds, it is silent. Such a device starts with default settings and the sounds the OS brings along.
+		void loadInitialState();
+		// Moves on from a step of the setup that has nothing left to send, see m_setup
+		void processSetup(uint32_t _samples);
 
 		// Hands a play event (note, controller, ...) to the H8, due at the frame it is sent on
 		void writePlayMidi(const synthLib::SMidiEvent& _ev);
@@ -152,6 +160,10 @@ namespace nova
 		uint32_t m_restoreDelaySamples = 0;
 		bool m_restorePending = false;
 		bool m_modeTargetPerf = false;		// the mode a restore or the editor's mode key must reach
+		// A device without factory data has no stored sound to recall when its mode changes, and leaves its LEDs as they are.
+		// Its display has the mode, the LEDs of the mode keys are corrected with it. -1: not known, or not needed
+		int m_lcdMode = -1;
+		std::vector<bool> m_panelLeds;
 		int m_panelMode = -1;				// device's actual mode from its mode LEDs: -1 unknown or changing, 0 program, 1 performance
 
 		// The editor's mode keys are held the same way, by the device, until the mode LEDs show the mode. The editor holds a
@@ -166,6 +178,27 @@ namespace nova
 		// 2048-byte receive ring whenever it is busy - a packet is lost, the transfer is abandoned with
 		// "Missing data packet", and the remaining parts silently keep their previous programs.
 		size_t m_restoreFeedIndex = 0;		// how many of m_restoreDumps have been handed to the H8
+		// The setup of a device without factory data. It starts in performance mode or with a drum map, both empty, and takes
+		// the sounds of a mode in only while it is in that mode, or its arpeggiators do not run. The steps, each after the
+		// display has shown that the one before is done:
+		enum class Setup : uint8_t
+		{
+			Done,				// the saved mode, then the rest, the master volume: a change of the mode would reset it
+			Globals,			// the global settings
+			EnterPerformance,
+			Performance,		// the performance and the programs of its parts
+			SelectProgram,		// program mode, and a program instead of the drum map
+			Program				// the program that program mode plays
+		};
+		Setup m_setup = Setup::Done;
+		uint32_t m_setupTries = 0;
+		size_t m_setupGlobalsBegin = 0;
+		size_t m_setupGlobalsEnd = 0;		// where in m_restoreDumps the dumps of these steps end, 0 without a setup
+		size_t m_setupPerformanceEnd = 0;
+		size_t m_setupProgramEnd = 0;
+		uint32_t m_setupSamples = 0;		// how long the current step has nothing left to send
+		uint32_t m_setupLcdMark = 0;		// m_lcdChangeCount when the display changed last, and how long ago that is
+		uint32_t m_setupLcdSamples = 0;
 		uint32_t m_restoreFeedWaitSamples = 0;	// time since the last one went out (drives the timeout)
 		uint32_t m_restoreFeedLcdMark = 0;	// m_lcdChangeCount when it went out, to spot the reaction
 		uint32_t m_lcdChangeCount = 0;		// bumped whenever the device's LCD text actually changes

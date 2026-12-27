@@ -56,6 +56,9 @@ namespace novaJucePlugin
 		bool isDemoPlaying() const { return m_demoPlaying; }
 
 	private:
+		// Tells once that a ROM without factory data, an OS update, has no factory sounds
+		void showRomNotice();
+
 		NovaAudioProcessor& m_processor;
 		Controller& m_controller;
 		std::unique_ptr<class NovaLcd> m_lcd;

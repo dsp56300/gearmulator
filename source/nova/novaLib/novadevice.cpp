@@ -6,6 +6,8 @@
 
 #include "dsp56kEmu/audio.h"
 
+#include "synthLib/midiToSysex.h"
+
 #include <algorithm>
 #include <cstring>
 
@@ -18,6 +20,58 @@ namespace nova
 		// 800 a second of the costly ones (pitch bend, parameter CCs), and beyond that its backlog delayed every note
 		// behind it by tens of milliseconds and more (BUG-10371).
 		constexpr uint32_t g_controllerIntervalFrames = g_samplerate / 250;
+
+		// The two global dumps with default settings, accepted on any global channel: MIDI channel 1, tuned to 440 Hz, own
+		// clock, full volume
+		std::vector<uint8_t> createDefaultGlobals()
+		{
+			std::vector<uint8_t> dst;
+
+			const auto add = [&dst](const SysexMessageType _type, std::vector<uint8_t> _settings)
+			{
+				// the favourites: a program bank and number for each of the 128
+				for(uint8_t i = 0; i < 128; ++i)
+				{
+					_settings.push_back(0);
+					_settings.push_back(i);
+				}
+				for(const auto b : {static_cast<uint8_t>(0xf0), Sysex::ManufacturerA, Sysex::ManufacturerB, Sysex::ManufacturerC, Sysex::NovaFamily,
+					static_cast<uint8_t>(SysexByte::SynthSn2Rack), static_cast<uint8_t>(SysexByte::DeviceIdOmni), static_cast<uint8_t>(_type)})
+					dst.push_back(b);
+				dst.insert(dst.end(), _settings.begin(), _settings.end());
+				dst.push_back(0xf7);
+			};
+
+			std::vector<uint8_t> main(16, 0);
+			main[GlobalDumpOffset::MasterTune] = 0x40;
+			main[4] = 0x7f;
+			main[GlobalDumpOffset::ArpTransposeRefNote] = 60;
+			main[GlobalDumpOffset::MidiClock] = static_cast<uint8_t>(PackedNRPN1::MIDIClockInternal);
+			main[GlobalDumpOffset::MasterVolume] = 0x7f;
+			add(SysexMessageType::GlobalDump, main);
+
+			std::vector<uint8_t> ext(32, 0);
+			ext[0] = 40;
+			ext[GlobalExtDumpOffset::PedalSw3] = static_cast<uint8_t>(PackedNRPN113::PedalSw3PedalR);
+			ext[13] = 95;
+			ext[18] = 100;
+			ext[GlobalExtDumpOffset::SysexTxDelay] = 110;
+			ext[24] = ext[25] = ext[26] = ext[27] = 0x40;
+			add(SysexMessageType::GlobalDumpExtended, ext);
+
+			return dst;
+		}
+
+		std::vector<synthLib::SMidiEvent> toEvents(const std::vector<uint8_t>& _sysex)
+		{
+			synthLib::SysexBufferList messages;
+			synthLib::MidiToSysex::splitMultipleSysex(messages, synthLib::SysexBuffer(_sysex.begin(), _sysex.end()));
+
+			std::vector<synthLib::SMidiEvent> events;
+			for(auto& m : messages)
+				events.emplace_back(synthLib::MidiEventSource::Editor).sysex = std::move(m);
+			return events;
+		}
 	}
 
 	Device::Device(const synthLib::DeviceCreateParams& _params) : synthLib::Device(_params), m_hardware(_params.romData, _params.romName)
@@ -37,7 +91,14 @@ namespace nova
 		// lit, both are dark or both lit only while it changes. The LEDs come under the rack's key codes (see Mc)
 		m_onPanelLeds.set(m_frontPanel.evLedMask, [this](const std::vector<bool>& _leds)
 		{
-			const auto lit = [&](const KeyCode _key) { return static_cast<size_t>(_key) < _leds.size() && _leds[_key]; };
+			m_panelLeds = _leds;
+			if(m_lcdMode >= 0 && m_panelLeds.size() >= KeyCodeCount)
+			{
+				m_panelLeds[KeyCode::KeyPerformance] = m_lcdMode != 0;
+				m_panelLeds[KeyCode::KeyProgram] = m_lcdMode == 0;
+			}
+
+			const auto lit = [&](const KeyCode _key) { return static_cast<size_t>(_key) < m_panelLeds.size() && m_panelLeds[_key]; };
 			const bool perf = lit(KeyCode::KeyPerformance);
 			m_panelMode = perf == lit(KeyCode::KeyProgram) ? -1 : (perf ? 1 : 0);
 
@@ -48,9 +109,41 @@ namespace nova
 				rebuildChannelTranslator();
 			}
 		});
+
+		loadInitialState();
 	}
 
 	Device::~Device() = default;
+
+	void Device::loadInitialState()
+	{
+		if(!isValid() || m_hardware.getRom().hasFactoryPresets())
+			return;
+
+		auto state = createDefaultGlobals();
+
+		std::vector<uint8_t> sounds;
+		if(m_hardware.getRom().getOsPerformance(sounds))
+		{
+			state.insert(state.end(), sounds.begin(), sounds.end());
+
+			// Program mode plays one of them, too. The fifth is one for the keyboard in every OS
+			constexpr uint8_t part = 4;
+			for(const auto& ev : toEvents(sounds))
+			{
+				const auto type = ev.sysex[SysexIndex::MessageType];
+				if(type != static_cast<uint8_t>(SysexMessageType::ProgramDumpToBuffer) && type != static_cast<uint8_t>(SysexMessageType::ProgramDumpExtended))
+					continue;
+				if(ev.sysex[SysexIndex::Buffer] != part)
+					continue;
+				const auto start = state.size();
+				state.insert(state.end(), ev.sysex.begin(), ev.sysex.end());
+				state[start + SysexIndex::Buffer] = static_cast<uint8_t>(SysexBuffer::AutoDetect);
+			}
+		}
+
+		setState(state, synthLib::StateTypeGlobal);
+	}
 
 	float Device::getSamplerate() const
 	{
@@ -180,6 +273,57 @@ namespace nova
 		stageCc(synthLib::MC_NRPNLSB, 1);
 		stageCc(synthLib::MC_DATAENTRYMSB, static_cast<uint8_t>(PackedNRPN1::MemoryProtectOff));
 
+		const bool hasFactoryData = m_hardware.getRom().hasFactoryPresets();
+		m_setup = Setup::Done;
+		m_setupGlobalsEnd = 0;
+		if(!hasFactoryData)
+		{
+			// Without factory data the device has no settings yet, not even a MIDI channel. What comes in is stored for the
+			// steps of m_setup, on any channel
+			std::vector<synthLib::SMidiEvent> globals, performance, partPrograms, program;
+
+			for(auto& e : toDevice)
+			{
+				e.sysex[SysexIndex::Channel] = static_cast<uint8_t>(SysexByte::DeviceIdOmni);
+
+				switch(static_cast<SysexMessageType>(e.sysex[SysexIndex::MessageType]))
+				{
+				case SysexMessageType::GlobalDump:
+				case SysexMessageType::GlobalDumpExtended:
+					globals.push_back(std::move(e));
+					break;
+				case SysexMessageType::PerformanceDump:
+					performance.push_back(prepareRemappedPerformance(e.sysex));
+					break;
+				case SysexMessageType::PerformanceArpDump:
+				case SysexMessageType::PerformanceDumpExtended:
+					performance.push_back(std::move(e));
+					break;
+				default:
+					(e.sysex[SysexIndex::Buffer] < Sysex::PerfPartCount ? partPrograms : program).push_back(std::move(e));
+				}
+			}
+			toDevice.clear();
+
+			if(globals.empty())
+				globals = toEvents(createDefaultGlobals());
+
+			const auto stage = [this](const std::vector<synthLib::SMidiEvent>& _events)
+			{
+				m_restoreDumps.insert(m_restoreDumps.end(), _events.begin(), _events.end());
+				return m_restoreDumps.size();
+			};
+			m_setup = Setup::Globals;
+			m_setupSamples = 0;
+			m_setupLcdSamples = 0;
+			m_setupTries = 0;
+			m_setupGlobalsBegin = m_restoreDumps.size();
+			m_setupGlobalsEnd = stage(globals);
+			stage(performance);
+			m_setupPerformanceEnd = stage(partPrograms);
+			m_setupProgramEnd = stage(program);
+		}
+
 		for(const auto& e : toDevice)
 		{
 			// The saved performance dump carries the user's channel layout; stage a consecutive-channel copy
@@ -198,8 +342,9 @@ namespace nova
 		// part reverts to whatever the edit buffer held (the leftover current program), losing edits made to
 		// it. Re-send the current part's restored program into the edit buffer via AutoDetect (staged after
 		// the performance dump, so the firmware's current part is already set). Verified with novaRomMap
-		// "reload": fileorder reverts, fileorder + this AutoDetect resend preserves the edits.
-		if(m_state.isPerformanceMode())
+		// "reload": fileorder reverts, fileorder + this AutoDetect resend preserves the edits. A device without factory data
+		// gets its performance before its mode is reached, see m_setup.
+		if(m_state.isPerformanceMode() && hasFactoryData)
 		{
 			const auto& perf = m_state.getPerfMain();
 			constexpr size_t curPartOffset = Sysex::PerfDataStart + 18;	// performance header: current part
@@ -356,7 +501,23 @@ namespace nova
 			// firmware is keeping up, and a busy one (several instances loading at once) overruns its
 			// 2048-byte ring, loses a packet, and abandons the transfer with "Missing data packet" - leaving
 			// the remaining parts silently on their old programs. The timeout covers dumps that draw nothing.
-			if(!allFed && m_restoreDelaySamples >= secs(1.0))
+			const bool settingUp = m_setup != Setup::Done;
+
+			auto feedEnd = m_restoreDumps.size();
+			switch(m_setup)
+			{
+			case Setup::Done:				break;
+			case Setup::Globals:
+			case Setup::EnterPerformance:	feedEnd = m_setupGlobalsEnd; break;
+			case Setup::Performance:
+			case Setup::SelectProgram:		feedEnd = m_setupPerformanceEnd; break;
+			case Setup::Program:			feedEnd = m_setupProgramEnd; break;
+			}
+
+			const bool modeReached = settingUp || !m_setupGlobalsEnd || inTargetMode() || m_restoreDelaySamples >= secs(10.0);
+			const bool ready = m_restoreDelaySamples >= secs(1.0) && m_restoreFeedIndex < feedEnd && modeReached;
+
+			if(ready)
 			{
 				const bool delivered = m_hardware.getMidi().pendingSysexBytes() == 0;
 				const bool reacted = m_lcdChangeCount != m_restoreFeedLcdMark;
@@ -367,7 +528,11 @@ namespace nova
 				// so queueing one early would let it overtake the dump stream it is meant to follow.
 				const bool needsReaction = !m_restoreDumps[m_restoreFeedIndex].sysex.empty();
 
-				if(delivered && (!needsReaction || reacted || waitedLongEnough))
+				// It loses one of the global dumps if they come too fast, and the display starts to announce one long before it
+				// is taken in
+				const bool settled = m_setup != Setup::Globals || m_restoreFeedWaitSamples >= secs(0.5);
+
+				if(delivered && settled && (!needsReaction || reacted || waitedLongEnough))
 				{
 					m_hardware.getMidi().writeMidi(m_restoreDumps[m_restoreFeedIndex++]);
 					m_restoreFeedLcdMark = m_lcdChangeCount;
@@ -384,10 +549,11 @@ namespace nova
 			// Not "done" until the last dump has actually reached the device, not merely been queued.
 			const bool fullyDelivered = allFed && m_hardware.getMidi().pendingSysexBytes() == 0;
 
-			if((inTargetMode() && fullyDelivered) || timedOut)
+			if((inTargetMode() && fullyDelivered && !settingUp) || timedOut)
 			{
 				setModeKey(false);
 				m_restorePending = false;
+				m_setup = Setup::Done;
 				m_restoreDumps.clear();
 
 				// The dumps leave program mode playing the single drum sound that buffer 9 holds. Select the map it
@@ -405,10 +571,15 @@ namespace nova
 			else
 			{
 				// pressed for the first half of each ~0.8s cycle: a fresh press edge plus a held level each cycle
-				setModeKey((m_restoreDelaySamples / secs(0.4)) % 2 == 0);
+				// The setup presses the keys of the modes it goes through
+				const bool press = !settingUp || m_setup == Setup::EnterPerformance || m_setup == Setup::SelectProgram;
+				setModeKey(press && (m_restoreDelaySamples / secs(0.4)) % 2 == 0);
 			}
 
 			m_restoreDelaySamples += static_cast<uint32_t>(_size);
+
+			if(settingUp && m_restoreFeedIndex >= feedEnd && m_hardware.getMidi().pendingSysexBytes() == 0)
+				processSetup(static_cast<uint32_t>(_size));
 		}
 		else if(m_modeSwitchPending && m_hardware.hasBooted())
 		{
@@ -661,15 +832,98 @@ namespace nova
 		rebuildChannelTranslator();
 	}
 
+	void Device::processSetup(const uint32_t _samples)
+	{
+		const auto secs = [](const double _s) { return static_cast<uint32_t>(g_samplerate * _s); };
+
+		const auto next = [this](const Setup _step)
+		{
+			m_setup = _step;
+			m_setupSamples = 0;
+		};
+
+		m_setupSamples += _samples;
+		m_setupLcdSamples += _samples;
+		if(m_setupLcdMark != m_lcdChangeCount)
+		{
+			m_setupLcdMark = m_lcdChangeCount;
+			m_setupLcdSamples = 0;
+		}
+		const bool settled = m_setupSamples >= secs(0.5);
+		const bool timedOut = m_setupSamples >= secs(5.0);
+
+		switch(m_setup)
+		{
+		case Setup::Globals:
+			if(settled)
+				next(Setup::EnterPerformance);
+			return;
+		case Setup::EnterPerformance:
+			if((settled && m_lcdMode == 1 && m_setupLcdSamples >= secs(0.4)) || timedOut)
+				next(Setup::Performance);
+			return;
+		case Setup::Performance:
+			if(settled)
+				next(Setup::SelectProgram);
+			return;
+		case Setup::Program:
+			if(settled)
+			{
+				next(Setup::Done);
+				m_restoreDelaySamples = 0;	// the key of the saved mode has its turn now
+			}
+			return;
+		case Setup::Done:
+			return;
+		case Setup::SelectProgram:
+			break;
+		}
+
+		// The main screen has the program in its second line. The display is written letter by letter and shows mixtures of
+		// the old and the new text, so it has to stay for a moment
+		char bank = 0;
+		int number = -1;
+		const bool selected = m_setupLcdSamples >= secs(0.4) && m_lcdLastText.size() > Sysex::LcdColumns &&
+			findDisplayedPatch(m_lcdLastText.substr(Sysex::LcdColumns), "Prog ", bank, number) && bank == 'A' && number == 0;
+
+		// Without the global settings it does not listen to the selection. Send them again
+		if(!selected && timedOut && m_setupTries < 2)
+		{
+			++m_setupTries;
+			m_restoreFeedIndex = m_setupGlobalsBegin;
+			m_restoreDelaySamples = 0;
+			next(Setup::Globals);
+			return;
+		}
+
+		if((settled && selected) || timedOut)
+		{
+			next(Setup::Program);
+			return;
+		}
+
+		// It misses a selection that comes while it is busy, so repeat it, the program a while after its bank
+		const auto send = [&](const double _at, const uint8_t _status, const uint8_t _b, const uint8_t _c)
+		{
+			const auto t = m_setupSamples % secs(1.5);
+			if(t <= secs(_at) && t + _samples > secs(_at))
+				m_hardware.getMidi().writeMidi({synthLib::MidiEventSource::Editor, _status, _b, _c});
+		};
+		send(0.8, synthLib::M_CONTROLCHANGE, synthLib::MC_BANKSELECTLSB, static_cast<uint8_t>(BankSelectLsb::ProgBankA));
+		send(1.1, synthLib::M_PROGRAMCHANGE, 0, 0);
+	}
+
 	void Device::setModeKey(const bool _pressed)
 	{
 		// The other mode key is let go as well: a switch to it may still have been holding it
 		const auto type = m_hardware.getRom().getDeviceType();
 		const auto key = [type](const KeyCode _key) { return static_cast<KeyCode>(mapKeyCode(type, static_cast<uint8_t>(_key))); };
 
+		const bool perf = m_setup == Setup::Done ? m_modeTargetPerf : (m_setup == Setup::EnterPerformance || m_setup == Setup::Performance);
+
 		auto& panel = m_hardware.getFrontPanel();
-		panel.setPressed(key(KeyCode::KeyPerformance), _pressed && m_modeTargetPerf);
-		panel.setPressed(key(KeyCode::KeyProgram), _pressed && !m_modeTargetPerf);
+		panel.setPressed(key(KeyCode::KeyPerformance), _pressed && perf);
+		panel.setPressed(key(KeyCode::KeyProgram), _pressed && !perf);
 	}
 
 	bool Device::inTargetMode() const
@@ -690,6 +944,29 @@ namespace nova
 			m_state.setDrumMap({});
 	}
 
+	bool Device::trackLcdMode(const std::string& _lcd)
+	{
+		if(m_hardware.getRom().hasFactoryPresets() || _lcd.size() <= Sysex::LcdColumns)
+			return false;
+
+		const auto line = _lcd.substr(Sysex::LcdColumns);
+
+		char bank;
+		int number;
+		int mode;
+		if(findDisplayedPatch(line, "Perf ", bank, number))
+			mode = 1;
+		else if(findDisplayedPatch(line, "Prog ", bank, number) || findDisplayedPatch(line, "Drum ", bank, number))
+			mode = 0;
+		else
+			return false;
+
+		if(m_lcdMode == mode)
+			return false;
+		m_lcdMode = mode;
+		return true;
+	}
+
 	void Device::selectDrumMap(const State::DrumMap _drumMap)
 	{
 		const auto channel = static_cast<uint8_t>(_drumMap.channel & 0x0f);
@@ -707,6 +984,8 @@ namespace nova
 		// loaded a second time.
 		const auto firstFromH8 = _midiOut.size();
 		m_hardware.getMidi().readMidi(_midiOut);
+
+		bool modeLeds = false;	// the display shows another mode, and no LED frame says so
 
 		const auto isDump = [](const synthLib::SMidiEvent& _e)
 		{
@@ -738,11 +1017,22 @@ namespace nova
 			// The mode LEDs, see m_onPanelLeds. They tell a restore or a switch of the editor when its key press has
 			// landed, so it can stop pulsing.
 			if(synthLib::fp::isFrontPanel(e.sysex) && e.sysex[synthLib::fp::g_typeIndex] == static_cast<uint8_t>(synthLib::fp::Type::LedMask))
+			{
 				m_frontPanel.receive(e.sysex);
+				if(m_lcdMode >= 0)
+				{
+					std::vector<synthLib::SMidiEvent> corrected;
+					synthLib::fp::sendLedMask(corrected, m_panelLeds);
+					e = std::move(corrected.front());
+				}
+			}
+
+			if(isLcd && trackLcdMode(lcd))
+				modeLeds = true;
 
 			// While a restore is in progress, any change to the panel text means the firmware got round to doing
 			// something - which is what the closed-loop feed waits for before sending the next dump.
-			if(m_restorePending && isLcd && lcd != m_lcdLastText)
+			if(isLcd && lcd != m_lcdLastText)
 			{
 				m_lcdLastText = lcd;
 				++m_lcdChangeCount;
@@ -789,6 +1079,16 @@ namespace nova
 					m_perfReinjectPending = false;	// 0x20 ext is the final packet -> transfer complete
 			}
 			m_state.receive(e);
+		}
+
+		if(modeLeds && !m_panelLeds.empty())
+		{
+			std::vector<synthLib::SMidiEvent> frame;
+			synthLib::fp::sendLedMask(frame, m_panelLeds);
+			m_frontPanel.receive(frame.front().sysex);	// puts the mode into m_panelLeds
+			frame.clear();
+			synthLib::fp::sendLedMask(frame, m_panelLeds);
+			_midiOut.push_back(std::move(frame.front()));
 		}
 
 		if(m_restorePending)

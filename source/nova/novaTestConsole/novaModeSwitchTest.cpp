@@ -8,6 +8,7 @@
 //  - a state saved in program mode plays on the first MIDI channel, whatever channels its performance uses
 //  - an edit made while it is being restored reaches the synth, an answer of the synth is marked as a reply to who asked
 //  - an edit the device has not processed yet is part of a saved state
+//  - a ROM without factory data plays, in both modes and after a restore
 // usage: novaModeSwitchTest [rom image]   without one, the ROM is searched for as the plugin does
 
 #include <algorithm>
@@ -310,6 +311,52 @@ int main(const int _argc, char** _argv)
 		const auto main = saved.getActiveProgramMain(0);
 		value = main.size() > cutoffIndex ? main[cutoffIndex] : -1;
 		check(value == 33, "an edit that waits to be processed is saved", value);
+	}
+
+	{
+		// The OS alone, as an OS update has it: the device starts with default settings and sounds of the OS
+		const nova::Rom osOnly(std::vector<uint8_t>(rom.data().begin(), rom.data().begin() + nova::g_flashSize), "OS only");
+		check(!osOnly.hasFactoryPresets(), "the OS alone has no factory data", osOnly.hasFactoryPresets());
+
+		const auto peak = [](Probe& _p)
+		{
+			_p.m_peak = 0.0f;
+			_p.block({synthLib::SMidiEvent(synthLib::MidiEventSource::Host, synthLib::M_NOTEON, 60, 110)});
+			_p.run(1.0);
+			_p.block({synthLib::SMidiEvent(synthLib::MidiEventSource::Host, synthLib::M_NOTEOFF, 60, 0)});
+			_p.run(1.0);
+			return _p.m_peak;
+		};
+
+		std::vector<uint8_t> state;
+		const auto start = [&](const char* _what, const char* _mode)
+		{
+			auto p = std::make_unique<Probe>(osOnly);
+			if(!state.empty())
+				p->device().setState(state, synthLib::StateTypeGlobal);
+			p->run(15.0);
+			const auto level = peak(*p);
+			std::printf("     '%s'\n", p->lcd().c_str());
+			check(level > 0.01f && p->lcd().find(_mode) != std::string::npos, _what, level);
+			return p;
+		};
+
+		const auto p = start("the OS alone plays in program mode. Peak", "Prog A000");
+		p->key(nova::KeyCode::KeyPerformance);
+		p->run(2.0);
+		std::vector<synthLib::SMidiEvent> ev;
+		loadPerformance(ev);
+		p->block(ev);
+		p->run(10.0);
+		const auto level = peak(*p);
+		check(level > 0.01f && p->lcd().find("Con-figed Arps") == 0, "and a performance loaded into it. Peak", level);
+		p->device().getState(state, synthLib::StateTypeGlobal);
+		const auto restored = start("a performance restored into the OS alone plays. Peak", "Perf ");
+		restored->key(nova::KeyCode::KeyProgram);
+		restored->run(2.0);
+		const auto programLevel = peak(*restored);
+		std::printf("     '%s'\n", restored->lcd().c_str());
+		check(programLevel > 0.01f, "and its program mode. Peak", programLevel);
 	}
 
 	std::printf("%s\n", g_failed ? "FAILED" : "PASSED");

@@ -22,6 +22,14 @@ Plugin Manager:
 
 - [Fix] A plugin that the product list names twice was shown twice.
 
+BlueGiant:
+
+- [Imp] BUG-10651 BlueGiant plays with an OS update as its only ROM. It was
+        silent, as such a file has no global settings and no sounds. It starts
+        with default settings and sounds of the OS now, and tells once that the
+        factory programs, performances, drum maps and arpeggiator patterns are
+        missing.
+
 2.2.32:
 
 Framework:

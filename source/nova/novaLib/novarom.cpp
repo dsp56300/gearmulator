@@ -173,6 +173,56 @@ namespace nova
 		return isValidBank(m_data, FactoryProgramStartLow, ProgramRecordSize);
 	}
 
+	bool Rom::getOsPerformance(std::vector<uint8_t>& _dst) const
+	{
+		// They are complete messages, the programs of the parts first
+		struct Message
+		{
+			SysexMessageType type;
+			size_t size;
+		};
+		std::vector<Message> messages;
+		for(size_t i = 0; i < Sysex::PerfPartCount; ++i)
+		{
+			messages.push_back({SysexMessageType::ProgramDumpToBuffer, Sysex::ProgramMainSysexSize});
+			messages.push_back({SysexMessageType::ProgramDumpExtended, Sysex::ProgramExtSysexSize});
+		}
+		messages.push_back({SysexMessageType::PerformanceDump, Sysex::PerfMainSysexSize});
+		messages.push_back({SysexMessageType::PerformanceArpDump, Sysex::PerfArpSysexSize});
+		messages.push_back({SysexMessageType::PerformanceDumpExtended, Sysex::PerfExtSysexSize});
+
+		// Each is followed by one more byte
+		size_t size = 0;
+		for(const auto& m : messages)
+			size += m.size + 1;
+
+		for(size_t start = 0; start + size <= m_data.size(); ++start)
+		{
+			if(m_data[start] != 0xf0)
+				continue;
+
+			std::vector<uint8_t> dumps;
+			auto pos = start;
+			for(const auto& m : messages)
+			{
+				const auto* msg = &m_data[pos];
+				if(!Sysex::isNovationHeader(msg, m.size) || msg[SysexIndex::MessageType] != static_cast<uint8_t>(m.type) || msg[m.size - 1] != 0xf7)
+					break;
+				if(std::any_of(msg + 1, msg + m.size - 1, [](const uint8_t _b) { return _b >= 0x80; }))
+					break;
+				dumps.insert(dumps.end(), msg, msg + m.size);
+				pos += m.size + 1;
+			}
+
+			if(pos != start + size)
+				continue;
+
+			_dst.insert(_dst.end(), dumps.begin(), dumps.end());
+			return true;
+		}
+		return false;
+	}
+
 	bool Rom::appendPerformancePartPrograms(std::vector<uint8_t>& _dst, const uint8_t* _perfData) const
 	{
 		bool any = false;

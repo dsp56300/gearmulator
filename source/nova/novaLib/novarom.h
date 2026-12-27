@@ -42,6 +42,11 @@ namespace nova
 		// ROMs - e.g. a decoded OS-update image - return false, and the device boots with empty presets.
 		bool hasFactoryPresets() const;
 
+		// The first performance that the OS itself holds, with the programs of its eight parts, as the dumps the device
+		// receives: main, arp and extended of the performance, main and extended of each part. An image without factory
+		// presets has at least these. False if there is none.
+		bool getOsPerformance(std::vector<uint8_t>& _dst) const;
+
 		// Extract the factory presets stored in the ROM flash. On success _banks holds the 8 program banks
 		// (A-H, 128 each, as 0x00 program dumps), the performance banks (A-B, 128 each, as 0x05 performance
 		// dumps) and the factory drum maps (A-H, 50 drum programs each). Banks that were never flashed are

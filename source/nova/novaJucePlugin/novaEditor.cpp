@@ -23,6 +23,7 @@
 
 #include "baseLib/filesystem.h"
 #include "jucePluginLib/pluginVersion.h"
+#include "juceUiLib/messageBox.h"
 
 #include <string>
 
@@ -59,6 +60,27 @@ namespace novaJucePlugin
 		m_lcd.reset();
 	}
 
+	void Editor::showRomNotice()
+	{
+		const auto* rom = m_processor.getSelectedRom();
+		if(!rom || rom->hasFactoryPresets())
+			return;
+
+		// once per ROM
+		constexpr auto key = "romNoticeShown";
+		const auto name = juce::String(baseLib::filesystem::getFilenameWithoutPath(rom->filename()));
+		auto& config = m_processor.getConfig();
+		if(config.getValue(key, "") == name)
+			return;
+		config.setValue(key, name);
+		config.saveIfNeeded();
+
+		genericUI::MessageBox::showOk(genericUI::MessageBox::Icon::Info, m_processor.getProperties().name,
+			"The ROM '" + name.toStdString() + "' is an OS update. It has the operating system of the synth but no factory data.\n\n"
+			"You can play, edit and load your own sounds. The factory programs, performances, drum maps and arpeggiator patterns are missing, "
+			"and the factory demo does not play correctly.");
+	}
+
 	void Editor::create()
 	{
 		jucePluginEditorLib::Editor::create();
@@ -66,6 +88,8 @@ namespace novaJucePlugin
 		auto* doc = getRmlComponent()->getDocument();
 		if(!doc)
 			return;
+
+		showRomNotice();
 
 		if(auto* lcdElement = doc->GetElementById("lcd"))
 			m_lcd = std::make_unique<NovaLcd>(m_controller, lcdElement);
