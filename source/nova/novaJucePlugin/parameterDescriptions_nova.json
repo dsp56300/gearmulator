@@ -57,7 +57,7 @@
  		{"index":33, "name":"Osc1SyncEnv2", "isBipolar":true, "toText":"signed"},
  		{"index":34, "name":"Osc1SyncLFO1", "isBipolar":true, "toText":"signed"},
  		{"index":35, "name":"Osc1KeySync"},
- 		{"index":36, "name":"Osc1SyncSkew"},
+ 		{"index":36, "name":"Osc1SyncSkew", "isBipolar":true, "toText":"signed"},
  		{"index":37, "name":"Osc1SyncFormantWidth"},
  		{"index":38, "name":"Osc1Soften", "default":127},
  		{"index":39, "name":"Osc1SoftenEnv2", "isBipolar":true, "toText":"signed"},
@@ -102,7 +102,7 @@
  		{"index":73, "name":"Osc2SyncEnv2", "isBipolar":true, "toText":"signed"},
  		{"index":74, "name":"Osc2SyncLFO1", "isBipolar":true, "toText":"signed"},
  		{"index":75, "name":"Osc2KeySync"},
- 		{"index":76, "name":"Osc2SyncSkew"},
+ 		{"index":76, "name":"Osc2SyncSkew", "isBipolar":true, "toText":"signed"},
  		{"index":77, "name":"Osc2SyncFormantWidth"},
  		{"index":78, "name":"Osc2Soften", "default":127},
  		{"index":79, "name":"Osc2SoftenEnv2", "isBipolar":true, "toText":"signed"},
@@ -147,7 +147,7 @@
  		{"index":113, "name":"Osc3SyncEnv2", "isBipolar":true, "toText":"signed"},
  		{"index":114, "name":"Osc3SyncLFO1", "isBipolar":true, "toText":"signed"},
  		{"index":115, "name":"Osc3KeySync"},
- 		{"index":116, "name":"Osc3SyncSkew"},
+ 		{"index":116, "name":"Osc3SyncSkew", "isBipolar":true, "toText":"signed"},
  		{"index":117, "name":"Osc3SyncFormantWidth"},
  		{"index":118, "name":"Osc3Soften", "default":127},
  		{"index":119, "name":"Osc3SoftenEnv2", "isBipolar":true, "toText":"signed"},
@@ -187,7 +187,7 @@
  		{"index":147, "name":"LFO1Speed"},
  		{"index":148, "name":"LFO1Delay"},
  		{"index":149, "name":"LFO1SpeedEnv3", "isBipolar":true, "toText":"signed"},
- 		{"index":150, "name":"LFO1Offset", "isBipolar":true, "toText":"signed"},
+ 		{"index":150, "name":"LFO1Offset"},
  		{"index":151, "name":"LFO1SpeedAftertouchDepth", "isBipolar":true, "toText":"signed"},
  		{"index":152, "name":"LFO1SpeedWhDepth", "isBipolar":true, "toText":"signed"},
  		{"index":153, "name":"LFO1SoftenAmount", "displayName":"LFO1SlewAmount"},
@@ -207,7 +207,7 @@
  		{"index":161, "name":"LFO2Speed"},
  		{"index":162, "name":"LFO2Delay"},
  		{"index":163, "name":"LFO2SpeedEnv3", "isBipolar":true, "toText":"signed"},
- 		{"index":164, "name":"LFO2Offset", "isBipolar":true, "toText":"signed"},
+ 		{"index":164, "name":"LFO2Offset"},
  		{"index":165, "name":"LFO2SpeedAftertouchDepth", "isBipolar":true, "toText":"signed"},
  		{"index":166, "name":"LFO2SpeedWhDepth", "isBipolar":true, "toText":"signed"},
  		{"index":167, "name":"LFO2SoftenAmount", "displayName":"LFO2SlewAmount"},
@@ -224,7 +224,7 @@
  		{"index":174, "name":"LFO2Sync", "max":34, "isDiscrete":true, "toText":"lfoSync"},
 
 		// Filter
- 		{"index":175, "name":"FilterTracking", "isBipolar":true, "toText":"signed"},
+ 		{"index":175, "name":"FilterTracking", "default":127},
  		{"index":176, "name":"FilterFreqLFO2", "isBipolar":true, "toText":"signed"},
  		{"index":177, "name":"FilterFreqEnv3", "isBipolar":true, "toText":"signed"},
  		{"index":178, "name":"FilterFreqLFO1", "isBipolar":true, "toText":"signed"},
@@ -246,7 +246,7 @@
  		{"index":194, "name":"FilterAftertouchResonance", "isBipolar":true, "toText":"signed"},
  		{"index":195, "name":"FilterQNormalise"},
  		{"index":196, "name":"SpecialFilterWidth"},
- 		{"index":197, "name":"FilterOverdriveCurve"},
+ 		{"index":197, "name":"FilterOverdriveCurve", "isBipolar":true, "toText":"signed"},
  		{"index":198, "name":"FilterOSCsBypass"},
  		{"index":199, "name":"FilterSlope", "max":2, "isDiscrete":true, "toText":"filterSlope", "step":1},
 
@@ -258,13 +258,13 @@
  		{"index":202, "name":"Env1Decay"},
  		{"index":203, "name":"Env1Sustain", "default":127},
  		{"index":204, "name":"Env1Release"},
- 		{"index":205, "name":"Env1Velocity"},
+ 		{"index":205, "name":"Env1Velocity", "isBipolar":true, "toText":"signed"},
  		{"index":206, "name":"Env1Wh", "isBipolar":true, "toText":"signed"},
  		{"index":207, "name":"Env1Aftertouch", "isBipolar":true, "toText":"signed"},
- 		{"index":208, "name":"Env1KeyTracking"},
+ 		{"index":208, "name":"Env1KeyTracking", "isBipolar":true, "toText":"signed"},
  		{"index":209, "name":"Env1ADRepeat", "toText":"adRepeat"},
  		{"index":210, "name":"Env1SustainTime"},
- 		{"index":211, "name":"Env1LevelTrack"},
+ 		{"index":211, "name":"Env1LevelTrack", "isBipolar":true, "toText":"signed"},
  		{"index":212, "name":"Env1SustainRate", "isBipolar":true, "toText":"signed"},
  		{"index":213, "name":"Env1LevelNote", "toText":"midiNote"},
 
@@ -273,12 +273,12 @@
  		{"index":215, "name":"Env2Decay"},
  		{"index":216, "name":"Env2Sustain", "default":127},
  		{"index":217, "name":"Env2Release"},
- 		{"index":218, "name":"Env2Velocity"},
+ 		{"index":218, "name":"Env2Velocity", "isBipolar":true, "toText":"signed"},
  		{"index":219, "name":"Env2Delay"},
- 		{"index":220, "name":"Env2KeyTracking"},
+ 		{"index":220, "name":"Env2KeyTracking", "isBipolar":true, "toText":"signed"},
  		{"index":221, "name":"Env2ADRepeat", "toText":"adRepeat"},
  		{"index":222, "name":"Env2SustainTime"},
- 		{"index":223, "name":"Env2LevelTrack"},
+ 		{"index":223, "name":"Env2LevelTrack", "isBipolar":true, "toText":"signed"},
  		{"index":224, "name":"Env2SustainRate", "isBipolar":true, "toText":"signed"},
  		{"index":225, "name":"Env2LevelNote", "toText":"midiNote"},
 
@@ -287,12 +287,12 @@
  		{"index":227, "name":"Env3Decay"},
  		{"index":228, "name":"Env3Sustain", "default":127},
  		{"index":229, "name":"Env3Release"},
- 		{"index":230, "name":"Env3Velocity"},
+ 		{"index":230, "name":"Env3Velocity", "isBipolar":true, "toText":"signed"},
  		{"index":231, "name":"Env3Delay"},
- 		{"index":232, "name":"Env3KeyTracking"},
+ 		{"index":232, "name":"Env3KeyTracking", "isBipolar":true, "toText":"signed"},
  		{"index":233, "name":"Env3ADRepeat", "toText":"adRepeat"},
  		{"index":234, "name":"Env3SustainTime"},
- 		{"index":235, "name":"Env3LevelTrack"},
+ 		{"index":235, "name":"Env3LevelTrack", "isBipolar":true, "toText":"signed"},
  		{"index":236, "name":"Env3SustainRate", "isBipolar":true, "toText":"signed"},
  		{"index":237, "name":"Env3LevelNote", "toText":"midiNote"},
 
@@ -304,7 +304,7 @@
  		{"index":239, "name":"ArpPatternSelect"},
  		{"index":240, "name":"ArpSpeed", "toText":"arpBpm"},
  		{"index":241, "name":"ArpLatch"},
- 		{"index":242, "name":"ArpGateTime"},
+ 		{"index":242, "name":"ArpGateTime", "toText":"percent"},
  		{"index":243, "name":"ArpSync", "max":33, "isDiscrete":true, "toText":"arpSync"},
  		{"index":244, "name":"ArpOutputRanging", "max":1, "isDiscrete":true, "toText":"arpOutputRanging", "step":1},
 
@@ -338,7 +338,7 @@
 
 
 		// Amp
- 		{"index":259, "name":"Pan", "isBipolar":true, "toText":"signed"},
+ 		{"index":259, "name":"Pan", "isBipolar":true, "toText":"pan"},
  		{"index":260, "name":"PanType", "max":3, "isDiscrete":true, "toText":"panType", "step":1},
 
  		{"index":261, "name":"PanEffects", "max":1, "isDiscrete":true, "toText":"panEffects", "step":1},
@@ -363,7 +363,7 @@
  		{"index":272, "name":"PortamentoTime"},
  		{"index":273, "name":"DistortionLevel"},
  		{"index":274, "name":"VCODrift"},
- 		{"index":275, "name":"DrumMapDetune"},
+ 		{"index":275, "name":"DrumMapDetune", "toText":"midiNote"},
  		{"index":276, "name":"GlideType", "max":9, "isDiscrete":true, "toText":"glideType", "step":1},
 
 
@@ -375,11 +375,11 @@
 		// Chorus
  		{"index":280, "name":"ChorusSpeed"},
  		{"index":281, "name":"ChorusModDepth"},
- 		{"index":282, "name":"ChorusFeedback"},
+ 		{"index":282, "name":"ChorusFeedback", "isBipolar":true, "toText":"signed"},
  		{"index":283, "name":"ChorusSendLevel"},
- 		{"index":284, "name":"ChorusModWheelDepth"},
+ 		{"index":284, "name":"ChorusModWheelDepth", "isBipolar":true, "toText":"signed"},
  		{"index":285, "name":"ChorusDelay"},
- 		{"index":286, "name":"ChorusLFOWave"},
+ 		{"index":286, "name":"ChorusLFOWave", "default":64, "toText":"chorusLfoWave"},
  		{"index":287, "name":"ChorusSpeed2"},
  		{"index":288, "name":"ChorusInertia"},
  		{"index":289, "name":"ChorusStereoWidth"},
@@ -390,25 +390,25 @@
 
 		// Distortion
  		{"index":293, "name":"DistortionModWheelDepth", "isBipolar":true, "toText":"signed"},
- 		{"index":294, "name":"DistortionOutputLevel"},
+ 		{"index":294, "name":"DistortionOutputLevel", "isBipolar":true, "toText":"signed"},
  		{"index":295, "name":"DistortionGainCompensation", "isBipolar":true, "toText":"signed"},
  		{"index":296, "name":"DistortionCurve", "isBipolar":true, "toText":"signed"},
 
 		// EQ
- 		{"index":297, "name":"EQBass"},
- 		{"index":298, "name":"EQTreble"},
+ 		{"index":297, "name":"EQBass", "isBipolar":true, "toText":"signed"},
+ 		{"index":298, "name":"EQTreble", "isBipolar":true, "toText":"signed"},
 
 		// Comb Filter
  		{"index":299, "name":"CombFilterFrequency"},
- 		{"index":300, "name":"CombFilterBoost"},
+ 		{"index":300, "name":"CombFilterBoost", "isBipolar":true, "toText":"signed"},
  		{"index":301, "name":"CombFilterFrequencyWh", "isBipolar":true, "toText":"signed"},
  		{"index":302, "name":"CombFilterSpeed"},
- 		{"index":303, "name":"CombFilterDepth"},
- 		{"index":304, "name":"CombFilterSpread"},
+ 		{"index":303, "name":"CombFilterDepth", "isBipolar":true, "toText":"signed"},
+ 		{"index":304, "name":"CombFilterSpread", "isBipolar":true, "toText":"signed"},
  		{"index":305, "name":"CombFilterBoostWh", "isBipolar":true, "toText":"signed"},
 
 		// Reverb
- 		{"index":306, "name":"ReverbModWheelDepth"},
+ 		{"index":306, "name":"ReverbModWheelDepth", "isBipolar":true, "toText":"signed"},
  		{"index":307, "name":"ReverbSendLevel"},
  		{"index":308, "name":"ReverbDecay"},
  		{"index":309, "name":"ReverbHFDamp"},
@@ -419,7 +419,7 @@
  		{"index":312, "name":"DelayTime"},
  		{"index":313, "name":"DelayFeedback"},
  		{"index":314, "name":"DelayHFDamp"},
- 		{"index":315, "name":"DelayModWheelDepth"},
+ 		{"index":315, "name":"DelayModWheelDepth", "isBipolar":true, "toText":"signed"},
  		{"index":316, "name":"DelayWidth"},
  		{"index":317, "name":"DelaySync", "max":34, "isDiscrete":true, "toText":"delaySync"},
 
@@ -450,9 +450,9 @@
 		// Dump-only (no real-time MIDI, stored in sysex dump)
  		{"index":329, "name":"ProgramCategory"},
  		{"index":330, "name":"KbdTranspose"},
- 		{"index":331, "name":"ArpTransAreaHi"},
- 		{"index":332, "name":"ArpTransAreaLo"},
- 		{"index":333, "name":"ArpTransAreaTune"},
+ 		{"index":331, "name":"ArpTransAreaHi", "toText":"midiNote"},
+ 		{"index":332, "name":"ArpTransAreaLo", "toText":"midiNote"},
+ 		{"index":333, "name":"ArpTransAreaTune", "isBipolar":true, "toText":"signed"},
  		{"index":334, "name":"Osc1DigitalWave"},
  		{"index":335, "name":"Osc2DigitalWave"},
  		{"index":336, "name":"Osc3DigitalWave"},
@@ -530,7 +530,7 @@
  		{"page":2, "index":89, "name":"PartMidiChannel", "max":17, "isDiscrete":true, "toText":"partMidiChannel", "class":"MultiOrSingle", "step":1},
 
 		// Global
- 		{"page":3, "index":0, "name":"GlobalMasterTune", "class":"Global", "default":64},
+ 		{"page":3, "index":0, "name":"GlobalMasterTune", "class":"Global", "isBipolar":true, "toText":"signed"},
  		{"page":3, "index":1, "name":"BreathPedalCC02RemapOption", "class":"Global"},
  		{"page":3, "index":2, "name":"BreathSensing", "max":10, "isDiscrete":true, "toText":"breathSensing", "class":"Global", "step":1},
 
@@ -581,11 +581,11 @@
  		{"page":3, "index":32, "name":"UserPatternEditNumberOfSteps", "class":"Global", "isPublic":false},
  		{"page":3, "index":33, "name":"UserArpPatternEditBank", "class":"Global", "isPublic":false},
  		{"page":3, "index":34, "name":"ArpRealtimeTransposeChannel", "class":"Global", "isPublic":false},
- 		{"page":3, "index":35, "name":"ArpRealtimeTransposeRefNote", "class":"Global"},
- 		{"page":3, "index":36, "name":"ArpTransZoneLowestNote", "class":"Global", "isPublic":false},
- 		{"page":3, "index":37, "name":"ArpTransZoneHighestNote", "class":"Global", "isPublic":false},
+ 		{"page":3, "index":35, "name":"ArpRealtimeTransposeRefNote", "class":"Global", "toText":"midiNote"},
+ 		{"page":3, "index":36, "name":"ArpTransZoneLowestNote", "class":"Global", "isPublic":false, "toText":"midiNote"},
+ 		{"page":3, "index":37, "name":"ArpTransZoneHighestNote", "class":"Global", "isPublic":false, "toText":"midiNote"},
  		{"page":3, "index":38, "name":"ArpTransZoneActive", "class":"Global", "isPublic":false},
- 		{"page":3, "index":39, "name":"ArpTransZoneAreaSemitoneDetune", "class":"Global", "isPublic":false},
+ 		{"page":3, "index":39, "name":"ArpTransZoneAreaSemitoneDetune", "class":"Global", "isPublic":false, "isBipolar":true, "toText":"signed"},
  		{"page":3, "index":40, "name":"AudioInput1GainLevel", "class":"Global", "isPublic":false},
  		{"page":3, "index":41, "name":"AudioInput2GainLevel", "class":"Global", "isPublic":false},
  		{"page":3, "index":42, "name":"AudioSwitch1JackAssignment", "class":"Global", "isPublic":false},
@@ -981,6 +981,54 @@
  		[
 			"-5",	"-4",	"-3",	"-2",	"-1",	"Norm",	"+1",	"+2",	"+3",	"+4",
 			"+5"
+ 		],
+ 		"chorusLfoWave":
+ 		[
+			"Sine",	"-63",	"-62",	"-61",	"-60",	"-59",	"-58",	"-57",	"-56",	"-55",
+			"-54",	"-53",	"-52",	"-51",	"-50",	"-49",	"-48",	"-47",	"-46",	"-45",
+			"-44",	"-43",	"-42",	"-41",	"-40",	"-39",	"-38",	"-37",	"-36",	"-35",
+			"-34",	"-33",	"Far peak",	"-31",	"-30",	"-29",	"-28",	"-27",	"-26",	"-25",
+			"-24",	"-23",	"-22",	"-21",	"-20",	"-19",	"-18",	"-17",	"-16",	"-15",
+			"-14",	"-13",	"-12",	"-11",	"-10",	"-9",	"-8",	"-7",	"-6",	"-5",
+			"-4",	"-3",	"-2",	"-1",	"Triangle",	"+1",	"+2",	"+3",	"+4",	"+5",
+			"+6",	"+7",	"+8",	"+9",	"+10",	"+11",	"+12",	"+13",	"+14",	"+15",
+			"+16",	"+17",	"+18",	"+19",	"+20",	"+21",	"+22",	"+23",	"+24",	"+25",
+			"+26",	"+27",	"+28",	"+29",	"+30",	"+31",	"Near peak",	"+33",	"+34",	"+35",
+			"+36",	"+37",	"+38",	"+39",	"+40",	"+41",	"+42",	"+43",	"+44",	"+45",
+			"+46",	"+47",	"+48",	"+49",	"+50",	"+51",	"+52",	"+53",	"+54",	"+55",
+			"+56",	"+57",	"+58",	"+59",	"+60",	"+61",	"+62",	"Sine"
+ 		],
+ 		"pan":
+ 		[
+			"L 63",	"L 62",	"L 61",	"L 60",	"L 59",	"L 58",	"L 57",	"L 56",	"L 55",	"L 54",
+			"L 53",	"L 52",	"L 51",	"L 50",	"L 49",	"L 48",	"L 47",	"L 46",	"L 45",	"L 44",
+			"L 43",	"L 42",	"L 41",	"L 40",	"L 39",	"L 38",	"L 37",	"L 36",	"L 35",	"L 34",
+			"L 33",	"L 32",	"L 31",	"L 30",	"L 29",	"L 28",	"L 27",	"L 26",	"L 25",	"L 24",
+			"L 23",	"L 22",	"L 21",	"L 20",	"L 19",	"L 18",	"L 17",	"L 16",	"L 15",	"L 14",
+			"L 13",	"L 12",	"L 11",	"L 10",	"L 9",	"L 8",	"L 7",	"L 6",	"L 5",	"L 4",
+			"L 3",	"L 2",	"L 1",	"Mid",	"Mid",	"R 1",	"R 2",	"R 3",	"R 4",	"R 5",
+			"R 6",	"R 7",	"R 8",	"R 9",	"R 10",	"R 11",	"R 12",	"R 13",	"R 14",	"R 15",
+			"R 16",	"R 17",	"R 18",	"R 19",	"R 20",	"R 21",	"R 22",	"R 23",	"R 24",	"R 25",
+			"R 26",	"R 27",	"R 28",	"R 29",	"R 30",	"R 31",	"R 32",	"R 33",	"R 34",	"R 35",
+			"R 36",	"R 37",	"R 38",	"R 39",	"R 40",	"R 41",	"R 42",	"R 43",	"R 44",	"R 45",
+			"R 46",	"R 47",	"R 48",	"R 49",	"R 50",	"R 51",	"R 52",	"R 53",	"R 54",	"R 55",
+			"R 56",	"R 57",	"R 58",	"R 59",	"R 60",	"R 61",	"R 62",	"R 63"
+ 		],
+ 		"percent":
+ 		[
+			"0 %",	"1 %",	"2 %",	"3 %",	"4 %",	"5 %",	"6 %",	"7 %",	"8 %",	"9 %",
+			"10 %",	"11 %",	"12 %",	"13 %",	"14 %",	"15 %",	"16 %",	"17 %",	"18 %",	"19 %",
+			"20 %",	"21 %",	"22 %",	"23 %",	"24 %",	"25 %",	"26 %",	"27 %",	"28 %",	"29 %",
+			"30 %",	"31 %",	"32 %",	"33 %",	"34 %",	"35 %",	"36 %",	"37 %",	"38 %",	"39 %",
+			"40 %",	"41 %",	"42 %",	"43 %",	"44 %",	"45 %",	"46 %",	"47 %",	"48 %",	"49 %",
+			"50 %",	"51 %",	"52 %",	"53 %",	"54 %",	"55 %",	"56 %",	"57 %",	"58 %",	"59 %",
+			"60 %",	"61 %",	"62 %",	"63 %",	"64 %",	"65 %",	"66 %",	"67 %",	"68 %",	"69 %",
+			"70 %",	"71 %",	"72 %",	"73 %",	"74 %",	"75 %",	"76 %",	"77 %",	"78 %",	"79 %",
+			"80 %",	"81 %",	"82 %",	"83 %",	"84 %",	"85 %",	"86 %",	"87 %",	"88 %",	"89 %",
+			"90 %",	"91 %",	"92 %",	"93 %",	"94 %",	"95 %",	"96 %",	"97 %",	"98 %",	"99 %",
+			"99 %",	"99 %",	"99 %",	"99 %",	"99 %",	"99 %",	"99 %",	"99 %",	"99 %",	"99 %",
+			"99 %",	"99 %",	"99 %",	"99 %",	"99 %",	"99 %",	"99 %",	"99 %",	"99 %",	"99 %",
+			"99 %",	"99 %",	"99 %",	"99 %",	"99 %",	"99 %",	"99 %",	"99 %"
  		],
 		"arpBpm":
 		[

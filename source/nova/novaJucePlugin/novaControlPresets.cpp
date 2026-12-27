@@ -211,27 +211,11 @@ namespace novaJucePlugin
 
 		constexpr StartValue g_startValues[] =
 		{
-			// signed amounts, 64 is none
-			{"Osc#SyncSkew",				64,		3},
-			{"FilterOverdriveCurve",		64,		1},
+			// in the middle
 			{"SpecialFilterWidth",			64,		1},
-			{"Env#Velocity",				64,		3},
-			{"Env#KeyTracking",				64,		3},
-			{"Env#LevelTrack",				64,		3},
 			{"KbdTranspose",				64,		1},
-			{"ChorusLFOWave",				64,		1},
 			{"ChorusInertia",				64,		1},
-			{"ChorusFeedback",				64,		1},
-			{"ChorusModWheelDepth",			64,		1},
-			{"DistortionOutputLevel",		64,		1},
 			{"CombFilterFrequency",			64,		1},
-			{"CombFilterBoost",				64,		1},
-			{"CombFilterDepth",				64,		1},
-			{"CombFilterSpread",			64,		1},
-			{"ReverbModWheelDepth",			64,		1},
-			{"DelayModWheelDepth",			64,		1},
-			{"EQBass",						64,		1},
-			{"EQTreble",					64,		1},
 
 			// all of it: an envelope that holds its sustain level, effects as wide as they get
 			{"Osc#SyncFormantWidth",		127,	3},

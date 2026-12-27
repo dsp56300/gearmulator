@@ -30,6 +30,19 @@ BlueGiant:
         factory programs, performances, drum maps and arpeggiator patterns are
         missing.
 
+- [Fix] BUG-10659 Chorus Feedback goes from -64 to +63, as on the synth and in
+        its manual. So do Sync Skew, the velocity, key tracking and level track
+        of the envelopes, Overdrive Curve, Bass, Treble, the output level of
+        the distortion, Boost, Depth and Spread of the comb filter, the mod
+        wheel amounts of delay, reverb and chorus, and Master Tune. They were
+        shown as 0 to 127, and their default is the middle now.
+
+- [Fix] BUG-10659 Filter Tracking and the LFO Offset go from 0 to 127 and were
+        shown as -64 to +63. The LFO wave of the chorus, the pan position, the
+        arpeggiator's gate time and several notes are shown as the synth
+        does: Triangle, L 63 to R 63, percent and C-2 to G8. The sound of
+        existing projects does not change.
+
 2.2.32:
 
 Framework:
