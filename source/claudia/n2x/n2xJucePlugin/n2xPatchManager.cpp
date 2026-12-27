@@ -1,5 +1,7 @@
 #include "n2xPatchManager.h"
 
+#include <cassert>
+
 #include "n2xController.h"
 #include "n2xEditor.h"
 #include "n2xFileType.h"
@@ -8,27 +10,45 @@
 
 #include "juce_cryptography/hashing/juce_MD5.h"
 
+#include "n2xLib/n2xdevice.h"
 #include "n2xLib/n2xmiditypes.h"
+#include "n2xLib/n2xstate.h"
 
 namespace n2xJucePlugin
 {
 	constexpr char g_performancePrefixes[] = {'A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'J', 'L' };
 
-	static constexpr std::initializer_list<jucePluginEditorLib::patchManager::GroupType> g_groupTypes =
-	{
-		jucePluginEditorLib::patchManager::GroupType::Favourites,
-		jucePluginEditorLib::patchManager::GroupType::MidiBanks,
-		jucePluginEditorLib::patchManager::GroupType::LocalStorage,
-		jucePluginEditorLib::patchManager::GroupType::DataSources,
-	};
-
 	PatchManager::PatchManager(jucePluginEditorLib::Processor& _processor)
-	: jucePluginEditorLib::patchManager::PatchManager(_processor, g_groupTypes)
+	: jucePluginEditorLib::patchManager::PatchManager(_processor)
 	, m_controller(static_cast<Controller&>(_processor.getController()))
+	, m_device(static_cast<n2x::Device*>(_processor.getPlugin().getDevice()))
 	{
 		setTagTypeName(pluginLib::patchDB::TagType::CustomA, "Patch Type");
 		startLoaderThread();
 		addGroupTreeItemForTag(pluginLib::patchDB::TagType::CustomA);
+		addRomBanks();
+	}
+
+	void PatchManager::addRomBanks()
+	{
+		if (m_device->isValid())
+		{
+			for (unsigned bank = n2x::g_factoryPerformanceBankOffset; bank < n2x::g_multiBankCount + 1; ++bank)
+				addRomBank("Performance", n2x::g_performanceBankSysexOffset, bank);
+			for (unsigned bank = n2x::g_factoryProgramBankOffset; bank < n2x::g_singleBankCount; ++bank)
+				addRomBank("Program", n2x::g_programBankSysexOffset, bank);
+		}
+	}
+
+	void PatchManager::addRomBank(const std::string& _namePrefix, int _offset, int _bank)
+	{
+		char name[20];
+		snprintf(name, sizeof(name), "%s bank %d", _namePrefix.c_str(), _bank);
+		pluginLib::patchDB::DataSource ds;
+		ds.type = pluginLib::patchDB::SourceType::Rom;
+		ds.bank = _offset + _bank;
+		ds.name = name;
+		addDataSource(ds);
 	}
 
 	bool PatchManager::requestPatchForPart(pluginLib::patchDB::Data& _data, const uint32_t _part, const uint64_t _userData)
@@ -38,6 +58,60 @@ namespace n2xJucePlugin
 		else
 			_data = m_controller.createSingleDump(n2x::SysexByte::SingleDumpBankA, 0, static_cast<uint8_t>(_part));
 		return !_data.empty();
+	}
+
+	template<size_t SysexSize, typename GetPreset> static bool loadRomBank(pluginLib::patchDB::DataList& _results, uint32_t _size, uint32_t _bank, uint32_t _index, GetPreset&& _getPreset)
+	{
+		uint32_t start, end;
+		if (_index == pluginLib::patchDB::g_invalidProgram)
+		{
+			start = 0;
+			end = _size;
+		}
+		else if (_index < _size)
+		{
+			start = _index;
+			end = _index + 1;
+		}
+		else return false;
+		_results.reserve(end - start);
+		for (_index = start; _index < end; ++_index)
+		{
+			std::array<uint8_t, SysexSize> sysex;
+			n2x::State::createHeader(sysex, _bank, _index);
+			uint32_t n = n2x::IdxMsgSpec + 1;
+			for (const auto b : _getPreset(_index))
+			{
+				sysex[n++] = b & 0xf;
+				sysex[n++] = b >> 4 & 0xf;
+			}
+			sysex[n++] = 0xf7;
+			assert(n == SysexSize);
+			_results.emplace_back(sysex.begin(), sysex.end());
+		}
+		return true;
+	}
+
+	bool PatchManager::loadRomData(pluginLib::patchDB::DataList& _results, const uint32_t _bank, uint32_t _program)
+	{
+		auto& rom = m_device->getRom();
+		auto performanceBankIndex = _bank - n2x::g_performanceBankSysexOffset;
+		auto programBankIndex = _bank - n2x::g_programBankSysexOffset;
+		if (performanceBankIndex >= n2x::g_factoryPerformanceBankOffset && performanceBankIndex < n2x::g_multiBankCount)
+		{
+			return loadRomBank<n2x::g_multiDumpSize>(_results, n2x::g_performancesPerBank, _bank, _program, [&](uint32_t n)
+			{
+				return rom.getPerformance((performanceBankIndex - n2x::g_factoryPerformanceBankOffset)*n2x::g_performancesPerBank + n);
+			});
+		}
+		else if (programBankIndex >= n2x::g_factoryProgramBankOffset && programBankIndex < n2x::g_singleBankCount)
+		{
+			return loadRomBank<n2x::g_singleDumpSize>(_results, n2x::g_programsPerBank, _bank, _program, [&](uint32_t n)
+			{
+				return rom.getProgram((programBankIndex - n2x::g_factoryProgramBankOffset)*n2x::g_programsPerBank + n);
+			});
+		}
+		else return false;
 	}
 
 	pluginLib::patchDB::PatchPtr PatchManager::initializePatch(pluginLib::patchDB::Data&& _sysex, const std::string& _defaultPatchName)

@@ -720,6 +720,8 @@ namespace n2x
 
 		_buffer.back() = 0xf7;
 	}
+	template void State::createHeader<g_singleDumpSize>(std::array<uint8_t, g_singleDumpSize>& _buffer, uint8_t _msgType, uint8_t _msgSpec);
+	template void State::createHeader<g_multiDumpSize>(std::array<uint8_t, g_multiDumpSize>& _buffer, uint8_t _msgType, uint8_t _msgSpec);
 
 	uint8_t State::getArpHoldMask() const
 	{
