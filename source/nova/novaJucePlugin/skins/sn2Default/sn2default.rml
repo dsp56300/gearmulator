@@ -760,7 +760,7 @@
 						<div class="subSection">
 							<div class="subLabel">Reverb</div>
 							<div class="paramRow">
-								<div class="paramGroup"><knob class="knob" data-model="partCurrent" param="ReverbModWheelDepth"/><div class="paramName">Wheel Dept</div></div>
+								<div class="paramGroup"><knob class="knob" data-model="partCurrent" param="ReverbModWheelDepth"/><div class="paramName">Wheel Depth</div></div>
 								<div class="paramGroup"><knob class="knob" data-model="partCurrent" param="ReverbEarlyRefLevel"/><div class="paramName">ER Lvl</div></div>
 							</div>
 						</div>
@@ -768,7 +768,7 @@
 							<div class="subLabel">Delay</div>
 							<div class="paramRow">
 								<div class="paramGroup"><knob class="knob" data-model="partCurrent" param="DelayHFDamp"/><div class="paramName">Damp</div></div>
-								<div class="paramGroup"><knob class="knob" data-model="partCurrent" param="DelayModWheelDepth"/><div class="paramName">Wheel Dept</div></div>
+								<div class="paramGroup"><knob class="knob" data-model="partCurrent" param="DelayModWheelDepth"/><div class="paramName">Wheel Depth</div></div>
 								<div class="paramGroup"><knob class="knob" data-model="partCurrent" param="DelayWidth"/><div class="paramName">Width</div></div>
 							</div>
 						</div>
@@ -782,7 +782,7 @@
 							<div class="paramRow">
 								<div class="paramGroup"><knob class="knob" data-model="partCurrent" param="ChorusInertia"/><div class="paramName">Inertia</div></div>
 								<div class="paramGroup"><knob class="knob" data-model="partCurrent" param="ChorusStereoWidth"/><div class="paramName">Stereo</div></div>
-								<div class="paramGroup"><knob class="knob" data-model="partCurrent" param="ChorusModWheelDepth"/><div class="paramName">Wheel Dept</div></div>
+								<div class="paramGroup"><knob class="knob" data-model="partCurrent" param="ChorusModWheelDepth"/><div class="paramName">Wheel Depth</div></div>
 							</div>
 							<div class="switchRow">
 								<div class="switchGroup"><button class="toggle" data-model="partCurrent" isToggle="1" param="ChorusLFOWave"/><div class="paramName">LFO Wav</div></div>
@@ -793,7 +793,7 @@
 						<div class="subSection">
 							<div class="subLabel">Distortion</div>
 							<div class="paramRow">
-								<div class="paramGroup"><knob class="knob" data-model="partCurrent" param="DistortionModWheelDepth"/><div class="paramName">Wheel Dept</div></div>
+								<div class="paramGroup"><knob class="knob" data-model="partCurrent" param="DistortionModWheelDepth"/><div class="paramName">Wheel Depth</div></div>
 								<div class="paramGroup"><knob class="knob" data-model="partCurrent" param="DistortionOutputLevel"/><div class="paramName">OutLvl</div></div>
 								<div class="paramGroup"><knob class="knob" data-model="partCurrent" param="DistortionGainCompensation"/><div class="paramName">Gain Cp</div></div>
 								<div class="paramGroup"><knob class="knob" data-model="partCurrent" param="DistortionCurve"/><div class="paramName">Curve</div></div>

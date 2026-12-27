@@ -49,6 +49,9 @@ BlueGiant:
         plays 75 percent, and the knob shows that now. Its lowest position is 1
         percent, as on the synth.
 
+- [Fix] BUG-10661 The label of the Wheel Depth knobs of Reverb, Delay, Chorus
+        and Distortion was misspelled
+
 2.2.32:
 
 Framework:
