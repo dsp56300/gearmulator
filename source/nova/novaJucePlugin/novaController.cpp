@@ -490,16 +490,13 @@ namespace novaJucePlugin
 			m_state.receive(e);
 		}
 
-		if(parseGlobalDump(_msg, _source))
-			return true;
-		if(parseProgramDump(_msg, _source))
-			return true;
-		if(parsePerformanceDump(_msg, _source))
-			return true;
-		if(parsePerformanceExtDump(_msg, _source))
-			return true;
+		if(!parseGlobalDump(_msg, _source) && !parseProgramDump(_msg, _source) &&
+			!parsePerformanceDump(_msg, _source) && !parsePerformanceExtDump(_msg, _source))
+			return false;
 
-		return false;
+		// the values of a dump reach the host with this only (BUG-10663)
+		onPresetParametersChanged();
+		return true;
 	}
 
 	void Controller::onLcdChanged(const std::array<char, 44>& _lcd)
@@ -1282,7 +1279,10 @@ namespace novaJucePlugin
 				if(nrpnRaw == static_cast<uint16_t>(nova::NRPN::MultiPurposePackedNRPN84) &&
 				   (value == static_cast<uint8_t>(nova::PackedNRPN84::PartEffectsUsedProgram) ||
 				    value == static_cast<uint8_t>(nova::PackedNRPN84::PartEffectsUsedPart)))
+				{
 					refreshPartFx(channel);
+					onPresetParametersChanged();
+				}
 
 				return handled;
 			}
@@ -1476,7 +1476,10 @@ namespace novaJucePlugin
 		// the flag is for). Nothing arrives to tell us, so re-read the block into the panel ourselves. The
 		// NRPN above has already flipped the cached poly_flags, so this resolves to the new block.
 		if(desc.name == "PartEffectsUsed")
+		{
 			refreshPartFx(part);
+			onPresetParametersChanged();
+		}
 
 		if(voiceModeOfPart)
 			afterPartPolyphonyEdit();

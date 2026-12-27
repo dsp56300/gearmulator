@@ -52,6 +52,13 @@ BlueGiant:
 - [Fix] BUG-10661 The label of the Wheel Depth knobs of Reverb, Delay, Chorus
         and Distortion was misspelled
 
+- [Fix] BUG-10663 The host was not told about the new parameter values when a
+        program or performance was loaded. A controller or a generic editor
+        that shows the parameters of the plugin kept the old values
+
+- [Fix] BUG-10663 MIDI Learn: controls behind an open "More" panel no longer
+        cover the knobs of the panel and take their clicks
+
 2.2.32:
 
 Framework:

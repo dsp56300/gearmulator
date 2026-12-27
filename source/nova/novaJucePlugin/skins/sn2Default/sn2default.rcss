@@ -598,6 +598,10 @@ body
 	justify-content: center;
 }
 
+/* MIDI Learn: below the "More" overlay (50). On the framework's 100, the marks of the controls behind an open panel lay
+   on top of it and took the clicks meant for its knobs (BUG-10663). Those of the panel stay inside it. */
+.tus-parameteroverlaytype-midilearn { z-index: 10; }
+
 .moreOverlayPanel
 {
 	background-color: #253060;
