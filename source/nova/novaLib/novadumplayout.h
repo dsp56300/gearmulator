@@ -49,6 +49,10 @@ namespace nova
 	// coherent with NRPN/CC edits with it, the controller reads the parameters from a dump.
 	const DumpField* getProgramLayout(size_t& _count);
 
+	// ArpGateTime is a percentage, 1 to 99. A program that holds 0, as all factory programs do, plays the default. As an
+	// edit, 0 changes nothing: the synth goes on with the gate time it had (BUG-10658)
+	constexpr uint8_t ArpGateTimeDefault = 75;
+
 	// UnisonVoices (program byte 238 bits 2-6) does NOT follow the generic linear DumpField rule. Its
 	// encoding:
 	//   UI 0 (Off)            -> field 16  (bit 4 = a constant the firmware always sets; on/off bit clear)

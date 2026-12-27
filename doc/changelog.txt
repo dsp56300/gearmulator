@@ -43,6 +43,12 @@ BlueGiant:
         does: Triangle, L 63 to R 63, percent and C-2 to G8. The sound of
         existing projects does not change.
 
+- [Fix] BUG-10658 The arpeggiator's Gate knob was at 0 for most programs,
+        although they play long notes, and moving it back to 0 did not bring
+        them back. A program that has no gate time set, as all factory programs,
+        plays 75 percent, and the knob shows that now. Its lowest position is 1
+        percent, as on the synth.
+
 2.2.32:
 
 Framework:
