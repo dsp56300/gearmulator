@@ -302,6 +302,11 @@ Then set the field as usual and confirm with `get_issue_fields_schema`.
 5. `git tag <version>` and push with `--tags`
 6. Move *feature* tickets from the hotfix version to the next version; *bug fix* tickets stay
 
+**Every release (public or donator):** add the version to the BUG field **Reported version**, a required
+dropdown on the new-ticket form. It has its own VersionBundle `160-4`, not the "Fixed in Version" bundle,
+so reporters never see unreleased versions: `POST /admin/customFieldSettings/bundles/version/160-4/values`
+with `{"name":"x.y.z","released":true}`, then move it to the top (newest first) via its `ordinal`.
+
 `doc/changelog.txt` is the source of truth for release notes.
 
 **Changelog conventions:** `- [Fix] description` for fixes, `- [Imp] description` for improvements. Continuation lines indent 8 spaces. Group by version, then by section — `Framework:` for shared changes, then per-synth (`Osirus:`, `JE8086:`, `Vavra/Xenia:`). Framework entries apply to all synths.
