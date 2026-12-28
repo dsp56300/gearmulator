@@ -22,6 +22,12 @@ Plugin Manager:
 
 - [Fix] A plugin that the product list names twice was shown twice.
 
+- [Imp] Programs that ship beside a plugin in its donator folder, such as a
+        performance test, have a row of their own.
+
+- [Imp] The team login shows the builds of the donator folders too, where there
+        is no internal build of the same version.
+
 BlueGiant:
 
 - [Imp] BUG-10651 BlueGiant plays with an OS update as its only ROM. It was

@@ -338,7 +338,7 @@ namespace pluginManager
 
 		// The protected channels are listed per product, so which folders there are to ask for is only
 		// known once the lists are in. A protected channel is only contacted with a login for it: the
-		// team login opens every product's internal folder, a donator login only the folder of its own
+		// team login opens every folder of every product, a donator login only the folder of its own
 		// product. Asked for all at once as well, and put into the catalog in this order afterwards.
 		struct ChannelFetch
 		{
@@ -346,12 +346,12 @@ namespace pluginManager
 			Channel channel = Channel::Public;
 			Credentials credentials;
 			bool known = true;		// in a product list, rather than only known by its donator login
+			bool asTeam = false;	// a donator folder opened with the team login
 
 			bool ok = false;
 			std::vector<Asset> assets;
 			bool hasProductFile = false;
-			bool described = false;
-			Product product;
+			std::vector<Product> products;	// what the folder's products.json says, its own product first
 		};
 
 		std::vector<ChannelFetch> fetches;
@@ -366,10 +366,13 @@ namespace pluginManager
 
 			for (const auto channel : {Channel::Internal, Channel::Donators})
 			{
-				auto credentials = _credentials.get(channel, product.slug);
+				auto credentials = _credentials.getForFolder(channel, product.slug);
 
 				if (credentials.valid())
-					fetches.push_back({product.slug, channel, std::move(credentials)});
+				{
+					const auto asTeam = channel == Channel::Donators && !_credentials.has(channel, product.slug);
+					fetches.push_back({product.slug, channel, std::move(credentials), true, asTeam});
+				}
 			}
 		}
 
@@ -394,8 +397,31 @@ namespace pluginManager
 				return;
 
 			if (fetch.hasProductFile)
-				fetch.described = CatalogSource::fetchChannelProduct(fetch.slug, fetch.channel, fetch.credentials, fetch.product);
+				CatalogSource::fetchChannelProducts(fetch.slug, fetch.channel, fetch.credentials, fetch.products);
 		});
+
+		// A program that ships from the folder of a plugin gets a row once the folder names it. Not
+		// without a build of it, and not when a product list has it already. It has no folder of its own.
+		const auto addFurtherProducts = [&_catalog](const std::vector<Product>& _products)
+		{
+			for (size_t i = 1; i < _products.size(); ++i)
+			{
+				auto product = _products[i];
+
+				const auto& assets = _catalog.getAssets();
+
+				const auto hasBuild = std::any_of(assets.begin(), assets.end(), [&](const Asset& _asset)
+				{
+					return _asset.product == product.product;
+				});
+
+				if (!hasBuild || _catalog.findProduct(product.product))
+					continue;
+
+				product.slug.clear();
+				_catalog.addProducts({product});
+			}
+		};
 
 		for (auto& fetch : fetches)
 		{
@@ -404,10 +430,30 @@ namespace pluginManager
 
 			if (fetch.known)
 			{
+				// The team tests its internal builds: the donator folder adds what is not among them, and
+				// does not replace one of the same version, which it would, being the wider audience.
+				if (fetch.asTeam)
+				{
+					const auto& known = _catalog.getAssets();
+
+					fetch.assets.erase(std::remove_if(fetch.assets.begin(), fetch.assets.end(), [&](const Asset& _asset)
+					{
+						return std::any_of(known.begin(), known.end(), [&](const Asset& _known)
+						{
+							return _known.channel == Channel::Internal && _known.product == _asset.product &&
+								_known.format == _asset.format && _known.version == _asset.version &&
+								_known.os == _asset.os && _known.arch == _asset.arch;
+						});
+					}), fetch.assets.end());
+				}
+
 				_catalog.addAssets(fetch.assets);
 
-				if (fetch.described)
-					_catalog.setChannelFiles(fetch.slug, fetch.channel, std::move(fetch.product.files));
+				if (!fetch.products.empty())
+				{
+					_catalog.setChannelFiles(fetch.slug, fetch.channel, std::move(fetch.products.front().files));
+					addFurtherProducts(fetch.products);
+				}
 
 				continue;
 			}
@@ -439,9 +485,9 @@ namespace pluginManager
 			// Only those are taken from it - the slug is the folder that was opened and the product is
 			// read off the builds that are in it, so a mistake in that file cannot leave a row that
 			// matches none of them.
-			if (fetch.described)
+			if (!fetch.products.empty())
 			{
-				const auto& described = fetch.product;
+				const auto& described = fetch.products.front();
 
 				_catalog.setChannelFiles(fetch.slug, Channel::Donators, described.files);
 
@@ -463,6 +509,7 @@ namespace pluginManager
 			product.product = name;
 
 			_catalog.addProducts({product});
+			addFurtherProducts(fetch.products);
 		}
 
 		return _error.empty();
@@ -482,7 +529,7 @@ namespace pluginManager
 		const auto credentials = credentialsForFetch();
 
 		request.internal = credentials.get(Channel::Internal, {});
-		request.donators = credentials.get(Channel::Donators, request.slug);
+		request.donators = credentials.getForFolder(Channel::Donators, request.slug);
 
 		// Only for a product that was published: the public changelog says nothing about any other, and
 		// its framework changes would be passed off as the product's own.
@@ -763,7 +810,7 @@ namespace pluginManager
 		// team's list, but its builds sit in the folder of its plugin, whose login is the only one
 		// that opens them.
 		if (_asset.channel == Channel::Donators && _asset.url.find("/builds/") != std::string::npos)
-			return m_credentials.get(_asset.channel, _asset.url.substr(0, _asset.url.rfind('/') + 1));
+			return m_credentials.getForFolder(_asset.channel, _asset.url.substr(0, _asset.url.rfind('/') + 1));
 
 		const auto* product = m_catalog.findOwningProduct(_asset.product);
 
@@ -785,9 +832,13 @@ namespace pluginManager
 
 	Credentials PluginManager::credentialsForThumbnail(const Product& _product) const
 	{
-		// The published products keep their pictures on the website, which gets no login at all.
-		return loginForUrl(_product.thumbnail, m_credentials.get(Channel::Internal, {}),
-			m_credentials.get(Channel::Donators, _product.slug));
+		// The published products keep their pictures on the website, which gets no login at all. A donator
+		// folder is named by the address, as in credentialsFor: a program that ships from the folder of
+		// its plugin has no slug.
+		const auto& url = _product.thumbnail;
+
+		return loginForUrl(url, m_credentials.get(Channel::Internal, {}),
+			m_credentials.getForFolder(Channel::Donators, url.substr(0, url.rfind('/') + 1)));
 	}
 
 	PluginManager::FilesRequest PluginManager::filesRequestFor(const Asset& _asset) const
@@ -811,7 +862,7 @@ namespace pluginManager
 		}
 
 		request.internal = m_credentials.get(Channel::Internal, {});
-		request.donators = m_credentials.get(Channel::Donators, slug);
+		request.donators = m_credentials.getForFolder(Channel::Donators, slug);
 
 		return request;
 	}

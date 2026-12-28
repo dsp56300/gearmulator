@@ -357,8 +357,8 @@ namespace pluginManager
 		return true;
 	}
 
-	bool CatalogSource::fetchChannelProduct(const std::string& _slug, const Channel _channel,
-	                                        const Credentials& _credentials, Product& _product)
+	bool CatalogSource::fetchChannelProducts(const std::string& _slug, const Channel _channel,
+	                                         const Credentials& _credentials, std::vector<Product>& _products)
 	{
 		std::string response;
 		std::string error;
@@ -366,14 +366,9 @@ namespace pluginManager
 		if (!HttpClient::fetchString(channelUrl(_slug, _channel) + "products.json", response, error, _credentials))
 			return false;
 
-		const auto products = parseProducts(response);
+		_products = parseProducts(response);
 
-		if (products.empty())
-			return false;
-
-		_product = products.front();
-
-		return true;
+		return !_products.empty();
 	}
 
 	bool CatalogSource::fetchInternalProducts(const Credentials& _credentials, std::vector<Product>& _products,

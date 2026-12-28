@@ -26,7 +26,7 @@ namespace pluginManager
 		// One product's folder in one protected channel. A wrong password fails with "Login rejected"
 		// instead of coming back as an empty list, so the UI can say what went wrong.
 		//
-		// _hasProductFile says whether the folder holds a products.json - see fetchChannelProduct, which
+		// _hasProductFile says whether the folder holds a products.json - see fetchChannelProducts, which
 		// is then worth asking and otherwise only a 404.
 		static bool fetchChannel(const std::string& _slug, Channel _channel, const Credentials& _credentials,
 		                         std::vector<Asset>& _assets, std::string& _error, bool* _hasProductFile = nullptr);
@@ -36,14 +36,15 @@ namespace pluginManager
 		static bool fetchInternalProducts(const Credentials& _credentials, std::vector<Product>& _products,
 		                                  std::string& _error);
 
-		// What a channel folder says about the product in it, from a products.json beside the builds.
+		// What a channel folder says about the products in it, from a products.json beside the builds.
 		// For a plugin that is in no product list the folder is all there is, and this is how that
 		// folder gives it a name, a description and a picture instead of the program guessing from
 		// build file names. Same shape as the two lists, so the same parser reads it; the first entry
-		// is the one used, since a folder holds one product. Having none is the normal case, so
-		// failing is not worth a message.
-		static bool fetchChannelProduct(const std::string& _slug, Channel _channel,
-		                                const Credentials& _credentials, Product& _product);
+		// is the plugin the folder belongs to, and has to be, since older versions of this program read no
+		// other. Those after it are programs that ship beside it, a test console or performance test.
+		// Having none is the normal case, so failing is not worth a message.
+		static bool fetchChannelProducts(const std::string& _slug, Channel _channel,
+		                                 const Credentials& _credentials, std::vector<Product>& _products);
 
 		// Public product display data, which carries no versions or download URLs.
 		static bool fetchPublicProducts(std::vector<Product>& _products, std::string& _error);

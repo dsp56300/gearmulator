@@ -42,7 +42,12 @@ namespace pluginManager
 		explicit CredentialStore(bool _load = true);
 		~CredentialStore();
 
+		// The login stored for exactly this, which is what may be shared or shown as logged in.
 		Credentials get(Channel _channel, const std::string& _slug) const;
+
+		// The login to open a folder with: the one stored for it, else for a donator folder the team
+		// login, which the server takes there too.
+		Credentials getForFolder(Channel _channel, const std::string& _slug) const;
 
 		// _save is what tells a login that is meant to be remembered from one that was handed to this
 		// run on a command line, which has no business being written into the machine's settings.

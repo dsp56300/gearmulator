@@ -51,6 +51,16 @@ namespace pluginManager
 		return it == m_credentials.end() ? Credentials{} : it->second;
 	}
 
+	Credentials CredentialStore::getForFolder(const Channel _channel, const std::string& _slug) const
+	{
+		auto credentials = get(_channel, _slug);
+
+		if (_channel == Channel::Donators && !credentials.valid())
+			return get(Channel::Internal, {});
+
+		return credentials;
+	}
+
 	std::vector<std::string> CredentialStore::getSlugs(const Channel _channel) const
 	{
 		std::vector<std::string> slugs;

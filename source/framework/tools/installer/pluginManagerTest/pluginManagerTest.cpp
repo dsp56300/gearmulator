@@ -706,7 +706,8 @@ namespace
 
 		std::string url(const std::string& _path) const
 		{
-			auto path = dir.getChildFile(juce::String(_path)).getFullPathName().toStdString();
+			// Slashes as in the address of a server, which is what a folder's name is read from.
+			auto path = dir.getChildFile(juce::String(_path)).getFullPathName().replaceCharacter('\\', '/').toStdString();
 
 			// A folder keeps its trailing separator, which is what the rest of the library appends
 			// a file name to. getChildFile drops it.
@@ -2064,9 +2065,73 @@ namespace
 		TEST_ASSERT(owner && owner->product == "Synth-1000TestConsole");
 		TEST_ASSERT(pm.credentialsFor(console).user == "donator");
 
-		// The same build in another product's folder gets that folder's login, here none.
+		// The same build in another product's folder gets that folder's login. There is none here, and
+		// the team login opens it.
 		console.url = "https://server.test/builds/prototype-9/donators/TheUsualSuspects-Synth-1000TestConsole-2.2.19-win64.zip";
-		TEST_ASSERT(!pm.credentialsFor(console).valid());
+		TEST_ASSERT(pm.credentialsFor(console).user == "team");
+
+		// Which does not make it a donator login: not one to show as stored, nor one to share.
+		TEST_ASSERT(!pm.isLoggedIn(Channel::Donators, "prototype-9"));
+		TEST_ASSERT(!pm.getLogin(Channel::Donators, "prototype-9").valid());
+
+		auto noTeam = makeManager(false);
+		TEST_ASSERT(!noTeam.credentialsFor(console).valid());
+	}
+
+	// A performance test ships from the folder of its plugin, and what gives it a row is being named in
+	// the products.json there, after the plugin. For a donator, who has no other list that names it, and
+	// for the team, without a build of it in the internal folder.
+	void testADonatorFolderCanNameFurtherPrograms()
+	{
+		const Fixture fixture;
+
+		fixture.write("builds/prototype-9/donators/index.html",
+			R"(<a href="TheUsualSuspects-Prototype-9-VST3-2.2.19-win64.zip">x</a>)"
+			R"(<a href="TheUsualSuspects-Prototype-9-VST3-2.2.20-win64.zip">x</a>)"
+			R"(<a href="TheUsualSuspects-Prototype-9PerformanceTest-2.2.20-win64.zip">x</a>)"
+			R"(<a href="products.json">x</a>)");
+
+		fixture.write("builds/prototype-9/donators/products.json", R"({"schemaVersion":2,"products":[
+			{"slug":"prototype-9","product":"Prototype-9","name":"Prototype 9 of the folder"},
+			{"slug":"","product":"Prototype-9PerformanceTest","name":"Prototype 9 Performance Test","category":"Utility",
+			 "thumbnail":")" + urls().serverBuilds + R"(prototype-9/donators/x.png"},
+			{"slug":"","product":"Prototype-9TestConsole","name":"There is no build of this one"}]})");
+
+		for (const auto team : {false, true})
+		{
+			auto pm = makeManager(team);
+
+			if (!team)
+				pm.setCredentials(Channel::Donators, "prototype-9", {"donator", "secret"});
+
+			std::string error;
+			TEST_ASSERT(pm.refresh(error));
+
+			const auto& catalog = pm.getCatalog();
+			const auto* user = team ? "team" : "donator";
+
+			const auto* program = catalog.findProduct("Prototype-9PerformanceTest");
+			TEST_ASSERT(program);
+			TEST_ASSERT(program->name == "Prototype 9 Performance Test" && program->category == "Utility");
+			TEST_ASSERT(program->slug.empty());
+			TEST_ASSERT(pm.credentialsForThumbnail(*program).user == user);
+
+			const auto* build = catalog.find("Prototype-9PerformanceTest", "Standalone", "2.2.20", "windows", "x86_64");
+			TEST_ASSERT(build && pm.credentialsFor(*build).user == user);
+
+			TEST_ASSERT(!catalog.findProduct("Prototype-9TestConsole"));
+
+			// The plugin itself: one row, named by the team's list where there is one, with the newer
+			// donator build in it.
+			TEST_ASSERT(catalog.getProducts().size() == (team ? 5 : 4));
+			TEST_ASSERT(catalog.findProduct("Prototype-9")->name == (team ? "Prototype 9" : "Prototype 9 of the folder"));
+			TEST_ASSERT(catalog.getVersions("Prototype-9", "VST3", "windows", "x86_64").size() == 2);
+
+			// Of a version that is in both folders, the team keeps getting the internal build.
+			TEST_ASSERT(catalog.getChannel("Prototype-9", "VST3", "2.2.19", "windows", "x86_64") ==
+				(team ? Channel::Internal : Channel::Donators));
+			TEST_ASSERT(catalog.getChannel("Prototype-9", "VST3", "2.2.20", "windows", "x86_64") == Channel::Donators);
+		}
 	}
 
 	// A catalog may arrive compressed, because the request offers to take it that way. What came
@@ -4936,6 +5001,7 @@ int main()
 		testRefreshSurvivesAMissingSource();
 		testCredentialsFollowTheOwningProduct();
 		testDonatorCredentialsFollowTheFolder();
+		testADonatorFolderCanNameFurtherPrograms();
 		testEffectBuildsFollowTheirPlugin();
 		testCompressedBodiesAreRead();
 		testDownloadWritesTheFile();
