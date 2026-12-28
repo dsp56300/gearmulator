@@ -30,10 +30,8 @@ target_sources(networkLib PRIVATE ${SOURCES})
 source_group("source" FILES ${SOURCES})
 
 target_link_libraries(networkLib PUBLIC ptypes)
-if(MSVC)
-	target_link_libraries(networkLib PUBLIC ws2_32)
-elseif(MINGW)
-	target_link_libraries(networkLib PUBLIC ws2_32 iphlpapi)
+if(MINGW)
+	target_link_libraries(networkLib PUBLIC iphlpapi)
 endif()
 
 if(UNIX AND NOT APPLE)
