@@ -23,7 +23,9 @@
 
 #ifdef PATCHMANAGERTEST_MQ
 #include "mqJucePlugin/PluginProcessor.h"
+#include "mqJucePlugin/mqController.h"
 #include "mqJucePlugin/mqPatchManager.h"
+#include "mqJucePlugin/mqXphorm.h"
 #include "mqLib/mqmiditypes.h"
 #include "mqLib/mqstate.h"
 
@@ -405,6 +407,65 @@ namespace
 		TEST_ASSERT(pm.applyModifications(patch, pluginLib::FileType::Syx, pluginLib::ExportType::File) == expected);
 	}
 
+	// Another sound chosen as the Xphorm target of a part is stored into the part's own program, and the part's sound sent
+	// after it points there with Xphorm on. A microQ sound is stored as it is, the Q converts it and is asked for the result
+	void testQXphormTarget(MqProcessor<mqLib::DeviceModel::Q>& _processor, const Product& _p)
+	{
+		auto& controller = static_cast<mqJucePlugin::Controller&>(_processor.getController());
+		auto* xphorm = controller.getXphorm();
+		TEST_ASSERT(xphorm);
+
+		constexpr uint8_t part = 3;
+		constexpr uint8_t number = 96;	// C097
+		constexpr auto modePos = mqLib::IdxSingleParamFirst + mqLib::q::g_xphormMode;
+
+		// the part's sound, which does not blend yet
+		auto sound = _p.answer(_p.sounds[part], g_singleEditBufferMultiMode, part);
+		sound[modePos] = 0;
+		_p.updateChecksum(sound);
+		static_cast<pluginLib::Controller&>(controller).parseSysexMessage(sound, synthLib::MidiEventSource::Device);
+		TEST_ASSERT(xphorm->getTargetName(part).empty());
+
+		auto checkSound = [&](const size_t _stored)
+		{
+			const auto sent = findDump(_processor.sent, _stored, 0x10, g_singleEditBufferMultiMode, part);
+			TEST_ASSERT(sent < _processor.sent.size());
+			TEST_ASSERT(_processor.sent[sent].sysex[modePos + 1] == mqJucePlugin::Xphorm::g_bank);
+			TEST_ASSERT(_processor.sent[sent].sysex[modePos + 2] == number);
+			TEST_ASSERT(controller.getParameter("XphormMode", part)->getUnnormalizedValue() == 1);
+		};
+
+		auto target = _p.sounds[4];
+		_processor.sent.clear();
+		xphorm->setTarget(part, target);
+
+		auto stored = findDump(_processor.sent, 0, 0x10, mqJucePlugin::Xphorm::g_bank, number);
+		TEST_ASSERT(stored < _processor.sent.size());
+		target[modePos] = 0;
+		target = _p.answer(target, mqJucePlugin::Xphorm::g_bank, number);
+		target[wLib::IdxDeviceId] = _processor.sent[stored].sysex[wLib::IdxDeviceId];
+		_p.updateChecksum(target);
+		TEST_ASSERT(_processor.sent[stored].sysex == target);
+		TEST_ASSERT(xphorm->getTargetName(part) == partName(4));
+		checkSound(stored);
+
+		auto microQ = createMqProduct(mqLib::DeviceModel::mQ).sounds[5];
+		_processor.sent.clear();
+		xphorm->setTarget(part, microQ);
+
+		stored = findDump(_processor.sent, 0, 0x10, mqJucePlugin::Xphorm::g_bank, number);
+		TEST_ASSERT(stored < _processor.sent.size());
+		TEST_ASSERT(_processor.sent[stored].sysex.size() == microQ.size());
+		TEST_ASSERT(findDump(_processor.sent, stored, 0x00, mqJucePlugin::Xphorm::g_bank, number) < _processor.sent.size());
+		TEST_ASSERT(xphorm->getTargetName(part).empty());
+
+		// the Q loses input while it answers, the sound has to wait for what the Q made of it
+		TEST_ASSERT(findDump(_processor.sent, stored, 0x10, g_singleEditBufferMultiMode, part) == _processor.sent.size());
+		static_cast<pluginLib::Controller&>(controller).parseSysexMessage(_p.answer(_p.sounds[6], mqJucePlugin::Xphorm::g_bank, number), synthLib::MidiEventSource::Device);
+		TEST_ASSERT(xphorm->getTargetName(part) == partName(6));
+		checkSound(stored);
+	}
+
 	void runTests(const juce::File&)
 	{
 		{
@@ -416,6 +477,7 @@ namespace
 			const auto product = createMqProduct(mqLib::DeviceModel::Q);
 			testProduct<mqJucePlugin::PatchManager>(goldfinger, product);
 			testQSingleVersion(goldfinger, product);
+			testQXphormTarget(goldfinger, product);
 		}
 	}
 #endif

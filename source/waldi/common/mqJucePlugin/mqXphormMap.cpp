@@ -53,6 +53,8 @@ namespace mqJucePlugin
 		if (auto* btInit = _editor.findChild("btXphormInit", false))
 			juceRmlUi::EventListener::AddClick(btInit, [this] { m_xphorm.initTarget(m_controller.getCurrentPart()); });
 
+		m_targetName = _editor.findChild("xphormTargetName", false);
+
 		// after every update, by then a knob that the parameters hide or show has been laid out anew
 		m_onPostUpdate.set(_editor.getRmlComponent()->evPostUpdate, [this](juceRmlUi::RmlComponent*)
 		{
@@ -79,6 +81,15 @@ namespace mqJucePlugin
 		const auto part = m_controller.getCurrentPart();
 		const auto* mode = m_controller.getParameter("XphormMode", part);
 		const bool blending = mode && mode->getUnnormalizedValue() != 0;
+
+		if (m_targetName)
+		{
+			if (const auto name = m_xphorm.getTargetName(part); name != m_targetNameShown)
+			{
+				m_targetNameShown = name;
+				m_targetName->SetInnerRML(Rml::StringUtilities::EncodeRml(name));
+			}
+		}
 
 		if (!m_enabled && !blending)
 		{

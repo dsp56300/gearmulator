@@ -96,6 +96,9 @@ namespace jucePluginEditorLib::patchManager
 		// than that part, a multi for example, is loaded on part 0 once the user agreed. Empty: loaded on _part, no question
 		virtual std::string verifyDropOntoPart(const pluginLib::patchDB::PatchPtr& _patch, uint32_t _part) const { return {}; }
 
+		// What a product offers for a patch, added to the context menu of the patch list while one patch is selected
+		virtual void addPatchMenuEntries(juceRmlUi::Menu& _menu, const pluginLib::patchDB::PatchPtr& _patch) {}
+
 	protected:
 		bool sendMidiMessages(const pluginLib::patchDB::DataList& _messages) const;
 

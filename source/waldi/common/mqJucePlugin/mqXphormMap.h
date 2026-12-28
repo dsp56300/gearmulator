@@ -27,6 +27,7 @@ namespace mqJucePlugin
 
 		The pointers are laid over the knobs at run time, a skin only styles them (class xphormPointer). The map is
 		switched with any element with the id btXphormMap, btXphormInit makes the target a copy of the sound.
+		An element with the id xphormTargetName shows the name of the sound that the current part blends toward.
 	*/
 	class XphormMap
 	{
@@ -65,6 +66,8 @@ namespace mqJucePlugin
 
 		std::vector<Pointer> m_pointers;
 		std::vector<Rml::Element*> m_mapButtons;
+		Rml::Element* m_targetName = nullptr;
+		std::string m_targetNameShown;
 		bool m_enabled = false;
 		bool m_anyShown = false;
 		bool m_updating = false;	// a range change re-sets a pointer's value with a change event, which is not an edit

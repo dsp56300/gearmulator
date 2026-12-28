@@ -2,6 +2,7 @@
 
 #include <array>
 #include <map>
+#include <string>
 
 #include "juce_events/juce_events.h"
 
@@ -53,6 +54,13 @@ namespace mqJucePlugin
 		// makes the part's target a copy of its sound, which does not change the sound at any Mod Wheel position
 		void initTarget(uint8_t _part);
 
+		// makes the part's target a copy of another sound, which may be a microQ sound or one in an older format. Xphorm
+		// is switched on, with the Mod Wheel, if it was off
+		void setTarget(uint8_t _part, const synthLib::SysexBuffer& _sound);
+
+		// the name of the sound that the part's sound blends toward, empty if it does not blend or the target is not known
+		std::string getTargetName(uint8_t _part);
+
 		// the part's sound blends toward a program of its own that is known or on its way
 		bool hasOwnTarget(uint8_t _part) const;
 
@@ -91,6 +99,12 @@ namespace mqJucePlugin
 		void storeTarget(uint8_t _part, synthLib::SysexBuffer _target, bool _sendSound = true);
 		void storePending();
 
+		// points the part's sound to the part's program and sends the sound again
+		void useOwnTarget(uint8_t _part);
+
+		// blends toward the part's program, Xphorm is switched on if it was off
+		void startBlending(uint8_t _part);
+
 		// The Q blends all parameters toward a new target when it receives the sound, the device state makes it
 		// read the target first. Writing a single parameter does not blend it.
 		void sendSound(uint8_t _part) const;
@@ -110,5 +124,6 @@ namespace mqJucePlugin
 
 		StoreTimer m_storeTimer{*this};
 		std::array<bool, 16> m_storePending{};
+		std::array<bool, 16> m_conversionPending{};	// a sound chosen as the target is being converted by the Q
 	};
 }

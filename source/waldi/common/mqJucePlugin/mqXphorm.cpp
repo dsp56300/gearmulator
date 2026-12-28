@@ -121,6 +121,57 @@ namespace mqJucePlugin
 		onTargetChanged(_part);
 	}
 
+	void Xphorm::setTarget(const uint8_t _part, const synthLib::SysexBuffer& _sound)
+	{
+		if(mqLib::State::getCommand(_sound) != mqLib::SysexCommand::SingleDump)
+			return;
+
+		if(_sound.size() == g_dumpSize && _sound[wLib::IdxIdMachine] == mqLib::IdQ && sdat(_sound, 0) == mqLib::q::g_singleVersion)
+		{
+			storeTarget(_part, _sound, false);
+			startBlending(_part);
+			return;
+		}
+
+		// The Q converts it when it is stored, ask for the result. The part's sound follows once it is here: the Q loses
+		// input while it sends a dump, the part went silent or had a damaged sound then
+		m_controller.storeSingle(_sound, g_bank, getNumber(_part));
+		m_storePending[_part] = false;
+		m_conversionPending[_part] = true;
+		m_programs[getOwnSlot(_part)].clear();
+		m_controller.requestProgram(g_bank, getNumber(_part));
+		onTargetChanged(_part);
+	}
+
+	void Xphorm::startBlending(const uint8_t _part)
+	{
+		useOwnTarget(_part);
+
+		if(auto* mode = m_controller.getParameter("XphormMode", _part); mode && !mode->getUnnormalizedValue())
+			mode->setUnnormalizedValueNotifyingHost(1, pluginLib::Parameter::Origin::Ui);
+
+		onTargetChanged(_part);
+	}
+
+	std::string Xphorm::getTargetName(const uint8_t _part)
+	{
+		const auto* mode = m_controller.getParameter("XphormMode", _part);
+
+		if(!mode || !mode->getUnnormalizedValue())
+			return {};
+
+		const auto* target = getTarget(_part);
+
+		if(!target)
+			return {};
+
+		std::string name(reinterpret_cast<const char*>(target->data()) + mqLib::q::g_singleNameOffset, mqLib::q::g_singleNameLength);
+
+		while(!name.empty() && (name.back() == ' ' || name.back() == 0))
+			name.pop_back();
+		return name;
+	}
+
 	bool Xphorm::hasOwnTarget(const uint8_t _part) const
 	{
 		return getReferencedSlot(_part) == getOwnSlot(_part) && m_programs.find(getOwnSlot(_part)) != m_programs.end();
@@ -186,6 +237,15 @@ namespace mqJucePlugin
 
 		it->second = _dump;
 
+		for(uint8_t part = 0; part < m_conversionPending.size(); ++part)
+		{
+			if(!m_conversionPending[part] || getOwnSlot(part) != slot)
+				continue;
+			m_conversionPending[part] = false;
+			startBlending(part);
+			return true;
+		}
+
 		for(uint8_t part = 0; part < m_storePending.size(); ++part)
 		{
 			if(getReferencedSlot(part) == slot)
@@ -223,6 +283,7 @@ namespace mqJucePlugin
 		// the device's program memory may have changed, ask again
 		m_storeTimer.stopTimer();
 		m_storePending = {};
+		m_conversionPending = {};
 		m_programs.clear();
 	}
 
@@ -270,9 +331,15 @@ namespace mqJucePlugin
 		m_programs[getOwnSlot(_part)] = std::move(_target);
 
 		m_storePending[_part] = false;
+		m_conversionPending[_part] = false;
 
-		if(!_sendSound)
-			return;
+		if(_sendSound)
+			useOwnTarget(_part);
+	}
+
+	void Xphorm::useOwnTarget(const uint8_t _part)
+	{
+		const auto number = getNumber(_part);
 
 		auto* bank = m_controller.getParameter("XphormBank", _part);
 		auto* num = m_controller.getParameter("XphormNumber", _part);

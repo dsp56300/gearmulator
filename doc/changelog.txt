@@ -64,6 +64,13 @@ BlueGiant:
         the sync key follow of the oscillators and the note a drum is played
         with, which were buttons, too
 
+Goldfinger:
+
+- [Imp] BUG-10347 Xphorm can blend toward any sound of the patch browser: right
+        click it and choose "Use as Xphorm target". microQ sounds and sounds of
+        older Q versions work, too. The Xphorm section shows the name of the
+        target, which is saved with the sound and the project as before.
+
 2.2.32:
 
 Framework:

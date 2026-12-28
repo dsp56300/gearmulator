@@ -1016,6 +1016,20 @@ knob.xphormPointer.edit
 	text-align: left;
 }
 
+/* the name of the sound that Xphorm blends toward, as wide as the pill above it */
+#xphormTargetName
+{
+	font-size: 22dp;
+	font-weight: bold;
+	height: 52dp;
+	line-height: 52dp;
+	padding: 0dp 12dp;
+	width: 202dp;
+	text-align: center;
+	white-space: nowrap;
+	overflow: hidden;
+}
+
 .comboPill combo combotext
 {
 	pointer-events: none;
@@ -1385,7 +1399,7 @@ input.text
 }
 
 /* value text in wells */
-.comboPill combo, .comboCell combo, .stepCombo combo
+.comboPill combo, .comboCell combo, .stepCombo combo, #xphormTargetName
 {
 	color: #ffffff;
 }

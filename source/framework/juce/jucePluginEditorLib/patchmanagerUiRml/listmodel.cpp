@@ -398,6 +398,8 @@ namespace jucePluginEditorLib::patchManagerRml
 						"Patch Manager",
 						"Could not start the patch transfer. Check that the MIDI output is open, the previous transfer has finished, and the selection contains valid SysEx.");
 				});
+
+				getDB().addPatchMenuEntries(menu, patch);
 			}
 
 			if(!m_search->request.tags.empty())

@@ -4,6 +4,7 @@
 #include "mqXphorm.h"
 #include "jucePluginEditorLib/pluginProcessor.h"
 #include "jucePluginLib/filetype.h"
+#include "juceRmlUi/rmlMenu.h"
 #include "mqLib/mqstate.h"
 #include "mqLib/mqmiditypes.h"
 #include "wLib/wMidiTypes.h"
@@ -341,6 +342,27 @@ namespace mqJucePlugin
 			xphorm->applyPresetTarget(_part, _sound.single, _sound.attached);
 
 		m_controller.sendSingle(_sound.single, _part);
+	}
+
+	void PatchManager::addPatchMenuEntries(juceRmlUi::Menu& _menu, const pluginLib::patchDB::PatchPtr& _patch)
+	{
+		if (!m_controller.getXphorm() || detectPatchType(_patch->sysex) != PatchType::Single)
+			return;
+
+		const auto part = m_controller.getCurrentPart();
+
+		std::string name = "Use as Xphorm target";
+		if (m_controller.isMultiMode())
+			name += " of Part " + std::to_string(part + 1);
+
+		_menu.addEntry(name, [this, _patch, part]
+		{
+			// a target that the sound was saved with is not used, the Q blends toward one sound only
+			std::vector<Sound> sounds;
+
+			if (getSounds(sounds, applyModifications(_patch, pluginLib::FileType::Empty, pluginLib::ExportType::EmuHardware), 0) && sounds.size() == 1)
+				m_controller.getXphorm()->setTarget(part, sounds.front().single);
+		});
 	}
 
 	bool PatchManager::createProgramChangeEvents(std::vector<synthLib::SMidiEvent>& _events, const pluginLib::patchDB::PatchPtr&, const pluginLib::patchDB::Data& _data, const uint32_t _part) const

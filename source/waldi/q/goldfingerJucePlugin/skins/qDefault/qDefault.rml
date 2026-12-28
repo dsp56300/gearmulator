@@ -1431,7 +1431,11 @@
 									<div class="sectionHeader">Xphorm</div>
 									<div class="sectionBody" style="justify-content: space-evenly;">
 										<div class="paramRow">
-											<div class="comboPill"><div class="comboTag">Source</div><combo data-model="partCurrent" param="XphormMode"><combotext/></combo></div>
+											<div class="comboPill"><div class="comboTag">Source</div><combo data-model="partCurrent" param="XphormMode" style="width: 134dp;"><combotext/></combo></div>
+										</div>
+										<!-- chosen with a right click on a sound in the patch browser -->
+										<div class="paramRow">
+											<div class="paramGroup"><div class="comboPill"><div id="xphormTargetName"/></div><div class="paramName">Target</div></div>
 										</div>
 										<div class="paramRow">
 											<div class="switchGroupH"><button id="btXphormMap" class="btn" isToggle="1"/><button id="btXphormMap" class="led" isToggle="1"/><div class="paramName">Map</div></div>
