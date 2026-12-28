@@ -153,7 +153,9 @@
 							<div class="switchGroup"><combo class="sn2combo" data-model="partCurrent" param="PanType"><combotext></combotext></combo><div class="paramName">Pan Type</div></div>
 							<div class="switchGroup"><button class="toggle" data-model="partCurrent" isToggle="1" param="PanEffects"/><div class="paramName">Pan FX</div></div>
 							<div class="switchGroup"><button class="toggle" data-model="partCurrent" isToggle="1" param="DrumOneShot"/><div class="paramName">1-Shot</div></div>
-							<div class="switchGroup"><button class="toggle" data-model="partCurrent" isToggle="1" param="DrumMapDetune"/><div class="paramName">Drum Det</div></div>
+						</div>
+						<div class="paramRow">
+							<div class="paramGroup"><knob class="knob" data-model="partCurrent" param="DrumMapDetune"/><div class="paramName">Drum Note</div></div>
 						</div>
 					</div></div>
 				</div>
@@ -226,7 +228,7 @@
 										<div class="paramGroup"><knob class="knob" data-model="partCurrent" param="Osc1BendRange"/><div class="paramName">Bend</div></div>
 										<div class="paramGroup"><knob class="knob" data-model="partCurrent" param="Osc1SyncSkew"/><div class="paramName">Skew</div></div>
 										<div class="paramGroup"><knob class="knob" data-model="partCurrent" param="Osc1SyncFormantWidth"/><div class="paramName">Formant</div></div>
-										<div class="switchGroup"><button class="toggle" data-model="partCurrent" isToggle="1" param="Osc1KeySync"/><div class="paramName">Key Sync</div></div>
+										<div class="paramGroup"><knob class="knob" data-model="partCurrent" param="Osc1KeySync"/><div class="paramName">Key Follow</div></div>
 										<div class="paramGroup"><knob class="knob" data-model="partCurrent" param="Osc1ManKnobPitch"/><div class="paramName">Man Pitch</div></div>
 									</div>
 									<div class="subLabel">LFO Mod</div>
@@ -270,7 +272,7 @@
 										<div class="paramGroup"><knob class="knob" data-model="partCurrent" param="Osc2BendRange"/><div class="paramName">Bend</div></div>
 										<div class="paramGroup"><knob class="knob" data-model="partCurrent" param="Osc2SyncSkew"/><div class="paramName">Skew</div></div>
 										<div class="paramGroup"><knob class="knob" data-model="partCurrent" param="Osc2SyncFormantWidth"/><div class="paramName">Formant</div></div>
-										<div class="switchGroup"><button class="toggle" data-model="partCurrent" isToggle="1" param="Osc2KeySync"/><div class="paramName">Key Sync</div></div>
+										<div class="paramGroup"><knob class="knob" data-model="partCurrent" param="Osc2KeySync"/><div class="paramName">Key Follow</div></div>
 										<div class="paramGroup"><knob class="knob" data-model="partCurrent" param="Osc2ManKnobPitch"/><div class="paramName">Man Pitch</div></div>
 									</div>
 									<div class="subLabel">LFO Mod</div>
@@ -314,7 +316,7 @@
 										<div class="paramGroup"><knob class="knob" data-model="partCurrent" param="Osc3BendRange"/><div class="paramName">Bend</div></div>
 										<div class="paramGroup"><knob class="knob" data-model="partCurrent" param="Osc3SyncSkew"/><div class="paramName">Skew</div></div>
 										<div class="paramGroup"><knob class="knob" data-model="partCurrent" param="Osc3SyncFormantWidth"/><div class="paramName">Formant</div></div>
-										<div class="switchGroup"><button class="toggle" data-model="partCurrent" isToggle="1" param="Osc3KeySync"/><div class="paramName">Key Sync</div></div>
+										<div class="paramGroup"><knob class="knob" data-model="partCurrent" param="Osc3KeySync"/><div class="paramName">Key Follow</div></div>
 										<div class="paramGroup"><knob class="knob" data-model="partCurrent" param="Osc3ManKnobPitch"/><div class="paramName">Man Pitch</div></div>
 									</div>
 									<div class="subLabel">LFO Mod</div>
@@ -783,9 +785,9 @@
 								<div class="paramGroup"><knob class="knob" data-model="partCurrent" param="ChorusInertia"/><div class="paramName">Inertia</div></div>
 								<div class="paramGroup"><knob class="knob" data-model="partCurrent" param="ChorusStereoWidth"/><div class="paramName">Stereo</div></div>
 								<div class="paramGroup"><knob class="knob" data-model="partCurrent" param="ChorusModWheelDepth"/><div class="paramName">Wheel Depth</div></div>
+								<div class="paramGroup"><knob class="knob" data-model="partCurrent" param="ChorusLFOWave"/><div class="paramName">LFO Wave</div></div>
 							</div>
 							<div class="switchRow">
-								<div class="switchGroup"><button class="toggle" data-model="partCurrent" isToggle="1" param="ChorusLFOWave"/><div class="paramName">LFO Wav</div></div>
 								<div class="switchGroup"><button class="toggle" data-model="partCurrent" isToggle="1" param="ChorusWheelMode"/><div class="paramName">Wheel Mode</div></div>
 								<div class="switchGroup"><button class="toggle" data-model="partCurrent" isToggle="1" param="ExtraChorusTypes"/><div class="paramName">Ex Type</div></div>
 							</div>

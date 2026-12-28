@@ -59,6 +59,11 @@ BlueGiant:
 - [Fix] BUG-10663 MIDI Learn: controls behind an open "More" panel no longer
         cover the knobs of the panel and take their clicks
 
+- [Fix] BUG-10660 The LFO wave of the chorus was a button that only knew the
+        two ends of its range, which are both a sine. It is a knob now. So are
+        the sync key follow of the oscillators and the note a drum is played
+        with, which were buttons, too
+
 2.2.32:
 
 Framework:
