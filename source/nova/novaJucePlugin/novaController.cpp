@@ -1313,6 +1313,8 @@ namespace novaJucePlugin
 					param->setValueFromSynth(static_cast<int>(_value) - mapping.absMin, origin);
 					if(param->getDescription().name == "FilterSlope")
 						followFilterSlope(_part);
+					else if(param->getDescription().name == "ChorusType")
+						followChorusType(_part);
 				}
 				return true;
 			}
@@ -1486,6 +1488,14 @@ namespace novaJucePlugin
 
 		if(desc.name == "FilterSlope")
 			followFilterSlope(part);
+		else if(desc.name == "ChorusType")
+			followChorusType(part);
+	}
+
+	void Controller::followChorusType(const uint8_t _part)
+	{
+		if(auto* p = getParameter("ExtraChorusTypes", _part))
+			p->setValueFromSynth(0, pluginLib::Parameter::Origin::Derived);
 	}
 
 	void Controller::followFilterSlope(const uint8_t _part)

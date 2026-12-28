@@ -384,7 +384,7 @@
  		{"index":288, "name":"ChorusInertia"},
  		{"index":289, "name":"ChorusStereoWidth"},
  		{"index":290, "name":"ChorusWheelMode"},
- 		{"index":291, "name":"ExtraChorusTypes"},
+ 		{"index":291, "name":"ExtraChorusTypes", "max":2, "isDiscrete":true, "toText":"extraChorusTypes", "step":1},
  		{"index":292, "name":"ChorusType", "max":2, "isDiscrete":true, "toText":"chorusType", "step":1},
 
 
@@ -976,6 +976,7 @@
 			"Normal",	"Auto",	"2 Semi Down",	"2 Semi Up",	"5 Semi Down",	"5 Semi Up",	"7 Semi Down",	"7 Semi Up",	"12 Semi Down",	"12 Semi Up"
  		],
  		"chorusType": ["Quad Chorus", "Chorus/Flanger", "Phaser"],
+		"extraChorusTypes": ["Off", "Ensemble", "Rotary Speaker"],
  		"panType": ["Autopan", "Tremolo", "L-R", "R-L"],
  		"breathSensing":
  		[

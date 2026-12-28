@@ -212,6 +212,15 @@ int main()
 	filterNrpn(PackedNRPN1::Filter24dbSlope);
 	check(progByte(207) == 5, "slope on HPF keeps byte207 = HPF", progByte(207), 5);
 
+	// Selecting a chorus type switches Ensemble and Rotary Speaker off
+	const auto extraChorus = [&] { return byteAt(state.getPartProgramExt(part), Sysex::ProgramDataStart + 57); };
+	sendNrpn(state, part, static_cast<uint16_t>(NRPN::ExtraChorusTypes), 2);
+	check(extraChorus() == 2, "ExtraChorusTypes -> ext byte 57 = 2", extraChorus(), 2);
+	filterNrpn(PackedNRPN1::Filter12dbSlope);
+	check(extraChorus() == 2, "another setting of the same NRPN keeps ext byte 57", extraChorus(), 2);
+	filterNrpn(PackedNRPN1::ChorusTypePhaser);
+	check(extraChorus() == 0, "ChorusType -> ext byte 57 = 0", extraChorus(), 0);
+
 	// NRPN 7/120 switches one FM button per message, as the firmware's FM keys send it (BUG-10331): 0-2 switch
 	// FM 1*3 / 2*3 / Noise (program-ext byte 3 bits 0-2) on, 3-5 that one off. It is not the bit field: 4 = 2*3 off.
 	const auto fmFlags = [&] { return byteAt(state.getPartProgramExt(part), progIdx(3)) & 0x07; };

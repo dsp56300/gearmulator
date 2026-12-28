@@ -789,7 +789,7 @@
 							</div>
 							<div class="switchRow">
 								<div class="switchGroup"><button class="toggle" data-model="partCurrent" isToggle="1" param="ChorusWheelMode"/><div class="paramName">Wheel Mode</div></div>
-								<div class="switchGroup"><button class="toggle" data-model="partCurrent" isToggle="1" param="ExtraChorusTypes"/><div class="paramName">Ex Type</div></div>
+								<div class="switchGroup"><combo class="sn2combo" style="min-width: 192dp;" data-model="partCurrent" param="ExtraChorusTypes"><combotext></combotext></combo><div class="paramName">Ex Type</div></div>
 							</div>
 						</div>
 						<div class="subSection">

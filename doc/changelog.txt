@@ -64,6 +64,11 @@ BlueGiant:
         the sync key follow of the oscillators and the note a drum is played
         with, which were buttons, too
 
+- [Fix] The button Ex Type of the chorus is a list with the types it stands
+        for: Ensemble and Rotary Speaker, it could not select Ensemble. A project
+        saved after one of them was replaced by another chorus type came back
+        with the old one
+
 Goldfinger:
 
 - [Imp] BUG-10347 Xphorm can blend toward any sound of the patch browser: right

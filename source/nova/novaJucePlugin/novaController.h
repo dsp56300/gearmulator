@@ -173,6 +173,9 @@ namespace novaJucePlugin
 		// After a filter slope change: a special filter type becomes a plain LPF on the device, so on the panel too
 		void followFilterSlope(uint8_t _part);
 
+		// After a chorus type change: the device switches Ensemble and Rotary Speaker off, which replace the type
+		void followChorusType(uint8_t _part);
+
 		// In performance mode the Voice section's Mono control is the part's polyphony, as on the hardware (manual
 		// p.139): Off, Mono and Poly override the program, Prog mirrors the program's own setting. Show that
 		// effective value, so the control reads what the part plays rather than the program byte it may override.

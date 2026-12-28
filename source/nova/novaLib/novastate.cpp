@@ -616,6 +616,12 @@ namespace nova
 			if(idx < main.size() && isSpecialFilterType(main[idx]))
 				writeField(_part, type, static_cast<uint8_t>(PackedNRPN1::FilterLPFType));
 		}
+
+		// Ensemble and Rotary Speaker (ExtraChorusTypes) replace the chorus type, selecting one switches them off
+		if(applied && _nrpn == static_cast<uint16_t>(NRPN::MultiPurposePackedNRPN1) &&
+			_value >= static_cast<uint8_t>(PackedNRPN1::ChorusTypeQuadChorus) &&
+			_value <= static_cast<uint8_t>(PackedNRPN1::ChorusTypePhaser))
+			writeField(_part, {DumpTarget::ProgExt, 57, 0xff, 0}, 0);
 		return applied;
 	}
 
