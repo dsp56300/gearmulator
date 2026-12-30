@@ -2,6 +2,8 @@
 
 #include "zipExtractor.h"
 
+#include <algorithm>
+
 #include "juce_core/juce_core.h"
 
 #if JUCE_WINDOWS
@@ -77,14 +79,6 @@ namespace pluginManager
 			}
 
 			return true;
-		}
-
-		// Everything the staging folder holds is in the target folder. The one answer both the single
-		// copy and the batch are judged by, because a process behind a prompt reports back differently
-		// on each system and the files do not.
-		bool arrived(const std::string& _sourceDir, const std::string& _targetDir, std::string& _difference)
-		{
-			return sameContent(juce::File(juce::String(_sourceDir)), juce::File(juce::String(_targetDir)), _difference);
 		}
 
 		std::string notArrived(const std::string& _targetDir, const std::string& _difference)
@@ -422,13 +416,45 @@ namespace pluginManager
 		// behind a prompt, and neither system reports back the same way, so the files decide.
 		std::string difference;
 
-		if (arrived(_sourceDir, _targetDir, difference))
+		if (arrived({{_sourceDir, _targetDir}}, 0, difference))
 			return true;
 
 		_error = notArrived(_targetDir, difference);
 
 		return false;
 #endif
+	}
+
+	bool ElevatedTask::arrived(const std::vector<Job>& _jobs, const size_t _index, std::string& _difference)
+	{
+		const auto& job = _jobs[_index];
+
+		const auto staged = juce::File(juce::String(job.sourceDir));
+		const auto placed = juce::File(juce::String(job.targetDir));
+
+		if (!staged.isDirectory())
+			return sameContent(staged, placed, _difference);
+
+		// A plugin is always compared, a file beside it only when no later copy writes one of that name.
+		const auto replacedLater = [&](const juce::File& _entry)
+		{
+			if (_entry.isDirectory())
+				return false;
+
+			return std::any_of(_jobs.begin() + static_cast<std::ptrdiff_t>(_index) + 1, _jobs.end(), [&](const Job& _later)
+			{
+				return juce::File(juce::String(_later.targetDir)) == placed &&
+					juce::File(juce::String(_later.sourceDir)).getChildFile(_entry.getFileName()).existsAsFile();
+			});
+		};
+
+		for (const auto& entry : staged.findChildFiles(juce::File::findFilesAndDirectories, false))
+		{
+			if (!replacedLater(entry) && !sameContent(entry, placed.getChildFile(entry.getFileName()), _difference))
+				return false;
+		}
+
+		return true;
 	}
 
 	std::string ElevatedTask::copyScript(const std::vector<Job>& _jobs)
@@ -557,7 +583,7 @@ namespace pluginManager
 		for (size_t i = 0; i < _jobs.size(); ++i)
 		{
 			std::string difference;
-			_done[i] = !nothingRan && arrived(_jobs[i].sourceDir, _jobs[i].targetDir, difference);
+			_done[i] = !nothingRan && arrived(_jobs, i, difference);
 
 			if (_done[i])
 			{

@@ -30,18 +30,33 @@ namespace pluginManager
 		// the ones lying where a ROM lies, never a folder below - see ZipExtractor::romsInside.
 		// Documents/The Usual Suspects/<product>/roms/ because that is where the plugin looks
 		// anyway, and nothing in this program ever deletes from it.
-		void migrateRoms(const juce::File& _plugin, const std::string& _product)
+		//
+		// False when one could not be copied, and _error says which: it is only in the plugin then.
+		bool migrateRoms(const juce::File& _plugin, const std::string& _product, std::string& _error)
 		{
 			// Somebody else's plugin under the same name: nothing in there was put there for ours.
 			if (!_plugin.isDirectory() || !PlatformUtils::otherMaker(_plugin.getFullPathName().toStdString()).empty())
-				return;
+				return true;
+
+			auto kept = true;
+
+			const auto fail = [&](const juce::File& _file)
+			{
+				_error = "Could not copy the ROM " + _file.getFullPathName().toStdString() + " to " +
+					PlatformUtils::romFolder(_product) + ", so the plugin was left as it is.";
+				Log::write(_error);
+				kept = false;
+			};
 
 			const auto roms = juce::File(juce::String(PlatformUtils::romFolder(_product)));
 
 			for (const auto& file : ZipExtractor::romsInside(_plugin))
 			{
 				if (!roms.isDirectory() && !roms.createDirectory().wasOk())
-					return;
+				{
+					fail(file);
+					continue;
+				}
 
 				auto dest = roms.getChildFile(file.getFileName());
 
@@ -64,7 +79,7 @@ namespace pluginManager
 				// volume boundary is the one outcome that must not happen to a ROM.
 				if (!file.copyFileTo(dest))
 				{
-					Log::write("Could not keep " + file.getFullPathName().toStdString());
+					fail(file);
 					continue;
 				}
 
@@ -77,6 +92,8 @@ namespace pluginManager
 				Log::write("Moved " + file.getFullPathName().toStdString() + " to " +
 					dest.getFullPathName().toStdString() + (removed ? "" : ", original kept"));
 			}
+
+			return kept;
 		}
 
 		// One thing an install put there, gone again. A plugin is a file in some formats and a folder
@@ -187,8 +204,12 @@ namespace pluginManager
 		// Before the new build lands. The name in the archive is the name that gets replaced, so
 		// that is the copy a ROM would be inside - and moving it out now is what keeps the next
 		// update from being able to take it at all.
+		//
+		// One that could not be copied does not stop this: ZipExtractor carries it into the new bundle,
+		// or stops the update itself where nothing can be put into one.
+		std::string notKept;
 		migrateRoms(juce::File(juce::String(_targetDir)).getChildFile(juce::String(pluginFile)),
-			_asset.getDataProduct());
+			_asset.getDataProduct(), notKept);
 
 		// What the archive leaves in the folder, so that taking it away again can take all of it.
 		std::vector<std::string> files;
@@ -280,7 +301,8 @@ namespace pluginManager
 
 		// Before the delete, and whether or not the delete then works: a copy made twice is a
 		// duplicate in a folder the user can see, and a copy not made at all is a ROM gone.
-		migrateRoms(file, _dataProduct);
+		if (!migrateRoms(file, _dataProduct, _message))
+			return false;
 
 		// The plugin first: it is the one the answer is about, and the one worth stopping for. What
 		// the same archive left beside it goes afterwards.

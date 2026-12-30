@@ -115,14 +115,17 @@ namespace pluginManager
 				if (relative.contains("_CodeSignature") || file.getFileName() == ".DS_Store")
 					continue;
 
-				if (_new.getChildFile(relative).exists() || sealed.count(relative) || ZipExtractor::isBuildFile(relative))
-					continue;
-
-				if (std::find(roms.begin(), roms.end(), file) != roms.end() &&
-					_roms.getChildFile(file.getFileName()).hasIdenticalContentTo(file))
+				// Before the seal is asked: a bundle that was signed again after the ROM was put into it
+				// covers the ROM as well, and it is still the user's.
+				if (std::find(roms.begin(), roms.end(), file) != roms.end())
 				{
+					if (!_roms.getChildFile(file.getFileName()).hasIdenticalContentTo(file))
+						found.add(relative);
 					continue;
 				}
+
+				if (_new.getChildFile(relative).exists() || sealed.count(relative) || ZipExtractor::isBuildFile(relative))
+					continue;
 
 				found.add(relative);
 			}

@@ -945,6 +945,10 @@ namespace pluginManager
 				// it again on every install would overwrite what the user did with it for nothing.
 				if (target.existsAsFile())
 				{
+					// A ROM never: the one that is there may be the user's own dump, under the same name.
+					if (target.isAChildOf(juce::File(juce::String(PlatformUtils::romFolder(_request.product)))))
+						continue;
+
 					int64_t modified = 0;
 					std::string error;
 

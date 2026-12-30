@@ -8,6 +8,16 @@ Plugin Manager:
         needs administrator rights and only some of them arrived, nothing said
         why. The reason is now shown, and the log has it for each plugin.
 
+- [Fix] BUG-10648 macOS: "Update all" said that most AU plugins did not arrive
+        and offered the same updates again, although all of them had been
+        copied. Only the last plugin of a run was recorded as installed.
+
+- [Fix] A ROM that is already in the ROM folder of a plugin is never replaced
+        by one the Plugin Manager downloads.
+
+- [Fix] A plugin with a ROM inside is no longer removed, or on macOS updated,
+        when the ROM cannot be copied to the ROM folder first.
+
 - [Fix] BUG-10648 Refreshing the list during "Update all" or "Install selected"
         ended the run, and plugins that were already downloaded but still
         waiting for administrator rights were not installed. The list is now

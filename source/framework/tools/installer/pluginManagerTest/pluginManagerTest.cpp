@@ -1128,6 +1128,7 @@ namespace
 		fixture.write("products.json", R"({"products":[
 			{"product":"Synth-1000","slug":"synth-1000","name":"Synth 1000","files":[
 				{"folder":"presets","urls":[")" + url("files/Factory.mid") + R"("]},
+				{"folder":"roms","urls":[")" + url("files/Factory.mid") + R"("]},
 				{"folder":"skins/extra","urls":[")" + url("files/Night.skin") + R"(",
 					{"url":")" + url("files/Night.skin") + R"(","path":"foo/bar/Renamed.skin"},
 					{"url":")" + url("files/Night.skin") + R"(","path":"deep/"},
@@ -1161,6 +1162,8 @@ namespace
 
 			// What the user changed is kept while the server has nothing newer...
 			TEST_ASSERT(product.getChildFile("presets/Factory.mid").replaceWithText("mine"));
+			TEST_ASSERT(product.getChildFile("roms/Factory.mid").loadFileAsString() == "factory");
+			TEST_ASSERT(product.getChildFile("roms/Factory.mid").replaceWithText("my dump"));
 			pm.installAdditionalFiles(build, message);
 			TEST_ASSERT(product.getChildFile("presets/Factory.mid").loadFileAsString() == "mine");
 
@@ -1169,6 +1172,9 @@ namespace
 				.setLastModificationTime(juce::Time::getCurrentTime() + juce::RelativeTime::hours(1)));
 			pm.installAdditionalFiles(build, message);
 			TEST_ASSERT(product.getChildFile("presets/Factory.mid").loadFileAsString() == "factory");
+
+			// But never a ROM: it may be the user's own dump, under the same name.
+			TEST_ASSERT(product.getChildFile("roms/Factory.mid").loadFileAsString() == "my dump");
 
 			// A product that lists none brings none, and that is no failure.
 			Asset other;
@@ -1460,6 +1466,46 @@ namespace
 
 		root.deleteRecursively();
 #endif
+	}
+
+	// Most macOS archives had an Icon.icns beside the plugin, each its own. The last copy of a run wrote
+	// over those of the others, which then read as not arrived although their plugins had (BUG-10648).
+	void testCopiesThatShareAFileArrive()
+	{
+		const auto root = juce::File::getSpecialLocation(juce::File::tempDirectory)
+			.getChildFile("pluginManagerTest-arrived-" + juce::String(juce::Random::getSystemRandom().nextInt64()));
+
+		const auto target = root.getChildFile("target");
+		TEST_ASSERT(target.createDirectory().wasOk());
+
+		std::vector<ElevatedTask::Job> jobs;
+
+		for (const juce::String name : {"One", "Two"})
+		{
+			const auto staging = root.getChildFile(name);
+
+			TEST_ASSERT(staging.getChildFile(name + ".component").createDirectory().wasOk());
+			TEST_ASSERT(staging.getChildFile(name + ".component/binary").replaceWithText(name));
+			TEST_ASSERT(staging.getChildFile("Icon.icns").replaceWithText("icon of " + name));
+
+			std::string error;
+			jobs.push_back({staging.getFullPathName().toStdString(), target.getFullPathName().toStdString()});
+			TEST_ASSERT(ZipExtractor::copyInto(jobs.back().sourceDir, jobs.back().targetDir, error));
+		}
+
+		std::string difference;
+		TEST_ASSERT(ElevatedTask::arrived(jobs, 0, difference));
+		TEST_ASSERT(ElevatedTask::arrived(jobs, 1, difference));
+
+		// The plugin itself still has to be the new one, and so does the file for the copy that was last.
+		TEST_ASSERT(target.getChildFile("One.component/binary").replaceWithText("old"));
+		TEST_ASSERT(!ElevatedTask::arrived(jobs, 0, difference));
+		TEST_ASSERT(difference.find("One.component") != std::string::npos);
+
+		TEST_ASSERT(target.getChildFile("Icon.icns").replaceWithText("icon of One"));
+		TEST_ASSERT(!ElevatedTask::arrived(jobs, 1, difference));
+
+		root.deleteRecursively();
 	}
 
 	// A folder this user owns is still copied into there and then. Collecting those as well would
@@ -2892,6 +2938,16 @@ namespace
 
 		TEST_ASSERT(rom.replaceWithText("irreplaceable"));
 
+		// Where the ROM cannot be copied to, the plugin stays: removing it would take the ROM along.
+		const auto blocked = data.getChildFile("The Usual Suspects/Thing/roms");
+		TEST_ASSERT(blocked.getParentDirectory().createDirectory().wasOk());
+		TEST_ASSERT(blocked.replaceWithText("a file where the folder would be"));
+
+		TEST_ASSERT(!PluginInstaller::uninstall("Thing", "Thing", PluginFormat::VST3,
+			target.getFullPathName().toStdString(), {}, error));
+		TEST_ASSERT(rom.loadFileAsString() == "irreplaceable");
+		TEST_ASSERT(blocked.deleteFile());
+
 		TEST_ASSERT(PluginInstaller::uninstall("Thing", "Thing", PluginFormat::VST3,
 			target.getFullPathName().toStdString(), {}, error));
 
@@ -3026,6 +3082,26 @@ namespace
 
 		// Nothing was touched.
 		TEST_ASSERT(target.getChildFile("Thing.vst3/Contents/MacOS/Thing").loadFileAsString() == "v1");
+
+		// A ROM that could not be copied out stops it as well, also in a bundle signed again since, whose
+		// seal covers the ROM.
+		{
+			const auto seal = target.getChildFile("Thing.vst3/Contents/_CodeSignature/CodeResources");
+			const auto text = seal.loadFileAsString();
+
+			TEST_ASSERT(seal.replaceWithText(text.replace("<key>files</key><dict>",
+				"<key>files</key><dict><key>MacOS/thing_firmware.bin</key><data>AAAA</data>")));
+			TEST_ASSERT(rom.replaceWithText("a ROM nobody can download again"));
+			TEST_ASSERT(roms.deleteRecursively());
+			TEST_ASSERT(roms.replaceWithText("a file where the folder would be"));
+
+			TEST_ASSERT(!installer.install(asset, {}, target.getFullPathName().toStdString(), {}, error));
+			TEST_ASSERT(error.find("Contents/MacOS/thing_firmware.bin") != std::string::npos);
+			TEST_ASSERT(rom.loadFileAsString() == "a ROM nobody can download again");
+
+			TEST_ASSERT(roms.deleteFile());
+			TEST_ASSERT(seal.replaceWithText(text));
+		}
 
 		// Once the user has taken it out, the update goes through, and the bundle is exactly the build:
 		// not the signature of the one that is gone, not the file the Finder left.
@@ -4986,6 +5062,7 @@ int main()
 		testATeamLoginThatIsTurnedOffIsNotSent();
 		testElevatedCopiesAreCollectedAndRecordedOnlyWhenMade();
 		testEachCopyOfABatchReports();
+		testCopiesThatShareAFileArrive();
 		testOnlyACopyThatNeedsRightsIsCollected();
 		testHttpDatesBecomeSeconds();
 		testARateLimitedRequestWaitsAsLongAsItIsTold();

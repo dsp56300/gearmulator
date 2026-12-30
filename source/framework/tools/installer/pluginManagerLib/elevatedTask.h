@@ -51,6 +51,15 @@ namespace pluginManager
 		static bool copyIntoMany(const std::vector<Job>& _jobs, std::vector<bool>& _done,
 		                         std::vector<std::string>& _errors, std::string& _error);
 
+		// Whether everything one of these copies brings is in place, asked once all of them have been made.
+		// The one answer both the single copy and the batch are judged by, because a process behind a
+		// prompt reports back differently on each system and the files do not.
+		//
+		// A file that a later copy into the same folder brings as well is that one's by now. Most macOS
+		// archives had an Icon.icns of their own beside the plugin, so all but the last one read as not
+		// arrived, were not written down, and were offered as an update again (BUG-10648).
+		static bool arrived(const std::vector<Job>& _jobs, size_t _index, std::string& _difference);
+
 		// Several files or folders removed behind ONE prompt - the other half of copyIntoMany, for an
 		// uninstall that takes a product out of a system folder in four formats, each with a changelog
 		// beside it. _done says per path whether it is gone, asked of the file system afterwards: a
