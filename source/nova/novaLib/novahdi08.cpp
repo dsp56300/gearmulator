@@ -231,7 +231,7 @@ namespace nova
 		{
 			if(hf01 & IcrBits::Hf0)
 				m_lcdIndex = -1;
-			m_dsp.getHostQueue().writeHostFlags(hf0, hf1);
+			m_dsp.writeHostFlags(hf0, hf1);
 		}
 
 		// HF3 WAIT is gated on the WHOLE machine still booting (independent of the per-DSP mechanism above).

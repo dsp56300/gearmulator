@@ -26,6 +26,10 @@ namespace novaJucePlugin
 			return getRom(getFirmwareIndex());
 		}
 
+		// Voice DSPs without a voice to play stand still. A setting of the computer (config), not of the project
+		bool isPauseIdleVoiceDspsEnabled() const { return m_pauseIdleVoiceDsps; }
+		void setPauseIdleVoiceDsps(bool _enabled);
+
 	private:
 		const nova::Rom* getRom(uint32_t _index) const;
 		std::vector<std::string> findNewFirmwareImages() override;
@@ -34,6 +38,8 @@ namespace novaJucePlugin
 		// one while a reboot appends the ROMs it found
 		std::vector<std::unique_ptr<const nova::Rom>> m_roms;
 		mutable std::mutex m_romsMutex;
+
+		bool m_pauseIdleVoiceDsps = true;
 
 		JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR(NovaAudioProcessor)
 	};

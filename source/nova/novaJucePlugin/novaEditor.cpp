@@ -5,6 +5,7 @@
 #include "novaParts.h"
 #include "novaPatchManager.h"
 #include "novaPluginProcessor.h"
+#include "novaSettingsDspAudio.h"
 
 #include "jucePluginEditorLib/firmwareSelector.h"
 #include "jucePluginEditorLib/pluginDataModel.h"
@@ -375,6 +376,13 @@ namespace novaJucePlugin
 
 		// updated when another ROM gets selected, see create()
 		_model.set("deviceModel", deviceModelName(m_processor.getSelectedRom()));
+	}
+
+	std::unique_ptr<jucePluginEditorLib::SettingsDeviceSpecific> Editor::createDeviceSpecificSettings(const std::string& _templateName, Rml::Element* _root)
+	{
+		if(_templateName == "tus_settings_dspaudio_BlueGiant")
+			return std::make_unique<SettingsDspAudio>(m_processor, _root);
+		return jucePluginEditorLib::Editor::createDeviceSpecificSettings(_templateName, _root);
 	}
 
 	void Editor::onFocusedParameterChanged(const std::string& _name, const std::string& _value)

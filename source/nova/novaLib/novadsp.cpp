@@ -162,6 +162,21 @@ namespace nova
 		m_periphX56303.getEssi1().writeEmptyAudioIn(_frames);
 	}
 
+	void Dsp::writeHostFlags(const uint8_t _flag0, const uint8_t _flag1)
+	{
+		m_hostQueue.writeHostFlags(_flag0, _flag1);
+		m_hostAccessCount.fetch_add(1, std::memory_order_release);
+	}
+
+	uint32_t Dsp::getProgramHash() const
+	{
+		// FNV-1a over the words
+		uint32_t hash = 0x811c9dc5;
+		for(uint32_t i = 0; i < m_boot.getLength(); ++i)
+			hash = (hash ^ m_memory.get(dsp56k::MemArea_P, m_boot.getInitialPC() + i)) * 0x01000193;
+		return hash;
+	}
+
 	void Dsp::onDspBootFinished()
 	{
 		m_hostQueue.addHDI08(getDspHdi08());
@@ -169,6 +184,7 @@ namespace nova
 		m_ucHdi08.setTxCallback([this](const dsp56k::TWord _word)
 		{
 			m_hostQueue.writeRX(&_word, 1);
+			m_hostAccessCount.fetch_add(1, std::memory_order_release);
 		});
 
 		m_ucHdi08.initDspCallbacks();

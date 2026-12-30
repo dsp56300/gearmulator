@@ -22,6 +22,7 @@ set(SOURCES
 	novaromloader.cpp novaromloader.h
 	novastate.cpp novastate.h
 	novatypes.h
+	novavoicefeed.cpp novavoicefeed.h
 )
 
 target_sources(novaLib PRIVATE ${SOURCES})

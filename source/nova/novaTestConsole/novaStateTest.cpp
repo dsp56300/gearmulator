@@ -15,6 +15,9 @@
 #include "novaLib/novaparams.h"
 #include "novaLib/novaromloader.h"
 #include "novaLib/novastate.h"
+#include "novaLib/novavoicefeed.h"
+
+#include "dsp56kEmu/memory.h"
 
 #include "synthLib/midiTypes.h"
 
@@ -588,6 +591,60 @@ int main()
 		}
 		edits.join();
 		check(!bad, "a dump received while another thread edits stays whole");
+	}
+
+	// The LFOs of a voice DSP that paused go on where they would be, had it run
+	{
+		constexpr uint32_t base = 0x86, voiceStride = 0x3b, lfoStride = 5;
+		const auto addr = [&](const uint32_t _lfo) { return base + (_lfo >> 1) * voiceStride + (_lfo & 1) * lfoStride; };
+
+		const dsp56k::DefaultMemoryValidator validator;
+		dsp56k::Memory paused(validator, 0x1000), running(validator, 0x1000);
+
+		const auto step = [&](dsp56k::Memory& _memory)
+		{
+			// one goes down, one is still, the others run up to audio rate
+			constexpr uint32_t rates[IdleLfos::LfoCount] = {429, 0, 1, 0xffff00, 70001, 1234567, 17, 3000};
+			for(uint32_t i = 0; i < IdleLfos::LfoCount; ++i)
+				_memory.set(dsp56k::MemArea_Y, addr(i), (_memory.get(dsp56k::MemArea_Y, addr(i)) + rates[i]) & 0xffffff);
+		};
+
+		for(uint32_t i = 0; i < IdleLfos::LfoCount; ++i)
+		{
+			for(auto* memory : {&paused, &running})
+			{
+				memory->set(dsp56k::MemArea_Y, addr(i), 0x7ff000 + i);
+				memory->set(dsp56k::MemArea_Y, addr(i) + 1, 0xabcdef);
+			}
+		}
+
+		IdleLfos lfos(base);
+		int measured = 0;
+		for(; measured < 5000 && !lfos.ratesValid(); ++measured)
+		{
+			lfos.measure(paused);
+			step(paused);
+			step(running);
+		}
+		check(lfos.ratesValid(), "the LFO rates are known after a while", measured);
+
+		constexpr uint32_t frames = 123457;
+		for(uint32_t i = 0; i < frames; ++i)
+			step(running);
+		lfos.advance(paused, frames);
+
+		for(uint32_t i = 0; i < IdleLfos::LfoCount; ++i)
+		{
+			const auto a = paused.get(dsp56k::MemArea_Y, addr(i)), b = running.get(dsp56k::MemArea_Y, addr(i));
+			check(a == b, "LFO " + std::to_string(i) + " is where it would be", static_cast<int>(a), static_cast<int>(b));
+		}
+		check(paused.get(dsp56k::MemArea_Y, addr(1) + 1) == 0xabcdef, "an LFO that stands still keeps its random value");
+		check(paused.get(dsp56k::MemArea_Y, addr(0) + 1) < 0x800000, "an LFO that started another cycle has a new random value");
+
+		IdleLfos unknown(0);
+		for(int i = 0; i < 5000; ++i)
+			unknown.measure(paused);
+		check(!unknown.ratesValid(), "without a known voice program no rate gets valid, such a DSP never pauses");
 	}
 
 	std::cout << (g_failures ? "FAILED" : "PASSED") << " (" << g_failures << " failures)\n";

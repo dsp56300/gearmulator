@@ -89,6 +89,9 @@ int main(int _argc, char** _argv)
 		return -1;
 	}
 
+	// the full load is what the machine has to manage, and it compares with older versions
+	hw->setPauseIdleVoiceDsps(false);
+
 	const auto renderSeconds = _argc > 1 ? std::stoul(_argv[1]) : 600;
 	const std::string wavName = _argc > 2 ? _argv[2] : "nova_out.wav";
 

@@ -19,6 +19,9 @@ namespace nova
 	class Device : public synthLib::Device
 	{
 	public:
+		// bits of DeviceCreateParams::customData, bit 0 belongs to the framework
+		static constexpr uint32_t CustomDataRunIdleVoiceDsps = 1 << 1;
+
 		Device(const synthLib::DeviceCreateParams& _params);
 		~Device() override;
 
@@ -43,6 +46,9 @@ namespace nova
 		bool setDspClockPercent(uint32_t _percent) override;
 		uint32_t getDspClockPercent() const override;
 		uint64_t getDspClockHz() const override;
+
+		// Any thread. A device starts with what customData says
+		void setPauseIdleVoiceDsps(const bool _pause) { m_hardware.setPauseIdleVoiceDsps(_pause); }
 
 		// Subdivides the block at incoming MIDI event offsets so events are injected at the exact sample
 		// the host scheduled them at (sample-accurate timing independent of host block size), instead of

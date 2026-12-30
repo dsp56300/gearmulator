@@ -180,7 +180,7 @@ namespace nova
 			m_ioFeedbackBuffer.push({});
 
 		for (uint32_t i = 0; i < prefillFrames; ++i)
-			m_voiceInput.push({});
+			m_voiceFeed.push({});
 
 		m_ucThread.reset(new std::thread([this]
 		{
@@ -193,8 +193,7 @@ namespace nova
 		m_destroy = true;
 		notifyAll(m_frameCountMutex, m_frameCountChanged);
 		notifyAll(m_mcCatchupMutex, m_mcCatchupCv);	// release the bound #2 producer throttle
-		m_voiceInput.terminate();
-		m_voiceOutput.terminate();
+		m_voiceFeed.terminate();
 		m_fxInput.terminate();
 		m_fxOutput.terminate();
 		m_ioFeedbackBuffer.terminate();
@@ -424,7 +423,7 @@ namespace nova
 				frame.resize(16);
 				for(uint32_t s = 0; s < 16; ++s)
 					frame[s][1] = ioFb[s];
-				m_voiceInput.push(frame);
+				m_voiceFeed.push(frame);
 			}
 
 			// Read IO output — covered by primed frames (chunk <= g_prefillFrames), so it never blocks. What the IO
@@ -483,13 +482,10 @@ namespace nova
 
 	void Hardware::setupVoiceDspCallbacks()
 	{
-		m_voiceConsumerIds.reserve(m_voiceDsps.size());
-		m_voiceProducerIds.reserve(m_voiceDsps.size());
-
-		// Set the reducer completion callback BEFORE any per-DSP write callback (which calls addFrame), so a
-		// DSP thread that is already running can never invoke an unset std::function. Voice reducer
-		// completion: pop IO feedback from the ring buffer and combine with the voice sum to build FX input.
-		m_voiceOutput.setCompletionCallback([this](const uint64_t, const dsp56k::Audio::TxFrame& _voiceSum)
+		// Voice sum callback: pop IO feedback from the ring buffer and combine with the voice sum to build FX input. It is
+		// set, and all DSPs are added, BEFORE any callback is installed: the DSP threads are already free-running and
+		// deliver frames from the moment they have theirs.
+		m_voiceFeed.setSumCallback([this](const dsp56k::Audio::TxFrame& _voiceSum)
 		{
 			if(m_destroy)
 				return;
@@ -507,29 +503,18 @@ namespace nova
 			m_fxInput.push(fxFrame);
 		});
 
-		// Register ALL producers/consumers before installing ANY callback. The DSP threads are already
-		// free-running, so a TX callback starts calling addFrame the moment it is installed - if later
-		// iterations were still registering producers, the completion count would change under running
-		// producers and the reducer accounting breaks (see SharedAudioReducer::addProducer).
-		for(size_t i = 0; i < m_voiceDsps.size(); ++i)
-		{
-			m_voiceConsumerIds.push_back(m_voiceInput.addConsumer());
-			m_voiceProducerIds.push_back(m_voiceOutput.addProducer());
-		}
+		for(auto* dsp : m_voiceDsps)
+			m_voiceFeed.addDsp(*dsp);
 
 		for(size_t i = 0; i < m_voiceDsps.size(); ++i)
 		{
-			auto* dsp = m_voiceDsps[i];
-			const auto consumerId = m_voiceConsumerIds[i];
-			const auto producerId = m_voiceProducerIds[i];
-
-			dsp->setNetAudioCallbacks([this, consumerId](uint64_t&, dsp56k::Audio::RxFrame& _frame)
+			m_voiceDsps[i]->setNetAudioCallbacks([this, i](uint64_t&, dsp56k::Audio::RxFrame& _frame)
 			{
-				_frame = m_voiceInput.pop(consumerId);
+				_frame = m_voiceFeed.pop(i);
 			},
-			[this, producerId](uint64_t&, const dsp56k::Audio::TxFrame& _frame)
+			[this, i](uint64_t&, const dsp56k::Audio::TxFrame& _frame)
 			{
-				m_voiceOutput.addFrame(producerId, _frame);
+				m_voiceFeed.addFrame(i, _frame);
 			});
 		}
 	}
@@ -571,6 +556,11 @@ namespace nova
 			{
 				_frame = m_fxInput.pop(consumerId);
 				++_frameIndex;
+
+				auto consumed = std::numeric_limits<uint64_t>::max();
+				for(const auto id : m_fxConsumerIds)
+					consumed = std::min(consumed, m_fxInput.readCount(id));
+				m_voiceFeed.setConsumedFrames(consumed);
 			},
 			[this, producerId](uint64_t& _frameIndex, const dsp56k::Audio::TxFrame& _frame)
 			{

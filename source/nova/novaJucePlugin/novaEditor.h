@@ -46,6 +46,7 @@ namespace novaJucePlugin
 		void create() override;
 		void initPluginDataModel(jucePluginEditorLib::PluginDataModel& _model) override;
 		void onFocusedParameterChanged(const std::string& _name, const std::string& _value) override;
+		std::unique_ptr<jucePluginEditorLib::SettingsDeviceSpecific> createDeviceSpecificSettings(const std::string& _templateName, Rml::Element* _root) override;
 
 		NovaAudioProcessor& getNovaProcessor() const { return m_processor; }
 		Controller& getNovaController() const { return m_controller; }

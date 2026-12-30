@@ -27,6 +27,8 @@ namespace novaJucePlugin
 
 	namespace
 	{
+		constexpr const char* g_configPauseIdleVoiceDsps = "pauseIdleVoiceDsps";
+
 		// what the selector shows and the state saves
 		std::string romName(const nova::Rom& _rom)
 		{
@@ -62,6 +64,8 @@ namespace novaJucePlugin
 				return {};
 			}});
 
+		m_pauseIdleVoiceDsps = getConfig().getBoolValue(g_configPauseIdleVoiceDsps, true);
+
 		setPatchManager(new PatchManager(*this));
 	}
 
@@ -89,6 +93,21 @@ namespace novaJucePlugin
 			_params.romData = rom->data();
 			_params.romName = rom->filename();
 		}
+
+		if(!m_pauseIdleVoiceDsps)
+			_params.customData |= nova::Device::CustomDataRunIdleVoiceDsps;
+	}
+
+	void NovaAudioProcessor::setPauseIdleVoiceDsps(const bool _enabled)
+	{
+		m_pauseIdleVoiceDsps = _enabled;
+
+		getConfig().setValue(g_configPauseIdleVoiceDsps, _enabled);
+		getConfig().saveIfNeeded();
+
+		// takes effect at once, a device on a DSPBridge server gets it when it is created again
+		if(auto* d = dynamic_cast<nova::Device*>(m_device.get()))
+			d->setPauseIdleVoiceDsps(_enabled);
 	}
 
 	pluginLib::Controller* NovaAudioProcessor::createController()

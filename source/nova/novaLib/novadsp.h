@@ -33,6 +33,11 @@ namespace nova
 		// room (readRxCallback) and whenever the UC writes into it.
 		auto& getHostQueue() { return m_hostQueue; }
 
+		void writeHostFlags(uint8_t _flag0, uint8_t _flag1);
+
+		// changes with every word and flag the UC writes, reading an answer takes a write as well
+		uint32_t getHostAccessCount() const { return m_hostAccessCount.load(std::memory_order_acquire); }
+
 		const auto& getName() const { return m_name; }
 
 		dsp56k::IPeripherals& getPeriphX()
@@ -77,6 +82,9 @@ namespace nova
 
 		auto& getMemory() { return m_memory; }
 
+		// identifies the program the DSP has booted
+		uint32_t getProgramHash() const;
+
 	private:
 		// The callbacks of an audio interface once it is handed over. The DSP thread calls the interface's callback all
 		// the time, so it is installed before the thread exists and never replaced: it runs free until the ones here
@@ -114,6 +122,7 @@ namespace nova
 		dsp56k::DspBoot m_boot;
 		Hdi08 m_ucHdi08;
 		dsp56k::HDI08Queue m_hostQueue;
+		std::atomic<uint32_t> m_hostAccessCount{0};
 
 		// DSP-thread realtime-raise handshake: 0 = still at boot priority (set at thread start, see
 		// onDspBootFinished), 1 = Hardware requested the raise to RT Highest, 2 = raised. The DSPThread

@@ -77,6 +77,8 @@ namespace nova
 	Device::Device(const synthLib::DeviceCreateParams& _params) : synthLib::Device(_params), m_hardware(_params.romData, _params.romName)
 		, m_controllerThinner(g_controllerIntervalFrames, [this](const synthLib::SMidiEvent& _ev) { writePlayMidi(_ev); })
 	{
+		setPauseIdleVoiceDsps(!(_params.customData & CustomDataRunIdleVoiceDsps));
+
 		// Default the per-part receive channels to the 1:1 mapping (part i on channel i).
 		for(uint8_t i = 0; i < Sysex::PerfPartCount; ++i)
 			m_partUserChannel[i] = i;

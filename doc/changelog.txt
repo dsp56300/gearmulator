@@ -85,6 +85,9 @@ BlueGiant:
         saved after one of them was replaced by another chorus type came back
         with the old one
 
+- [Imp] Lower CPU usage: a voice DSP that has no voice to play pauses until it
+        gets the next note. It can be switched off in the settings, DSP & Audio
+
 Goldfinger:
 
 - [Imp] BUG-10347 Xphorm can blend toward any sound of the patch browser: right

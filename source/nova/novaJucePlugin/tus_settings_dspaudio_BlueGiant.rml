@@ -1,0 +1,18 @@
+<template name="tus_settings_dspaudio_BlueGiant">
+<head>
+</head>
+<body>
+	<h1>Voice DSPs</h1>
+	<settingsspacer1/>
+	<table class="settings-table" style="padding-top: 0.5em; padding-bottom: 2em;">
+		<tr class="settings-tr">
+			<td class="settings-td">
+				<div id="btPauseIdleVoiceDsps" class="settings-checkboxwithlabel">
+					<button id="button" class="settings-checkbox"/>
+					<label>Pause voice DSPs that have no voice to play (saves CPU, default)</label>
+				</div>
+			</td>
+		</tr>
+	</table>
+</body>
+</template>

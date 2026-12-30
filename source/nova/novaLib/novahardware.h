@@ -9,6 +9,7 @@
 
 #include "novamc.h"
 #include "novarom.h"
+#include "novavoicefeed.h"
 
 #include "dsp56kBase/sharedaudiobuffer.h"
 #include "dsp56kBase/sharedaudioreducer.h"
@@ -100,6 +101,9 @@ namespace nova
 
 		void processAudio(uint32_t _frames);
 
+		// Voice DSPs that have no voice to play stand still, see VoiceFeed. On by default
+		void setPauseIdleVoiceDsps(const bool _pause) { m_voiceFeed.setPauseIdle(_pause); }
+
 		auto& getAudioInputs() { return m_inputs; }
 		auto& getAudioOutputs() { return m_outputs; }
 
@@ -174,10 +178,13 @@ namespace nova
 		std::condition_variable m_mcCatchupCv;
 		int64_t m_mcProcessedFrameCount = 0;	// frame the H8 has actually reached (guarded by m_mcCatchupMutex)
 
-		dsp56k::SharedAudioBuffer<dsp56k::Audio::RxFrame, 128> m_voiceInput;
-		dsp56k::SharedAudioReducer<dsp56k::Audio::TxFrame, 16, 16, ReduceTxFrameSse> m_voiceOutput;
+		VoiceFeed m_voiceFeed;
 
-		dsp56k::SharedAudioBuffer<dsp56k::Audio::RxFrame, 32> m_fxInput;
+		// Holds every frame VoiceFeed lets the voice DSPs be ahead: with all of them idle it is the audio thread that puts
+		// the frames in here, which must not wait, as it takes the output the FX DSPs produce from them
+		static constexpr uint32_t FxInputCapacity = 64;
+		static_assert(FxInputCapacity > VoiceFeed::MaxLead);
+		dsp56k::SharedAudioBuffer<dsp56k::Audio::RxFrame, FxInputCapacity> m_fxInput;
 		dsp56k::SharedAudioReducer<dsp56k::Audio::TxFrame, 16, 16, ReduceTxFrameSse> m_fxOutput;
 
 		dsp56k::SharedAudioBuffer<dsp56k::Audio::RxFrame, 16> m_ioInput;
@@ -185,8 +192,6 @@ namespace nova
 		uint32_t m_ioInputConsumer = 0;
 		uint32_t m_ioOutputConsumer = 0;
 
-		std::vector<uint32_t> m_voiceConsumerIds;
-		std::vector<uint32_t> m_voiceProducerIds;
 		std::vector<uint32_t> m_fxConsumerIds;
 		std::vector<uint32_t> m_fxProducerIds;
 

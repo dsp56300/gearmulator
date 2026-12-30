@@ -23,11 +23,14 @@ set(SOURCES
 	novaPluginEditorState.h
 	novaPluginProcessor.cpp
 	novaPluginProcessor.h
+	novaSettingsDspAudio.cpp
+	novaSettingsDspAudio.h
 
 	skins/sn2Default/sn2default.rml
 	skins/sn2Default/sn2default.rcss
 
 	parameterDescriptions_nova.json
+	tus_settings_dspaudio_BlueGiant.rml
 )
 
 # Auto-convert sn2knob.png -> sn2knob.rcss + sn2knob_page0.png. knobConverter is a Windows-only host
@@ -48,7 +51,7 @@ if(TARGET knobConverter)
 	add_custom_target(sn2knob_convert DEPENDS ${SN2KNOB_RCSS} ${SN2KNOB_PAGE})
 endif()
 
-SET(ASSETS "parameterDescriptions_nova.json")
+SET(ASSETS "parameterDescriptions_nova.json" "tus_settings_dspaudio_BlueGiant.rml")
 
 addSkin("BlueGiant" "sn2default" "skins/sn2Default" "sn2default.rml")
 
