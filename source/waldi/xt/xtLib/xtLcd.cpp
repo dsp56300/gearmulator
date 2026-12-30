@@ -7,9 +7,10 @@ namespace xt
 		m_lcdData.fill(' ');
 	}
 
-	void Lcd::resetWritePos()
+	void Lcd::setAddress(const uint8_t _address)
 	{
-		m_lcdWritePos = 0;
+		// line two starts at address 0x40
+		m_lcdWritePos = static_cast<uint16_t>((_address < 0x40 ? _address : _address - 0x40 + 40) % m_lcdData.size());
 	}
 
 	bool Lcd::writeCharacter(const char _c)
