@@ -60,6 +60,10 @@ set(SOURCES
 
 add_library(ptypes STATIC)
 
+if(WIN32)
+	target_link_libraries(ptypes PUBLIC ws2_32)
+endif()
+
 target_sources(ptypes PRIVATE ${SOURCES})
 
 target_include_directories(ptypes PUBLIC ../)
