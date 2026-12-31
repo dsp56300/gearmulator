@@ -43,7 +43,7 @@ To actually generate the sound in the emulator we implement low-level emulation 
   developed by TUS from high-level silicon analysis.
 - RCC (TC23SC140AF-007): fixed-function 24 bit DSP implementing 32 voices summing/mixing, chorus and reverb. Developed by TUS from low-level silicon analysis.
 - GP (TC24SC201AF-002) and GP4 (TC6116AF): 28 voices DPCM sample player with 4 point interpolation, ramps, filter and fixed-function reverb/chorus DSP,
-  originally developed by [NukeYKT](github.com/nukeykt/Nuked-SC55) from silicon analysis.
+  originally developed by [NukeYKT](https://github.com/nukeykt/Nuked-SC55) from silicon analysis.
 - XP (MBCS30109/MB87B105), XP3 (TC170C200AF-005) and XP6 (TC203C180AF-002): 64 voices DPCM sample player with 4 point interpolation, 5 programmable ramps,
   multi mode filter with ring mod/booster/structures, mixer with 4 busses, fully programmable DSP with 256 steps per sample.
   Developed by TUS from high-level silicon analysis and single-sample-step black box probing. Uses JIT (x86_64 and aarch64) for faster DSP processing.
