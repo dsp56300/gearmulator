@@ -40,7 +40,6 @@ namespace digiSpaceLib
 	{
 		m_powered = true;
 		m_reverb.reset();
-		m_inputPeak = 0;
 		m_analogIo.reset();
 		m_hostLink.reset();
 		updateAnalogControls();
@@ -94,10 +93,7 @@ namespace digiSpaceLib
 			reset();
 		m_powered = _on;
 		if (!_on)
-		{
-			m_inputPeak = 0;
 			m_midiInput.clear();
-		}
 	}
 
 	Board::BatteryRam Board::batteryRam() const
@@ -275,7 +271,7 @@ namespace digiSpaceLib
 
 	void Board::updateAnalogControls()
 	{
-		m_analogIo.setControls({m_inputAttenuator / 1023.0, m_balance / 1023.0, true});
+		m_analogIo.setControls({m_inputAttenuator / 1023.0, m_balance / 1023.0});
 	}
 
 	void Board::configureAnalog(const AnalogIo::Calibration& _calibration)
@@ -288,7 +284,7 @@ namespace digiSpaceLib
 	void Board::setHostRate(const uint32_t _rate)
 	{
 		m_analogIo.setHostRate(_rate);
-		m_hostLink.setRate(_rate);
+		m_hostLink.setRate(_rate, AnalogIo::Rate);
 	}
 
 	Board::AnalogIo::Stereo Board::processHostFrame(const AnalogIo::Stereo _volts)
@@ -296,14 +292,14 @@ namespace digiSpaceLib
 		if (!m_powered)
 			return _volts;
 		const auto head = m_analogIo.hostHead(_volts);
-		const auto wet = m_hostLink.process(AnalogIo::feedVolts(head),
-											[&](const double _feed)
+		const auto wet = m_hostLink.process({AnalogIo::feedVolts(head)},
+											[&](const HostLink::Feed& _feed)
 											{
-												m_analogIo.feedTick(_feed);
+												m_analogIo.feedTick(_feed[0]);
 												clockTick();
 												return m_analogIo.wetTick();
 											});
-		return m_analogIo.hostOutput(m_hostLink.delayDry(head), wet, false, false);
+		return m_analogIo.hostOutput(m_hostLink.delayDry(head), wet);
 	}
 
 	void Board::clockTick()
@@ -314,7 +310,6 @@ namespace digiSpaceLib
 			m_frameAccumulator -= m_frameClocks;
 			const double back = double(m_frameAccumulator) / TickClocks;
 			const auto adc = m_analogIo.sampleAdc(back);
-			m_inputPeak = uint16_t(std::max(int(m_inputPeak) * 32760 / 32768, std::abs(int(adc))));
 			m_audioClocks += m_frameClocks;
 			const auto wet = processDspFrame(adc);
 			m_analogIo.writeDac(wet.first, wet.second, back);

@@ -19,8 +19,8 @@ namespace digiSpaceLib
 		RepeatRate,
 		Intensity,
 		Reverb,
-		InputLevel, // 0..100: input attenuator; 34 keeps a fully dry signal at its level
-		Balance, // 0..100: direct/effect balance
+		InputLevel, // 0..100: level trim ahead of LINE IN (not on the unit); 34 leaves the level alone
+		Balance, // 0..100: direct/effect balance (the unit's DIRECT switch: 50 is on, 100 is CANCEL)
 		Count
 	};
 	constexpr size_t ParamCount = size_t(Param::Count);

@@ -6,8 +6,8 @@
 #include <utility>
 #include "cpu/mcs96/machine.hpp"
 #include "custom_chips/mb87126_002/mb87126.h"
-#include "candyVerbLib/analogIo.h"
-#include "candyVerbLib/hostLink.h"
+#include "synthLib/hostRateBridge.h"
+#include "analogIo.h"
 #include "rom.h"
 
 namespace digiSpaceLib
@@ -15,7 +15,8 @@ namespace digiSpaceLib
 	class Board final : public emu::DeviceLE, public mcs96::SfrBlock
 	{
 	public:
-		using AnalogIo = candyVerbLib::AnalogIo;
+		using AnalogIo = digiSpaceLib::AnalogIo;
+		using HostLink = synthLib::HostRateBridge<1>; // mono ADC feed, stereo DAC return
 		static constexpr uint32_t SampleRate = 32000;
 		static constexpr uint32_t CpuStateRate = 12000000 / 3; // baud_rate 0005 -> 31250 baud at 12 MHz
 		static constexpr size_t DspParameterCount = mb87126_002Lib::MB87126::ParameterCount;
@@ -59,7 +60,8 @@ namespace digiSpaceLib
 		void setBalance(uint16_t _value);
 		void setPowered(bool _on);
 		bool powered() const { return m_powered; }
-		uint16_t inputPeak() const { return m_inputPeak; }
+		// The level meter's six LEDs: how many the highest level since the last call lit.
+		uint8_t takeMeterLeds() { return m_powered ? uint8_t(m_analogIo.takeMeterLeds()) : 0; }
 		// Native MIDI at 31.25 kbaud; CPU execution drains the queue.
 		void receiveMidi(uint8_t _byte);
 		void receiveMidi(std::span<const uint8_t> _bytes);
@@ -98,7 +100,7 @@ namespace digiSpaceLib
 		std::pair<int16_t, int16_t> processDspFrame(int16_t _adc);
 		void port1Write(uint8_t _value);
 		AnalogIo m_analogIo;
-		candyVerbLib::HostLink m_hostLink;
+		HostLink m_hostLink;
 		// Sample clock: 640 master clocks per frame, plus 0x10000 - count when the timer at ffe0-ffe6 is gated on
 		static constexpr uint32_t FrameClocks = 640, TickClocks = FrameClocks / AnalogIo::Factor;
 		uint32_t m_frameClocks = FrameClocks, m_frameAccumulator = FrameClocks;
@@ -110,7 +112,7 @@ namespace digiSpaceLib
 		std::array<Parameter, DspParameterCount> m_parameters{};
 		std::array<uint16_t, AnalogCount> m_analog{};
 		bool m_busy = false, m_powered = true;
-		uint16_t m_inputAttenuator = 512, m_balance = 512, m_inputPeak = 0;
+		uint16_t m_inputAttenuator = 512, m_balance = 512;
 		uint64_t m_parameterWrites = 0, m_audioFrames = 0, m_audioStart = 0;
 		std::deque<uint8_t> m_midiInput;
 		uint64_t m_nextMidiByte = 0;

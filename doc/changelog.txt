@@ -95,6 +95,10 @@ Goldfinger:
         older Q versions work, too. The Xphorm section shows the name of the
         target, which is saved with the sound and the project as before.
 
+DigiSpace:
+
+- [Imp] Improved the analog emulation for the output stage.
+
 2.2.32:
 
 Framework:

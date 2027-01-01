@@ -29,7 +29,6 @@ namespace digiSpaceLib
 		// A main loop pass (scan, MIDI, display) is a few ms; by then a taken knob's handler has started.
 		constexpr uint32_t HandlerStartFrames = Board::SampleRate / 100;
 		constexpr uint16_t BatteryChannel = 3, BatteryOk = 1000; // below 200 at boot initialises the RAM
-		constexpr double StreamVolts = 0.35; // peak volts at the jacks for host full scale
 	} // namespace
 
 	Device::Device(const synthLib::DeviceCreateParams& _params) : synthLib::Device(_params)
@@ -46,16 +45,9 @@ namespace digiSpaceLib
 			throw synthLib::DeviceException(synthLib::DeviceError::FirmwareMissing, "Not an RE-3 firmware image");
 		m_board = std::make_unique<Board>(*m_rom);
 		m_firmware = std::make_unique<Firmware>(*m_board);
-		// The host stream as jack volts, the same reference in and out: a fully dry signal keeps its level at INPUT
-		// 34%, and host full scale at INPUT's panel "0" lights all the meter LEDs, the converter clipping 4 dB above.
-		Board::AnalogIo::Calibration calibration;
-		calibration.inputVoltsPerFullScale = calibration.outputVoltsPerFullScale = StreamVolts;
-		// The converter offset trimmed out: in silence the ADC read 500 codes of DC, which the echo and reverb hold in
-		// their memory. Whenever that memory changes in a jump, at boot or when the transport clears it, the DC comes
-		// out as a thump decaying through the echo and reverb. The converter is linear, so nothing else about the
-		// sound changes.
-		calibration.comparatorOffsetVolts = 0;
-		m_board->configureAnalog(calibration);
+		// The host stream as jack volts (AnalogIo::Calibration): full scale is +6 dBu at LINE IN with LEVEL at +4, the
+		// direct signal keeps its level at INPUT 34%. There the meter reads the stream 6 dB up (the +6 LED at full
+		// scale) and the converter clips 7.7 dB above full scale at 1 kHz.
 		setSamplerate(_params.hostSamplerate > 0 ? _params.hostSamplerate : float(Board::SampleRate));
 		m_board->setAnalog(BatteryChannel, BatteryOk);
 		// A blank battery RAM is taken as valid and holds no program map: run the firmware's own factory reset.
@@ -120,7 +112,7 @@ namespace digiSpaceLib
 	}
 
 	// The direct signal waits for the wet leg's converters; the host compensates it.
-	uint32_t Device::getInternalLatencyInputToOutput() const { return candyVerbLib::HostLink::latency(); }
+	uint32_t Device::getInternalLatencyInputToOutput() const { return Board::HostLink::latency(); }
 
 	// DSP frames run since the last call: the firmware's timing is board time, whatever the host rate.
 	uint32_t Device::elapsedFrames()
@@ -164,20 +156,14 @@ namespace digiSpaceLib
 		updateMeter(frames);
 	}
 
-	// The meter approximates the six input LED thresholds from the panel spacing, with the top LED 3 dB below ADC clipping.
+	// The unit's level meter (AnalogIo): the greater of the converter's input and the effect outputs.
 	void Device::updateMeter(const uint32_t _frames)
 	{
 		m_meterFrames += _frames;
 		if (m_meterFrames < Board::SampleRate / 30)
 			return;
 		m_meterFrames = 0;
-		static constexpr double topLed = 12, topLedDbfs = -3;
-		static constexpr std::array<double, 6> thresholdsDb{-6, -3, 0, 3, 6, 12};
-		const auto peak = m_board->inputPeak();
-		const double db = peak ? 20.0 * std::log10(peak / 32768.0) : -200.0;
-		uint8_t leds = 0;
-		while (leds < thresholdsDb.size() && db >= topLedDbfs + thresholdsDb[leds] - topLed)
-			++leds;
+		const auto leds = m_board->takeMeterLeds();
 		if (leds == m_meterLeds)
 			return;
 		m_meterLeds = leds;
