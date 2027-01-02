@@ -180,4 +180,8 @@ namespace n2x
 	static constexpr uint32_t g_singleBankCount = 10;
 	static constexpr uint32_t g_multiBankCount = 4;
 	static constexpr uint32_t g_programsPerBank = 99;
+	static constexpr uint32_t g_performancesPerBank = 100;
+
+	static constexpr uint32_t g_performanceBankSysexOffset = 0x1f;
+	static constexpr uint32_t g_programBankSysexOffset = 1;
 }

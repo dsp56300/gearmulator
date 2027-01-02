@@ -51,6 +51,7 @@ namespace n2x
 		bool sendMidi(const synthLib::SMidiEvent& _ev);
 		void notifyBootFinished();
 
+		const Rom& getRom() const { return m_rom; }
 		const std::string& getRomFilename() const { return m_rom.getFilename(); }
 
 	private:
