@@ -27,7 +27,8 @@ if(MSVC)
 
 	set(CMAKE_C_FLAGS_RELEASE "${CMAKE_C_FLAGS_RELEASE} /O2 /GS- /fp:fast /Oy /GT /GL /Zi /Oi /Ot")
 	set(CMAKE_CXX_FLAGS_RELEASE "${CMAKE_CXX_FLAGS_RELEASE} /O2 /GS- /fp:fast /Oy /GT /GL /Zi /Oi /Ot")
-	set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} /permissive- /MP")
+	# Use the conforming MSVC preprocessor required by sse2neon.h.
+	set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} /permissive- /MP /Zc:preprocessor")
 
 	set(ARCHITECTURE ${CMAKE_VS_PLATFORM_NAME})
 
