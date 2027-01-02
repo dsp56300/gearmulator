@@ -62,21 +62,21 @@ namespace xt
 			{
 				if(m_picCommand0 == 0x10)
 				{
-					if(_data == 0x80)
-						_lcd.resetWritePos();
+					if(_data & 0x80)
+						_lcd.setAddress(_data & 0x7f);
 
 					return 0;
 				}
 			}
 
-			// PIC Command 0x10 = new write, everything is for the LCD
+			// PIC Command 0x10 = new write at an LCD address, can update LEDs too
 			// Pic Command 0x18 = continue to write and update LEDs too
 
 			assert(m_picCommand0 == 0x10 || m_picCommand0 == 0x18);
 
-			uint8_t lcdChar = m_picCommand0 == 0x10 ? static_cast<uint8_t>(_data) : 0;
+			uint8_t lcdChar = 0;
 
-			if(m_picCommand0 == 0x18)
+			if(m_picCommand0 == 0x10 || m_picCommand0 == 0x18)
 			{
 				if(_index == 7)
 					m_picHasLedUpdate = _data == 0x14;

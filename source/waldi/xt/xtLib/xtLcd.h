@@ -11,7 +11,7 @@ namespace xt
 	public:
 		Lcd();
 
-		void resetWritePos();
+		void setAddress(uint8_t _address);
 		bool writeCharacter(char _c);
 		const auto& getData() const { return m_lcdData; }
 		std::string toString() const;
